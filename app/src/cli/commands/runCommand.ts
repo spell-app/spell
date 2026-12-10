@@ -209,6 +209,7 @@ export async function runCompiled(
   return runCode(mode, name, code, {
     ...options,
     ...(deployments && { deployments }),
+    deployment: deployment ?? "",
     projects: importedOutputs(project),
     natives: nativeFilesOf(project, "js"),
     capture,
@@ -250,6 +251,7 @@ export async function runCode(
     env,
     offline,
     deployments,
+    deployment,
     ...options
   }: CLI.TestOptions & {
     extension?: string
@@ -267,6 +269,8 @@ export async function runCode(
     offline?: boolean
     /** each place's deployment picked for this run, by the place's name -- see `CLI.RunSpec` */
     deployments?: CLI.RunSpec["deployments"]
+    /** the name of the deployment picked for this run, `""` for none -- see `CLI.RunSpec` */
+    deployment?: string
   } = {}
 ): Promise<ChildResult> {
   if (extension === PY) {
@@ -296,7 +300,8 @@ export async function runCode(
       messages,
       reports,
       offline,
-      ...(deployments && { deployments })
+      ...(deployments && { deployments }),
+      ...(deployment !== undefined && { deployment })
     }
     return await runChild(spec, capture)
   } finally {
@@ -375,7 +380,7 @@ function runChild(spec: CLI.RunSpec, capture: boolean): Promise<ChildResult> {
   const runner = resolve(CLI_SRC_DIR, "runner")
   const args = [
     "--import",
-    import.meta.resolve("tsx/esm"),
+    import.meta.resolve("spell/toolchain/tsx"),
     "--import",
     pathToFileURL(resolve(runner, "hooks.mjs")).href,
     sourceOrBuilt(resolve(runner, "runProject.ts"))

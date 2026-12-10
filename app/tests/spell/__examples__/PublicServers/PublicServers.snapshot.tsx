@@ -1,5 +1,6 @@
-import { core, Thing, List, App, Page, Place, prop, thing, drawn } from "@spell/core"
+import { core, Thing, List, Page, Site, Place, prop, thing, drawn } from "@spell/core"
 import { E, SpellElement } from "@spell/elements"
+import { OpenRecord, RecordSidebar, DataSidebar, DataColumn, DataLink, DataCard, DataTable, DataTab, DataExplorer, DataExplorerPage, VisibleProperty, pickTheMainPropertiesOfCollection } from "@spell/project/@spell/library/data-explorer"
 
 core.heading("GitHub:  a repository's issues, the people who wrote it, anyone by their login, and a search of people and repositories")
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -167,7 +168,8 @@ export class Issue extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "issues",
-    times: ["created", "modified"], select: ["htmlUrl", "number", "title", "user", "state", "comments", "createdAt", "body", "pullRequest"] }
+    times: ["created", "modified"]
+  }
 
   // - it is loaded from "/repos/solidjs/solid/issues"
   @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 1439, end: 1486 } })
@@ -283,7 +285,8 @@ export class Contributor extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "contributors",
-    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type"] }
+    times: ["created", "modified"]
+  }
 
   // - it is loaded from "/repos/solidjs/solid/contributors"
   @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 2533, end: 2586 } })
@@ -532,7 +535,8 @@ export class User extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "users",
-    times: ["created", "modified"], select: ["login", "avatarUrl", "htmlUrl", "type", "name", "email", "publicRepos", "followers", "createdAt", "bio"] }
+    times: ["created", "modified"]
+  }
 
   // - it is loaded from "/users/{name}"
   @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 3317, end: 3350 } })
@@ -1420,7 +1424,8 @@ export class Repository extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#github",
     collection: "repositories",
-    times: ["created", "modified"], select: ["name", "fullName", "htmlUrl", "description", "createdAt", "stargazersCount", "language", "wiki"] }
+    times: ["created", "modified"]
+  }
 
   // - it lives in github
   @prop({ type: "date", declaredAt: { path: "/GitHub.api.spell", start: 7672, end: 7690 } })
@@ -1922,7 +1927,8 @@ export class Book extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "books",
-    times: ["created", "modified"], select: ["authorKey", "authorName", "coverI", "editionCount", "firstPublishYear", "language", "editions", "title"] }
+    times: ["created", "modified"]
+  }
 
   // - it lives in open library
   @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 1308, end: 1332 } })
@@ -2020,7 +2026,8 @@ export class Author extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "authors",
-    times: ["modified"], select: ["type", "name", "birthDate", "bio", "title"] }
+    times: ["modified"]
+  }
 
   // - it is loaded from "/authors/{name}.json"
   @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 2400, end: 2440 } })
@@ -2115,7 +2122,8 @@ export class Edition extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_library",
     collection: "editions",
-    times: ["modified"], select: ["type", "title", "authors", "publishDate", "publishers"] }
+    times: ["modified"]
+  }
 
   // - it is loaded from "/books/{name}.json"
   @prop({ type: "date", declaredAt: { path: "/OpenLibrary.api.spell", start: 2961, end: 2999 } })
@@ -2402,7 +2410,8 @@ export class Post extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "posts",
-    times: ["created", "modified"], select: ["userId", "title", "body", "comments"] }
+    times: ["created", "modified"]
+  }
 
   // - it is loaded from "/posts"
   @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 952, end: 978 } })
@@ -2444,7 +2453,8 @@ export class Comment extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "comments",
-    times: ["created", "modified"], select: ["name", "email", "body"] }
+    times: ["created", "modified"]
+  }
 
   // - it is loaded from "/comments"
   @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1146, end: 1175 } })
@@ -2497,7 +2507,8 @@ export class JsonplaceholderUser extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#jsonplaceholder",
     collection: "jsonplaceholder_users",
-    times: ["created", "modified"], select: ["name", "email", "posts", "todos"] }
+    times: ["created", "modified"]
+  }
 
   // - it is loaded from "/users"
   @prop({ type: "date", declaredAt: { path: "/JSONPlaceholder.api.spell", start: 1302, end: 1328 } })
@@ -2779,7 +2790,8 @@ export class Forecast extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#open_meteo",
     collection: "forecasts",
-    times: ["created", "modified"], select: ["latitude", "longitude", "timezone", "hours"] }
+    times: ["created", "modified"]
+  }
 
   // - it is loaded from "/v1/forecast?hourly=temperature_2m,precipitation,wind_speed_10m&timezone=auto&forecast_days=2"
   @prop({ type: "date", declaredAt: { path: "/OpenMeteo.api.spell", start: 1124, end: 1237 } })
@@ -3243,7 +3255,8 @@ export class Artwork extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#met_museum",
     collection: "artworks",
-    times: ["created", "modified"], select: ["primaryImageSmall", "department", "title", "artistDisplayName", "objectDate", "medium", "dimensions", "creditLine", "city", "state", "region", "objectUrl"] }
+    times: ["created", "modified"]
+  }
 
   // - it is loaded from "/v1/objects"
   @prop({ type: "date", declaredAt: { path: "/MetMuseum.api.spell", start: 1461, end: 1492 } })
@@ -3558,7 +3571,8 @@ export class Country extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#rest_countries",
     collection: "countries",
-    times: ["created", "modified"], select: ["name", "currencies", "capital", "region", "languages", "translations", "flag"] }
+    times: ["created", "modified"]
+  }
 
   // - it is loaded from "/countries.json"
   @prop({ type: "date", declaredAt: { path: "/RestCountries.api.spell", start: 1065, end: 1100 } })
@@ -3855,7 +3869,8 @@ export class RecentChange extends Thing {
   static savedIn = {
     place: "@spell/examples/PublicServers#wikipedia",
     collection: "recent_changes",
-    times: ["created", "modified"], select: ["title", "user", "comment", "wiki"] }
+    times: ["created", "modified"]
+  }
 
   // - it is loaded from "?action=query&list=recentchanges&rcprop=ids|title|user|timestamp|comment&format=json&formatversion=2&origin=*"
   @prop({ type: "date", declaredAt: { path: "/Wikipedia.api.spell", start: 580, end: 709 } })
@@ -3927,6 +3942,47 @@ export class WikipediaPage extends Thing {
   }
 }
 // -----------
+core.heading("Data Explorer")
+///////////////////
+// ## Data Explorer
+///////////////////
+// Every collection here that's read with no search and no key, in the data explorer library's tables:  JSONPlaceholder's
+// posts, comments, users and todos, and REST Countries' countries, a tab each.
+// Nobody lists their columns:  each tab, each column and each link comes from the API files, as `spell place ingest`
+// wrote them.  A row opens its record in the site's side bar (PublicServers.spell:  `it has a record sidebar`).
+// - Drawn inside the Public Servers page, its open collection, sort and searches are kept while it's open, not in the
+//   address:  the address holds the page's tab (`?server=explorer`), and the record open (`#record/post/2`).
+// The servers that need a search (Open Library, the Met) or a key (GitHub), or answer a forecast or a stream
+// (Open-Meteo, Wikipedia), keep their own tabs.
+
+export class PublicDataPage extends DataExplorerPage {
+  static elementTag = core.defineElement(this, "test-project")
+
+  /** JSONPlaceholder's first, then REST Countries' */
+  get collections() { return core.waitedValue(this, "collections", async () => {
+    const found = new List<collection>({ instanceType: "collection" })
+    core.map(await core.collectionsIn("@spell/examples/PublicServers#jsonplaceholder"), (listed) => found.append(listed))
+    core.map(await core.collectionsIn("@spell/examples/PublicServers#rest_countries"), (listed) => found.append(listed))
+    return found
+  }) }
+
+  static drawsWaiting = true
+  @drawn draw() {
+    return <data-explorer-data-explorer prop:collections={this.collections} prop:page={this} />
+  }
+}
+
+/**
+ * `<test-project-public-data-page>`:  a public data page, drawn in its own element, e.g. by `draw the public data page`.
+ * - The page defines its tag with this class:  `core.useElement()`, below.
+ * - Its attributes are its public data page's properties;  its methods call its public data page's.
+ * - What every view's element does, e.g. drawing its public data page, is `SpellElement`'s.
+ */
+export class PublicDataPageElement extends SpellElement<PublicDataPage> {
+  @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-public-data-page", "public data page", [])
+}
+core.useElement(PublicDataPage, PublicDataPageElement)
+// -----------
 core.heading("Public Servers")
 ////////////////////
 // ## Public Servers
@@ -3934,10 +3990,13 @@ core.heading("Public Servers")
 // Servers other people run, each read through the Spell `spell place ingest` wrote for it, untouched:  each a page of its own, on a tab, in one centred column.
 // The tab chosen, and each page's search, are kept in the page's address (`?server=met&art=van+gogh`), so Back steps through them.
 // GitHub's is first, then Open Library's, then JSONPlaceholder's, which takes writes, then Open-Meteo's, the weather, then the Met Museum's artworks, then REST Countries', every country, then Wikipedia's edits, live.
+// Last, the Data Explorer (DataExplorer.spell):  JSONPlaceholder's and REST Countries' collections as tables, from the data explorer library.
+// It's a page of a site, not an app, so a table's row can open its record in the site's side bar.
 
 @thing
-export class PublicServer extends App {
-  static elementTag = core.defineElement(this, "test-project", "App")
+export class PublicServer extends Page {
+  static elementTag = core.defineElement(this, "test-project")
+  static layout = false
 
   // - its "tab" is text
   @prop({ type: "text" })
@@ -3967,6 +4026,10 @@ export class PublicServer extends App {
   @prop({ init: () => new WikipediaPage({ id: "wiki" }), early: true })
   accessor wiki!: WikipediaPage
 
+  // "explorer" is a new public data page
+  @prop({ init: () => new PublicDataPage({ id: "explorer" }), early: true })
+  accessor explorer!: PublicDataPage
+
   create() {
     this.tab = "github"
   }
@@ -3984,6 +4047,7 @@ export class PublicServer extends App {
               <ui-tab label="The Met" value="met" />
               <ui-tab label="REST Countries" value="countries" />
               <ui-tab label="Wikipedia" value="wikipedia" />
+              <ui-tab label="Data Explorer" value="explorer" />
             </ui-tabs>
           </ui-form>
           {this.drawServer()}
@@ -4001,24 +4065,26 @@ export class PublicServer extends App {
     else if (this.tab === "met") return core.drawThing(this.museum)
     else if (this.tab === "countries") return core.drawThing(this.atlas)
     else if (this.tab === "wikipedia") return core.drawThing(this.wiki)
+    else if (this.tab === "explorer") return core.drawThing(this.explorer)
   }
 }
 
 /**
- * `<test-project-app>`:  a public server, drawn in its own element, e.g. by `draw the public server`.
+ * `<test-project-public-server>`:  a public server, drawn in its own element, e.g. by `draw the public server`.
  * - The page defines its tag with this class:  `core.useElement()`, below.
  * - Its attributes are its public server's properties;  its methods call its public server's.
  * - What every view's element does, e.g. drawing its public server, is `SpellElement`'s.
  */
 export class PublicServerElement extends SpellElement<PublicServer> {
-  @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-app", "public server", [
+  @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-public-server", "public server", [
     { name: "tab", kind: "string", description: "Its tab." },
     { name: "github", kind: "json", description: "Its github." },
     { name: "library", kind: "json", description: "Its library." },
     { name: "weather", kind: "json", description: "Its weather." },
     { name: "museum", kind: "json", description: "Its museum." },
     { name: "atlas", kind: "json", description: "Its atlas." },
-    { name: "wiki", kind: "json", description: "Its wiki." }
+    { name: "wiki", kind: "json", description: "Its wiki." },
+    { name: "explorer", kind: "json", description: "Its explorer." }
   ])
 
   create() {
@@ -4031,15 +4097,45 @@ export class PublicServerElement extends SpellElement<PublicServer> {
 }
 core.useElement(PublicServer, PublicServerElement)
 export const publicServers = new PublicServer()
+
+/** The site around the page:  its one page, and the side bar a data explorer row opens (DataExplorer.spell) */
+export class PublicServersSite extends Site {
+  static elementTag = core.defineElement(this, "test-project")
+  get loading(): string {
+    return "skeleton"
+  }
+  static pages = [{
+    name: "public servers",
+    page: "PublicServer",
+    address: "/"
+  }]
+  static sidebars = [{ name: "record sidebar", view: "RecordSidebar" }]
+}
+
+/**
+ * `<test-project-public-servers-site>`:  a public servers site, drawn in its own element, e.g. by `draw the public servers site`.
+ * - The page defines its tag with this class:  `core.useElement()`, below.
+ * - Its attributes are its public servers site's properties;  its methods call its public servers site's.
+ * - What every view's element does, e.g. drawing its public servers site, is `SpellElement`'s.
+ */
+export class PublicServersSiteElement extends SpellElement<PublicServersSite> {
+  @E.proto static vocabulary = SpellElement.vocabularyFor("test-project-public-servers-site", "public servers site", [])
+}
+core.useElement(PublicServersSite, PublicServersSiteElement)
+export const publicServersSite = new PublicServersSite()
 // -----------
-if (!core.isCarryingOver) publicServers.start()
+if (!core.isCarryingOver) publicServersSite.start()
 
 // each view type's tag, for the JSX
 declare module "@solidjs/web/types/jsx.js" {
   namespace JSX {
     interface IntrinsicElements {
+      /** `PublicDataPageElement` */
+      "test-project-public-data-page": HTMLAttributes<HTMLElement> & { [attribute: string]: unknown }
       /** `PublicServerElement` */
-      "test-project-app": HTMLAttributes<HTMLElement> & { [attribute: string]: unknown }
+      "test-project-public-server": HTMLAttributes<HTMLElement> & { [attribute: string]: unknown }
+      /** `PublicServersSiteElement` */
+      "test-project-public-servers-site": HTMLAttributes<HTMLElement> & { [attribute: string]: unknown }
     }
   }
 }

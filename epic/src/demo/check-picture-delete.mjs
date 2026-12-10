@@ -36,7 +36,7 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, "../..")
 
 if (!process.env.CHECK_PICTURE_DELETE_UNDER_TSX) {
-  const run = spawnSync(process.execPath, ["--import", "tsx", fileURLToPath(import.meta.url), ...process.argv.slice(2)], {
+  const run = spawnSync(process.execPath, ["--import", "spell/toolchain/tsx", fileURLToPath(import.meta.url), ...process.argv.slice(2)], {
     stdio: "inherit",
     cwd: ROOT,
     env: { ...process.env, CHECK_PICTURE_DELETE_UNDER_TSX: "1", TSX_TSCONFIG_PATH: join(ROOT, "tsconfig.json") }

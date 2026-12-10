@@ -42,6 +42,7 @@ export class Recipe extends View {
   get pickedCount() {
     return core.itemCountOf(core.filter(this.ingredients, (ingredient) => ingredient.picked))
   }
+  static { core.rememberGetter(this.prototype, "pickedCount") }
 
   /** Its card, in place of whatever was showing */
   pick() {

@@ -169,8 +169,8 @@ describe("a bare word after `and` / `or` in a filter carries its verb (epic `lan
 /**
  * A filter's word names its item's variable:  `cards in the deck where ...`, each one `card` inside the `where`.
  * - A word naming no type is just the variable's name:  `nodes in its nodes where ...` for a list of status nodes.
- * - A word naming another declared type is refused (`refuseIfNamesNoItems()`), suggesting one word:  a type of several
- *   words by its last, `nodes`, never the words run into one, `statusnodes`.
+ * - A word naming another declared type is refused (`refuseIfNamesNoItems()`), suggesting a word that compiles:  a
+ *   type of several words by its name, plural, `StatusNodes` -- never the words run into one, `statusnodes`.
  */
 describe("a filter's word, its item's variable", () => {
   const PROJECT = `an item is a thing
@@ -196,17 +196,39 @@ a board is a thing
     )
   })
 
-  test("a word naming a declared type, items in a list of status nodes:  refused, suggesting one word", () => {
+  test("a word naming a declared type, items in a list of status nodes:  refused, suggesting the type's name", () => {
     const { errors } = compiled(['set x to items in its nodes where its parent id is "a"'], { project: PROJECT })
-    expect(errors).toEqual(['its nodes holds statusnodes, not items:  say "nodes in its nodes"'])
+    expect(errors).toEqual(['its nodes holds StatusNodes, not items:  say "StatusNodes in its nodes"'])
   })
 
-  test("that one word another type's too:  any word that isn't a type's", () => {
+  test("the type's name, as suggested, compiles:  StatusNodes in its nodes", () => {
+    const { code, errors } = compiled(['set x to StatusNodes in its nodes where its parent id is "a"'], {
+      project: PROJECT
+    })
+    expect(errors).toEqual([])
+    expect(code).toMatch(
+      /const x = (core\.filter\(this\.nodes, |this\.nodes\.filter\()\(StatusNode\) => StatusNode\.parentId/
+    )
+  })
+
+  test("a type of three words, its head word plural:  ShippingLabelEntries", () => {
+    const project = `an item is a thing
+a "shipping label entry" is a thing
+	its "code" is text
+an order is a thing
+	its "labels" is a list of shipping label entries
+	to "probe"
+`
+    const { errors } = compiled(['set x to items in its labels where its code is "a"'], { project })
+    expect(errors).toEqual([
+      'its labels holds ShippingLabelEntries, not items:  say "ShippingLabelEntries in its labels"'
+    ])
+  })
+
+  test("its last word another type's too (a node beside the status node):  still the type's name", () => {
     const { errors } = compiled(['set x to items in its nodes where its parent id is "a"'], {
       project: `a node is a thing\n${PROJECT}`
     })
-    expect(errors).toEqual([
-      "its nodes holds statusnodes, not items:  name them by a word that isn't a type's, as \"items in\" names an item"
-    ])
+    expect(errors).toEqual(['its nodes holds StatusNodes, not items:  say "StatusNodes in its nodes"'])
   })
 })

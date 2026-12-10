@@ -394,11 +394,17 @@ export class ASTArrayLiteral extends ASTLiteral {
  *  - `enumeration` is array of Expressions (the AST for each item, for rendering/compiling).
  *  - `values` is parallel array of raw strings or numbers.
  */
-export type ASTEnumerationProps = Prettify<{ enumeration: ASTExpression[]; values: Array<string | number> }>
+export type ASTEnumerationProps = Prettify<{
+  enumeration: ASTExpression[]
+  values: Array<string | number>
+  /** Its list ended `or nothing`:  that's no value of it, but the property may be nothing (`PropInfo.orNothing`). */
+  orNothing?: boolean
+}>
 
 export class ASTEnumeration extends ASTLiteral {
   declare enumeration: ASTExpression[]
   declare values: Array<string | number>
+  declare orNothing?: boolean
   constructor(match: P.AnyMatch, props: ASTEnumerationProps) {
     super(match, props)
     this.assertArrayType("enumeration", ASTExpression)

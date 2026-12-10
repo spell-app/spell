@@ -144,6 +144,7 @@ export class BillSplitter extends App {
     this.diners.forEach((diner) => (addedUp = addedUp + diner.amount))
     return addedUp
   }
+  static { core.rememberGetter(this.prototype, "subtotal") }
 
   get tip() {
     return this.subtotal * this.percent

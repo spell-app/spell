@@ -28,7 +28,6 @@ import { staticFiles } from "spell/app/app/static/StaticFiles"
 import { ServerCompileStore } from "spell/app/app/ServerCompileStore"
 import type { EditorLanguage } from "spell/app/app/ui/codemirror/editorLanguage"
 import { reloadOutOfSight } from "spell/app/app/reloadOutOfSight"
-import { keepEditorOnReload } from "spell/app/app/editorTab"
 import { stepsOnLoadingScreen } from "spell/app/app/solid/loadingSteps"
 
 // Solid follows trackers:  BEFORE anything renders
@@ -65,8 +64,9 @@ if (!isStaticBuild && typeof Worker !== "undefined") {
 // BEFORE anything draws, so `<ui-root>` loads Spell UI's words in it too.
 AppTexts.namePageLanguage()
 
-// This tab loaded again in Run (`/run/...`) stays the editor, never the run page:  BEFORE the router reads the address.
-keepEditorOnReload()
+// `?editor`, which an old reload in Run asked its server with (epic `editor` I364), off the address:  every `/run/`
+// address is the editor now (epic `spell-main` P3).  BEFORE the router reads the address.
+dropOldEditorQuery()
 // A program's component packs (`<ui-components source>` in a page or its layout), in the editor's Run as on the run
 // page:  `SpellUI.registerPack()`, and the modules a pack shares with the page, all of Spell UI loaded only once a
 // pack registers
@@ -135,3 +135,15 @@ PageLoading.start()
 // the static build has no live channel, so only the editor's own
 stepsOnLoadingScreen({ opening: () => editor.opening, waitsOn: (projectId) => editor.waitsOnBuildOf(projectId) })
 if (!isStaticBuild) joinLiveChannel()
+
+/**
+ * Take `?editor` off the address, the site's own query and hash kept:  a link or bookmark from when a reload in Run
+ * asked for the editor with it (epic `editor` I364).  Nothing asks for it now:  `/run/` is always the editor.
+ * - SIDE EFFECT:  `history.replaceState()`, only when it's there.
+ */
+function dropOldEditorQuery(): void {
+  const url = new URL(location.href)
+  if (!url.searchParams.has("editor")) return
+  url.searchParams.delete("editor")
+  history.replaceState(history.state, "", url.pathname + url.search + url.hash)
+}

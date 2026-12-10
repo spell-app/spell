@@ -1,6 +1,7 @@
 import type { ChildProcess } from "child_process"
 import { createInterface } from "readline"
 
+import { SRV } from "spell/server"
 import {
   SITE_PAGES_PREFIX,
   type SitePagesRequest,
@@ -64,11 +65,7 @@ export class SitePagesBuild {
   stop(): void {
     const { child } = this
     if (!child) return
-    try {
-      process.kill(-child.pid!, "SIGTERM")
-    } catch {
-      child.kill("SIGTERM")
-    }
+    SRV.stopGroup(child)
   }
 
   /** Ask the child for `request` now, starting it if it isn't running. */

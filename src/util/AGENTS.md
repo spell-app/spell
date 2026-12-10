@@ -58,6 +58,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     (`match()`, on `addressPattern`), the clicks on a link a router takes over (`linkClicked()`), and a link's load ahead
     on hover (`aheadOfLinks()`, on `LoadOnce.ahead()`);  a running site's pages, the Spell UI site's router and the
     editor's link handlers use it.  Taken by file, in no barrel
+    - and the ONE rule for a site link's `href` (`siteHref()`, epic `spell-main` I9):  a site's own address under its
+      host's link base (`SiteHost.linkBase`, the frame's `data-link-base`):  `/run/<project>/hardware/systems` in the
+      editor's Run, `/preview/<project>/...` in Preview, so a new tab or a copied link goes there;  a click takes the
+      base off again (`siteAddressOf()`).  Every Spell UI element's link (`UIComponent.linkTo`) and the site nav use it
   - `SiteNavigation.ts` -- the ONE way a client router owns the browser's history (epic `solid-2-final` P40):  the
     Navigation API's `navigate` taken over (`intercept()`) where the browser has it, the History API elsewhere;
     `go()`, Back and Forward, each step's scroll kept, `loadInFull()`.  The Spell UI site's router is on it.
@@ -73,6 +77,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       `backoffFor()`:  ONE backoff, no other copy
   - `retrying.ts` -- `retryAfter()`, `backoffFor()`:  how long to wait before asking a server again.
     Taken by file, in no barrel
+  - `thisMachine.ts` -- `isThisMachine(host, { exact })`:  the ONE check that a host is this machine's (`127.x`,
+    `localhost`, `*.localhost`, `[::1]`;  `exact`:  only `127.0.0.1`, `localhost`, `[::1]`).  Taken by file, in no barrel
   - `Api.ts` -- requests with URL templates, combined abort signals, a newer one replacing an older (`UI.api`, and the
     places';  moved down from Spell UI by epic `data` P4);  on `fetching.ts`, `fetchOk()` and what `Api` throws.
     Taken by file, `spell/util/Api`, in no barrel

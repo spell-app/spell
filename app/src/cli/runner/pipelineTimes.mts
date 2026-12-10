@@ -1,7 +1,7 @@
 /**
  * Child process of `spell speedtest --pipeline`:  times the editing pipeline on Solitaire once, and prints the
  * results as JSON, the last line on stdout (epic `solid-2-final` P1).
- * - Started by `speedtestCommand.ts` as `node --import tsx/esm pipelineTimes.mts`, one process a run, so its
+ * - Started by `speedtestCommand.ts` as `node --import spell/toolchain/tsx pipelineTimes.mts`, one process a run, so its
  *   `startup` (loading the parser and the project's groups) is cold.
  * - Each step's CPU time, not the clock's, so a busy machine slows it far less;  one pass to warm up, then the
  *   median of `REPS`, as the rule tests are timed:

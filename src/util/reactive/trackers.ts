@@ -320,12 +320,28 @@ function forgetWrites(): void {
 export function sourceChanged(source: TrackerSource): void {
   const context = trackersContext
   const signal = source.signal
-  if (signal !== null) {
+  if (signal !== null && !isWrittenBySoleReader(context, source)) {
     noteWritten(context, source)
     signal[1]()
   }
   const subs = source.subs
   if (subs !== null && subs.size) for (const reader of [...subs]) reader.mark(READER_DIRTY)
+}
+
+/**
+ * Is the Solid computation writing `source` now the only one that has read it (`readSignal()`)?
+ * - Then its signal isn't written:  the writer reads its own write at once (the record is the truth), and nobody else
+ *   in Solid follows it.  Written, Solid would run the writer again, for a write it made itself.
+ * - Why:  a worked-out property that makes a NEW list and checks it as it fills it (`if places does not include spot`,
+ *   then `add spot to places`) reads the list's items, then writes them, each run on a new list:  the guard's
+ *   backstop (`refusesWrite()`), a SECOND write to one tracker, never stopped it, and the page froze.
+ * - Anyone else reading it since, a reader from before, or a write from outside a computation:  written, as always.
+ */
+function isWrittenBySoleReader(context: TrackersContext, source: TrackerSource): boolean {
+  const soleReader = source.soleReader
+  if (!soleReader) return false
+  const observer = context.solid?.getObserver() ?? null
+  return observer !== null && soleReader.deref() === observer
 }
 
 ////////////////
@@ -385,11 +401,13 @@ export const NOT_HELD: unique symbol = Symbol("not held")
  * SIDE EFFECT:  `target`'s `property` is changing in a held run's turn (`Steps.held()`):  keep what it was, the first time,
  * so a Solid reader that runs mid-action for another reason reads that (`heldBefore()`).
  * - `was`:  its value before;  `NOT_HELD` when it had none.
- * - Nothing outside a held turn, or with the switch off (`showsBefore`).
+ * - Nothing outside a held turn, once the last held run has ended, or with the switch off (`showsBefore`).
  */
 export function noteHeldWrite(target: object, property: string, was: unknown): void {
   const context = trackersContext
-  if (!context.heldTurns || !context.showsBefore) return
+  // the last run ended, though its turn is still flushing (`Steps`' `endTurn()`):  nothing holds it, so nothing to keep,
+  // and nothing would forget it (a list a reader filled there read as never filled, until the next action)
+  if (!context.heldTurns || !context.heldRuns || !context.showsBefore) return
   const before = (context.before ??= new Map())
   let values = before.get(target)
   if (!values) before.set(target, (values = new Map()))
@@ -401,12 +419,16 @@ export function noteHeldWrite(target: object, property: string, was: unknown): v
  * its value before the held run changed it, so the screen never shows a half-dealt board (epic `solid-2-final` P27,
  * "the midway tear").
  * - `NOT_HELD` for anything else:  the action itself, plain code, or a value no held run changed.
+ * - `source`:  the value's tracker.  SIDE EFFECT:  its Solid readers are told again as the last held run ends
+ *   (`noteHeldRun()`):  one that first read it mid-action, after the action changed it, would never hear of that change
+ *   (a list read as drawn, whose items the action filled first).
  * - Read only while `trackersContext.before` holds something:  costs a check of `null` otherwise.
  */
-export function heldBefore(target: object, property: string): unknown {
+export function heldBefore(target: object, property: string, source?: TrackerSource): unknown {
   const context = trackersContext
   const values = context.before!.get(target)
   if (!values?.has(property) || context.heldTurns || !context.solid?.getObserver()) return NOT_HELD
+  if (source) (context.readBefore ??= new Set()).add(source)
   return values.get(property)
 }
 
@@ -440,11 +462,19 @@ export function runningGuess(): TrackersContext["running"] | undefined {
   return (context.running ??= make(false))
 }
 
-/** SIDE EFFECT:  a held run starts, or ends (`Steps.held()`):  the last to end forgets what was held. */
+/**
+ * SIDE EFFECT:  a held run starts, or ends (`Steps.held()`):  the last to end forgets what was held, and tells the
+ * Solid readers that read a value as it was (`heldBefore()`).
+ */
 export function noteHeldRun(running: boolean): void {
   const context = trackersContext
   context.heldRuns += running ? 1 : -1
-  if (!context.heldRuns) context.before = null
+  if (context.heldRuns) return
+  context.before = null
+  // what Solid readers read as it was:  now they read what it is (`heldBefore()`)
+  const readBefore = context.readBefore
+  context.readBefore = null
+  if (readBefore) for (const source of readBefore) source.signal?.[1]()
 }
 
 ////////////////
@@ -459,6 +489,11 @@ export type TrackerSource = {
   version: number
   /** Its Solid signal, once a Solid computation read it. */
   signal: TrackerSignal | null
+  /**
+   * The one Solid computation that has read its signal, while only one has:  `null` once another has.
+   * - Only a source that keeps one (`Tracker`):  `undefined` otherwise.  See `isWrittenBySoleReader()`.
+   */
+  soleReader?: WeakRef<object> | null
   /** The version its Solid readers last heard of:  a derived value's, see `Derived.tell()`. */
   told?: number
   /** Bring the value up to date, if it's derived -- see `sourcesChanged()`. */
@@ -530,6 +565,11 @@ export type TrackersContext = {
    * - `null` while none runs, or nothing changed.
    */
   before: Map<object, Map<string, unknown>> | null
+  /**
+   * The trackers of values a Solid reader read as they were (`heldBefore()`), told again as the last held run ends.
+   * - Optional:  a copy of this module from before it doesn't make it.
+   */
+  readBefore?: Set<TrackerSource> | null
   /** Do Solid readers read what a held run changed as it was before, until it ends?  See `heldBefore()`. */
   showsBefore: boolean
   /** The page's "a program's action is running" guess, made on first use -- see `actionRunning()`. */
@@ -562,6 +602,10 @@ function readSignal(source: TrackerSource, solid: SolidForTrackers): void {
     signal = source.signal = solid.createSignal(undefined, SIGNAL_OPTIONS)
     // nobody in Solid had read it:  they're told only of what changes from here
     if (source.told !== undefined) source.told = source.version
+    // a tracker's first Solid reader is its only one, until another reads it (`sourceChanged()`)
+    if (source.soleReader !== undefined) source.soleReader = new WeakRef(solid.getObserver() as object)
+  } else if (source.soleReader) {
+    if (source.soleReader.deref() !== solid.getObserver()) source.soleReader = null
   }
   signal[0]()
 }
@@ -596,6 +640,7 @@ function sharedContext(): TrackersContext {
     heldTurns: 0,
     heldRuns: 0,
     before: null,
+    readBefore: null,
     showsBefore: true,
     running: null
   }

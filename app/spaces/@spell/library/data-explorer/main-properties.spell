@@ -1,0 +1,10 @@
+# A record's main properties:  the one rule
+// What a record is about at a glance:  the side bar's facts and a link's hover card (data-link.spell) ask this, so the
+// rule lives here alone.
+// - A property is main when the server can find records by it (it filters or searches by it), it names the record
+//   (its name has "name" or "title" in it), it says where the record stands (a choice:  a status, a stage, a mode), or
+//   when (a date);  links and objects never are.
+// - The first 6 of those, in the order the record's type declares them.
+
+to pick the main properties of a collection
+	the first 6 properties in the collection's properties where its filterable or its searchable or its kind is "choice" or its kind is "date" or its name includes "name" or its name includes "title"

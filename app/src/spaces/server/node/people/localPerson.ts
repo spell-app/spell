@@ -86,7 +86,7 @@ export function thisMachinesPerson(): typeof localPerson {
  *   `<spell.spaces>/@acme/tools/`;  the same org, as it is unless the me file names another (see the file's docs)
  * - each more spaces folder (`moreOrgGroups()`):  every org it serves, whatever this machine's person's org
  * - A program that guessed the app or the spaces folder its own way lost them, one program at a time:
- *   the compile, the language worker, the run page, `spell lint` by a project's folder (the analysis's table).
+ *   the compile, the language worker, Preview's page, `spell lint` by a project's folder (the analysis's table).
  * - SIDE EFFECT, the first time:  each registered as a listed group (`addOrgGroups()`), so
  *   `@acme/tools/dashboard` is a project of `@acme/tools` wherever it's read.
  * - Read again only with `fresh`:  a test's folders, set after it first ran.

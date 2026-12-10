@@ -1,0 +1,32 @@
+# <data-explorer>:  a place's collections as tabs over the open one's table
+// What a page for one place draws:  the tabs (data-tabs.spell) over the open collection's table (data-table.spell);  a
+// row's record opens in the site's side bar at the right (data-sidebar.spell).
+// - The page holds what its address keeps:  the open collection (`:collection?`), the sort and the searches
+//   (`{?order,searches}`), so a copied address opens the same view.  A data explorer page's site line says so:
+//
+//   it has a Posts Screen at "/posts/:collection?{?order,searches}", named "Posts"
+//   it has a record sidebar
+//
+//   Posts Screen is a data explorer page
+//   	to draw it
+//   		<data-explorer collections={every collection in jsonplaceholder} page={it} />
+
+a "data explorer" is a view
+	its "collections" is a list of collections
+		// Every collection the place offers:  `every collection in <place>`
+	its "page" is a data explorer page
+	its "open" is
+		// The open collection:  the one the page names, else the first
+		(the first collection in its collections where its name is the page's collection) or (the first collection in its collections)
+	to draw it
+		<stack spacing="md">
+			<data-tabs collections={its collections} open={its open} page={its page} />
+			<data-table collection={its open} page={its page} />
+		</stack>
+
+a "data explorer page" is a page
+	// A page showing one place's collections:  what its address keeps
+	its "collection" is text
+		// The open collection's name, in the address:  none, the place's first
+	its "order" is a sort:  created at, newest first
+	its "searches" is a search

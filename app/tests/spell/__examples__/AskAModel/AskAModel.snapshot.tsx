@@ -1,4 +1,4 @@
-import { core, App, Place, prop, derived, drawn } from "@spell/core"
+import { core, App, Place, prop, drawn } from "@spell/core"
 import { E, SpellElement } from "@spell/elements"
 
 core.heading("A model:  Anthropic's Claude, replying word by word")
@@ -37,7 +37,7 @@ export class AskAModel extends App {
   accessor question!: string
 
   /** What the model says, growing as it comes */
-  @derived get answer() {
+  get answer() {
     return core.answerAsItComes(this, "the model's reply to the question, as it comes", "@spell/examples/AskAModel#model", "say", () => this.question)
   }
 

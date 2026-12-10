@@ -1,9 +1,8 @@
 import { For, Show } from "solid-js"
 import { isServer, type JSX } from "@solidjs/web"
 
-import { E, UIT } from "spell/ui/core"
+import { E, UI, UIT } from "spell/ui/core"
 // Import directly:  the tree diagram's text measuring, shared by every drawing (one canvas a page)
-import { TreeMeasure } from "spell/ui/components/ui-tree-diagram/TreeMeasure"
 import { graphVocabulary } from "./UIGraph.en"
 import { GraphLayout } from "./GraphLayout"
 import {
@@ -14,16 +13,18 @@ import {
   type GraphChildView,
   type GraphData,
   type GraphEdge,
+  type GraphEngine,
   type GraphLayoutResult,
   type GraphMetrics,
   type GraphNode,
-  type GraphPlacedColumn,
+  type GraphPlacedGroup,
   type GraphPlacedEdge,
   type GraphPlacedNode,
   type GraphPlacedPin,
   type GraphPlacedPort,
   type GraphPort,
-  type GraphSelection
+  type GraphSelection,
+  type GraphTooltip
 } from "./UIGraph.types"
 
 import graphCSS from "./UIGraph.css?inline"
@@ -67,7 +68,8 @@ export class DOMGraphElement extends E.DOMElement<UIGraph> {
  *
  * - GENERIC:  any graph from plain data (`GraphData`).
  *   A subclass restyles and relabels it through the hooks below
- *   (`nodeLabel()`, `nodeClass()`, `renderNode()`, `edgeClass()` ...), its parts and its `--ui-graph-*` tokens.
+ *   (`nodeLabel()`, `nodeClass()`, `renderNode()` with `outlineX()`, `edgeClass()` ...), its parts and its
+ *   `--ui-graph-*` tokens.
  * - A node with `children` has a toggle;  opened, they show by `child-view` (or the node's `childView`):
  *   - `inline`:  the node grows into a container, its graph laid out inside it, recursively
  *   - `modal`:  a `<ui-modal>` holding another graph of the same tag
@@ -85,7 +87,9 @@ export class DOMGraphElement extends E.DOMElement<UIGraph> {
  *     sets it back, and sends `ui-changed` `{ kind: 'path', path }`.
  * - Click a node, an edge or a port to select it:  `ui-selecting` (cancelable), then `ui-changed`.
  *   Hovering an edge lights it and its two ends;  hovering a node lights its edges.
- * - Text is measured in the graph's real font (`TreeMeasure`, the canvas the tree diagram measures with);
+ * - Tips:  a node's `title`, or what `tooltip` gives for a node, a port or an edge, in the page's shared tooltip
+ *   (`UI.dataTooltips`), by the pointer;  the open / close button's says what it does.
+ * - Text is measured in the graph's real font (`E.TextMeasure`, Spell UI's one measuring canvas);
  *   a static server render estimates from character counts.
  * - Spell UI's other drawings of boxes and lines, so nobody builds a fourth:
  *   - `<ui-tree-diagram>`:  a TREE, each node's children under (or beside) it
@@ -160,7 +164,10 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     ]
   }
 
-  /** The least zoom Fit goes to:  a graph bigger than that shows its start, the rest a pan away.  `0`:  no least. */
+  /**
+   * The least zoom a fit of its own goes to (as it opens, as it's resized):  a graph bigger than that shows its middle,
+   * the rest a pan away.  `0`:  no least.  The Fit button has none.
+   */
   get minFitZoom(): number {
     return 0
   }
@@ -171,7 +178,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   }
 
   /**
-   * The box Fit shows:  every node, wire point, pin and column, with a little room;  a subclass adds what its
+   * The box Fit shows:  every node, group box, wire point and pin (its name too), with a little room;  a subclass adds what its
    * underlay draws past them.
    */
   drawingBounds(): { x: number; y: number; width: number; height: number } {
@@ -179,13 +186,20 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     if (!layout) return { x: 0, y: 0, width: 1, height: 1 }
     const xs: number[] = [0, layout.width]
     const ys: number[] = [0, layout.height]
-    for (const node of layout.nodes) {
+    for (const node of [...layout.nodes, ...layout.groups]) {
       xs.push(node.x, node.x + node.width)
       ys.push(node.y, node.y + node.height)
     }
     for (const point of [...layout.edges.flatMap((edge) => edge.points), ...layout.pins]) {
       xs.push(point.x)
       ys.push(point.y)
+    }
+    // a pin's name, centred over it (`pin()`):  half of it past a pin on the drawing's side
+    const { portFontSize } = this.metrics
+    for (const pin of layout.pins) {
+      const half = UIGraph.measure(pin.port.label ?? pin.port.id, portFontSize, this.fontFamily, this.metrics) / 2
+      xs.push(pin.x - half, pin.x + half)
+      ys.push(pin.y - PIN_LABEL_RISE - portFontSize)
     }
     return UIGraph.boxAround(xs, ys, FIT_ROOM)
   }
@@ -220,6 +234,16 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   /** The detail of the `ui-changed` a selection sends. */
   changedDetail(selection: GraphSelection, item: object, originalEvent: Event): object {
     return { value: selection, ...selection, item, originalEvent }
+  }
+
+  /**
+   * Where a node's outline is on its `side` at height `y`:  its ports on that side sit there, and their lines end there
+   * (`GraphLayout.onOutlines()`).  Its rectangle's side.
+   * - Override with `renderNode()` when it draws a shape narrower than the box at some heights (a hexagon, rounded
+   *   corners), so the ports sit on the shape, not beside it.
+   */
+  outlineX(placed: GraphPlacedNode, side: "left" | "right", _y: number): number {
+    return side === "left" ? placed.x : placed.x + placed.width
   }
 
   /**
@@ -320,16 +344,24 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
       const children = node && this.childrenOf(node, path)
       if (children) openChildren.set(path, children)
     }
-    return GraphLayout.of(graph, {
+    const layout = GraphLayout.of(graph, {
       metrics: this.metrics,
       prefix: this.drillPath ?? "",
       openChildren,
       loading: this.loadingPaths,
       boundary: this.shownBoundary,
       arrange: this.arrangement,
+      engine: this.engine,
       label: (node) => this.nodeLabel(node),
       textWidth: isServer ? undefined : (text, size) => UIGraph.measure(text, size, this.fontFamily, this.metrics)
     })
+    // the ports and line ends on each box's drawn outline
+    return GraphLayout.onOutlines(layout, (placed, side, y) => this.outlineX(placed, side, y))
+  }
+
+  /** Who lays the levels out (`GraphEngine`);  a subclass may pick one.  None:  `GraphLayout`'s own steps. */
+  get engine(): GraphEngine | undefined {
+    return undefined
   }
 
   /** How nodes are placed (`arrange`);  a subclass may decide it another way. */
@@ -557,7 +589,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
 
   /**
    * Fit the drawing to the view:  all of it, at most one and a half times its size, at least `minFitZoom`
-   * (`minOpenFitZoom` when `all`, the Fit button's);  `animate`:  eased, over 350ms.
+   * (`minOpenFitZoom` when `animate`;  none when `all`, the Fit button's, so all of it shows however small);
+   * `animate`:  eased, over 350ms.
    */
   @E.untracked
   fit(animate = false, all = false) {
@@ -567,18 +600,16 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     if (!layout || !box?.width || !box.height) return
     // What's drawn, wires and all (an edge going round the outside reaches past the layout's own box).
     const bounds = this.drawingBounds()
-    // The Fit button (`all`) and a node opened in place zoom out further, so all of it shows.
-    const least = animate || all ? this.minOpenFitZoom : this.minFitZoom
+    // The Fit button (`all`) zooms out as far as it takes;  a node opened in place, as far as `minOpenFitZoom`.
+    const least = all ? 0 : animate ? this.minOpenFitZoom : this.minFitZoom
     const k = Math.max(least, Math.min(box.width / bounds.width, box.height / bounds.height, 1.5))
     // Centred, too big or not.
     // Too big at the least zoom:  its middle shows, the rest a pan away
     // (the middle is where the nodes are;  its edges are often empty pins and margins).
     const along = (room: number, size: number, start: number) => (room - size * k) / 2 - start * k
-    // Columns (`groups`) too tall:  their tops show, headers and all, as a rack is read top down.
-    const tall = layout.columns.length > 0 && bounds.height * k > box.height
     const target = {
       x: along(box.width, bounds.width, bounds.x),
-      y: tall ? -bounds.y * k : along(box.height, bounds.height, bounds.y),
+      y: along(box.height, bounds.height, bounds.y),
       k
     }
     this.cancelFitEase()
@@ -737,7 +768,12 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           {this.overlay()}
           <div class={TOOLBAR_CLASS} part={this.partForName("toolbar")}>
             {this.toolButtons()}
-            <button type="button" class="group-start" onClick={() => this.fit(true, true)}>
+            <button
+              type="button"
+              class="group-start"
+              data-tooltip={this.translationForKey("graphFitTip")}
+              onClick={() => this.fit(true, true)}
+            >
               {this.translationForKey("graphFit")}
             </button>
           </div>
@@ -753,11 +789,16 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           onClick={this.onBackgroundClick}
         >
           <g transform={`translate(${this.view.x} ${this.view.y}) scale(${this.view.k})`}>
-            <For each={this.layout?.columns ?? []}>{(column) => this.column(column)}</For>
+            <For each={this.groupBoxes} keyed={(group) => group.key}>
+              {(group) => this.groupBox(group)}
+            </For>
             {this.underlay()}
             <For each={this.containers}>{(placed) => this.node(placed)}</For>
             <For each={this.layout?.edges ?? []}>{(edge) => this.edge(edge)}</For>
             <For each={this.leaves}>{(placed) => this.node(placed)}</For>
+            <g class={EDGE_LABELS_CLASS}>
+              <For each={this.layout?.edges ?? []}>{(edge) => this.edgeLabelOf(edge)}</For>
+            </g>
             <For each={this.layout?.pins ?? []}>{(pin) => this.pin(pin)}</For>
           </g>
         </svg>
@@ -801,6 +842,19 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     )
   }
 
+  /**
+   * Give `element` its tip in the page's shared tooltip, by the pointer:  what `tooltip` gives for `hit`, asked each
+   * time it shows;  else `fallback`'s (a node's `title`).
+   */
+  private tipOn(element: Element, hit: GraphSelection, fallback?: () => string | undefined) {
+    if (isServer) return
+    const content = () => {
+      const tooltip = typeof this.tooltip === "function" ? (this.tooltip as GraphTooltip) : undefined
+      return tooltip?.(hit) ?? fallback?.()
+    }
+    void UI.load().then((runtime) => runtime.dataTooltips.set(element, content, { position: TIP_POSITION }))
+  }
+
   /** One node:  its `<g>` (part `node`, a container's also `container`), what `renderNode()` draws, ports, toggle. */
   private node(placed: GraphPlacedNode): JSX.Element {
     const kind = UIGraph.wordFor(placed.node.kind)
@@ -829,8 +883,8 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         }}
         onPointerEnter={() => (this.hovered = { kind: "node", path })}
         onPointerLeave={() => this.unhover(path)}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "node", id: placed.node.id, path }, () => placed.node.title)}
       >
-        <Show when={placed.node.title}>{(title) => <title>{title()}</title>}</Show>
         {this.renderNode(placed)}
         <For each={placed.ports}>{(port) => this.port(port, placed)}</For>
         <Show when={placed.hasChildren}>{this.toggleButton(placed)}</Show>
@@ -838,13 +892,20 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     )
   }
 
-  /** A node's open / close button (part `toggle`), at its top right. */
+  /**
+   * A node's open / close button (part `toggle`), at its top right:  in its header row, open or closed, so it never
+   * covers a port's name down the right side;  a closed box no taller than a header row, in its middle.
+   * - In from the node's outline (`outlineX()`) as far as it is from a rectangle's side, so on a slanted or rounded
+   *   shape it sits inside the shape, not over its edge.
+   */
   private toggleButton(placed: GraphPlacedNode): JSX.Element {
     const label = () =>
       this.translationForKey(placed.isOpen ? "graphCloseNode" : "graphOpenNode", { label: this.nodeLabel(placed.node) })
     const { toggleWidth, headerHeight } = this.metrics
-    const cx = placed.x + placed.width - toggleWidth / 2 - 4
-    const cy = placed.isOpen ? placed.y + headerHeight / 2 : placed.y + placed.height / 2
+    const cy = placed.y + Math.min(headerHeight, placed.height) / 2
+    const half = toggleWidth / 2
+    const right = Math.min(...[cy - half, cy, cy + half].map((y) => this.outlineX(placed, "right", y)))
+    const cx = right - half - 4
     return (
       <g
         class={TOGGLE_CLASS}
@@ -853,6 +914,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         tabindex="0"
         aria-expanded={placed.isOpen ? "true" : "false"}
         aria-label={label()}
+        data-tooltip={label()}
         transform={`translate(${cx} ${cy})`}
         onClick={(event: MouseEvent) => this.toggle(placed, event)}
         onDblClick={(event: MouseEvent) => event.stopPropagation()}
@@ -862,7 +924,6 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           this.toggle(placed, event)
         }}
       >
-        <title>{label()}</title>
         <circle class={TOGGLE_TARGET_CLASS} r={10} />
         <circle class={TOGGLE_CIRCLE_CLASS} r={6} />
         <path class={TOGGLE_MARK_CLASS} d={placed.isOpen ? MINUS_MARK : PLUS_MARK} />
@@ -898,6 +959,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           this.hovered = { kind: "port", path: placed.path }
         }}
         onPointerLeave={() => (this.hovered = { kind: "node", path: owner.path })}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "port", id: placed.port.id, path: placed.path })}
       >
         <circle class={PORT_DOT_CLASS} cx={placed.x} cy={placed.y} r={r} />
         <Show when={label && !(owner.isOpen && (placed.side === "left" || placed.side === "right"))}>
@@ -915,30 +977,40 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     )
   }
 
-  /** A column of the `groups` arrangement:  a faint band, its header above (part `column`);  neither without a label. */
-  private column(column: GraphPlacedColumn): JSX.Element {
+  /**
+   * The group boxes drawn, each with a key that holds from one layout to the next:  its depth and id (a second of one
+   * id at one depth counted apart), so a new layout moves the boxes already drawn rather than building them again.
+   */
+  private get groupBoxes(): (GraphPlacedGroup & { key: string })[] {
+    const seen = new Map<string, number>()
+    return (this.layout?.groups ?? []).map((group) => {
+      const base = `${group.depth}:${group.id}`
+      const count = seen.get(base) ?? 0
+      seen.set(base, count + 1)
+      return { ...group, key: count ? `${base}#${count}` : base }
+    })
+  }
+
+  /** A group box:  a faint box behind its group's nodes, its label in its header (part `group`). */
+  private groupBox(group: () => GraphPlacedGroup): JSX.Element {
     return (
-      <g class={COLUMN_CLASS} part={this.partForName("column")}>
-        <Show when={column.label}>
-          <rect
-            class={COLUMN_BAND_CLASS}
-            x={column.x}
-            y={column.y}
-            width={column.width}
-            height={column.height}
-            rx={8}
-          />
-        </Show>
-        <Show when={column.label}>
-          <text
-            class={COLUMN_LABEL_CLASS}
-            x={column.x + 10}
-            y={column.y + this.metrics.headerHeight / 2 + 2}
-            font-size={String(this.metrics.portFontSize + 1)}
-          >
-            {column.label}
-          </text>
-        </Show>
+      <g class={GROUP_BOX_CLASS} part={this.partForName("group")}>
+        <rect
+          class={GROUP_BAND_CLASS}
+          x={group().x}
+          y={group().y}
+          width={group().width}
+          height={group().height}
+          rx={8}
+        />
+        <text
+          class={GROUP_LABEL_CLASS}
+          x={group().x + this.metrics.paddingX}
+          y={group().y + this.metrics.headerHeight / 2}
+          font-size={String(this.metrics.fontSize)}
+        >
+          {group().label}
+        </text>
       </g>
     )
   }
@@ -953,12 +1025,13 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
         onPointerEnter={() => (this.hovered = { kind: "port", path: pin.path })}
         onPointerLeave={() => this.unhover(pin.path)}
         onClick={(event: MouseEvent) => this.choose({ kind: "port", id: pin.port.id, path: pin.path }, pin.port, event)}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "port", id: pin.port.id, path: pin.path })}
       >
         <path class={PIN_MARK_CLASS} d={`M${pin.x - 5} ${pin.y - 5}h10v10h-10z`} />
         <text
           class={PORT_LABEL_CLASS}
           x={pin.x}
-          y={pin.y - 10}
+          y={pin.y - PIN_LABEL_RISE}
           text-anchor="middle"
           font-size={String(this.metrics.portFontSize)}
         >
@@ -968,25 +1041,32 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
     )
   }
 
-  /** One edge:  a wide unseen path to hit, the line (part `edge`), its label (part `edge-label`). */
+  /** An edge's classes:  its group's (`edge-group`), its kind's and the subclass's, lit and selected. */
+  private edgeGroupClass(placed: GraphPlacedEdge) {
+    const kind = UIGraph.wordFor(placed.edge.kind)
+    return [
+      EDGE_GROUP_CLASS,
+      kind && `kind-${kind}`,
+      this.edgeClass(placed.edge),
+      { [LIT_CLASS]: this.lit.has(placed.path), [SELECTED_CLASS]: this.selectedPath === placed.path }
+    ]
+  }
+
+  /** One edge:  a wide unseen path to hit, the line (part `edge`) and its arrowhead (part `arrow`);  its label is drawn later (`edgeLabelOf()`). */
   private edge(placed: GraphPlacedEdge): JSX.Element {
     const d = GraphLayout.pathFor(placed)
+    // none on a line too short for one
+    const arrow = GraphLayout.arrowFor(placed, this.metrics)
     const kind = UIGraph.wordFor(placed.edge.kind)
-    const label = this.edgeLabel(placed.edge)
-    const middle = GraphLayout.middleOf(placed)
     const select = (event: MouseEvent) =>
       this.choose({ kind: "edge", id: placed.id, path: placed.path }, placed.edge, event)
     return (
       <g
-        class={[
-          EDGE_GROUP_CLASS,
-          kind && `kind-${kind}`,
-          this.edgeClass(placed.edge),
-          { [LIT_CLASS]: this.lit.has(placed.path), [SELECTED_CLASS]: this.selectedPath === placed.path }
-        ]}
+        class={this.edgeGroupClass(placed)}
         onPointerEnter={() => (this.hovered = { kind: "edge", path: placed.path })}
         onPointerLeave={() => this.unhover(placed.path)}
         onClick={select}
+        ref={(g: SVGGElement) => this.tipOn(g, { kind: "edge", id: placed.id, path: placed.path })}
       >
         <path class={EDGE_HIT_CLASS} d={d} />
         <path
@@ -994,20 +1074,55 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
           part={[this.partForName("edge"), kind && `kind-${kind}`].filter(Boolean).join(" ")}
           d={d}
         />
-        <Show when={label}>
+        <Show when={arrow}>
+          <path class={ARROW_CLASS} part={this.partForName("arrow")} d={arrow} />
+        </Show>
+      </g>
+    )
+  }
+
+  /**
+   * An edge's label (part `edge-label`), beside its line clear of the others and the boxes (`labelPlaces`), in a layer of its own over
+   * every line and box, so no line drawn after it covers its digits (a stacked `60×` read "6 ×");  in a `<g>` with its edge's classes, styled as its edge.
+   */
+  private edgeLabelOf(placed: GraphPlacedEdge): JSX.Element {
+    // an edge cut at a group box's border:  only the piece between the boxes has it
+    const label = placed.piece ? undefined : this.edgeLabel(placed.edge)
+    // beside its line with a gap, never on it (I92)
+    const at = () => this.labelPlaces.get(placed) ?? GraphLayout.labelPlaceOf(placed, this.metrics.portFontSize)
+    return (
+      <Show when={label}>
+        <g class={this.edgeGroupClass(placed)}>
           <text
             class={EDGE_LABEL_CLASS}
             part={this.partForName("edge-label")}
-            x={middle.x}
-            y={middle.y - 4}
-            text-anchor="middle"
+            x={at().x}
+            y={at().y}
+            text-anchor={at().anchor}
             font-size={String(this.metrics.portFontSize)}
           >
             {label}
           </text>
-        </Show>
-      </g>
+        </g>
+      </Show>
     )
+  }
+
+  /**
+   * Where each edge's label goes, clear of the other lines, labels and closed boxes, on the stretch of its line that's
+   * its own (`GraphLayout.labelPlacesOf()`).
+   */
+  @E.derived
+  private get labelPlaces(): Map<GraphPlacedEdge, { x: number; y: number; anchor: "start" | "middle" | "end" }> {
+    const edges = this.layout?.edges ?? []
+    const { portFontSize } = this.metrics
+    const widths = new Map<GraphPlacedEdge, number>()
+    for (const placed of edges) {
+      const label = placed.piece ? undefined : this.edgeLabel(placed.edge)
+      if (label) widths.set(placed, UIGraph.measure(label, portFontSize, this.fontFamily, this.metrics))
+    }
+    const boxes = (this.layout?.nodes ?? []).filter((placed) => !placed.isOpen)
+    return GraphLayout.labelPlacesOf(edges, widths, portFontSize, boxes)
   }
 
   /** The pointer left `path`:  nothing's hovered, unless something else already is. */
@@ -1023,7 +1138,7 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   static graphFrom(value: unknown): GraphData | undefined {
     if (!value || typeof value !== "object" || !Array.isArray((value as GraphData).nodes)) return undefined
     const graph = value as GraphData
-    // Its groups and rows kept:  an open node's insides lay out in its columns and rows too.
+    // Its groups and rows kept:  an open node's insides lay out in group boxes and rows too.
     return {
       nodes: graph.nodes,
       edges: Array.isArray(graph.edges) ? graph.edges : [],
@@ -1055,11 +1170,11 @@ export class UIGraph extends E.UIComponent<typeof graphVocabulary> {
   }
 
   /**
-   * `text`'s width at `size`, in `family`:  measured on the page's one canvas (`TreeMeasure`), else estimated from
+   * `text`'s width at `size`, in `family`:  measured on the page's one canvas (`E.TextMeasure`), else estimated from
    * `metrics`' `charWidth`.
    */
   private static measure(text: string, size: number, family: string, metrics: GraphMetrics): number {
-    return TreeMeasure.widthOf(text, `${size}px ${family}`) ?? text.length * size * metrics.charWidth
+    return E.TextMeasure.widthOf(text, `${size}px ${family}`) ?? text.length * size * metrics.charWidth
   }
 }
 
@@ -1069,18 +1184,23 @@ export interface UIGraph extends E.AttributeValues<typeof graphVocabulary> {}
 /** How far a press moves before it's a drag, in pixels. */
 const DRAG_DISTANCE = 4
 
+/** Where a node's, a port's or an edge's tip shows:  by the pointer, as a box can be wide and a line long. */
+const TIP_POSITION = "pointer"
+
 /** Class word before the noun when there's nothing to draw (`ui empty graph`). */
 const EMPTY = "empty"
 
 const TOOLBAR_CLASS = "toolbar"
 /** Room Fit leaves round the outermost wire or box. */
 const FIT_ROOM = 12
+/** How far above its pin a pin's name sits. */
+const PIN_LABEL_RISE = 10
 /** How long a fit eases for, when it does. */
 const FIT_EASE_MS = 350
 const TOP_BAR_CLASS = "top-bar"
-const COLUMN_CLASS = "column"
-const COLUMN_BAND_CLASS = "column-band"
-const COLUMN_LABEL_CLASS = "column-label"
+const GROUP_BOX_CLASS = "group-box"
+const GROUP_BAND_CLASS = "group-band"
+const GROUP_LABEL_CLASS = "group-label"
 const BREADCRUMBS_CLASS = "breadcrumbs"
 const CANVAS_CLASS = "canvas"
 const NODE_CLASS = "node"
@@ -1095,7 +1215,10 @@ const PIN_MARK_CLASS = "pin-mark"
 const EDGE_GROUP_CLASS = "edge-group"
 const EDGE_CLASS = "edge"
 const EDGE_HIT_CLASS = "edge-hit"
+const ARROW_CLASS = "arrow"
 const EDGE_LABEL_CLASS = "edge-label"
+/** The layer the edges' labels are drawn in, over every line and box. */
+const EDGE_LABELS_CLASS = "edge-labels"
 const LIT_CLASS = "lit"
 const SELECTED_CLASS = "selected"
 const LOADING_CLASS = "loading"

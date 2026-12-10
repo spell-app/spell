@@ -271,7 +271,9 @@ describe("<ui-action icon-only> in a toolbar (epic `mockup` J107)", () => {
       expect(itemBox(action).title).toMatch(new RegExp(`^${action.textContent} \\(.+\\)$`))
     }
     const restart = host.querySelector("ui-action")!
-    expect(restart.shadowRoot!.querySelector<HTMLElement>("[part~=title]")!.getBoundingClientRect().width).toBeGreaterThan(20)
+    expect(
+      restart.shadowRoot!.querySelector<HTMLElement>("[part~=title]")!.getBoundingClientRect().width
+    ).toBeGreaterThan(20)
   })
 
   it("narrowest:  it folds into `…` with the rest, its row in the menu titled", async () => {
@@ -287,7 +289,9 @@ describe("<ui-action icon-only> in a toolbar (epic `mockup` J107)", () => {
     const { host } = await toolbar(1200, `<ui-action icon-only>Deal</ui-action>`)
     const action = host.querySelector("ui-action")!
     expect(action.matches(":state(icon-only)")).toBe(false)
-    expect(action.shadowRoot!.querySelector<HTMLElement>("[part~=title]")!.getBoundingClientRect().width).toBeGreaterThan(10)
+    expect(
+      action.shadowRoot!.querySelector<HTMLElement>("[part~=title]")!.getBoundingClientRect().width
+    ).toBeGreaterThan(10)
   })
 
   it("in a menu bar:  no key caps beside it, as it has no title for them to follow", async () => {

@@ -116,6 +116,15 @@ export const listVocabulary = {
       kind: "verticalAlign",
       values: "verticalAlignments",
       description: "Aligns each item's icon, image and content:  `top` (default), `middle` or `bottom`."
+    },
+    {
+      name: "reorderable",
+      group: "behaviour",
+      kind: "boolean",
+      description:
+        "Its items can be moved into a new order:  dragged, the dragged one dimmed, a line where it would land, " +
+        "before or after the item under the pointer;  or Alt with an arrow along them, focus in one.  Each move sends " +
+        "`ui-item-dropped`;  the page puts it there (a table's columns:  their order).  Escape puts a drag back."
     }
   ],
   events: [
@@ -125,6 +134,13 @@ export const listVocabulary = {
       description:
         "An interactive item was activated (click, Enter, Space):  a `selection` list's item, or an item link / " +
         "button.  `value` is the item's `value`, else its text."
+    },
+    {
+      name: "ui-item-dropped",
+      detail: '{ item: Element, target: Element, place: "before" | "after" }',
+      description:
+        "`reorderable`:  `item` was moved `place` (`before` or `after`) `target`, another item of the list.  The " +
+        "list moves nothing:  the page does, as the items are its own."
     }
   ],
   slots: [{ name: "", description: "`<ui-item>`s;  a nested `<ui-list>` inside an item is its sub-list." }],

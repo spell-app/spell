@@ -1287,8 +1287,13 @@ export class PlanDoc extends PlanReader {
     // a test closed has passed:  its "failed → I12" goes (epic `epic-engine` I174)
     if (status === "done") Markup.set<"epic-item">(item, { failed: undefined })
     // closed, it's neither wanted nor waiting for review any more (I232)
+    // closed, its queued work is spent too:  `work` stays, the record of what did it
     if (status !== "open")
-      Markup.set<"epic-item">(item, { fixed: undefined, ...(CALM_ID.test(item.id) && { urgent: undefined }) })
+      Markup.set<"epic-item">(item, {
+        fixed: undefined,
+        queued: undefined,
+        ...(CALM_ID.test(item.id) && { urgent: undefined })
+      })
     // open again, it wasn't closed by a badge after all (P81)
     if (status === "open" && item.hasAttribute("badge-closed"))
       Markup.set<"epic-item">(item, { badgeClosed: undefined, closedAs: undefined })
@@ -2501,7 +2506,8 @@ export class PlanDoc extends PlanReader {
       this.fixHandedOn()
       return true
     }
-    Markup.set<"epic-item">(item, { fixed: true, reviewed: undefined })
+    // fixed, its queued work is spent:  no longer drawn as queued, and Close all takes it (`work` stays)
+    Markup.set<"epic-item">(item, { fixed: true, reviewed: undefined, queued: undefined })
     this.stamp(item)
     this.markUpdate(item, "fixed")
     this.log(`${label} fixed, for review:  ${title}`)

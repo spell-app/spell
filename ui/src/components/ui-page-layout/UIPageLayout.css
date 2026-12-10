@@ -398,13 +398,25 @@
   /*
    * ## Below 64em:  a side bar with its button hides behind it, and shows over the page while it's open
    * - so the page keeps its room at a middling width too, not only a narrow one (`:state(sides-narrow)`)
+   * - the 64em are the page's side's:  beside a drawer showing all of it, below 80em of its own box (64em and the
+   *   drawer's 16em);  a 900px window with a drawer and a side bar left its page a quarter of the width (`80em` and
+   *   `64em` of the layout's own font size:  a theme's 14px words make 64em 896px)
    * - its box no width in the row, stuck at the top as the page scrolls;  the card hangs from it at its side,
    *   faded and a step aside while closed, so nothing past the page's edge makes it scroll sideways
+   * - the flag (`--_page-layout-sides-narrow`) set by the width, then the rules by the flag (a style query), so one set
+   *   of rules serves both widths
    */
   @container (width < 64em) {
     .layout {
       --_page-layout-sides-narrow: 1;
     }
+  }
+  @container (width < 80em) {
+    :host(:not(:state(compact)):not(:state(drawer-hidden))) .layout:has(> .drawer) {
+      --_page-layout-sides-narrow: 1;
+    }
+  }
+  @container style(--_page-layout-sides-narrow: 1) {
     :host(:state(left-closable)) .left,
     :host(:state(right-closable)) .right {
       display: block;
@@ -426,7 +438,10 @@
       position: absolute;
       inset-block-start: 0;
       box-sizing: border-box;
-      inline-size: min(var(--_ui-page-layout-sidebar-width), 85cqi);
+      /* the side bar's width, or what's in it when that's wider (a pane of a set width), never past 85% of the layout */
+      inline-size: fit-content;
+      min-inline-size: min(var(--_ui-page-layout-sidebar-width), 85cqi);
+      max-inline-size: 85cqi;
       max-block-size: calc(100dvh - 2 * var(--_ui-page-layout-float-room));
       overflow: auto;
       border-radius: var(--_page-layout-flyout-radius);
@@ -563,6 +578,21 @@
     }
     :host(:state(page-fluid)) .page {
       overflow: visible;
+    }
+
+    /* the page its room at both sides, as beside the drawer when wide:  a page's head and the cards under it start one
+       room in, lined up, not at the screen's edge (its head was at 0, its card's words a room in);  and a side bar
+       hidden behind its button takes none of the row's gap, so the end's room is the start's (it was 0 and 16px) */
+    .layout:has(> .drawer) > .body > .under-menu,
+    :host(:state(floating)) .layout:has(> .drawer) > .body > .under-menu,
+    :host(:state(drawer-hidden):not(:state(floating))) .layout:has(> .drawer) > .body > .under-menu {
+      padding-inline: var(--_page-layout-room);
+    }
+    :host(:state(left-closable)) .left {
+      margin-inline-end: calc(-1 * var(--_ui-page-layout-gap));
+    }
+    :host(:state(right-closable)) .right {
+      margin-inline-start: calc(-1 * var(--_ui-page-layout-gap));
     }
 
     /* its own menu button 32px tall, 8px above what's under it:  the page starts 40px down, as under a menu (I36) */

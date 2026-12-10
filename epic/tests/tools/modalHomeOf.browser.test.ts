@@ -58,7 +58,9 @@ describe("modalHomeOf()", () => {
   })
 
   test("a block slotted into a shadow root's modal dialog:  the slotted element holding it", () => {
-    const main = mainOf(`<test-shadow-modal><section id="content"><pre id="block">code</pre></section></test-shadow-modal>`)
+    const main = mainOf(
+      `<test-shadow-modal><section id="content"><pre id="block">code</pre></section></test-shadow-modal>`
+    )
     const modal = main.querySelector<ShadowModal>("test-shadow-modal")!
     expect(modalHomeOf(main.querySelector("#block"), main)).toBe(main)
     modal.dialog.showModal()

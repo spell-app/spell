@@ -31,7 +31,7 @@ const CONTENT = join(HERE, "shots", "focus-mode")
 const TSCONFIG = join(ROOT, "tsconfig.json")
 
 if (!process.env.CHECK_FOCUS_UNDER_TSX) {
-  const run = spawnSync(process.execPath, ["--import", "tsx", fileURLToPath(import.meta.url), ...process.argv.slice(2)], {
+  const run = spawnSync(process.execPath, ["--import", "spell/toolchain/tsx", fileURLToPath(import.meta.url), ...process.argv.slice(2)], {
     stdio: "inherit",
     cwd: ROOT,
     env: { ...process.env, CHECK_FOCUS_UNDER_TSX: "1", TSX_TSCONFIG_PATH: TSCONFIG }

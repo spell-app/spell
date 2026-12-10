@@ -14,20 +14,22 @@ import "spell/ui/components/ui-breadcrumbs"
 UIGraph.define()
 
 export { DOMGraphElement, GraphLayout, UIGraph }
-export { GRAPH_METRICS, GraphArrangements, GraphChildViews, GraphPortSides } from "./UIGraph.types"
+export { GRAPH_METRICS, GraphArrangements, GraphArrows, GraphChildViews, GraphPortSides } from "./UIGraph.types"
 export type {
   GraphArrangement,
+  GraphArrow,
   GraphChildren,
   GraphChildView,
   GraphData,
   GraphEdge,
   GraphEnd,
   GraphGroup,
+  GraphEngine,
   GraphLayoutOptions,
   GraphLayoutResult,
   GraphMetrics,
   GraphNode,
-  GraphPlacedColumn,
+  GraphPlacedGroup,
   GraphPlacedEdge,
   GraphPlacedNode,
   GraphPlacedPin,

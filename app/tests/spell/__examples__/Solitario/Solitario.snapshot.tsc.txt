@@ -1,1 +1,1 @@
-700:11 TS2339 Property 'espaciador' does not exist on type 'JSX.IntrinsicElements'.
+706:11 TS2339 Property 'espaciador' does not exist on type 'JSX.IntrinsicElements'.

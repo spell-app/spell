@@ -295,6 +295,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - `FolderWatch` -- a folder watched, the ONE way every tool watches files (epic `coherence` P28):
     `new FolderWatch(dir, { ignore, only, quiet }, onChange)`, `close()`
     - skips dot files, `node_modules`, lock files and editors' temp files;  `quiet` reports a burst once, after it
+    - `QuietBatch`:  its quiet on its own, for a reader told each change at once by a watch it shares (the page
+      server's pack rebuild, on the spaces watch that tells open pages of each change)
     - who:  live reload's watching half, the bundles' rebuild, the running epics, a command run's answers, the app's
       disk storage, `spell app watch`
   - [mainServer.ts](mainServer.ts) -- `mainServerUrl()`:  a worktree's file on the MAIN checkout's page server.
@@ -811,7 +813,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
         an `offline` deployment (or path) reads them alone, and refuses a write
       - a write's answer that comes as it's made (Server-Sent Events, lines, plain text) goes back AS IT COMES, each
         whole line scrubbed, never read whole first:  a model's answer word by word (epic `data` P66)
-      - read only when its lines or its deployment say so:  a write refused, a graphql server's mutation too
+      - read only when its lines or its deployment say so:  a write refused, a graphql server's mutation too;  a `GET`
+        or `HEAD` always goes on, even to an address an action of its lines shares (no Spell action is a `GET`)
       - a secret that isn't set:  refused in words naming it and the place, `PAGE_SERVER_ANSWER_HEADER` on the answer,
         which the page says;  and said as the server starts (`sayMissing()`), never a value
       - a place its source refused (`AuthenticatedPlace.refusal`:  the app's, for a deployment its project file doesn't
@@ -964,6 +967,8 @@ The steps between a page's content and its file on disk, for every tool that wri
 
   - HOW each is built:  `BUNDLES`, in [server.types.ts](server.types.ts):
     - `ui-site`:  Spell UI's docs site
+    - `ui-engines`:  the diagram engines, Mermaid and ELK, built once (Spell UI's `engines/`, at `/_ui/engines/`), which
+      the docs pages' bundle and the built editor load instead of each bundling its own (epic `repo-split` P32)
     - `epics-pack`:  the epics pack's script and its families' modules
     - `epic-docs`:  the docs pages' bundle (`_assets/spell-ui/`), and the scripts beside it
   - `check()`:  stale when never built, its entry rewritten with other bytes, its sources' hash changed,

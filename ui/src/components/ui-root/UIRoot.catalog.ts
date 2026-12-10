@@ -238,7 +238,10 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "inverted"
     ]
   },
-  "ui-cell": { folder: "ui-table", attributes: ["header", "sort", "search", "span", "align", "vertical-align"] },
+  "ui-cell": {
+    folder: "ui-table",
+    attributes: ["header", "sort", "search", "columns", "rows", "align", "vertical-align"]
+  },
   "ui-checkbox": {
     folder: "ui-checkbox",
     skeleton: { display: "inline", width: "6em", height: "1.25em" },
@@ -263,6 +266,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
     ],
     formControl: true
   },
+  "ui-chip-grid": { folder: "ui-chip-grid", attributes: ["parts", "texts", "max", "narrow"] },
   "ui-code": {
     folder: "ui-code",
     skeleton: { parts: [{ shape: "paragraph", lines: 5 }] },
@@ -598,7 +602,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
   "ui-graph": {
     folder: "ui-graph",
     skeleton: { height: "16em" },
-    attributes: ["graph", "child-view", "path", "arrange", "selected", "boundary"]
+    attributes: ["graph", "child-view", "path", "arrange", "selected", "tooltip", "boundary"]
   },
   "ui-grid": {
     folder: "ui-grid",
@@ -841,7 +845,8 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "spacing",
       "padding",
       "inverted",
-      "vertical-align"
+      "vertical-align",
+      "reorderable"
     ]
   },
   "ui-loader": {

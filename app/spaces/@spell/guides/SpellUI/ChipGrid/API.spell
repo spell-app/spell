@@ -1,0 +1,30 @@
+"chip-grid api" is a notebook page
+	<header level="1">
+		Chip grid
+		<header>A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text.</>
+	</>
+
+	<!-- API:  generated from the vocabularies (`site/_data/components.json5`);  nothing to write. -->
+	<section label="Attributes">
+		<html>
+			<ui-docs-api family="ui-chip-grid" only="attributes"></>
+		</>
+	</>
+
+	<section label="Properties">
+		<html>
+			<ui-docs-api family="ui-chip-grid" only="properties"></>
+		</>
+	</>
+
+	<section label="Slots">
+		<html>
+			<ui-docs-api family="ui-chip-grid" only="slots"></>
+		</>
+	</>
+
+	<section label="States">
+		<html>
+			<ui-docs-api family="ui-chip-grid" only="states"></>
+		</>
+	</>

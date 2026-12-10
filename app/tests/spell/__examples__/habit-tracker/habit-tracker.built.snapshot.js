@@ -42,6 +42,7 @@ export class Habit extends View {
   get count() {
     return core.itemCountOf(core.filter(this.days, (day) => day))
   }
+  static { core.rememberGetter(this.prototype, "count") }
 
   get streak() {
     let run = 0
@@ -54,6 +55,7 @@ export class Habit extends View {
     })
     return best
   }
+  static { core.rememberGetter(this.prototype, "streak") }
 
   draw() {
     return h("ui-segment",

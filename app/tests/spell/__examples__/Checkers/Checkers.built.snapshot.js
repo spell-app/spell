@@ -30,39 +30,41 @@ export class Piece extends View {
   }
 
   canJumpToSquare(square) {
-    const rows = square.row - this.square.row
-    const columns = square.column - this.square.column
+    const rows = square.row - this.square?.row
+    const columns = square.column - this.square?.column
     if (core.absoluteValue(rows) !== 2 || core.absoluteValue(columns) !== 2 || !square.isEmpty) return false
     if (!this.isAKing && rows * this.forward < 0) return false
-    const row = (this.square.row + square.row) / 2
-    const column = (this.square.column + square.column) / 2
-    const middle = this.square.board.theSquareAtRowAndColumnOnBoard(row, column)
-    const enemy = middle.piece
+    const row = (this.square?.row + square.row) / 2
+    const column = (this.square?.column + square.column) / 2
+    const middle = this.square?.board?.theSquareAtRowAndColumnOnBoard(row, column)
+    const enemy = middle?.piece
     return enemy !== undefined && enemy.side !== this.side
   }
 
   static { this.declareProp("hasAJump", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get hasAJump() {
-    return this.square.board.any((square) => this.canJumpToSquare(square))
+    return this.square?.board?.any((square) => this.canJumpToSquare(square))
   }
+  static { core.rememberGetter(this.prototype, "hasAJump") }
 
   canGoToSquare(square) {
     if (square.shade === "light" || !square.isEmpty) return false
-    const board = this.square.board
-    if (board.isOver || this.side !== board.turn) return false
-    if (board.jumper !== undefined && this !== board.jumper) return false
-    const rows = square.row - this.square.row
-    const columns = square.column - this.square.column
+    const board = this.square?.board
+    if (board?.isOver || this.side !== board?.turn) return false
+    if (board?.jumper !== undefined && this !== board?.jumper) return false
+    const rows = square.row - this.square?.row
+    const columns = square.column - this.square?.column
     if (!this.isAKing && rows * this.forward < 0) return false
     if (core.absoluteValue(rows) === 2 && core.absoluteValue(columns) === 2) return this.canJumpToSquare(square)
-    if (core.absoluteValue(rows) === 1 && core.absoluteValue(columns) === 1) return board.jumper === undefined && !board.isForcedToJump
+    if (core.absoluteValue(rows) === 1 && core.absoluteValue(columns) === 1) return board?.jumper === undefined && !board?.isForcedToJump
     return false
   }
 
   static { this.declareProp("canMove", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get canMove() {
-    return this.square.board.any((square) => this.canGoToSquare(square))
+    return this.square?.board?.any((square) => this.canGoToSquare(square))
   }
+  static { core.rememberGetter(this.prototype, "canMove") }
 
   static { this.declareProp("letter", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get letter() {
@@ -76,9 +78,9 @@ export class Piece extends View {
     if (!this.canGoToSquare(square)) core.cancel()
     const board = square.board
     const start = this.square
-    const jumped = core.absoluteValue(square.row - start.row) === 2
+    const jumped = core.absoluteValue(square.row - start?.row) === 2
     if (jumped) {
-      const middle = board.theSquareAtRowAndColumnOnBoard((start.row + square.row) / 2, (start.column + square.column) / 2)
+      const middle = board?.theSquareAtRowAndColumnOnBoard((start?.row + square.row) / 2, (start?.column + square.column) / 2)
       core.clear(middle)
       core.play("piece take")
     } else core.play("piece down")
@@ -87,21 +89,21 @@ export class Piece extends View {
     if (!this.isAKing && square.row === this.farRow) {
       this.rank = "king"
       core.play("level up")
-      board.endTheTurnOnBoard()
+      board?.endTheTurnOnBoard()
     } else if (jumped && this.hasAJump) board.jumper = this
-    else board.endTheTurnOnBoard()
+    else board?.endTheTurnOnBoard()
   }
 
   wouldBeSafeOnSquare(square) {
-    const board = this.square.board
+    const board = this.square?.board
     const ownSide = this.side
     const left = this.square
     let threats = 0
-    board.filter((beside) => beside.isNextToSquare(square)).forEach((beside) => {
+    board?.filter((beside) => beside.isNextToSquare(square))?.forEach((beside) => {
       const enemy = beside.piece
-      const landing = board.theSquareAtRowAndColumnOnBoard(square.row * 2 - beside.row, square.column * 2 - beside.column)
+      const landing = board?.theSquareAtRowAndColumnOnBoard(square.row * 2 - beside.row, square.column * 2 - beside.column)
       if (enemy !== undefined && landing !== undefined && enemy.side !== ownSide) {
-        const heading = (landing.row - beside.row) * enemy.forward
+        const heading = (landing?.row - beside.row) * enemy.forward
         if ((landing === left || core.isEmpty(landing)) && (enemy.isAKing || heading > 0)) threats = threats + 1
       }
     })
@@ -111,22 +113,22 @@ export class Piece extends View {
   afterMoveToSquare(square) {
     return core.steps(this, function* afterMoveToSquare() {
       const board = square.board
-      if (board === checkers.turnedBoard) board.copyOntoOther(checkers.board)
-      else board.copyOntoOther(checkers.turnedBoard)
-      if (checkers.table !== undefined) board.shareInTable(checkers.table)
-      if (checkers.opponent === "computer" && board.turn === "red" && !board.isOver) {
+      if (board === checkers.turnedBoard) board?.copyOntoOther(checkers.board)
+      else board?.copyOntoOther(checkers.turnedBoard)
+      if (checkers.table !== undefined) board?.shareInTable(checkers.table)
+      if (checkers.opponent === "computer" && board?.turn === "red" && !board?.isOver) {
         yield core.pauseFor(600, "msec")
-        core.answered(board.playForTheComputerOnBoard())
+        core.answered(board?.playForTheComputerOnBoard())
       }
     })
   }
 
   static { this.declareProp("isYours", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get isYours() {
-    const board = this.square.board
+    const board = this.square?.board
     if (checkers.opponent === "computer") return this.side === "black"
     if (checkers.opponent === "someone") return this.side === checkers.side
-    if (board.turned) return this.side === "red"
+    if (board?.turned) return this.side === "red"
     return this.side === "black"
   }
 
@@ -135,8 +137,8 @@ export class Piece extends View {
   }
 
   onClick(event) {
-    const board = this.square.board
-    if (board.pickedPiece === this) board.pickedPiece = undefined
+    const board = this.square?.board
+    if (board?.pickedPiece === this) board.pickedPiece = undefined
     else if (this.canMove && this.isYours) board.pickedPiece = this
   }
 
@@ -179,7 +181,7 @@ export class Square extends ViewableList {
 
   static { this.declareProp("lit", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get lit() {
-    if (this.board.pickedPiece !== undefined && this.board.pickedPiece.canGoToSquare(this)) return true
+    if (this.board?.pickedPiece !== undefined && this.board?.pickedPiece.canGoToSquare(this)) return true
     return false
   }
 
@@ -195,7 +197,7 @@ export class Square extends ViewableList {
   }
 
   onClick(event) {
-    if (this.lit) this.board.pickedPiece?.moveToSquare(this)
+    if (this.lit) this.board?.pickedPiece?.moveToSquare(this)
   }
 
   static droppable = true
@@ -275,11 +277,13 @@ export class Board extends ViewableList {
   get isForcedToJump() {
     return this.any((square) => square.piece !== undefined && square.piece.side === this.turn && square.piece.hasAJump)
   }
+  static { core.rememberGetter(this.prototype, "isForcedToJump") }
 
   static { this.declareProp("hasAMove", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get hasAMove() {
     return this.any((square) => square.piece !== undefined && square.piece.canMove)
   }
+  static { core.rememberGetter(this.prototype, "hasAMove") }
 
   static { this.declareProp("diagram", { readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get diagram() {
@@ -287,6 +291,7 @@ export class Board extends ViewableList {
     this.forEach((square) => letters.append(!square.isEmpty ? square.piece.letter : ""))
     return letters
   }
+  static { core.rememberGetter(this.prototype, "diagram") }
 
   reset() {
     this.forEach((square) => core.clear(square))
@@ -354,6 +359,7 @@ export class Board extends ViewableList {
     })
     return found
   }
+  static { core.rememberGetter(this.prototype, "moves") }
 
   playForTheComputerOnBoard() {
     const choices = this.moves

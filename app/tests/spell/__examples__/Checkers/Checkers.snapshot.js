@@ -46,42 +46,44 @@ export class Piece extends View {
 
   /** Two squares on along a diagonal, forward unless it's a king, over an enemy piece onto an empty square */
   canJumpToSquare(square) {
-    const rows = square.row - this.square.row
-    const columns = square.column - this.square.column
+    const rows = square.row - this.square?.row
+    const columns = square.column - this.square?.column
     if (core.absoluteValue(rows) !== 2 || core.absoluteValue(columns) !== 2 || !square.isEmpty) return false
     if (!this.isAKing && rows * this.forward < 0) return false
-    const row = (this.square.row + square.row) / 2
-    const column = (this.square.column + square.column) / 2
-    const middle = this.square.board.theSquareAtRowAndColumnOnBoard(row, column)
-    const enemy = middle.piece
+    const row = (this.square?.row + square.row) / 2
+    const column = (this.square?.column + square.column) / 2
+    const middle = this.square?.board?.theSquareAtRowAndColumnOnBoard(row, column)
+    const enemy = middle?.piece
     return enemy !== undefined && enemy.side !== this.side
   }
 
   /** Whether there's a square it can jump to */
   static { this.declareProp("hasAJump", { declaredAt: { path: "/Board.spell", start: 3255, end: 3394 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get hasAJump() {
-    return this.square.board.any((square) => this.canJumpToSquare(square))
+    return this.square?.board?.any((square) => this.canJumpToSquare(square))
   }
+  static { core.rememberGetter(this.prototype, "hasAJump") }
 
   /** Whether it's a move the rules allow:  a step, or a jump when it must */
   canGoToSquare(square) {
     if (square.shade === "light" || !square.isEmpty) return false
-    const board = this.square.board
-    if (board.isOver || this.side !== board.turn) return false
-    if (board.jumper !== undefined && this !== board.jumper) return false
-    const rows = square.row - this.square.row
-    const columns = square.column - this.square.column
+    const board = this.square?.board
+    if (board?.isOver || this.side !== board?.turn) return false
+    if (board?.jumper !== undefined && this !== board?.jumper) return false
+    const rows = square.row - this.square?.row
+    const columns = square.column - this.square?.column
     if (!this.isAKing && rows * this.forward < 0) return false
     if (core.absoluteValue(rows) === 2 && core.absoluteValue(columns) === 2) return this.canJumpToSquare(square)
-    if (core.absoluteValue(rows) === 1 && core.absoluteValue(columns) === 1) return board.jumper === undefined && !board.isForcedToJump
+    if (core.absoluteValue(rows) === 1 && core.absoluteValue(columns) === 1) return board?.jumper === undefined && !board?.isForcedToJump
     return false
   }
 
   /** Whether there's a square it can go to */
   static { this.declareProp("canMove", { declaredAt: { path: "/Board.spell", start: 4508, end: 4641 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get canMove() {
-    return this.square.board.any((square) => this.canGoToSquare(square))
+    return this.square?.board?.any((square) => this.canGoToSquare(square))
   }
+  static { core.rememberGetter(this.prototype, "canMove") }
 
   /** How the board's diagram writes it:  b and r for each side's men, B and R for its kings */
   static { this.declareProp("letter", { declaredAt: { path: "/Board.spell", start: 4644, end: 4860 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
@@ -92,15 +94,17 @@ export class Piece extends View {
     return "r"
   }
 
-  /** The piece onto the square, if the rules let it:  a jump takes the piece it jumps */
+  /**
+   * The piece onto the square, if the rules let it:  a jump takes the piece it jumps
+   * - then it's crowned on the far row, or jumps again while it can, or the other side's turn comes
+   */
   moveToSquare(square) {
-    // - then it's crowned on the far row, or jumps again while it can, or the other side's turn comes
     if (!this.canGoToSquare(square)) core.cancel()
     const board = square.board
     const start = this.square
-    const jumped = core.absoluteValue(square.row - start.row) === 2
+    const jumped = core.absoluteValue(square.row - start?.row) === 2
     if (jumped) {
-      const middle = board.theSquareAtRowAndColumnOnBoard((start.row + square.row) / 2, (start.column + square.column) / 2)
+      const middle = board?.theSquareAtRowAndColumnOnBoard((start?.row + square.row) / 2, (start?.column + square.column) / 2)
       core.clear(middle)
       core.play("piece take")
     } else core.play("piece down")
@@ -109,24 +113,26 @@ export class Piece extends View {
     if (!this.isAKing && square.row === this.farRow) {
       this.rank = "king"
       core.play("level up")
-      board.endTheTurnOnBoard()
+      board?.endTheTurnOnBoard()
     } else if (jumped && this.hasAJump) board.jumper = this
-    else board.endTheTurnOnBoard()
+    else board?.endTheTurnOnBoard()
   }
 
-  /** Whether no enemy piece could jump it there:  one next to the square, with the square beyond it free */
+  /**
+   * Whether no enemy piece could jump it there:  one next to the square, with the square beyond it free
+   * inside the loop `its` is the square beside:  so its side and where it stands are named first
+   */
   wouldBeSafeOnSquare(square) {
-    /** inside the loop `its` is the square beside:  so its side and where it stands are named first */
-    const board = this.square.board
+    const board = this.square?.board
     const ownSide = this.side
     const left = this.square
     let threats = 0
-    board.filter((beside) => beside.isNextToSquare(square)).forEach((beside) => {
+    board?.filter((beside) => beside.isNextToSquare(square))?.forEach((beside) => {
       const enemy = beside.piece
-      const landing = board.theSquareAtRowAndColumnOnBoard(square.row * 2 - beside.row, square.column * 2 - beside.column)
+      const landing = board?.theSquareAtRowAndColumnOnBoard(square.row * 2 - beside.row, square.column * 2 - beside.column)
       if (enemy !== undefined && landing !== undefined && enemy.side !== ownSide) {
         /** it lands where this piece left, or on an empty square;  a man jumps only forward */
-        const heading = (landing.row - beside.row) * enemy.forward
+        const heading = (landing?.row - beside.row) * enemy.forward
         if ((landing === left || core.isEmpty(landing)) && (enemy.isAKing || heading > 0)) threats = threats + 1
       }
     })
@@ -137,12 +143,12 @@ export class Piece extends View {
   afterMoveToSquare(square) {
     return core.steps(this, function* afterMoveToSquare() {
       const board = square.board
-      if (board === checkers.turnedBoard) board.copyOntoOther(checkers.board)
-      else board.copyOntoOther(checkers.turnedBoard)
-      if (checkers.table !== undefined) board.shareInTable(checkers.table)
-      if (checkers.opponent === "computer" && board.turn === "red" && !board.isOver) {
+      if (board === checkers.turnedBoard) board?.copyOntoOther(checkers.board)
+      else board?.copyOntoOther(checkers.turnedBoard)
+      if (checkers.table !== undefined) board?.shareInTable(checkers.table)
+      if (checkers.opponent === "computer" && board?.turn === "red" && !board?.isOver) {
         yield core.pauseFor(600, "msec")
-        core.answered(board.playForTheComputerOnBoard())
+        core.answered(board?.playForTheComputerOnBoard())
       }
     })
   }
@@ -150,10 +156,10 @@ export class Piece extends View {
   /** Whether you move it here:  black against the computer;  each board's own side against yourself;  your side against someone */
   static { this.declareProp("isYours", { declaredAt: { path: "/Checkers.spell", start: 6149, end: 6571 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get isYours() {
-    const board = this.square.board
+    const board = this.square?.board
     if (checkers.opponent === "computer") return this.side === "black"
     if (checkers.opponent === "someone") return this.side === checkers.side
-    if (board.turned) return this.side === "red"
+    if (board?.turned) return this.side === "red"
     return this.side === "black"
   }
 
@@ -164,8 +170,8 @@ export class Piece extends View {
 
   /** picked, to move with the next click;  a second click puts it down */
   onClick(event) {
-    const board = this.square.board
-    if (board.pickedPiece === this) board.pickedPiece = undefined
+    const board = this.square?.board
+    if (board?.pickedPiece === this) board.pickedPiece = undefined
     else if (this.canMove && this.isYours) board.pickedPiece = this
   }
 
@@ -181,12 +187,14 @@ export class Piece extends View {
 }
 core.addAfterHook(Piece, "moveToSquare", { hook: "afterMoveToSquare" })
 
-/** One of the board's 64, by its row and column:  row 1 at the top, column 1 on the left. */
+/**
+ * One of the board's 64, by its row and column:  row 1 at the top, column 1 on the left.
+ * Only the 32 dark ones are played on;  each holds one piece, or none.
+ */
 export class Square extends ViewableList {
   static instanceType = Piece
   static elementTag = core.defineElement(this, "test-project")
 
-  /** Only the 32 dark ones are played on;  each holds one piece, or none. */
   // - its "row" is a number
   static { this.declareProp("row", { type: "number" }) }
   get row() { return this.getProp("row") }
@@ -217,7 +225,7 @@ export class Square extends ViewableList {
   /** Whether the picked piece can go there:  it lights up (styles.css) */
   static { this.declareProp("lit", { declaredAt: { path: "/Drawing.spell", start: 699, end: 890 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get lit() {
-    if (this.board.pickedPiece !== undefined && this.board.pickedPiece.canGoToSquare(this)) return true
+    if (this.board?.pickedPiece !== undefined && this.board?.pickedPiece.canGoToSquare(this)) return true
     return false
   }
 
@@ -235,7 +243,7 @@ export class Square extends ViewableList {
 
   /** a click where the picked piece can go moves it there */
   onClick(event) {
-    if (this.lit) this.board.pickedPiece?.moveToSquare(this)
+    if (this.lit) this.board?.pickedPiece?.moveToSquare(this)
   }
 
   static droppable = true
@@ -333,12 +341,14 @@ export class Board extends ViewableList {
   get isForcedToJump() {
     return this.any((square) => square.piece !== undefined && square.piece.side === this.turn && square.piece.hasAJump)
   }
+  static { core.rememberGetter(this.prototype, "isForcedToJump") }
 
   /** Whether the side whose turn it is can move at all:  with none, it has lost */
   static { this.declareProp("hasAMove", { declaredAt: { path: "/Board.spell", start: 4871, end: 5039 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
   get hasAMove() {
     return this.any((square) => square.piece !== undefined && square.piece.canMove)
   }
+  static { core.rememberGetter(this.prototype, "hasAMove") }
 
   /** Each square's piece as a letter, top left to bottom right:  "" for an empty one */
   static { this.declareProp("diagram", { declaredAt: { path: "/Board.spell", start: 5042, end: 5320 }, readsFrom: ["@spell/examples/Checkers#checkers_room"] }) }
@@ -347,6 +357,7 @@ export class Board extends ViewableList {
     this.forEach((square) => letters.append(!square.isEmpty ? square.piece.letter : ""))
     return letters
   }
+  static { core.rememberGetter(this.prototype, "diagram") }
 
   /////////////
   // ## Playing
@@ -430,6 +441,7 @@ export class Board extends ViewableList {
     })
     return found
   }
+  static { core.rememberGetter(this.prototype, "moves") }
 
   /** The computer's move:  the most points, picked at random among the best */
   playForTheComputerOnBoard() {

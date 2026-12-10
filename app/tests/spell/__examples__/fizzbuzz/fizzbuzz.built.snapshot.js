@@ -52,18 +52,22 @@ export class FizzbuzzExplainer extends Page {
   get fizzes() {
     return this.tally.filter((result) => result.word === "fizz").length
   }
+  static { core.rememberGetter(this.prototype, "fizzes") }
 
   get buzzes() {
     return this.tally.filter((result) => result.word === "buzz").length
   }
+  static { core.rememberGetter(this.prototype, "buzzes") }
 
   get fizzbuzzes() {
     return this.tally.filter((result) => result.word === "fizzbuzz").length
   }
+  static { core.rememberGetter(this.prototype, "fizzbuzzes") }
 
   get plainNumbers() {
     return this.tally.filter((result) => result.word === "").length
   }
+  static { core.rememberGetter(this.prototype, "plainNumbers") }
 
   draw() {
     return h("ui-container", { text: true },

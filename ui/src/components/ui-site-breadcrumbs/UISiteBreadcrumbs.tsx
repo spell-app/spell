@@ -113,7 +113,10 @@ export class UISiteBreadcrumbs extends E.UIComponent<typeof siteBreadcrumbsVocab
       const isLink = !!page.href && page.band !== GROUP && !SitePages.hasParameter(page)
       return isLink ? { title: page.title, link: page.href } : { title: page.title }
     })
-    return [...listed, ...below.map((title, at): SiteCrumb => (path.length + at === last ? { title, isShown: true } : { title }))]
+    return [
+      ...listed,
+      ...below.map((title, at): SiteCrumb => (path.length + at === last ? { title, isShown: true } : { title }))
+    ]
   }
 
   /** No crumbs to draw:  `:state(empty)`, which takes no room. */

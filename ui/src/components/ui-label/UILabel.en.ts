@@ -193,13 +193,19 @@ export const labelVocabulary = {
   parts: [
     { name: "label", description: "The label box (`<span>`, or `<a>` with `link`)." },
     { name: "image", description: "The `<img>` of an `image` label with a URL." },
+    {
+      name: "text",
+      description:
+        "The box around its content (the default slot):  no box of its own, but in a `<ui-chip-grid>`, column 1."
+    },
     { name: "icon", description: "The icon box." },
-    { name: "detail", description: "The `detail` shorthand." },
+    { name: "detail", description: "The `detail` shorthand;  in a `<ui-chip-grid>`, column 2." },
     { name: "delete", description: "The delete icon button of a `removable` label." }
   ],
   states: [
     { name: "active", description: "Selected / on (`selected`)." },
-    { name: "disabled", description: "Dimmed and inert." }
+    { name: "disabled", description: "Dimmed and inert." },
+    { name: "in-chip-grid", description: "Inside a `<ui-chip-grid>`:  its text and detail line up with the others'." }
   ],
   texts: [{ key: "remove", text: "Remove", description: "Accessible name of the delete icon button." }],
   ownsParts: ["detail"]

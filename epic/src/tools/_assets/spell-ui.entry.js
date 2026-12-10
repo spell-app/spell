@@ -16,8 +16,9 @@
  *   - then the site header (`spell/server/site`):  `defineSite()` runs once every import has, so
  *     `<spell-site-header>` upgrades -- and sets `--spell-site-header-height` -- before the runtime first measures its
  *     sticky offsets (the runtime starts a microtask later)
- * - The source elements' engines (highlight.js, marked, Mermaid, ELK), the runtime, emoji names and the theme sheets
- *   are lazy chunks of their own, as in the site's bundle.
+ * - The source elements' engines (highlight.js, marked), the runtime, emoji names and the theme sheets are lazy chunks
+ *   of their own, as in the site's bundle;  Mermaid and ELK are Spell UI's one build of them, `/_ui/engines/`
+ *   (`DiagramEngines`, epic `repo-split` P32).
  * * - `globalThis.SpellUI` (`UI`, `registerPack`, `packModules`, `themed`, `ready`), for the page runtime, the component packs and
  *   poking in DevTools;  set as this module runs.  A classic script that reads it waits for `SpellUI.loading` (set by
  *   `spell-ui.js`).
@@ -25,8 +26,8 @@
  *   which calls `SpellUI.registerPack(pack)` and takes the modules it shares with the page from `SpellUI.packModules`.
  *   - a pack built as a family per chunk (`loadFamily`, the epics pack since epic `solid-2-final` P7) loads each
  *     family on first use too (`registerPackLazily()`);  an older pack is defined whole
- *   - `packModules` is the EXACT specifier a pack's build leaves external => that module's namespace.  Add one here
- *     AND to the pack build's externals (`PACK_MODULES`), together.
+ *   - `packModules` is the EXACT specifier a pack's build leaves external => that module's namespace, filled from
+ *     Spell UI's one list (`PackModules`):  a new one goes there, not here.
  *   - `import * as` a Solid package, against Spell UI's `AGENTS.md` ("One Solid per page"), on purpose and ONLY
  *     here and in the site's bundle:  a pack may use any export, so the whole of `solid-js` / `@solidjs/web` stays.
  * - The theme:  the ONE the person picked, for every place Spell draws (`ThemePreference`, epic `debut` P21),
@@ -51,6 +52,7 @@ import * as uiCode from "spell/ui/components/ui-code"
 import * as uiMarkdown from "spell/ui/components/ui-markdown"
 import * as imageZoom from "spell/ui/components/ui-zoom/ImageZoom"
 import { ComponentPacks, registerPack } from "spell/ui/components/ui-components"
+import { PackModules } from "spell/ui/components/ui-components/PackModules"
 import { ThemePreference } from "spell/ui/components/ui-theme-menu/ThemePreference"
 import { PackHotSwap } from "spell/ui/hot"
 import "./spell-ui-sources.js"
@@ -93,34 +95,38 @@ for (const tag of EVERY_PAGE) RootLoader.loadTag(tag)?.catch((error) => console.
 PackHotSwap.install()
 
 /**
- * What a component pack imports, by the specifier its build leaves external => the page's copy of that module.
+ * What a component pack imports, by the specifier its build leaves external => the page's copy of that module:
+ * Spell UI's one list (`PackModules`, which the site's bundle and spell-app's pages fill theirs from too), filled with
+ * the modules this bundle has loaded (`PackModules.fill()`).
  * - The keys are the import names themselves, as every repo's source writes them (epic `repo-split` P14, Q45):
  *   the kit's `PACK_MODULES` (`spell/element-tools/packModules`) and spell-app's shared-Solid builds read them.
- * - `spell/element`, what the packs' elements are written on:  Spell UI's core module, which carries all of it
- *   (`spell/ui/core` re-exports it, and its `E` holds every name spell-element's `E` does), so a page has one.
- * - `spell/ui/components/ui-root` is for `<spell-viewer>` / `<spell-editor>`'s scripts (`spell-solid-shared.js`,
- *   spell-app's `app/vite.solid.config.ts`), not for packs:  `<spell-viewer>` is a root, a subclass of `UIRoot`.
- * - `@solidjs/h` likewise:  what compiled spell draws with (`spell-runtime.js`, through `spell-solid-shared.js`),
- *   so a program on a docs page draws with the page's one Solid.
- * - `spell/ui/components/ui-code` and `spell/ui/components/ui-markdown` likewise (epic `repo-split` P2):  the families spell's
- *   own `<spell-code>` / `<spell-markdown>` (spell-app's app package, `spell-code.js` / `spell-markdown.js`) EXTEND,
- *   through `spell-ui-shared.js`, so they extend THIS page's `UICode` / `UIMarkdown`:  one Spell UI.  Without them
- *   those scripts stop with an error saying so.  Not packs' externals:  the epics pack imports neither.
- * - `spell/ui/components/ui-zoom/ImageZoom`:  the page's zoom for its screenshots (epic `ui-gaps` P14), the same one the
- *   docs runtime wires up, which `<epic-field>`'s request thumbnails open in.
+ * - The families it shares, put in first, each its own module:  this bundle loads no Spell UI barrel (every family a
+ *   lazy chunk), which the list names as their holder.
+ *   - `spell/ui/components/ui-root` is for `<spell-viewer>` / `<spell-editor>`'s scripts (`spell-solid-shared.js`,
+ *     spell-app's `app/vite.solid.config.ts`), not for packs:  `<spell-viewer>` is a root, a subclass of `UIRoot`.
+ *   - `spell/ui/components/ui-code` and `spell/ui/components/ui-markdown` likewise (epic `repo-split` P2):  the
+ *     families spell's own `<spell-code>` / `<spell-markdown>` (spell-app's app package, `spell-code.js` /
+ *     `spell-markdown.js`) EXTEND, through `spell-ui-shared.js`, so they extend THIS page's `UICode` / `UIMarkdown`:
+ *     one Spell UI.  Without them those scripts stop with an error saying so.
+ *   - not `ui-graph` / `ui-tree`, which the list offers for packs whose elements extend them:  the docs pages' packs
+ *     extend neither, and loading them here would load their families with every page
+ * - `@solidjs/h`:  what compiled spell draws with (`spell-runtime.js`, through `spell-solid-shared.js`), so a program
+ *   on a docs page draws with the page's one Solid.
  */
-const packModules = Object.freeze({
+const packModules = {
+  "spell/ui/components/ui-root": uiRoot,
+  "spell/ui/components/ui-code": uiCode,
+  "spell/ui/components/ui-markdown": uiMarkdown
+}
+PackModules.fill(packModules, {
   "solid-js": solid,
   "@solidjs/web": solidWeb,
   "@solidjs/h": solidH,
-  "spell/element": uiCore,
   "spell/ui/core": uiCore,
   "spell/ui/forms": uiForms,
-  "spell/ui/components/ui-root": uiRoot,
-  "spell/ui/components/ui-code": uiCode,
-  "spell/ui/components/ui-markdown": uiMarkdown,
   "spell/ui/components/ui-zoom/ImageZoom": imageZoom
 })
+Object.freeze(packModules)
 
 /**
  * Put the theme menu in the site header's `theme` slot, where its light / dark button was (Q30).

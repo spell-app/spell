@@ -107,6 +107,7 @@ export class ListaDeLaCompra extends App {
     })
     return encontrados
   }
+  static { core.rememberGetter(this.prototype, "pasillos") }
 
   /** quita de la lista cada artículo marcado */
   quitarLoComprado() {

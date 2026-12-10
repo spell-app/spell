@@ -66,10 +66,7 @@ export class PublishedPackage {
     for (const file of readdirSync(this.repo.root)) {
       if (DOC_FILES.test(file)) cpSync(join(this.repo.root, file), join(this.stageDir, file))
     }
-    for (const file of this.repo.settings.files ?? []) {
-      mkdirSync(dirname(join(this.stageDir, file)), { recursive: true })
-      cpSync(join(this.repo.root, file), join(this.stageDir, file), { recursive: true })
-    }
+    copyFiles(this.repo, this.stageDir)
     writeFileSync(join(this.stageDir, "package.json"), `${JSON.stringify(this.manifest(), null, 2)}\n`)
     return this.built
   }
@@ -84,10 +81,7 @@ export class PublishedPackage {
     const name = basename(folder.root)
     const folderStage = join(this.stageDir, name)
     const report = await new PackageBuild(folder, folderStage, this.version, join(this.stageDir, DIST, name)).build()
-    for (const file of folder.settings.files ?? []) {
-      mkdirSync(dirname(join(folderStage, file)), { recursive: true })
-      cpSync(join(folder.root, file), join(folderStage, file), { recursive: true })
-    }
+    copyFiles(folder, folderStage)
     this.writeFolderBins(folder, folderStage)
     const fromFolder = (path: string) => builtPath(path).replace(/^(\.\/)?dist\//, `../${DIST}/${name}/`)
     const entry = folder.manifest.spell as Record<string, string> | undefined
@@ -428,8 +422,32 @@ export class PublishedPackage {
       check("no checkout-only fields or yarn versions", [...checkoutOnly, ...yarnVersions]),
       check("every exports file is packed", missing),
       check("no copy of the kit's element code (one DOMElement)", elementCopies),
-      check("every import placed", this.built?.warnings ?? [])
+      check("every import placed", this.built?.warnings ?? []),
+      check(
+        "no brotli copies (servers compress as they send)",
+        packed.files.filter((file) => file.endsWith(".br"))
+      )
     ]
+  }
+}
+
+/**
+ * A repo's `files`, copied from its root into `stage`, whole folders and all:
+ * - but what its `filesExclude` names, a folder's own path too (no empty folder left)
+ * - and never a brotli copy (`x.js.br`):  a server compresses as it sends (epic `repo-split` P32)
+ */
+function copyFiles(repo: PublishedRepo, stage: string): void {
+  const excluded = repo.settings.filesExclude ?? []
+  for (const file of repo.settings.files ?? []) {
+    mkdirSync(dirname(join(stage, file)), { recursive: true })
+    cpSync(join(repo.root, file), join(stage, file), {
+      recursive: true,
+      filter: (source) => {
+        if (source.endsWith(".br")) return false
+        const path = relative(repo.root, source).split(sep).join(posix.sep)
+        return !excluded.some((glob) => posix.matchesGlob(path, glob) || posix.matchesGlob(`${path}/x`, glob))
+      }
+    })
   }
 }
 

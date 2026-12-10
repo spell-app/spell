@@ -6,6 +6,8 @@
  *   A subclass may draw one domain's graphs (a netlist, a pipeline ...);  `ui` knows nothing about them.
  */
 
+import type { TooltipContent } from "spell/ui/runtime/runtime.types"
+
 ////////////////
 // ## The data contract
 ////////////////
@@ -15,19 +17,19 @@ export type GraphData = {
   nodes: GraphNode[]
   edges?: GraphEdge[]
   /**
-   * The columns its nodes' `group`s make, in order, with each one's header;  a group not listed comes after these,
-   * its id its header.  Nodes with no `group` go in a last column, no header.
+   * The group boxes its nodes' `group`s make, in order (the order they're laid out in, where the edges don't decide),
+   * each with its header;  a group not listed comes after these, its id its header.
    */
   groups?: GraphGroup[]
   /**
-   * The rows its nodes' `row`s make, top to bottom (`groups` arrangement):  each row starts at the same height in
-   * every column, as tall as its tallest cell;  a row not listed comes after these, sorted.  Nodes with no `row` go
-   * under the rows (at the top of a column that has none).
+   * The rows its nodes' `row`s make, top to bottom:  each row laid out on its own, left to right by its edges (its
+   * group boxes too), the rows centred under each other, `rowGap` apart;  a row not listed comes after these, sorted.
+   * Nodes with no `row` go in a last row.  An edge between rows runs out beside them and down the gap between.
    */
   rows?: string[]
 }
 
-/** A column of the `groups` arrangement:  its id (what nodes' `group` names) and header. */
+/** A group box:  its id (what nodes' `group` names) and its header. */
 export type GraphGroup = { id: string; label?: string }
 
 /** How a graph's nodes are arranged.  Above its type:  the vocabulary lists them. */
@@ -59,17 +61,15 @@ export type GraphNode = {
    */
   frame?: boolean
   /**
-   * The column it goes in (`arrange` `groups`, or `auto` when any node has one):  nodes of a group are stacked top
-   * to bottom by `order`, then label.
+   * The group box it's drawn in (`arrange` `auto` or `groups`):  an open box, headed by the group's label, holding its
+   * group's nodes and the edges between them, laid out among the other nodes;  edges to the rest cross its border.
    */
   group?: string
-  /** Its place in its group's column, smallest at the top. */
-  order?: number
-  /** Room above and below it in its column (between two nodes, the larger);  none:  the metrics' `nodeGap`. */
+  /** Room above and below it in its layer (between two nodes, the larger);  none:  the metrics' `nodeGap`. */
   spacing?: number
-  /** The row it goes in, in its column (`groups` arrangement):  rows line up across the columns (a grid). */
+  /** The row it goes in (the graph's `rows`):  rows stack top to bottom, each laid out on its own. */
   row?: string
-  /** Hover text (an SVG `<title>`). */
+  /** Hover text, in the page's shared tooltip;  the graph's `tooltip`, when it gives one, wins. */
   title?: string
   /** Anything the page wants to keep with the node:  never read by the graph. */
   data?: unknown
@@ -112,9 +112,21 @@ export type GraphEdge = {
   kind?: string
   /** Text at the edge's middle. */
   label?: string
+  /**
+   * An arrowhead on its line (part `arrow`, filled in the line's colour), pointing the way it goes:  `end`, at its `to`
+   * end, pointing into that port (or node);  `start`, at its `from` end, pointing into that one.  None:  no arrowhead.
+   * - It follows the line as drawn:  where the line curves into its end, the arrowhead leans with it, the line through
+   *   the middle of its broad edge.
+   * - Its size is the metrics' `arrowSize`;  a line shorter than 3 of them draws none.
+   */
+  arrow?: GraphArrow
   /** Anything the page wants to keep with it. */
   data?: unknown
 }
+
+/** Which end of an edge has an arrowhead (its `arrow`).  Above its type:  the `graph` attribute names them. */
+export const GraphArrows = ["end", "start"] as const
+export type GraphArrow = (typeof GraphArrows)[number]
 
 /** A port's side.  Above its type:  the layout lists them. */
 export const GraphPortSides = ["left", "right", "top", "bottom"] as const
@@ -123,6 +135,13 @@ export type GraphPortSide = (typeof GraphPortSides)[number]
 /** How a node's children are shown when it opens.  Above its type:  the vocabulary lists them. */
 export const GraphChildViews = ["inline", "modal", "drill"] as const
 export type GraphChildView = (typeof GraphChildViews)[number]
+
+/**
+ * `tooltip` of `<ui-graph>`:  a node's, a port's or an edge's tip, asked each time one shows;  `undefined`:  none.
+ * - What it gives shows in the page's shared tooltip (`UI.dataTooltips`), by the pointer:  a text, or rich content
+ *   (`{ title, rows?, list?, note? }`).
+ */
+export type GraphTooltip = (hit: GraphSelection) => TooltipContent | undefined
 
 /** What's selected:  a node, an edge or a port, by `path` (a node's ids from the top, joined by `/`). */
 export type GraphSelection = {
@@ -190,10 +209,25 @@ export type GraphPlacedEdge = {
   readonly routed?: boolean
   /** Where its label goes:  the middle of its longest run. */
   readonly labelAt?: GraphPoint
+  /**
+   * `bezier` (`engine` `layered`):  `points` are a start, then three per cubic (two handles and its end), drawn as
+   * they are;  none:  as `routed` says.
+   */
+  readonly curve?: "bezier"
+  /**
+   * A piece of an edge cut at a group box's border:  `start`, from its start to the box's side;  `end`, from a box's
+   * side to its end.  Its `id`, `path` and `edge` are the whole edge's;  only the piece between has its label.
+   */
+  readonly piece?: "start" | "end"
+  /**
+   * The arrowhead this line draws (its edge's `arrow`):  only on the line that reaches that end, so an edge cut at a
+   * group box's border draws one, on the piece at its `to` (`end`) or its `from` (`start`).
+   */
+  readonly arrow?: GraphArrow
 }
 
-/** A column of the `groups` arrangement, placed:  a band behind its nodes, its header at the top. */
-export type GraphPlacedColumn = {
+/** A group box, placed:  an open box behind its group's nodes, its header at the top. */
+export type GraphPlacedGroup = {
   readonly id: string
   readonly label: string
   readonly x: number
@@ -220,8 +254,8 @@ export type GraphLayoutResult = {
   readonly edges: readonly GraphPlacedEdge[]
   /** The enclosing node's ports, at the top level's sides. */
   readonly pins: readonly GraphPlacedPin[]
-  /** The columns, when nodes were arranged in `groups`. */
-  readonly columns: readonly GraphPlacedColumn[]
+  /** The group boxes, when nodes have `group`s, outermost first. */
+  readonly groups: readonly GraphPlacedGroup[]
 }
 
 /** What `GraphLayout` is told besides the graph. */
@@ -239,14 +273,19 @@ export type GraphLayoutOptions = {
   boundary?: readonly GraphPort[]
   /** The shown graph's own path, `""` at the top:  what its nodes' paths start with. */
   prefix?: string
-  /**
-   * How nodes are arranged:  `layers` (by their edges), `groups` (a column per `group`), `auto` (groups when any node
-   * has one).
-   * - `groups` with no node in a group draws layers, as `auto` does:  for one headerless column, give every node the
-   *   same `group`.
-   */
+  /** How nodes are arranged:  `auto` and `groups`, in group boxes when they have a `group`;  `layers`, groups ignored. */
   arrange?: GraphArrangement
+  /** Who lays each level of layers out (`GraphEngine`);  none:  `GraphLayout`'s own steps. */
+  engine?: GraphEngine
 }
+
+/**
+ * Who lays a graph's levels out, beyond `GraphLayout`'s own steps.
+ * - `layered`:  each level of layers laid out as ELK's layered algorithm lays it out (`GraphLayered`:  its layers,
+ *   order, Brandes-Köpf places and spline curves, seed 1), an open box's inside laid out first and the box fitted round
+ *   it;  a group box too.
+ */
+export type GraphEngine = "layered"
 
 /** Sizes the layout works in, in user units. */
 export const GRAPH_METRICS = {
@@ -259,12 +298,23 @@ export const GRAPH_METRICS = {
   minNodeWidth: 48,
   /** Space between ports along a side. */
   portSpacing: 18,
+  /**
+   * A closed box's room above its left and right ports:  its own header row (a name, a second line), which the
+   * ports' names then never sit over;  `0`, the ports spread down the whole side.  A box whose side ports have no
+   * `label` takes none:  with no names to keep clear, they spread down the whole side and the box stays its
+   * `nodeHeight`.
+   */
+  portTop: 0,
   portRadius: 3.5,
+  /**
+   * An arrowhead's length (an edge's `arrow`);  its width is 0.8 of it.  A line shorter than 3 of them draws none.
+   */
+  arrowSize: 10,
   /** Space between layers. */
   layerGap: 56,
   /** Space between nodes in a layer. */
   nodeGap: 18,
-  /** Space between rows, when nodes have a `row` (a grid of columns and rows). */
+  /** Space between rows, when nodes have a `row`. */
   rowGap: 40,
   /** A container's header (its label and toggle), and the padding round its child graph. */
   headerHeight: 26,

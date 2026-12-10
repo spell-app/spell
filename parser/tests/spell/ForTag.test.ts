@@ -1,5 +1,6 @@
-import { beforeAll, describe, expect, test } from "vite-plus/test"
+import { beforeAll, describe, expect, onTestFinished, test, vi } from "vite-plus/test"
 
+import { SP } from "spell/parser/spell"
 import { parseSpellProject, registerTestComponentPack } from "spell/parser/spell/test"
 
 /** A view whose drawing is `drawing`, inside a `<segment>`, over a list of films;  what it compiles to, and what's wrong. */
@@ -144,17 +145,136 @@ describe("<for>", () => {
       '\t\t\t<cell "Year">{its title}</cell>',
       "\t\t</for>"
     ].join("\n")
-    expect(JSON.stringify(compiled(body).errors)).toContain("put every <cell> inside it")
+    expect(JSON.stringify(compiled(body).errors)).toContain("put every <cell> inside one")
   })
 
-  test("a fixed table's heads carry their cells' width, min-width and span:  its columns are read from them", () => {
-    const body = `\t\t<for its films as="table" fixed single-line>\n\t\t\t<cell "Name" span="2" min-width="8em">{its title}</cell>\n\t\t\t<cell "Year" width="14em">{its title}</cell>\n\t\t</for>`
+  describe("several <row>s an item, sharing the columns", () => {
+    /** A films table whose body is `rows`, each line indented under the `<for>`. */
+    const table = (...rows: string[]) =>
+      compiled(
+        ['\t\t<for film in its films as="table">', ...rows.map((row) => `\t\t\t${row}`), "\t\t</for>"].join("\n")
+      )
+
+    test("the item is a row of rows:  the first row's attributes on it, its rows after it;  the first row's cells the head", () => {
+      const { code, errors } = table(
+        '<row link={"/films/" + its title}>',
+        '\t<cell "Title" rows="2">{its title}</cell>',
+        '\t<cell "Year">{its title}</cell>',
+        "</row>",
+        "<if its title is not nothing>",
+        "\t<row>",
+        '\t\t<cell columns="1">{its title}</cell>',
+        "\t</row>",
+        "</if>"
+      )
+      expect(errors).toEqual([])
+      const [each, items] = code!.split("items:")
+      expect(each).toContain('h("ui-row", { link: () => `/films/${film.title}`, "data-item-rows": true }),')
+      expect(each).toMatch(/h\("ui-row",\s*h\("ui-cell", \{ "data-column": "Title", rows: "2" \}/)
+      expect(each).toContain('core.drawIf(() => film.title !== undefined, () => h("ui-row", { "data-row": "2" }')
+      // the head:  the first row's cells, never what a cell covers below
+      expect(items).toContain('h("ui-cell", { "data-key": "Title" }, "Title")')
+      expect(items).toContain('h("ui-cell", { "data-key": "Year" }, "Year")')
+      expect(items).not.toContain("rows")
+    })
+
+    test("an <if>'s branches share their place, only one drawn:  the row after them follows the longest", () => {
+      const { code, errors } = table(
+        '<row>\n\t\t\t\t<cell "Title" rows="3">{its title}</cell>\n\t\t\t\t<cell "Year">{its title}</cell>\n\t\t\t</row>',
+        "<if its title is not nothing>",
+        "\t<row><cell>{its title}</cell></row>",
+        "<otherwise>",
+        "\t<row><cell>{its title}</cell></row>",
+        "</if>",
+        "<row><cell>{its title}</cell></row>"
+      )
+      expect(errors).toEqual([])
+      const each = code!.split("items:")[0]!
+      expect(each.match(/"data-row": "2"/g)).toHaveLength(2)
+      expect(each.match(/"data-row": "3"/g)).toHaveLength(1)
+    })
+
+    test("a named cell in a later row goes under its column, and makes no head", () => {
+      const { code, errors } = table(
+        '<row>\n\t\t\t\t<cell "Title">{its title}</cell>\n\t\t\t\t<cell "Year">{its title}</cell>\n\t\t\t</row>',
+        '<row>\n\t\t\t\t<cell "Year" sort="year">{its title}</cell>\n\t\t\t</row>'
+      )
+      expect(errors).toEqual([])
+      const items = code!.split("items:")[1]!
+      expect(items.match(/"data-key"/g)).toHaveLength(2)
+      expect(items).not.toContain("sort")
+    })
+
+    /** The errors of a films table whose body is `rows`, as "line:column message". */
+    const errorsOf = (...rows: string[]) => table(...rows).errors.map(String)
+
+    test("a name the first row doesn't have:  on the cell's line", () => {
+      const errors = errorsOf(
+        '<row>\n\t\t\t\t<cell "Title">{its title}</cell>\n\t\t\t</row>',
+        '<row>\n\t\t\t\t<cell "Owner">{its title}</cell>\n\t\t\t</row>'
+      )
+      expect(errors).toEqual([
+        expect.stringMatching(
+          /^13:\d+ This <cell> goes under "Owner", and the first <row> has no column by that name:  use one of "Title", or take the name out to fill the next column$/
+        )
+      ])
+    })
+
+    test("a name under a column a cell above covers:  on the cell's line", () => {
+      const errors = errorsOf(
+        '<row>\n\t\t\t\t<cell "Title" rows="2">{its title}</cell>\n\t\t\t\t<cell "Year">{its title}</cell>\n\t\t\t</row>',
+        '<row>\n\t\t\t\t<cell "Title">{its title}</cell>\n\t\t\t</row>'
+      )
+      expect(errors).toEqual([
+        expect.stringMatching(
+          /^14:\d+ This <cell> goes under "Title", which a cell above already covers \(rows="2"\):  put it under another column, or make that cell's rows smaller$/
+        )
+      ])
+    })
+
+    test("a later row wider than the table, counting what's covered from above:  on the row's line", () => {
+      const errors = errorsOf(
+        '<row>\n\t\t\t\t<cell "Title" rows="2">{its title}</cell>\n\t\t\t\t<cell "Year">{its title}</cell>\n\t\t\t</row>',
+        '<row>\n\t\t\t\t<cell columns="2">{its title}</cell>\n\t\t\t</row>'
+      )
+      expect(errors).toEqual([
+        expect.stringMatching(
+          /^13:\d+ This <row> covers 3 columns, and the table has 2:  take a cell out, or make a cell's columns smaller$/
+        )
+      ])
+    })
+
+    test("a cell covering more rows than its item has:  on the cell's line", () => {
+      const errors = errorsOf('<row>\n\t\t\t\t<cell "Title" rows="2">{its title}</cell>\n\t\t\t</row>')
+      expect(errors).toEqual([
+        expect.stringMatching(
+          /^10:\d+ This <cell> covers 2 rows, and its item has 1 left:  make its rows smaller, or add a <row> under it$/
+        )
+      ])
+    })
+
+    test("an <if> around the first row, or a bare cell in an <if> beside the rows:  each item's rows hold every cell", () => {
+      const message = "<row>s are each item's rows:  put every <cell> inside one, with nothing beside them"
+      const ifFirst = ["<if its title is not nothing>", '\t<row><cell "Title">{its title}</cell></row>', "</if>"]
+      expect(JSON.stringify(table(...ifFirst).errors)).toContain(message)
+      const bareInIf = [
+        '<row><cell "Title">{its title}</cell></row>',
+        "<if its title is not nothing>",
+        "\t<cell>{its title}</cell>",
+        "</if>"
+      ]
+      expect(JSON.stringify(table(...bareInIf).errors)).toContain(message)
+    })
+  })
+
+  test("a fixed table's heads carry their cells' width, min-width and columns:  its columns are read from them", () => {
+    const body = `\t\t<for its films as="table" fixed single-line>\n\t\t\t<cell "Name" columns="2" min-width="8em">{its title}</cell>\n\t\t\t<cell "Year" width="14em">{its title}</cell>\n\t\t</for>`
     const { code, errors } = compiled(body)
     expect(errors).toEqual([])
     const [each, items] = code!.split("items:")
-    expect(each).toContain('span: "2", "min-width": "8em"')
+    expect(each).toContain('columns: "2", "min-width": "8em"')
     expect(items).toContain('h("ui-table", { fixed: true, "single-line": true }')
-    expect(items).toContain('h("ui-cell", { span: "2", "min-width": "8em", "data-key": "Name" }, "Name")')
+    expect(items).toContain('h("ui-cell", { columns: "2", "min-width": "8em", "data-key": "Name" }, "Name")')
     expect(items).toContain('h("ui-cell", { width: "14em", "data-key": "Year" }, "Year")')
   })
 
@@ -327,6 +447,38 @@ describe("<for>", () => {
     const [each, items] = file!.compiled!.split("items:")
     expect(items).toContain("Todas")
     expect(each).not.toContain("Todas")
+  })
+
+  test("Spanish:  several <fila>s an item, a cell's columnas and filas counted as written", () => {
+    /** The errors of a Spanish films table whose body is `rows`. */
+    const errorsOf = (...rows: string[]) => {
+      const contents = [
+        'una "película" es una cosa:',
+        '\tsu "título" es texto',
+        'un "estante" es una vista:',
+        '\tsus "películas" es una lista de películas',
+        "\tpara dibujarlo:",
+        "\t\t<segmento>",
+        '\t\t\t<para película en sus películas como="tabla">',
+        ...rows.map((row) => `\t\t\t\t${row}`),
+        "\t\t\t</para>",
+        "\t\t</segmento>"
+      ].join("\n")
+      return parseSpellProject([{ path: "/Estante.es.spell", contents }]).files[0]!.errors.map(String)
+    }
+    // Spell UI's Spanish for a cell's `columns` and `rows`, as its pack says them in the editor
+    const words: Record<string, string> = { columns: "columnas", rows: "filas" }
+    const spelled = vi
+      .spyOn(SP.ComponentPacks, "attributeNameFor")
+      .mockImplementation((tag, attribute, language) =>
+        tag === "ui-cell" && language === "es" ? words[attribute] : undefined
+      )
+    onTestFinished(() => spelled.mockRestore())
+    const first = '<fila><celda "Título" filas="2">{su título}</celda><celda "Año">{su título}</celda></fila>'
+    expect(errorsOf(first, "<fila><celda>{su título}</celda></fila>")).toEqual([])
+    expect(errorsOf(first, '<fila><celda columnas="2">{su título}</celda></fila>')).toEqual([
+      expect.stringContaining("Esta <fila> ocupa 3 columnas, y la tabla tiene 2")
+    ])
   })
 
   test("<film/> in a loop of films is this film", () => {

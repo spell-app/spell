@@ -470,15 +470,19 @@ export const spanishWords: SP.LanguageWords = {
     valueKindDeclaration:
       /^[ \t]*(?:-[ \t]+)?["']([\p{L}\p{M}\d_-]+)["'][ \t]+como[ \t]+(?:uno[ \t]+de|o[ \t]+bien)\b/gimu,
     /**
-     * A body's line declaring a property with a list of values, its words captured (group 1, or 2 after `tiene`):
-     * `- su "palo" es uno de ...`, `- "palo" es o bien ...`, `- tiene un palo como uno de ...`.
-     * - Not a value kind's `- "palos" como uno de ...`:  `como` only after `tiene`.
+     * A body's line declaring a property with a list of values, its words captured (group 1, 2 after `tiene`, or 3 after
+     * `su ... como`):  `- su "palo" es uno de ...`, `- "palo" es o bien ...`, `- tiene un palo como uno de ...`,
+     * `- su "palo" como uno de ...`.
+     * - Not a value kind's `- "palos" como uno de ...`:  `como` only after `tiene` or `su`.
      */
     propertyListDeclaration:
-      /^[ \t]+(?:-[ \t]+)?(?:(?:sus?[ \t]+)?["']?((?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+(?:es|son)|tiene[ \t]+(?:un[oa]?[ \t]+)?["']?((?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+como)[ \t]+(?:un[oa][ \t]+de|o[ \t]+bien)\b/iu,
-    /** A body's line declaring a property, its words in group `has` or `is`:  `tiene un mazo como un mazo`, `su "palo" es un palo`. */
+      /^[ \t]+(?:-[ \t]+)?(?:(?:sus?[ \t]+)?["']?((?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+(?:es|son)|tiene[ \t]+(?:un[oa]?[ \t]+)?["']?((?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+como|sus?[ \t]+["']?((?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+como)[ \t]+(?:un[oa][ \t]+de|o[ \t]+bien)\b/iu,
+    /**
+     * A body's line declaring a property, its words in group `has`, `is` or `its`:  `tiene un mazo como un mazo`,
+     * `su "palo" es un palo`, `su "palo" como uno de ...`.
+     */
     propertyLine:
-      /^(?:tiene[ \t]+(?:un[oa]?[ \t]+(?:propiedad[ \t]+)?)?["']?(?<has>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]*(?:$|:|como\b|=)|(?:sus?[ \t]+)?["']?(?<is>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+(?:es|son)\b)/iu,
+      /^(?:tiene[ \t]+(?:un[oa]?[ \t]+(?:propiedad[ \t]+)?)?["']?(?<has>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]*(?:$|:|como\b|=)|(?:sus?[ \t]+)?["']?(?<is>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+(?:es|son)\b|sus?[ \t]+["']?(?<its>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]+como\b)/iu,
     /** A line at a file's top declaring a property, in groups `type` and `property`. */
     typePropertyLines: [
       /^un[oa]?[ \t]+(?<type>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)[ \t]+tiene[ \t]+(?:un[oa]?[ \t]+(?:propiedad[ \t]+)?)?["']?(?<property>(?:[\p{L}\p{M}\d_-]+[ \t]+){0,3}?[\p{L}\p{M}\d_-]+)["']?[ \t]*(?:$|:|como\b|=)/iu,

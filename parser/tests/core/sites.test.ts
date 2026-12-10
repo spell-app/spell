@@ -477,6 +477,19 @@ describe("a running site", () => {
     expect(core.RUNTIME.site).toBe(site)
   })
 
+  test("an imported project's site, made first, gives way to the site the run starts (data-explorer P11)", async () => {
+    // the imported project's one-of-a-kind site is made as it loads:  `site`, before the importer's
+    const own = new Lobby()
+    expect(core.RUNTIME.site).toBe(site)
+    core.siteHost = { address: () => "/inbox", go: () => {}, listen: () => {} }
+    // the runner starts only the program's own site (`withoutAppStart()`)
+    own.start()
+    expect(core.RUNTIME.site).toBe(own)
+    expect(core.siteAddressOf("inbox")).toBe("/inbox")
+    expect(() => core.siteAddressOf("films page")).toThrow(/Lobby has no page "films page"/)
+    ;(element as { spellRoot?: { unmount(): void } }).spellRoot?.unmount()
+  })
+
   test("finds the page an address names, nested ones too, and its parameters", () => {
     expect(site.pageFor("/films")?.entry.name).toBe("films page")
     expect(site.pageFor("/films/a-new-hope")).toMatchObject({
@@ -1281,6 +1294,13 @@ describe("a running site", () => {
       await library.showAddress("/racks/b16")
       expect(await shown()).toBe("Rack b16")
       expect(element.querySelector(".spell-site-page")).not.toBe(d16)
+    })
+
+    test("`go to the rack page for a thing`, its parameter text:  the page's text is the thing's id, as its address says", async () => {
+      core.showSitePart("rack page", hope)
+      expect(went.at(-1)?.[0]).toBe("/racks/a-new-hope")
+      expect(await shown()).toBe("Rack a-new-hope")
+      expect((core.RUNTIME!.pages.find((page) => page instanceof RackPage) as RackPage).rack).toBe("a-new-hope")
     })
 
     test("a page listed earlier keeps its address:  the film's page, not the shelf's tab and view", async () => {

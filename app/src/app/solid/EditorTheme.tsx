@@ -109,6 +109,16 @@ export class EditorTheme {
    * the app beside it changes (epic `editor` I49).
    * - Redrawing it after a resize (a stylesheet added and taken away) fixed only the resize:
    *   a hover or the app's own fonts arriving brought it back.
+   * - Kept on purpose (2026-12-10):  only a real Safari shows the wash, never headless WebKit, so no reshaping can be
+   *   checked here.  Headless screenshots paint the page afresh, while real Safari reuses what it painted before.
+   *   - What it sees looks like the theme's LIGHT wallpaper (Fruity's top-left blob, `#c8b6ff`), blurred and
+   *     saturated, under dark glass:
+   *     likely the page as painted before the editor's scheme switched, kept under the glass.
+   *   - Changing the glass's own filter didn't clear it;  restyling the page did:  so it's what lies under the
+   *     glass that's stale, not the glass.
+   * - To try the blur in a real Safari, in its console:
+   *   `document.documentElement.removeAttribute("data-spell-safari")`
+   *   (epic `editor` I49's manual test).
    * - Safari's own name in its user agent, not Chrome's or Edge's, which say "Safari" too.
    */
   private static markSafari(): void {
@@ -288,7 +298,7 @@ export function AppMark(): JSX.Element {
  *   (`/static/favicon/hat.svg`, drawn as a mask, `EditorTheme.css`).
  * - On a phone, the hat alone (`.AppName` read, not shown:  `chrome.css`).
  * - The Spell UI site's:  "Spell Notebooks" (Owen, 2026-10-27).
- * - SIDE EFFECT:  names the browser's tab for the project shown:  `Button • Spell Notebook`, `Solitaire • Spell`.
+ * - SIDE EFFECT:  names the browser's tab for the project shown:  `Button • Spell Notebook`, `Solitaire`, the project alone.
  ****************/
 export function AppMarkLabel(): JSX.Element {
   const shown = followTabTitle()
@@ -302,7 +312,7 @@ export function AppMarkLabel(): JSX.Element {
 
 /**
  * Name the browser's tab for the project shown, while the calling component is up:
- * `Button • Spell Notebook`, `Solitaire • Spell`;  plain "Spell" with none.
+ * `Button • Spell Notebook`, `Solitaire`, the project alone;  plain "Spell" with none.
  * - Returns what it read:  the project's title, and whether it's the Spell UI site, Spell's notebooks.
  * - Call in a component body:  `<AppMarkLabel>`'s, the editor's project menu's (`<ProjectBarMenu>`).
  */

@@ -278,13 +278,13 @@ export class UIItem extends E.UIComponent<typeof itemVocabulary> implements E.Co
   }
 
   ////////////////
-  // ## Dragged along a row (`<ui-toolbar reorderable>`)
+  // ## Moved into a new order (`<ui-toolbar reorderable>`, `<ui-list reorderable>`:  `ItemReorder`)
   ////////////////
 
-  /** Its part in a drag along its toolbar's row, which the toolbar sets:  dragged, or where the dragged one lands. */
+  /** Its part in a drag along its owner's items, which the owner sets:  dragged, or where the dragged one lands. */
   @E.state accessor dragMark: DragMark | undefined = undefined
 
-  /** Being dragged:  `:state(dragged)`, dimmed by its toolbar's sheet. */
+  /** Being dragged:  `:state(dragged)`, dimmed by its owner's sheet. */
   @E.cssState("dragged")
   get isDragged(): boolean {
     return this.dragMark === "dragged"

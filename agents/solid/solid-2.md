@@ -130,6 +130,10 @@ count() // 1
         editor's Inspector that way (epic `editor` I393)
     - an UNWRAPPED computation that writes what it read (the TypeScript target's JSX, plain Solid code reading
       program getters) runs twice, the backstop skipping the second write
+      - but not for what only IT has read in Solid (a tracker's `soleReader`):  its write there doesn't write the
+        signal, so it runs once.  A worked-out property making a NEW list each run and checking it as it fills it
+        (`if places does not include spot`) froze a page that way:  a new list each time, never a second write
+    - a Solid reader that first read a value mid-action, as it was (`heldBefore()`), is told again as the action ends
     - the compiler warns as a drawing changes a property:  "A drawing shows things, it doesn't change them" (the
       `drawing-writes` warning;  0 of the 157 example, guide and test files say one)
   - compiled output keeps its `getProp` / `setProp` accessor pairs;  derived getters may call `derive()`
@@ -548,6 +552,9 @@ const modal = (
   - so a cast to `JSX.Element` needs `as unknown as JSX.Element`
 - A function on a lowercase `onclick` is wrapped in a getter, like any attribute (rc.14):
   only `onXxx` and `ref` are exempt.
+  - core's `h()` (compiled javascript's) hands an `on-*` function on a dashed tag to the element by a ref instead
+    (`withElementListeners()`):  the element still gets it through `setAttribute()`, and Solid logs no
+    `LOWERCASE_EVENT_ATTRIBUTE`
 - ARITY TRAP:  on a COMPONENT, a zero-arg function prop becomes a getter.  Handlers MUST take a parameter:
   `onPick: e => go()`, never `onPick: () => go()`.  Element `on*` props and `ref` are exempt.
 - It imports `@solidjs/web` by bare specifier:  keep it inside bundled code, never in blob-loaded compiled spell.

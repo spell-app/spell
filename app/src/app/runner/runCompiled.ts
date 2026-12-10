@@ -43,6 +43,7 @@ import { LiveEdit, type ProgramText } from "./LiveEdit"
  * - Each code file it calls (`call native`) comes from `options.loadNative()`, linked onto a `blob:` URL of its own:
  *   kept while the program runs, so a live edit links onto the same module.
  *   Without `loadNative`, a program which calls one won't run.
+ *   - Its own `import { core } from "@spell/core"` is linked onto the program's runtime, as the program's is.
  *   - Asked for afresh on every run, and on every live edit:  a code file that changed runs the program again
  *     (`takeEdit()`), so the new code shows (from-console I37).
  * - Each component pack it loads (`@spell/pack/...`) comes from `options.loadPack()`, before the program runs:
@@ -198,7 +199,8 @@ async function runCompiledNow(compiled: string, options: RunCompiledOptions): Pr
       // another import linked it while this one waited
       if (natives[module]) continue
       nativeTexts[module] = text
-      natives[module] = blobUrl(text)
+      // its own `@spell/core` is the program's runtime, as the program's is:  e.g. `core.untracked()`
+      natives[module] = blobUrl(linkModule(text, coreUrl))
     }
     // its component packs, after those of the projects it imports:  in before any of its code runs
     for (const module of packImportsOf(source)) await loadPack(module, options)

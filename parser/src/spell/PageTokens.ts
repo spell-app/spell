@@ -140,8 +140,26 @@ export function addPageError(token: P.Token, message: string) {
   record.pageError = record.pageError ? `${record.pageError};  ${message}` : message
 }
 
-/** A token's `record`, with what the page tokenizer found wrong there. */
-type PageErrorRecord = P.TokenProps & { pageError?: string }
+/**
+ * Note `message` as what's wrong at `token`, in the body of the tag `head` is the head of (a list table's cell):  `head`
+ * keeps it, so it's reported, on `token`'s own line, with `head`'s line -- see `pageErrorsWithin()`.
+ */
+export function addPageErrorWithin(head: P.Token, token: P.Token, message: string) {
+  addPageError(token, message)
+  const record = head.record as PageErrorRecord
+  if (!record.pageErrorsWithin?.includes(token)) (record.pageErrorsWithin ??= []).push(token)
+}
+
+/** The tokens in `head`'s tag's body with something wrong, noted by `addPageErrorWithin()`. */
+export function pageErrorsWithin(head: P.Token): readonly P.Token[] {
+  return (head.record as PageErrorRecord).pageErrorsWithin ?? NONE_WITHIN
+}
+
+/** No token within a tag's body with anything wrong. */
+const NONE_WITHIN: readonly P.Token[] = []
+
+/** A token's `record`, with what the page tokenizer found wrong there, and in its tag's body. */
+type PageErrorRecord = P.TokenProps & { pageError?: string; pageErrorsWithin?: P.Token[] }
 
 /**
  * Is `token` (a JSX element or fragment) inside a page's `<spell>` or `<html>` block:  CODE spell, as written?

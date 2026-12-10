@@ -678,6 +678,14 @@ export type ListAnswer = {
    * - Left out:  there's no estimate, or its last page can't be asked for straight (a cursor's).
    */
   lastPage?: { at: string; size: number; rowsBefore: number }
+  /**
+   * Its rows can be asked for from any row on:  `PageAsk.at` is a row's place in the list, `"0"` its first, as its
+   * `nextPage` is.  A list paged by offset, counting rows, not pages.
+   * - So a read sorted the way round its place can't asks for the other way round from the end, its `total` minus what
+   *   it wants, and turns it round (`core.savedThingsSortedBy()`).
+   * - Left out:  its pages are asked for only one after another (a cursor, page numbers).
+   */
+  startsAtAnyRow?: true
   /** Where the place stood when it answered:  for `changesSince()`, and a change's `version`. */
   version?: string
   /** Which parts of the query it did itself. */
@@ -1122,6 +1130,13 @@ export const SPACE_FOLDERS_PREFIX = `${PLACES_PREFIX}/spaces`
  * - The kit's `AuthenticatedPlaces` answers there;  `authenticatedPlaceAddress()` makes one.
  */
 export const AUTHENTICATED_PLACES_PREFIX = `${PLACES_PREFIX}/projects`
+
+/**
+ * Where the page server says which deployment it picked for a project's places (`SPELL_DEPLOYMENT`, else production's
+ * when the project's file lists one):  `/api/places/deployment/@acme/jobs` answers `{ "deployment": "prod" }`, `""`
+ * for none.  What `the deployment` reads in a page (`core.deployment()`).
+ */
+export const DEPLOYMENT_ROUTE = `${PLACES_PREFIX}/deployment`
 
 /** Where the page server reads `place` of project `projectId` (`@acme/jobs`) for a page:  see `AUTHENTICATED_PLACES_PREFIX`. */
 export function authenticatedPlaceAddress(projectId: string, place: string): string {

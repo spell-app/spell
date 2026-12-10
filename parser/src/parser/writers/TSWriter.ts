@@ -782,8 +782,8 @@ export class TSWriter extends JSWriter {
     const name = this.nameOf(node.property.value)
     if (node.get) {
       const getter = this.methodNamed(node.get, `get ${name}`)
-      // never remembered over a value that waits:  it'd stay wrong for good (epic `language` P8)
-      const remembered = loopsOverAList(node.get) && !this.project.waitingValues.has(node.property.value)
+      // as javascript's:  never remembered over a value that waits, it'd stay wrong for good (epic `language` P8)
+      const remembered = this.remembersGetter(node)
       const declared = this.workedOutDeclaration(node, "this")
       return [declared, remembered ? `@derived ${getter}` : getter].filter(Boolean).join(jsText.NEWLINE)
     }
@@ -1366,7 +1366,8 @@ export class TSWriter extends JSWriter {
     "wrapperClass",
     "writeElement",
     "writeReference",
-    "writeThing"
+    "writeThing",
+    "writingElement"
   ])
 
   ////////////////
@@ -1757,15 +1758,6 @@ function hasCreate(declaration: P.ASTClassDeclaration): boolean {
   return (declaration.members ?? []).some(
     (member) => member instanceof P.ASTPropertyDefinition && member.method && member.property.value === "create"
   )
-}
-
-/** Does getter `method` loop over a list, e.g. `for each card in pile`?  Worth remembering:  `@derived`. */
-function loopsOverAList(method: P.ASTMethodDefinition): boolean {
-  let loops = false
-  forEachNode(method.body, (node) => {
-    if (node instanceof P.ASTMethodDefinition && node.inline) loops = true
-  })
-  return loops
 }
 
 /** `text` with every non-blank line indented once. */

@@ -588,6 +588,33 @@
     cursor: inherit;
   }
 
+  /* Text:  the box around the default slot, no box of its own but in a chip grid. */
+  .ui.label > .text {
+    display: contents;
+  }
+
+  /* In a `<ui-chip-grid>`:  the text and detail are its columns 1 and 2, each as wide as the widest (`UIChipGrid.css`). */
+  :host(:state(in-chip-grid)) .ui.label > .text,
+  :host(:state(in-chip-grid)) .ui.label > .detail {
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    vertical-align: top;
+  }
+  :host(:state(in-chip-grid)) .ui.label > .text {
+    display: var(--ui-chip-grid-col-1-display, inline-block);
+    width: var(--ui-chip-grid-col-1, auto);
+    max-width: var(--ui-chip-grid-col-1-max, none);
+    text-align: var(--ui-chip-grid-col-1-align, start);
+  }
+  :host(:state(in-chip-grid)) .ui.label > .detail {
+    display: var(--ui-chip-grid-col-2-display, inline-block);
+    width: var(--ui-chip-grid-col-2, auto);
+    max-width: var(--ui-chip-grid-col-2-max, none);
+    text-align: var(--ui-chip-grid-col-2-align, start);
+  }
+
   /* Detail:  a second, dimmer value after the text. */
   .ui.label > .detail {
     --_ui-icon-owner-margin: 0 0.25em 0 0;

@@ -158,8 +158,9 @@ export const actingMethods = defineCoreModule({
    * - A click a control inside handled is that control's, as a browser's nested controls are (epic `data-explorer`
    *   I21):  a row's or a cell's `onClick` doesn't run for a click on a link or a button in it, which ran first and
    *   would be replaced, clicks running one after another.
-   *   - Handled:  its own `onClick` ran (`pressedEvents`), or it's a control the browser acts on (a link, a button, a
-   *     field:  `E.OwnControls`), inside the element and not its own drawing (a `<ui-button>`'s `<button>`).
+   *   - Handled:  its own `onClick` ran, or its `link` was followed (`OwnControls.handledBy()`), or it's a control the
+   *     browser acts on (a link, a button, a field:  `E.OwnControls`), inside the element and not its own drawing (a
+   *     `<ui-button>`'s `<button>`).
    */
   pressed(thing: unknown, handler: (event: Event) => unknown): (event: Event) => void {
     const name = handler.toString()
@@ -720,16 +721,13 @@ async function allEnded(waits: Iterable<unknown>): Promise<void> {
  */
 function isInnerPress(event: Event): boolean {
   if (typeof event?.composedPath !== "function") return false
-  if (pressedEvents.has(event)) return true
   const element = event.currentTarget as Element | null
-  if (element?.matches && OwnControls.isClicked(event, { upTo: element, focusable: false, ownShadow: false }))
-    return true
-  pressedEvents.add(event)
+  if (!element?.matches) return false
+  if (OwnControls.isHandledInside(event, element)) return true
+  if (OwnControls.isClicked(event, { upTo: element, focusable: false, ownShadow: false })) return true
+  OwnControls.handledBy(event, element)
   return false
 }
-
-/** The clicks a drawing's `onClick` ran for (`core.pressed()`):  one an element inside handled isn't its container's too. */
-const pressedEvents = new WeakSet<Event>()
 
 /** Is `run` a generator function, `function* () {...}`? */
 function isGeneratorFunction(run: Function): run is () => Generator<unknown, unknown, unknown> {

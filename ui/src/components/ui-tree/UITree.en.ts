@@ -107,7 +107,9 @@ export const treeVocabulary = {
         "`appearance=\"columns\"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id " +
         "is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its " +
         "last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a " +
-        "Spell list too) or JSON text."
+        "Spell list too) or JSON text.  With an `id`, the tree remembers it in this browser, and opens it " +
+        "again on a page that sets none;  a script that gives the tree a new `id` calls `readKept()` to read that " +
+        "id's path and column widths."
     },
     {
       name: "size",
@@ -145,9 +147,9 @@ export const treeVocabulary = {
       name: "narrow-before",
       group: "appearance",
       kind: "number",
-      default: 2,
       description:
-        "`appearance=\"columns\"`:  how many columns at the end never narrow.  While the columns don't fit the tree's " +
+        '`appearance="columns"`:  how many columns at the end never narrow;  none:  no column ever narrows, the ' +
+        "columns keep their widths and the box scrolls sideways.  While the columns don't fit the tree's " +
         "width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's " +
         "icon and name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  " +
         "The selected row's column never narrows.  On a tree under 600px wide (a phone's), while the full columns " +
@@ -290,7 +292,11 @@ export const treeVocabulary = {
     { name: "filtering", description: "It has a `filter`." },
     { name: "no-matches", description: "Its `filter` matches no row." },
     { name: "columns", description: "Its `appearance` is `columns`:  a column per level, side by side." },
-    { name: "resizing", description: '`appearance="columns"`:  the line after a column is being dragged.' }
+    { name: "resizing", description: '`appearance="columns"`:  the line after a column is being dragged.' },
+    {
+      name: "fitting",
+      description: '`appearance="columns"`:  its `size="auto"` columns are taking the widths their rows were just measured at, for a frame.'
+    }
   ],
   texts: [
     {

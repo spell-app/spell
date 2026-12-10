@@ -1,5 +1,5 @@
 {
-  "spellVersion": "0.10.0",
+  "spellVersion": "0.11.0",
   "provides": [
     "Task",
     "TodosApp",
@@ -129,7 +129,7 @@
     32,
     37,
     43,
-    49,
-    123
+    50,
+    124
   ]
 }

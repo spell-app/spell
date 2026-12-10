@@ -4,6 +4,7 @@ import { isServer, type JSX } from "@solidjs/web"
 import { E, type UIT } from "spell/ui/core"
 // Import directly:  in `core`'s util barrel it cost every page 1.9 kB (as `NavPreferences` says)
 import { PrefStore } from "spell/util/persist/PrefStore"
+import { AddressRoutes } from "spell/util/AddressRoutes"
 import { SitePages } from "./SitePages"
 import { siteNavVocabulary } from "./UISiteNav.en"
 
@@ -537,7 +538,8 @@ export class UISiteNav extends E.UIComponent<typeof siteNavVocabulary> {
             <a
               slot="label"
               class="link"
-              href={href()}
+              // under the running site's link base, so a new tab or a copied link goes there (epic `spell-main` I9)
+              href={AddressRoutes.siteHref(this.domElement, href())}
               tabindex="-1"
               onClick={(event: MouseEvent) => this.onLinkClicked(page(), event)}
             >

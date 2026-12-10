@@ -16,7 +16,11 @@
  * - `exclude`:  source files left out of the package (`tools/**`:  the repo's own tooling)
  * - `verbatim`:  files shipped exactly as they are, never compiled (`icons/icon-packs/**`:  data the runtime fetches)
  * - `reactJsx`:  files whose JSX is React's (Ink's terminal screens), not Solid's
- * - `files`:  what ships beside `dist/`, from the repo's root (`templates`, `repos.json5`)
+ * - `files`:  what ships beside `dist/`, from the repo's root (`templates`, `repos.json5`);  never a brotli copy
+ *   (`x.js.br`):  a server compresses as it sends (epic `repo-split` P32)
+ * - `filesExclude`:  globs from the repo's root, left out of what `files` copies (the app's:  the built editor's own
+ *   copy of Spell UI's icons and sounds, which `spell/ui` ships already;  the frozen test projects;  epic `repo-split`
+ *   P32)
  * - `build`:  the repo's own yarn script, run in its folder before it's staged, for a `files` entry it builds
  *   (the app's `build`:  the editor, `app/dist/`, which an install serves;  epic `repo-split` P26;
  *   epic's `vscode:package`:  its VS Code extension, epic `epic-engine` I353)
@@ -46,6 +50,7 @@ export type PublishSettings = {
   verbatim?: string[]
   reactJsx?: string[]
   files?: string[]
+  filesExclude?: string[]
   build?: string
   bundles?: string[]
   exports?: Record<string, string>
@@ -159,8 +164,12 @@ export const KEPT_FIELDS = [
 /** Files at a repo's root every package ships when they're there. */
 export const DOC_FILES = /^(README(-[\w-]+)?\.md|LICENSE(\.md|\.txt)?|CHANGELOG\.md)$/
 
-/** Source files of every repo never shipped:  the agents' notes, tests, git's own files. */
+/**
+ * Source files of every repo never shipped:  the agents' notes, tests, git's own files, brotli copies (a server
+ * compresses as it sends;  epic `repo-split` P32).
+ */
 export const ALWAYS_EXCLUDED = [
+  "**/*.br",
   "**/AGENTS.md",
   "**/CLAUDE.md",
   "**/*.test.ts",

@@ -88,7 +88,7 @@ export class EpicConfig {
     localSetup: false,
     installTimeout: 600,
     extraInstalls: [],
-    windows: { worktreeOnly: true, settings: {} },
+    windows: { worktreeOnly: true, settings: {}, folders: [] },
     linkSessionFolders: true,
     // what the epic tooling reads and writes:  epic pages (their parts, inboxes, `home.json5`), the sagas, the guides
     // epics write, the docs home and the scratch details pages;  not `templates`, which are spell-epic's
@@ -1107,6 +1107,7 @@ export class EpicConfig {
       "windows.contentName": this.windows.contentName,
       "windows.worktreeOnly": this.windows.worktreeOnly,
       "windows.settings": JSON.stringify(this.windows.settings),
+      "windows.folders": JSON.stringify(this.windows.folders),
       linkSessionFolders: this.linkSessionFolders,
       sharedFolders: this.sharedFolders.join(","),
       engineFolder: this.engineFolder ?? "",
@@ -1337,7 +1338,8 @@ export class EpicConfig {
         repoName: valueOf(window, "repoName", defaults.windows.repoName, file, "windows."),
         contentName: valueOf(window, "contentName", defaults.windows.contentName, file, "windows."),
         worktreeOnly: valueOf(window, "worktreeOnly", defaults.windows.worktreeOnly, file, "windows."),
-        settings: windowSettings as Record<string, unknown>
+        settings: windowSettings as Record<string, unknown>,
+        folders: windowFoldersOf(window, defaults.windows.folders, file)
       },
       linkSessionFolders: valueOf(given, "linkSessionFolders", defaults.linkSessionFolders, file),
       sharedFolders: foldersOf(given, "sharedFolders", defaults.sharedFolders, file),
@@ -1501,6 +1503,11 @@ export type EpicOldLayout = { carryOn: string; commitMaps: string; oldClones: st
  *     - for WINDOW-scoped settings:  in a window of several folders,
  *       VS Code ignores them in a folder's `.vscode/settings.json`, and reads them from the window file only
  *     - `epic window init` writes them into the window files that exist;  a new one gets them as it's made
+ *   - `folders`:  more folders every worktree's window file gets, after the epic folder, each
+ *     `{ "path": ..., "name": ... }` with `path` relative to the main checkout (`[{ "path": "../other-repo", "name":
+ *     "other (main)" }]`;  `[]`, none:  the default)
+ *     - one missing on disk is left out;  a window file that has it already (any spelling of it) keeps it, once
+ *     - `epic window init` adds them to the window files that exist;  a new one gets them as it's made
  * - `linkSessionFolders`:  whether the worktree hook links each NEW worktree's saved-session folder
  *   (`~/.claude/projects/<slug>`) to the main checkout's, so every window's Claude panel lists every session (on;
  *   `SessionFolders`, epic `epic-eject` Q4)
@@ -1671,7 +1678,12 @@ export type EpicWindows = {
   worktreeOnly: boolean
   /** VS Code settings every window file gets (`settings` in the file), by name */
   settings: Record<string, unknown>
+  /** more folders every worktree's window file gets, after the epic folder:  `path` relative to the main checkout */
+  folders: EpicWindowFolder[]
 }
+
+/** `EpicWindows.folders`:  a folder every worktree's window shows, `path` relative to the main checkout. */
+export type EpicWindowFolder = { path: string; name: string }
 
 /** The text of `file`;  `""` when it isn't there. */
 function readOrEmpty(file: string): string {
@@ -1887,6 +1899,33 @@ function patchesOf(given: Record<string, unknown>, fallback: CheckoutPatch[], fi
       fail(`:  "${patch.id}"'s "copy" must be a file from the repo's root, not ${JSON.stringify(patch.copy)}`)
     const { id, date, why, copy, run } = patch as CheckoutPatch
     return { id, date, why, ...(copy ? { copy } : {}), ...(run ? { run } : {}) }
+  })
+}
+
+/**
+ * `given.folders` (inside `windows`), a list of `{ "path": ..., "name": ... }`, both non-empty text;
+ * `fallback` when it's left out.
+ * - throws `TypeError` naming the file and the key for anything else, or two folders with one name
+ */
+function windowFoldersOf(
+  given: Record<string, unknown>,
+  fallback: EpicWindowFolder[],
+  file: string
+): EpicWindowFolder[] {
+  const value = given.folders
+  if (value === undefined) return fallback
+  const fail = (why: string): never => {
+    throw new TypeError(`EpicConfig:  ${file}'s "windows.folders" ${why}`)
+  }
+  if (!Array.isArray(value)) fail(`must be a list, [{ "path": ..., "name": ... }], not ${JSON.stringify(value)}`)
+  const names = new Set<string>()
+  return (value as unknown[]).map((each) => {
+    const folder = (typeof each === "object" && each !== null ? each : {}) as Record<string, unknown>
+    const text = (key: string) => (typeof folder[key] === "string" ? (folder[key] as string).trim() : "")
+    if (!text("path") || !text("name")) fail(`:  each needs a "path" and a "name", not ${JSON.stringify(each)}`)
+    if (names.has(text("name"))) fail(`:  two folders are named "${text("name")}"`)
+    names.add(text("name"))
+    return { path: text("path"), name: text("name") }
   })
 }
 

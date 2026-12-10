@@ -602,7 +602,7 @@ SnapshotUnsupported.prototype.name = "SnapshotUnsupported"
 
 /** Props for `<AppSnapshot>`. */
 export type AppSnapshotProps = {
-  /** the project's runner, its app alone:  `/run/owen@spell/my-app` */
+  /** the project's app alone, Preview's address:  `/preview/owen@spell/my-app` */
   runnerUrl: string
   /** the project's title, the dialog's name for a screen reader */
   title: string

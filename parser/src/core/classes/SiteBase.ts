@@ -116,7 +116,7 @@ export class SiteBase extends App {
   static mainLayout?: string
 
   /**
-   * SIDE EFFECT:  the running program's first site is its site, `core.RUNTIME.site`:
+   * SIDE EFFECT:  the running program's first site is its site, `core.RUNTIME.site`, until a site starts (`start()`):
    * what `go to the film page` goes through (`core.showSitePart()`).
    */
   constructor(props?: Record<string, unknown>) {
@@ -222,6 +222,8 @@ export class SiteBase extends App {
    * what `go to the film page for this film` and `show the settings dialog` compile to (`core.showSitePart()`).
    * - `thing`:  what fills the page's parameter, e.g. the film.
    *   It goes in the parameter whose property is of its type, else the first.
+   *   - A thing for a text or number parameter (`its "picked" is text`):  the page gets its id, as its address says,
+   *     never the whole thing (`handedFor()`).
    * - A page goes through the host, so the browser's address and its back button follow (`navigate()`).
    * - throws `TypeError` for a name that's none of the site's parts
    */
@@ -232,7 +234,22 @@ export class SiteBase extends App {
     if (!entry)
       throw new TypeError(`SiteBase.show():  ${this.constructor.name} has no page or part "${name}";  list it`)
     const param = thing === undefined ? undefined : this.paramFor(entry, thing)
-    void this.navigate(this.addressWith(name, thing), param ? { [propertyFor(param)]: thing } : {})
+    const known = param ? { [propertyFor(param)]: this.handedFor(entry, param, thing) } : {}
+    void this.navigate(this.addressWith(name, thing), known)
+  }
+
+  /**
+   * What page `entry`'s property for `param` is handed for `thing`, going to it:  `thing` itself, unless the property is
+   * text or a number and `thing` a thing -- then its id, what the address says (`idInAddressOf()`), as a reload reads it.
+   */
+  private handedFor(entry: SitePageEntry, param: string, thing: unknown): unknown {
+    const page = this.pageInstance(entry)
+    if (!page || typeof thing !== "object" || thing === null) return thing
+    const type = schemaOf(page.constructor).typeOf(propertyFor(param))
+    if (type !== "text" && type !== "number") return thing
+    const id = idInAddressOf(thing)
+    if (id === undefined) return undefined
+    return type === "number" ? Number(id) : String(id)
   }
 
   /**
@@ -803,9 +820,14 @@ export class SiteBase extends App {
 
   /**
    * Start the site:  show the page its host's address names (`/` with none), then draw it as the program's page.
+   * - SIDE EFFECT:  it's the program's site, `core.RUNTIME.site`, from now on:  the site the run starts, not the first
+   *   one made.  A project imported makes its own one-of-a-kind site as it loads, before the importer's, but only the
+   *   program run starts its app (the runner's `withoutAppStart()`):  so `go to ...` and a page's address go through
+   *   the importer's site, never the imported one's.
    * - SIDE EFFECT:  listens to its host, so the browser's back and forward show their page.
    */
   start(): void {
+    if (core.RUNTIME) core.RUNTIME.site = this
     const host = core.siteHost
     void this.showAddress(host?.address(this) ?? this.currentAddressHere ?? "/")
     host?.listen((address) => this.showAddress(address))
@@ -894,6 +916,8 @@ export class SiteBase extends App {
           return tokens ? `${tokens};  ${THEMED_FRAME}` : ""
         },
         "data-theme": () => this.themeName,
+        // where its own addresses are on the page:  its links' `href`s carry it (`AddressRoutes.siteHref()`)
+        [AddressRoutes.LINK_BASE_ATTRIBUTE]: () => core.siteHost?.linkBase,
         onClick: (event: MouseEvent) => this.followLink(event),
         // a link rested on, focused or pressed:  its page loaded ahead
         onPointerOver: this.aheadOfLinks,
@@ -1079,7 +1103,10 @@ export class SiteBase extends App {
   private followNav(nav: Element): void {
     nav.addEventListener(NAVIGATING, (event) => {
       event.preventDefault()
-      const { href } = (event as CustomEvent<{ href: string }>).detail
+      const href = AddressRoutes.siteAddressOf(
+        (event as CustomEvent<{ href: string }>).detail.href,
+        core.siteHost?.linkBase
+      )
       // a link out of the site (`- it has a link to ...`):  a new tab, the site left as it is
       if (SiteBase.isOwnAddress(href)) void this.navigate(href)
       else globalThis.open?.(href, "_blank", "noopener")
@@ -1327,7 +1354,9 @@ export class SiteBase extends App {
    */
   followLink(event: MouseEvent): void {
     // a plain click, on a link of the page's own (`AddressRoutes.linkClicked()`, the ONE test)
-    const href = AddressRoutes.linkClicked(event)?.href
+    const clicked = AddressRoutes.linkClicked(event)?.href
+    // its link drew its address under the host's link base (`/run/<project>/films/4`):  the site's own, `/films/4`
+    const href = clicked && AddressRoutes.siteAddressOf(clicked, core.siteHost?.linkBase)
     if (!href || !SiteBase.isOwnAddress(href)) return
     event.preventDefault()
     const [address = "", section] = href.split("#")
@@ -1345,7 +1374,8 @@ export class SiteBase extends App {
    * - Never at idle, nor under Save-Data but on a press (`LoadOnce.ahead()`):  a person reaching for the link.
    * - NEVER throws:  a read that fails here is tried again as the page shows.
    */
-  loadAhead(href: string): void {
+  loadAhead(link: string): void {
+    const href = AddressRoutes.siteAddressOf(link, core.siteHost?.linkBase)
     if (!SiteBase.isOwnAddress(href)) return
     const found = this.pageFor(href.split(/[?#]/)[0] || "/")
     if (!found) return

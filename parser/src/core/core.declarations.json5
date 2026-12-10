@@ -39,6 +39,35 @@
     },
     {
       "kind": "method",
+      "name": "untracked",
+      "of": "core",
+      "module": "core",
+      "params": [
+        {
+          "name": "read"
+        }
+      ],
+      "section": "Changes put back (core.startWhile())",
+      "description": "`read()`'s answer, with nothing it reads followed:  whatever is running now (a drawing, a remembered getter) doesn't run again when those things change."
+    },
+    {
+      "kind": "method",
+      "name": "rememberGetter",
+      "of": "core",
+      "module": "core",
+      "params": [
+        {
+          "name": "prototype"
+        },
+        {
+          "name": "name"
+        }
+      ],
+      "section": "Changes put back (core.startWhile())",
+      "description": "`prototype`'s getter `name`, remembered:  worked out again only when something it read changes, and its readers told only when its value moved.  What compiled TypeScript's `@derived` does, for compiled javascript."
+    },
+    {
+      "kind": "method",
       "name": "checkProp",
       "of": "core",
       "module": "core",
@@ -3548,6 +3577,19 @@
       "description": "`core.trigger(...)` -- see `trigger()`."
     },
     {
+      "kind": "method",
+      "name": "deployment",
+      "of": "core",
+      "module": "runtime",
+      "params": [
+        {
+          "name": "project"
+        }
+      ],
+      "section": "The deployment",
+      "description": "The name of the deployment this run picked for its places, as text:  what `the deployment` compiles to (ingest I47)."
+    },
+    {
       "property": "RUNTIME",
       "of": "core",
       "module": "runtime",
@@ -4749,6 +4791,18 @@
     },
     {
       "kind": "method",
+      "name": "placeTotalOf",
+      "of": "core",
+      "module": "saved",
+      "params": [
+        {
+          "name": "list"
+        }
+      ],
+      "description": "How many the place holds in all of what `list`'s read asked:  what `the total calibrations found` compiles to (`PlaceTotal`, ingest I58).  \"50 of 1,234\":  `list` the first 50, this 1,234."
+    },
+    {
+      "kind": "method",
       "name": "savedThingAt",
       "of": "core",
       "module": "saved",
@@ -5476,6 +5530,21 @@
         }
       ],
       "description": "Put `value` on the clipboard, as text:  `copy its link to the clipboard`."
+    },
+    {
+      "kind": "method",
+      "name": "saveAsFile",
+      "of": "core",
+      "module": "browser",
+      "params": [
+        {
+          "name": "value"
+        },
+        {
+          "name": "name"
+        }
+      ],
+      "description": "Save `value` as a file named `name`, in the browser's Downloads folder, as any download: `save the report as a file named \"parts.csv\"`."
     },
     {
       "kind": "method",

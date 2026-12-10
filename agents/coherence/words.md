@@ -429,7 +429,8 @@ The `@spell` space's built-in projects, and the tests that read them (epic `cont
 
 - **Say:**  `its version is its? "version"`, `its id is its? "id"`,
   `check it every 30 seconds`, `it is authenticated with the secret "COOKBOOK_KEY"`;
-  a web server's whole answer:  `its rows are its? "results"`, `its next page is its? "next"` (epic `data` P18).
+  a web server's whole answer:  `its rows are in "results"` (old words `its rows are its? "results"`, still read),
+  `its next page is its? "next"` (epic `data` P18);  a type's own `its rows are in "..."` wins for its list (I86).
   - A type's address and its list's lines go in the type's own block, not the place's (epic `data` P67):
     `it is loaded from "/dishes"`, `it is loaded from "/users/{name}"` (a brace:  one at a time, by its id),
     `many are loaded from "/users"`, `its id is its "login"`, `its comments are loaded from "..."`,

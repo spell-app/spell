@@ -11,6 +11,6 @@ export const cellEs = {
   tag: "ui-cell",
   name: "celda",
   aka: ["celda", "celda de tabla", "celda de encabezado"],
-  attributes: { header: "encabezado", span: "abarca" },
+  attributes: { header: "encabezado", rows: "filas" },
   slots: { head: "cabeza" }
 } as const satisfies E.TagDictionary

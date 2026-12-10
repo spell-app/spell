@@ -24,10 +24,14 @@ import { tsxBinary } from "spell/parser/spell/test"
 describe("spell language server over stdio", () => {
   // the repo's root:  `tsx` reads the `tsconfig.json` where it runs (standard decorators lowered)
   const repoDir = resolve(import.meta.dirname, "../..")
-  const child = spawn(tsxBinary(), [resolve(repoDir, "src/lsp/server.ts"), "--stdio"], {
-    cwd: repoDir,
-    stdio: ["pipe", "pipe", "pipe"]
-  })
+  const child = spawn(
+    tsxBinary(),
+    ["--import", "spell/toolchain/tsx", resolve(repoDir, "src/lsp/server.ts"), "--stdio"],
+    {
+      cwd: repoDir,
+      stdio: ["pipe", "pipe", "pipe"]
+    }
+  )
   const connection = createMessageConnection(
     new StreamMessageReader(child.stdout),
     new StreamMessageWriter(child.stdin)
@@ -272,9 +276,9 @@ describe("spell language server over stdio", () => {
       /^\[\*\*Fix it\*\*\]\(command:spell\.fixIt\?%5B%7B%22changes[^)]*\):  Move the note below/
     )
 
-    expect(await said).toMatch(/^Your project now matches Spell 0\.10\.  Spell rewrote 1 line that used an older style/)
+    expect(await said).toMatch(/^Your project now matches Spell 0\.11\.  Spell rewrote 1 line that used an older style/)
     expect(asked).toEqual([expect.stringMatching(/^This project was written for an older version of Spell\./)])
     expect(readFileSync(main, "utf8")).toBe("set foo to 1\n\t-- the count\n")
-    expect(readFileSync(projectFile, "utf8")).toContain('"spellVersion": "0.10.0"')
+    expect(readFileSync(projectFile, "utf8")).toContain('"spellVersion": "0.11.0"')
   }, 30_000)
 })

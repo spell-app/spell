@@ -3,7 +3,7 @@
  * - The compiling half:  `tests/spell/parserTests/readGathering.test.ts`.
  */
 import { parseHTML } from "linkedom"
-import { createRoot, createSignal, flush, getObserver } from "solid-js"
+import { createMemo, createRoot, createSignal, flush, getObserver } from "solid-js"
 import { render } from "@solidjs/web"
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
@@ -663,6 +663,56 @@ describe("the number of, counted by the place (`core.savedCount()`)", () => {
   })
 })
 
+// ingest I58:  `the total calibrations found`, the place's own count off the read that gave the list
+describe("the total of a list, off its own read (`core.placeTotalOf()`)", () => {
+  /** A place that says how many match, all of them, beside one page of rows. */
+  class Counting extends CountingPlace {
+    async list(collection: string, query: ListQuery, context: PlaceContext): Promise<ListAnswer> {
+      const answer = await super.list(collection, query, context)
+      const all = await MemoryPlace.prototype.list.call(this, collection, { ...query, page: undefined }, context)
+      return { ...answer, total: all.rows.length }
+    }
+  }
+
+  test("the place's count of them all, from the read that gave the first few:  no second request", async () => {
+    const place = filled(new Counting({ capabilities: WITH_IDS }))
+    const { Recipe } = program(place)
+    for (const id of ["r2", "r3"]) {
+      await place.apply([{ kind: "insert", collection: "recipes", id, fields: { id, title: "Stew" } }])
+    }
+    place.requests = []
+    const first = await core.savedThings(Recipe, { page: { size: 1 } })
+    expect(core.itemCountOf(first)).toBe(1)
+    expect(core.placeTotalOf(first)).toBe(3)
+    expect(place.requests).toHaveLength(1)
+  })
+
+  test("the first few that pass a `where` checked here:  the place's count of what it was asked", async () => {
+    const place = filled(new Counting({ capabilities: WITH_IDS }))
+    const { Recipe } = program(place)
+    for (const id of ["r2", "r3"]) {
+      await place.apply([{ kind: "insert", collection: "recipes", id, fields: { id, title: "Stew" } }])
+    }
+    place.requests = []
+    const where = (recipe: unknown) => (recipe as { title: string }).title === "Stew"
+    const passing = await core.savedThings(Recipe, {}, "looks through", { first: 1, where })
+    expect(core.itemCountOf(passing)).toBe(1)
+    expect(core.placeTotalOf(passing)).toBe(3)
+    expect(place.requests).toHaveLength(1)
+  })
+
+  test("a place that doesn't count:  the list's own count once it holds every page, else no value", async () => {
+    const place = filled(new CountingPlace({ capabilities: WITH_IDS }))
+    const { Recipe } = program(place)
+    expect(core.placeTotalOf(await core.savedThings(Recipe))).toBe(1)
+  })
+
+  test("a list no place read:  its own count", () => {
+    expect(core.placeTotalOf(new List({ items: ["a", "b"] }))).toBe(2)
+    expect(core.placeTotalOf([1, 2, 3])).toBe(3)
+  })
+})
+
 describe("a list's pages, read through one pager (epic `data` P57)", () => {
   /** A place that answers two rows a page, whose pages after the first wait until `release()`. */
   class SlowPages extends CountingPlace {
@@ -775,5 +825,60 @@ describe("a place that announces changes, followed while something reads it (epi
     dispose()
     await settled()
     expect(following).toBe(0)
+  })
+})
+
+describe("a type another project adds lines to, read as the library's own (`<extend>`)", () => {
+  test("its things are the program's kind:  what it added is there, whichever class the read names", async () => {
+    const place = filled(new CountingPlace({ capabilities: WITH_IDS }))
+    const { Recipe: LibraryRecipe } = program(place)
+    // as the importing project compiles its own lines on the library's type
+    const Recipe = class Recipe extends LibraryRecipe {
+      static {
+        core.registerClass(this)
+      }
+      get loud() {
+        return this.title.toUpperCase()
+      }
+    }
+    // the library's own read of it, as a link declared there reads it
+    const read = await core.savedThings(LibraryRecipe)
+    const [soup] = read.items
+    expect(soup).toBeInstanceOf(Recipe)
+    expect((soup as InstanceType<typeof Recipe>).loud).toBe("SOUP")
+  })
+})
+
+describe("a search drawn as it's typed", () => {
+  test("waits for the typing to stop:  each text typed past is never asked, the last is, once", async () => {
+    const place = filled(new CountingPlace({ capabilities: { ...WITH_IDS, search: "every field" as const } }))
+    const { Recipe } = program(place)
+    const [text, setText] = createSignal("s")
+    let shown: unknown
+    const dispose = createRoot((dispose) => {
+      createMemo(() => {
+        const searched = text()
+        return core.savedThings(Recipe, { search: { title: searched } }).then((list) => (shown = list))
+      })
+      return dispose
+    })
+    for (const typed of ["so", "sou", "soup"]) {
+      flush()
+      setText(typed)
+      flush()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+    expect(place.requests).toEqual([])
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(place.requests.map(([ask]) => ask!.query)).toEqual([{ search: { title: "soup" } }])
+    expect(shown).toBeDefined()
+    dispose()
+  })
+
+  test("an action's search asks at once", async () => {
+    const place = filled(new CountingPlace({ capabilities: { ...WITH_IDS, search: "every field" as const } }))
+    const { Recipe } = program(place)
+    await core.savedThings(Recipe, { search: { title: "soup" } })
+    expect(place.requests).toHaveLength(1)
   })
 })

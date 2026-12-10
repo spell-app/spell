@@ -166,7 +166,7 @@ beforeAll(async () => {
 
   const port = await freePort()
   baseUrl = `http://localhost:${port}`
-  server = spawn(process.execPath, ["--import", "tsx", "src/spaces/server/node/routes/cli.ts"], {
+  server = spawn(process.execPath, ["--import", "spell/toolchain/tsx", "src/spaces/server/node/routes/cli.ts"], {
     cwd: repoDir,
     // a save to a built-in writes its file, as in a checkout (epic `mockup` P20)
     env: { ...process.env, PORT: String(port), ...folders, SPELL_EDITS_BUILTINS: "1" },
@@ -836,6 +836,9 @@ describe("DELETE /api/projects/remove/file", () => {
 
 describe("compiled, scopes and words files", () => {
   it("its compiled program => 200 text/javascript, from its build folder", async () => {
+    // newer than every source:  the tests above published some, and a build older than one is compiled again (I59)
+    const now = new Date()
+    fs.utimesSync(fixturePath("built/Proj/Proj.spell.js"), now, now)
     const reply = await request("GET", `${FILES}Proj.spell.js`)
     expect(reply.status).toBe(200)
     expect(reply.contentType).toMatch(/^text\/javascript/)

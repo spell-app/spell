@@ -302,6 +302,26 @@ describe("<ui-page-layout>", () => {
       expect(box(layout, "right")!.getBoundingClientRect().width).toBeGreaterThan(0)
     })
 
+    test("beside a drawer showing all of it, the side bar hides behind its button below 80em (64em of the page's side);  beside its icons, below 64em", async () => {
+      const full = await pageLayout(`${NAV}${RIGHT}`, { width: 1100 })
+      await expect.poll(() => full.matches(":state(sides-narrow)")).toBe(true)
+      expect(box(full, "right")!.getBoundingClientRect().width).toBe(0)
+      const icons = await pageLayout(`${NAV}${RIGHT}`, { width: 1100, drawer: "compact" })
+      await ShadowTree.settle(icons)
+      expect(icons.matches(":state(sides-narrow)")).toBe(false)
+      expect(box(icons, "right")!.getBoundingClientRect().width).toBeGreaterThan(0)
+      const wide = await pageLayout(`${NAV}${RIGHT}`, { width: 1400 })
+      await ShadowTree.settle(wide)
+      expect(wide.matches(":state(sides-narrow)")).toBe(false)
+    })
+
+    test("hidden behind its button, the side bar's card is as wide as a pane of a set width in it", async () => {
+      const pane = `<ui-app-menu slot="menu"><ui-site-nav-button slot="end" toggles="right"></ui-site-nav-button></ui-app-menu><div slot="right" style="width: 400px">Pane</div><p>The page</p>`
+      const layout = await pageLayout(pane, { width: 800 })
+      await expect.poll(() => layout.matches(":state(sides-narrow)")).toBe(true)
+      expect(box(layout, "right")!.querySelector("slot")!.getBoundingClientRect().width).toBeCloseTo(400, 0)
+    })
+
     test("narrow, a side bar with no button stays in the row", async () => {
       const layout = await pageLayout(`<div slot="right">Contents</div><p>The page</p>`, { width: 360 })
       await expect.poll(() => layout.matches(":state(narrow)")).toBe(true)
@@ -405,7 +425,8 @@ describe("<ui-page-layout>", () => {
     const drawer = box(layout, "drawer")!
     expect(getComputedStyle(drawer).position).toBe("absolute")
     expect(getComputedStyle(drawer).visibility).toBe("hidden")
-    expect(box(layout, "page")!.getBoundingClientRect().left).toBeCloseTo(layout.getBoundingClientRect().left, 0)
+    // the page a room in from the screen's edge, as beside the drawer when wide
+    expect(box(layout, "page")!.getBoundingClientRect().left - layout.getBoundingClientRect().left).toBeCloseTo(16, 0)
     const toggled = vi.fn()
     layout.addEventListener("ui-toggle", toggled)
     layout.toggleDrawer()
@@ -418,6 +439,17 @@ describe("<ui-page-layout>", () => {
       .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }))
     await ShadowTree.settle(layout)
     expect(layout.matches(":state(open)")).toBe(false)
+  })
+
+  test("narrow, the page has the same room at both sides, a side bar hidden behind its button taking none", async () => {
+    for (const inner of [`${NAV}<p>The page</p>`, `${NAV}<ui-app-menu slot="menu"><ui-site-nav-button slot="end" toggles="right"></ui-site-nav-button></ui-app-menu><div slot="right">Contents</div><p>The page</p>`]) {
+      const layout = await pageLayout(inner, { width: 390 })
+      await expect.poll(() => layout.matches(":state(narrow)")).toBe(true)
+      const host = layout.getBoundingClientRect()
+      const page = box(layout, "page")!.getBoundingClientRect()
+      expect(page.left - host.left).toBeCloseTo(16, 0)
+      expect(host.right - page.right).toBeCloseTo(16, 0)
+    }
   })
 
   test("narrow, going to a page from the drawer closes it", async () => {

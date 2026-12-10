@@ -418,6 +418,32 @@ describe("a drawing that writes what it read (engine-b.md's loop checks)", () =>
     expect([runs, shown]).toEqual([1, "0, 1, 2, 3, 4"])
   })
 
+  // `set places to a new list of text`, then `if places does not include spot / add spot to places`, in a worked-out
+  // property:  each run's list is new, so the backstop (a second write to one list) never stopped it
+  test("a bare memo filling a NEW list it checks as it goes (`if places does not include spot`):  runs once", () => {
+    const counter = new Counter({ count: 1 })
+    let runs = 0
+    let shown: string | undefined
+    inRoot(() => {
+      const read = createMemo(() => {
+        if (++runs > MOST_RUNS) return "looped"
+        const places = core.newScratch(List) as List<number>
+        for (const spot of [counter.count, 2, counter.count, 3]) {
+          if (!core.includes(places, spot)) core.append(places, spot)
+        }
+        return String(places)
+      })
+      createRenderEffect(read, (value) => {
+        shown = value
+      })
+    })
+    core.flush()
+    expect([runs, shown]).toEqual([1, "1, 2, 3"])
+    counter.count = 2
+    core.flush()
+    expect([runs, shown]).toEqual([2, "2, 3"])
+  })
+
   // NOTE: the one check that CHANGED with P25's guard:  the bridged trackers looped here
   test("10:  two drawings feeding each other (A reads x, writes y;  B reads y, writes x + 1):  stopped, with a warning", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
@@ -738,5 +764,109 @@ describe("a person's action that waits:  held, its changes on screen together", 
     core.flush()
     await settled()
     expect(screen).toEqual(["light 000", "light 100", "dark 100", "dark 111"])
+  })
+
+  test("what a reader writes as the action's last turn shows is never read as it was, once the action ended", async () => {
+    // a list read as drawn fills its items as a reader first wants them:  here, as the action's change shows
+    const { board } = boardOnScreen()
+    withLoad(board, 5)
+    const shelf = new List<string>()
+    let filled = false
+    inRoot(() =>
+      createRenderEffect(
+        () => {
+          if (board.third === 1 && !filled) {
+            filled = true
+            shelf.items = ["a", "b"]
+          }
+          return board.third
+        },
+        () => {}
+      )
+    )
+    core.flush()
+    core.runAction(board, "load", "click")
+    await settled()
+    expect(filled).toBe(true)
+    // a page opened after the action:  it reads the list for the first time
+    let shown: string | undefined
+    inRoot(() =>
+      createRenderEffect(
+        () => `${core.filter(shelf, (item: string) => item !== "b").length} of ${shelf.length}`,
+        (value: string) => {
+          shown = value
+        }
+      )
+    )
+    core.flush()
+    await settled()
+    expect(shown).toBe("1 of 2")
+  })
+
+  test("a value first read mid-action, as it was, shows what the action made of it as it ends", async () => {
+    core.resetRuntime()
+    const [theme, setTheme] = createSignal("light")
+    // nothing on the page reads its count before the action changes it
+    const counter = new Counter() as Counter & Record<string, unknown>
+    Object.assign(counter, {
+      load(this: Counter): PromiseLike<void> {
+        return core.steps(this, function* (this: Counter) {
+          yield new Promise<void>((resolve) => setTimeout(resolve, 20))
+          this.count = 1
+          yield new Promise<void>((resolve) => setTimeout(resolve, 20))
+        })
+      }
+    })
+    const screen: string[] = []
+    inRoot(() =>
+      createRenderEffect(
+        () => (theme() === "light" ? "light" : `${theme()} ${counter.count}`),
+        (shown: string) => {
+          screen.push(shown)
+        }
+      )
+    )
+    core.flush()
+    core.runAction(counter, "load", "click")
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    setTheme("dark")
+    core.flush()
+    await settled()
+    expect(screen).toEqual(["light", "dark 0", "dark 1"])
+  })
+
+  test("a list its action fills for the first time reads as empty mid-action, never as no items (a list read as drawn)", async () => {
+    core.resetRuntime()
+    const [theme, setTheme] = createSignal("light")
+    // a list nothing has read the items of yet:  a read drawn a page at a time leaves it so until something does
+    const shelf = new List<string>()
+    const board = new Thing() as Thing & Record<string, unknown>
+    Object.assign(board, {
+      load(this: Thing): PromiseLike<void> {
+        return core.steps(this, function* () {
+          yield new Promise<void>((resolve) => setTimeout(resolve, 20))
+          shelf.items = ["a", "b"]
+          yield new Promise<void>((resolve) => setTimeout(resolve, 20))
+        })
+      }
+    })
+    const screen: string[] = []
+    inRoot(() =>
+      createRenderEffect(
+        // looked through only once it's dark:  nothing read its items before the action filled them
+        () =>
+          theme() === "light" ? "light" : `${theme()} ${core.filter(shelf, (item: string) => item !== "b").length}`,
+        (shown: string) => {
+          screen.push(shown)
+        }
+      )
+    )
+    core.flush()
+    core.runAction(board, "load", "click")
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    setTheme("dark")
+    core.flush()
+    await settled()
+    expect(screen).toEqual(["light", "dark 0", "dark 1"])
   })
 })

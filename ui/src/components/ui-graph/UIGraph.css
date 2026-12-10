@@ -5,9 +5,11 @@
  *     `[<ui-breadcrumbs class="breadcrumbs">]`, `<div class="toolbar">`,
  *     `<svg class="canvas">` holding one `<g>` (the view's pan and zoom) of:
  *       `<g class="node container">` per node open in place, then `<g class="edge-group">` per edge
- *       (`<path class="edge-hit">`, `<path class="edge">`, `[<text class="edge-label">]`),
+ *       (`<path class="edge-hit">`, `<path class="edge">`, `[<path class="arrow">]`),
  *       then `<g class="node">` per other node (`<rect class="box">`, `<text class="label">`, `<g class="port">`s,
- *       `[<g class="toggle">]`), then `<g class="pin">` per boundary pin
+ *       `[<g class="toggle">]`), then `<g class="edge-labels">`:  a `<g class="edge-group">` per labelled edge, its
+ *       edge's classes, holding its `<text class="edge-label">` (over every line and box), then `<g class="pin">` per
+ *       boundary pin
  *     `<ui-modal>`, for children shown in a modal
  *   - `.lit`:  hovered, or an end of what's hovered;  `.selected`:  the selection.
  * - Positions and text sizes are the layout's (`GraphLayout`), in user units:  NEVER set `font-size` on the texts here.
@@ -61,10 +63,14 @@
     cursor: var(--ui-control-cursor, pointer);
   }
 
-  /* The bar over the canvas:  the overlay (a legend) on the left, the toolbar on the right. */
+  /*
+   * The bar over the canvas:  the overlay (a legend) on the left, the toolbar on the right.  Short of room, the
+   * toolbar takes a line of its own;  still too wide (a narrow pane), it scrolls sideways, never cut off.
+   */
   .top-bar {
     flex: none;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5em;
     padding: 0.4em 0.5em;
@@ -72,11 +78,21 @@
   }
   .toolbar {
     display: flex;
+    flex-wrap: nowrap;
     gap: 0.25em;
+    min-width: 0;
+    max-width: 100%;
     margin-left: auto;
+    /* room for the buttons' borders, which the scrolling box would cut */
+    padding-block: 1px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
   }
 
   .toolbar button {
+    flex: none;
+    white-space: nowrap;
     padding: 0.25em 0.75em;
     border: 1px solid var(--_ui-graph-border-color);
     border-radius: var(--ui-radius-s, 4px);
@@ -156,15 +172,14 @@
       fill: var(--_ui-graph-port-color);
       dominant-baseline: central;
     }
-    .column-band {
+    .group-band {
       fill: color-mix(in oklab, var(--_ui-graph-label-color) 4%, transparent);
       stroke: color-mix(in oklab, var(--_ui-graph-label-color) 10%, transparent);
       stroke-width: 1;
     }
-    .column-label {
+    .group-label {
       fill: var(--_ui-graph-port-color);
-      font-family: var(--ui-font-family-mono, monospace);
-      letter-spacing: 0.04em;
+      font-weight: var(--ui-font-weight-semibold, 600);
       dominant-baseline: central;
     }
     .pin-mark {
@@ -176,17 +191,25 @@
       stroke-width: 1.25;
       pointer-events: none;
     }
+    .arrow {
+      fill: var(--_ui-graph-edge-color);
+      stroke: none;
+      pointer-events: none;
+    }
     .edge-hit {
       fill: none;
       stroke: transparent;
       stroke-width: 8;
       cursor: var(--ui-control-cursor, pointer);
     }
+    /* A halo in the background's colour, round at its corners:  a line crossing it stops short of the digits (I92). */
     .edge-label {
       fill: var(--_ui-graph-edge-label-color);
       paint-order: stroke;
       stroke: var(--_ui-graph-background);
-      stroke-width: 3;
+      stroke-width: 4;
+      stroke-linejoin: round;
+      stroke-linecap: round;
       pointer-events: none;
     }
     .toggle {
@@ -224,6 +247,10 @@
       stroke: var(--_ui-graph-highlight-color);
       stroke-width: 2.25;
     }
+    .edge-group.lit .arrow,
+    .edge-group:hover .arrow {
+      fill: var(--_ui-graph-highlight-color);
+    }
     .port.lit .port-dot,
     .port:hover .port-dot,
     .pin.lit .pin-mark {
@@ -237,6 +264,9 @@
     .edge-group.selected .edge {
       stroke: var(--_ui-graph-selected-color);
       stroke-width: 2.5;
+    }
+    .edge-group.selected .arrow {
+      fill: var(--_ui-graph-selected-color);
     }
     .port.selected .port-dot {
       fill: var(--_ui-graph-selected-color);

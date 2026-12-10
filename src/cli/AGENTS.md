@@ -119,6 +119,13 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - The bin hands `tsx` [tsconfig.tsx.json](../../tsconfig.tsx.json), which extends them over EVERY folder's files:
     `tsx` applies a tsconfig only to the files it includes, and `tsconfig.node.json` includes only the kit's `src/`
     (epic `repo-split` I69:  the app's screens crashed in a terminal with "React is not defined").
+- `tsx` ALWAYS starts through the kit's loader, never bare (epic `repo-split` P33):
+  - a child:  `node --import spell/toolchain/tsx file.ts`;  a yarn script:  `tsx --import spell/toolchain/tsx file.ts`
+    (its `watch` too);  from a folder where `spell` isn't installed, its address, `import.meta.resolve("spell/toolchain/tsx")`
+    (`tsxLoader()`, `runTool()`'s)
+  - in code:  `registerTsx({ tsconfig })` (`spell/toolchain/tsxLoader`), as the bins do
+  - why:  `tsx` 4.21 and up no longer finds a folder's name (`spell/cli/publish`) or one ending `.node`
+    (`spell/parser/spell/node/packageVersion.node`);  the loader adds a hook that does
 - ONE `CliError` class for every folder:  the app's `CLI.CliError` re-exports this one.
   `runCommand()` knows a mistake from a crash by it.
 - Where a command works:  the checkout the current folder is in, found by a file only it has

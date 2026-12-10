@@ -1,0 +1,37 @@
+# <data-sidebar>:  one record in full
+// A row's drawer for any collection:  the record's main properties first (main-properties.spell), then the whole
+// record folded in a JSON view.  The site opens it as its record side bar, from a table's row:
+//
+//   show the record sidebar for (a new open record with record = row, collection = the collection)
+
+an "open record" is a thing
+	// What the side bar shows:  a record, and the collection it was read from, whose properties name its facts
+	its "record" is a thing
+	its "collection" is a collection
+
+a "record sidebar" is a view
+	// The site's side bar (its site's line:  `it has a record sidebar`):  what it's opened for, drawn by <data-sidebar>
+	its "open" is an open record
+	to draw it
+		<data-sidebar open={its open} />
+
+a "data sidebar" is a view
+	its "open" is an open record
+	to draw it
+		<stack spacing="md">
+			<stack spacing="xs">
+				<header size="small">{its open's collection's type}</header>
+				<text size="small" color="grey" font="typewriter">{its open's record's id}</text>
+			</stack>
+			<divider />
+			<stack direction="horizontal" wrap spacing="md">
+				<for prop in pick the main properties of the open's collection>
+					<stack spacing="none" min-width="8em">
+						<text size="small" color="grey" font="all-caps">{its name}</text>
+						<text>{the open's record's (its name) property}</text>
+					</stack>
+				</for>
+			</stack>
+			<divider />
+			<json value={the open's record} depth="1" max-height="70vh" />
+		</stack>

@@ -1,0 +1,34 @@
+/*
+ * `<ui-chip-grid>`:  no look of its own.  Its DOM element takes no box (`display: contents`), so the rows inside it stay
+ * in the page's own grid or list;  its shadow root is a `<slot>`, and a `<style>` that sets the columns' widths on it.
+ * - The CSS variables it sets, inherited by everything inside it, however many shadow roots deep:
+ *   - `--ui-chip-grid-col-<n>`:  column n's width, its widest text, rounded up (n:  the part's place in `parts`)
+ *   - `--ui-chip-grid-<group>-col-<n>`:  the same for one group, when `texts` comes by group, or chips sit inside a
+ *     `chip-group="<group>"`;  inside that element, `--ui-chip-grid-col-<n>` is the group's own
+ *   - `--ui-chip-grid-col-<n>-max`:  column n's cap, from `max`
+ *   - `--ui-chip-grid-col-<n>-display`:  `none` while `narrow` hides column n
+ * - The page's own, which the chips read too:  `--ui-chip-grid-col-<n>-max` (a cap, without `max`), and
+ *   `--ui-chip-grid-col-<n>-align` (`end` for numbers that read better against the right edge).
+ * - A chip joins with one rule per part, in its own sheet (`<ui-label>`'s text and detail do):
+ *
+ *   ```css
+ *   .detail {
+ *     box-sizing: content-box;
+ *     width: var(--ui-chip-grid-col-2, auto);
+ *     max-width: var(--ui-chip-grid-col-2-max, none);
+ *     display: var(--ui-chip-grid-col-2-display, inline-block);
+ *     text-align: var(--ui-chip-grid-col-2-align, start);
+ *     overflow: hidden;
+ *     white-space: nowrap;
+ *     text-overflow: ellipsis;
+ *   }
+ *   ```
+ */
+
+@layer ui.components.chip-grid.types;
+
+@layer ui.components.chip-grid.types {
+  :host {
+    display: contents;
+  }
+}

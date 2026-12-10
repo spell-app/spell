@@ -29,6 +29,22 @@ describe("testing spell module methods", () => {
       expect(compiled).toContain("appendDigitToCalculator(digit) {")
       expect(compiled).not.toContain("export function")
     })
+
+    test("a receiver named other than its type reads its type's members by its name, two words too", () => {
+      const lines = [
+        'a "shelf" is a thing where:',
+        '\t- its "home spot" is text',
+        'a "store page" is a page where:',
+        '\t- its "spot" is text',
+        "\t- to stock (row as a shelf):",
+        "\t\tset spot to row's home spot",
+        "\t\tprint the home spot of row"
+      ]
+      const [file] = parseSpellProject([{ path: "/Store.spell", contents: lines.join("\n") }]).files
+      expect(file!.errors.map(String)).toEqual([])
+      expect(file!.compiled).toContain("const spot = this.homeSpot")
+      expect(file!.compiled).toContain("core.console.log(this.homeSpot)")
+    })
   })
 
   describe("names:  the receiver's type stays where a little word would dangle (epic `output-targets`, Q44)", () => {

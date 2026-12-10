@@ -64,7 +64,7 @@ describe("command line", () => {
     delete env.EPIC_CHECKOUT
     const run = spawnSync(
       process.execPath,
-      ["--import", "tsx", "src/tools/doc-links.js", "--check", "guides/background-agents.html"],
+      ["--import", "spell/toolchain/tsx", "src/tools/doc-links.js", "--check", "guides/background-agents.html"],
       { cwd: PACKAGE, encoding: "utf8", env: { ...env, TSX_TSCONFIG_PATH: join(PACKAGE, "tsconfig.json") } }
     )
     expect(run.stdout).toMatch(/^background-agents\.html: {2}\d+ destinations, 0 problems\n$/)

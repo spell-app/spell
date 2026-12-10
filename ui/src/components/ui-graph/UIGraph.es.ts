@@ -21,6 +21,7 @@ export const graphEs = {
     container: "contenedor",
     edge: "arista",
     "edge-label": "etiqueta-arista",
+    arrow: "flecha",
     port: "puerto",
     pin: "pin",
     toggle: "abridor",
@@ -32,6 +33,7 @@ export const graphEs = {
     graphOpenNode: "Abrir {label}",
     graphCloseNode: "Cerrar {label}",
     graphFit: "Ajustar",
+    graphFitTip: "Ajustar todo el dibujo a la vista",
     graphTop: "Inicio",
     graphLoading: "Cargando …"
   },

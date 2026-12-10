@@ -6715,15 +6715,25 @@ export interface UICellAttributes {
    */
   "prop:search"?: string
   /**
-   * How many columns it covers;  default 1.  Cells never span rows.
+   * How many columns it covers;  default 1.
    * - takes:  number
    */
-  span?: number | `${number}`
+  columns?: number | `${number}`
   /**
-   * `span`, as the DOM element's property.
-   * @deprecated write `span` -- `prop:` stays only for compiled spell
+   * `columns`, as the DOM element's property.
+   * @deprecated write `columns` -- `prop:` stays only for compiled spell
    */
-  "prop:span"?: number | `${number}`
+  "prop:columns"?: number | `${number}`
+  /**
+   * How many of its item's rows it covers, its own and those under it;  default 1.  Only in an item of several rows (a row of rows, as a Spell list's table draws an item with a second `<row>`):  never into the next item.
+   * - takes:  number
+   */
+  rows?: number | `${number}`
+  /**
+   * `rows`, as the DOM element's property.
+   * @deprecated write `rows` -- `prop:` stays only for compiled spell
+   */
+  "prop:rows"?: number | `${number}`
   /**
    * Aligns its text:  `left`, `center`, `right` or `justified`.
    * - takes:  `left` · `center` · `right` · `justified`
@@ -6735,7 +6745,7 @@ export interface UICellAttributes {
    */
   "prop:align"?: "left" | "center" | "right" | "justified"
   /**
-   * Aligns its content to the `top`, `middle` or `bottom` of the row.
+   * Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`;  its box always fills the row.  A cell covering several rows (`rows`):  `top` unless it says, whatever the table says.
    * - takes:  `top` · `middle` · `bottom`
    */
   "vertical-align"?: "top" | "middle" | "bottom"
@@ -7509,6 +7519,331 @@ export interface UICheckboxJSXAttributes
   extends
     Omit<UIGlobalJSXAttributes<UIHTMLElement<UICheckboxEventMap>>, keyof UICheckboxAttributes>,
     UICheckboxAttributes {}
+
+/** `<ui-chip-grid>`'s own attributes, from its vocabulary. */
+export interface UIChipGridAttributes {
+  /**
+   * The parts of each chip to line up, by their `part` names, in the chip's own order:  `parts="text detail"`.  The first is column 1, read by the chip as `--ui-chip-grid-col-1`, and so on.
+   * - takes:  text
+   */
+  parts?: string
+  /**
+   * `parts`, as the DOM element's property.
+   * @deprecated write `parts` -- `prop:` stays only for compiled spell
+   */
+  "prop:parts"?: string
+  /**
+   * The texts to measure, by part:  `{ device: [...], port: [...] }`;  by group:  `{ left: { device, port }, right: { ... } }`.  For a list that draws its rows a few at a time.  Without it, the chips drawn are measured.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   */
+  texts?: unknown
+  /**
+   * The texts to measure, by part:  `{ device: [...], port: [...] }`;  by group:  `{ left: { device, port }, right: { ... } }`.  For a list that draws its rows a few at a time.  Without it, the chips drawn are measured.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   * @deprecated write `texts` -- `prop:` stays only for compiled spell
+   */
+  "prop:texts"?: unknown
+  /**
+   * Each column's cap, by part:  `max="device 220px, port 110px"`.  A longer text ends in an ellipsis.  Sets `--ui-chip-grid-col-<n>-max`.
+   * - takes:  text
+   */
+  max?: string
+  /**
+   * `max`, as the DOM element's property.
+   * @deprecated write `max` -- `prop:` stays only for compiled spell
+   */
+  "prop:max"?: string
+  /**
+   * Hide a part while there's little room:  `narrow="port 760px"` hides each chip's `port` while the box around the grid is under 760px wide.  Sets `--ui-chip-grid-col-<n>-display` to `none`.
+   * - takes:  text
+   */
+  narrow?: string
+  /**
+   * `narrow`, as the DOM element's property.
+   * @deprecated write `narrow` -- `prop:` stays only for compiled spell
+   */
+  "prop:narrow"?: string
+  /**
+   * Can't be used:  dimmed, out of the tab order, and everything inside it inert;  `aria-disabled`.  Shared by every element;  a family may give it a meaning of its own (`elementSetup.disabled`).
+   * - takes:  flag (present / absent)
+   */
+  disabled?: boolean | ""
+  /**
+   * `disabled`, as the DOM element's property.
+   * @deprecated write `disabled` -- `prop:` stays only for compiled spell
+   */
+  "prop:disabled"?: boolean | ""
+  /**
+   * Busy:  dimmed under a loader, and inert;  `aria-busy`.  Shared by every element;  a family may draw its own loader (`elementSetup.loading`).
+   * - takes:  flag (present / absent)
+   */
+  loading?: boolean | ""
+  /**
+   * `loading`, as the DOM element's property.
+   * @deprecated write `loading` -- `prop:` stays only for compiled spell
+   */
+  "prop:loading"?: boolean | ""
+  /**
+   * Failed, with what went wrong if it says:  `error="The server didn't answer"`.  By default the error look (an outline in the error colour), its words its tooltip, `aria-invalid` on a form control;  a pane (segment, segments, card, section, tab, form, popup) shows its error message and a Try again button in place of its content, or its `slot="error"`.  Shared by every element;  a family may show it its own way (`elementSetup.error`).
+   * - takes:  text
+   */
+  error?: string
+  /**
+   * `error`, as the DOM element's property.
+   * @deprecated write `error` -- `prop:` stays only for compiled spell
+   */
+  "prop:sharedError"?: string
+  /**
+   * Shown:  the platform's `hidden`, turned round (`el.visible === !el.hidden`).  Writing either one shows or hides the element with its `animation`;  `visible="false"` writes `hidden`.  Neither written:  the family decides (a modal starts hidden, a message shown).  Both written in markup and disagreeing:  `hidden` wins.
+   * - takes:  flag (present / absent)
+   */
+  visible?: boolean | ""
+  /**
+   * `visible`, as the DOM element's property.
+   * @deprecated write `visible` -- `prop:` stays only for compiled spell
+   */
+  "prop:visible"?: boolean | ""
+  /**
+   * How it shows and hides (Fomantic's names:  `fade up`, `scale`, `fly down` ...);  default its family's, else `fade`.  `none` turns motion off for it and everything inside it, as the person's reduced-motion setting does;  an element inside can't turn it back on.
+   * - takes:  `fade` · `fade up` · `fade down` · `fade left` · `fade right` · `scale` · `zoom` · `drop` · `browse` · `browse right` · `fly` · `fly up` · `fly down` · `fly left` · `fly right` · `slide` · `slide up` · `slide down` · `slide left` · `slide right` · `swing` · `swing up` · `swing down` · `swing left` · `swing right` · `horizontal flip` · `vertical flip` · `flash` · `shake` · `bounce` · `tada` · `pulse` · `jiggle` · `glow` · `coin` · `none`
+   */
+  animation?:
+    | "fade"
+    | "fade up"
+    | "fade down"
+    | "fade left"
+    | "fade right"
+    | "scale"
+    | "zoom"
+    | "drop"
+    | "browse"
+    | "browse right"
+    | "fly"
+    | "fly up"
+    | "fly down"
+    | "fly left"
+    | "fly right"
+    | "slide"
+    | "slide up"
+    | "slide down"
+    | "slide left"
+    | "slide right"
+    | "swing"
+    | "swing up"
+    | "swing down"
+    | "swing left"
+    | "swing right"
+    | "horizontal flip"
+    | "vertical flip"
+    | "flash"
+    | "shake"
+    | "bounce"
+    | "tada"
+    | "pulse"
+    | "jiggle"
+    | "glow"
+    | "coin"
+    | "none"
+  /**
+   * `animation`, as the DOM element's property.
+   * @deprecated write `animation` -- `prop:` stays only for compiled spell
+   */
+  "prop:animation"?:
+    | "fade"
+    | "fade up"
+    | "fade down"
+    | "fade left"
+    | "fade right"
+    | "scale"
+    | "zoom"
+    | "drop"
+    | "browse"
+    | "browse right"
+    | "fly"
+    | "fly up"
+    | "fly down"
+    | "fly left"
+    | "fly right"
+    | "slide"
+    | "slide up"
+    | "slide down"
+    | "slide left"
+    | "slide right"
+    | "swing"
+    | "swing up"
+    | "swing down"
+    | "swing left"
+    | "swing right"
+    | "horizontal flip"
+    | "vertical flip"
+    | "flash"
+    | "shake"
+    | "bounce"
+    | "tada"
+    | "pulse"
+    | "jiggle"
+    | "glow"
+    | "coin"
+    | "none"
+  /**
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
+   * - takes:  text
+   */
+  link?: string
+  /**
+   * `link`, as the DOM element's property.
+   * @deprecated write `link` -- `prop:` stays only for compiled spell
+   */
+  "prop:link"?: string
+  /**
+   * Where `link` opens:  `_blank` for a new tab, or a window's name;  as a link's `target`.
+   * - takes:  text
+   */
+  target?: string
+  /**
+   * `target`, as the DOM element's property.
+   * @deprecated write `target` -- `prop:` stays only for compiled spell
+   */
+  "prop:target"?: string
+  /**
+   * How its letters look, several words at once:  `bold`, `heavy`, `italic`, `underline`, `strikethrough`, `code`, `highlight`, `subscript`, `superscript`, `all-caps`, `title-caps` (`font="bold italic"`);  a family from the theme, `headline`, `subhead`, `serif`, `sans-serif` or `typewriter`;  and a size in pixels, `14`, or with its line height, `10/20` (`font="bold serif 10/20"`).  `<ui-text>` draws each face as its HTML element (`<strong>`, `<em>` ...), so screen readers hear it, and takes each word as a bare attribute too (`<ui-text bold serif>`);  every other element shows the look alone.
+   * - takes:  space-separated:  `bold` · `heavy` · `italic` · `underline` · `strikethrough` · `code` · `highlight` · `subscript` · `superscript` · `all-caps` · `title-caps` · `headline` · `subhead` · `serif` · `sans-serif` · `typewriter`
+   */
+  font?: string
+  /**
+   * `font`, as the DOM element's property.
+   * @deprecated write `font` -- `prop:` stays only for compiled spell
+   */
+  "prop:font"?: string
+  /**
+   * A hard shadow behind its letters, down and to the right, in a hue:  `shadow="yellow"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em).
+   * - takes:  `primary` · `secondary` · `red` · `orange` · `yellow` · `olive` · `green` · `teal` · `blue` · `violet` · `purple` · `pink` · `brown` · `grey` · `black` · `positive` · `negative`
+   */
+  shadow?:
+    | "primary"
+    | "secondary"
+    | "red"
+    | "orange"
+    | "yellow"
+    | "olive"
+    | "green"
+    | "teal"
+    | "blue"
+    | "violet"
+    | "purple"
+    | "pink"
+    | "brown"
+    | "grey"
+    | "black"
+    | "positive"
+    | "negative"
+  /**
+   * `shadow`, as the DOM element's property.
+   * @deprecated write `shadow` -- `prop:` stays only for compiled spell
+   */
+  "prop:shadow"?:
+    | "primary"
+    | "secondary"
+    | "red"
+    | "orange"
+    | "yellow"
+    | "olive"
+    | "green"
+    | "teal"
+    | "blue"
+    | "violet"
+    | "purple"
+    | "pink"
+    | "brown"
+    | "grey"
+    | "black"
+    | "positive"
+    | "negative"
+  /**
+   * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
+   * - takes:  text
+   */
+  width?: string
+  /**
+   * `width`, as the DOM element's property.
+   * @deprecated write `width` -- `prop:` stays only for compiled spell
+   */
+  "prop:width"?: string
+  /**
+   * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
+   * - takes:  text
+   */
+  "min-width"?: string
+  /**
+   * `min-width`, as the DOM element's property.
+   * @deprecated write `min-width` -- `prop:` stays only for compiled spell
+   */
+  "prop:minWidth"?: string
+  /**
+   * The widest its box gets, any CSS length:  `max-width="36em"`, so a bar or a field stops growing on a wide screen.  A family with a `max-width` of its own (`<ui-zoom>`) keeps it.
+   * - takes:  text
+   */
+  "max-width"?: string
+  /**
+   * `max-width`, as the DOM element's property.
+   * @deprecated write `max-width` -- `prop:` stays only for compiled spell
+   */
+  "prop:maxWidth"?: string
+  /**
+   * Its tooltip:  the browser's own, written as the element's `title`.
+   * - takes:  text
+   */
+  tooltip?: string
+  /**
+   * `tooltip`, as the DOM element's property.
+   * @deprecated write `tooltip` -- `prop:` stays only for compiled spell
+   */
+  "prop:tooltip"?: string
+  /**
+   * Its name for screen readers (`aria-label`), where it has no words of its own.  A family whose `label` is something else (a field's, a statistic's) keeps its own.
+   * - takes:  text
+   */
+  label?: string
+  /**
+   * `label`, as the DOM element's property.
+   * @deprecated write `label` -- `prop:` stays only for compiled spell
+   */
+  "prop:label"?: string
+  /**
+   * People can drag it to a new place inside its container:  bare or `both`, `horizontally` or `vertically` for one way only.  A press on a control of its own inside (a button, a field) stays that control's.  With an `id`, where each person put it is remembered.
+   * - takes:  text
+   */
+  movable?: string
+  /**
+   * `movable`, as the DOM element's property.
+   * @deprecated write `movable` -- `prop:` stays only for compiled spell
+   */
+  "prop:movable"?: string
+  /**
+   * People can drag its corner to resize it, the sizes it names:  `resizable="width, height"`, `"height"` or `"width"`.  Bare, its family's own:  both, but a segment's or a table's height.  Limit it with `min-height` and `max-height`, `min-width` and `max-width`.  With an `id`, the size each person gave it is remembered.  A family with a `resizable` of its own keeps it (`<ui-split-panel>`).  (`both`, `horizontally` and `vertically` still work.)
+   * - takes:  text
+   */
+  resizable?: string
+  /**
+   * `resizable`, as the DOM element's property.
+   * @deprecated write `resizable` -- `prop:` stays only for compiled spell
+   */
+  "prop:resizable"?: string
+  /**
+   * Shown only on these devices, a comma list:  `on-platform="desktop, tablet"` hides it on phones.  `phone`:  a touch screen, small on at least one side (under 600px), either way up;  `tablet`:  a touch screen, big both ways;  `desktop`:  a mouse or a trackpad.  Follows a resize or a turn of the device at once.  For what a device can't do (a phone has no screen capture), or has no room for.
+   * - takes:  text
+   */
+  "on-platform"?: string
+  /**
+   * `on-platform`, as the DOM element's property.
+   * @deprecated write `on-platform` -- `prop:` stays only for compiled spell
+   */
+  "prop:onPlatform"?: string
+}
+
+/** `<ui-chip-grid>` in JSX:  its own attributes, and HTML's global ones. */
+export interface UIChipGridJSXAttributes
+  extends Omit<UIGlobalJSXAttributes<HTMLElement>, keyof UIChipGridAttributes>, UIChipGridAttributes {}
 
 /** `<ui-code>`'s events, from its vocabulary:  each one's `CustomEvent`, by name. */
 export interface UICodeEventMap {
@@ -19254,12 +19589,12 @@ export interface UIGraphEventMap {
 /** `<ui-graph>`'s own attributes, from its vocabulary. */
 export interface UIGraphAttributes {
   /**
-   * The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`).  An end with no `node` is the enclosing node's port.  A JS property (JSON in the attribute);  set a NEW graph to redraw.
+   * The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`, `label`, `arrow`:  `end` or `start`, an arrowhead at that end pointing into it).  An end with no `node` is the enclosing node's port.  A JS property (JSON in the attribute);  set a NEW graph to redraw.
    * - a JS property (rich data):  an object, array or function, given as it is
    */
   graph?: unknown
   /**
-   * The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`).  An end with no `node` is the enclosing node's port.  A JS property (JSON in the attribute);  set a NEW graph to redraw.
+   * The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`, `label`, `arrow`:  `end` or `start`, an arrowhead at that end pointing into it).  An end with no `node` is the enclosing node's port.  A JS property (JSON in the attribute);  set a NEW graph to redraw.
    * - a JS property (rich data):  an object, array or function, given as it is
    * @deprecated write `graph` -- `prop:` stays only for compiled spell
    */
@@ -19287,7 +19622,7 @@ export interface UIGraphAttributes {
    */
   "prop:path"?: string
   /**
-   * How nodes are placed:  `layers`, left to right by their edges;  `groups`, a column per node `group` (its header from the graph's `groups`), stacked top to bottom by `order`, nodes with none in a last column;  `auto`, groups when any node has one.  `groups` needs a node with a `group` too:  with none, it draws layers, as `auto` does.  For one column with no header, give every node the same `group`.  NOT `layout`:  that's the laid out drawing, a property already.
+   * How nodes are placed:  `auto` and `groups`, each node with a `group` in an open box for its group (its header from the graph's `groups`, the boxes one width), laid out with the other nodes left to right by their edges, an edge to another group crossing the boxes' borders;  `layers`, groups ignored, every node laid out alone.  NOT `layout`:  that's the laid out drawing, a property already.
    * - takes:  `auto` · `layers` · `groups`
    * - default:  `auto`
    */
@@ -19308,6 +19643,17 @@ export interface UIGraphAttributes {
    * @deprecated write `selected` -- `prop:` stays only for compiled spell
    */
   "prop:selected"?: unknown
+  /**
+   * PROPERTY:  a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked each time one shows:  a text, or `{ title, rows, list, note }`;  `undefined`:  none.  It shows in the page's shared tooltip, by the pointer.  None:  a node's `title`.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   */
+  tooltip?: unknown
+  /**
+   * PROPERTY:  a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked each time one shows:  a text, or `{ title, rows, list, note }`;  `undefined`:  none.  It shows in the page's shared tooltip, by the pointer.  None:  a node's `title`.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   * @deprecated write `tooltip` -- `prop:` stays only for compiled spell
+   */
+  "prop:tooltip"?: unknown
   /**
    * PROPERTY:  the enclosing node's ports, drawn as pins on the graph's sides, for edges with no `node`.  Set by a modal's graph;  a page rarely needs it.
    * - a JS property (rich data):  an object, array or function, given as it is
@@ -19575,16 +19921,6 @@ export interface UIGraphAttributes {
    * @deprecated write `max-height` -- `prop:` stays only for compiled spell
    */
   "prop:maxHeight"?: string
-  /**
-   * Its tooltip:  the browser's own, written as the element's `title`.
-   * - takes:  text
-   */
-  tooltip?: string
-  /**
-   * `tooltip`, as the DOM element's property.
-   * @deprecated write `tooltip` -- `prop:` stays only for compiled spell
-   */
-  "prop:tooltip"?: string
   /**
    * Its name for screen readers (`aria-label`), where it has no words of its own.  A family whose `label` is something else (a field's, a statistic's) keeps its own.
    * - takes:  text
@@ -26935,6 +27271,11 @@ export interface UIListEventMap {
    * - `event.detail`:  `{ value: string, item: Element, originalEvent?: Event }`
    */
   "ui-chosen": CustomEvent<{ value: string; item: Element; originalEvent?: Event }>
+  /**
+   * `ui-item-dropped`:  `reorderable`:  `item` was moved `place` (`before` or `after`) `target`, another item of the list.  The list moves nothing:  the page does, as the items are its own.
+   * - `event.detail`:  `{ item: Element, target: Element, place: "before" | "after" }`
+   */
+  "ui-item-dropped": CustomEvent<{ item: Element; target: Element; place: "before" | "after" }>
 }
 
 /** `<ui-list>`'s own attributes, from its vocabulary. */
@@ -27079,6 +27420,16 @@ export interface UIListAttributes {
    * @deprecated write `vertical-align` -- `prop:` stays only for compiled spell
    */
   "prop:verticalAlign"?: "top" | "middle" | "bottom"
+  /**
+   * Its items can be moved into a new order:  dragged, the dragged one dimmed, a line where it would land, before or after the item under the pointer;  or Alt with an arrow along them, focus in one.  Each move sends `ui-item-dropped`;  the page puts it there (a table's columns:  their order).  Escape puts a drag back.
+   * - takes:  flag (present / absent)
+   */
+  reorderable?: boolean | ""
+  /**
+   * `reorderable`, as the DOM element's property.
+   * @deprecated write `reorderable` -- `prop:` stays only for compiled spell
+   */
+  "prop:reorderable"?: boolean | ""
   /**
    * Can't be used:  dimmed, out of the tab order, and everything inside it inert;  `aria-disabled`.  Shared by every element;  a family may give it a meaning of its own (`elementSetup.disabled`).
    * - takes:  flag (present / absent)
@@ -27360,6 +27711,11 @@ export interface UIListAttributes {
    * - `event.detail`:  `{ value: string, item: Element, originalEvent?: Event }`
    */
   "on-ui-chosen"?: (event: UIListEventMap["ui-chosen"]) => void
+  /**
+   * `ui-item-dropped`:  `reorderable`:  `item` was moved `place` (`before` or `after`) `target`, another item of the list.  The list moves nothing:  the page does, as the items are its own.
+   * - `event.detail`:  `{ item: Element, target: Element, place: "before" | "after" }`
+   */
+  "on-ui-item-dropped"?: (event: UIListEventMap["ui-item-dropped"]) => void
 }
 
 /** `<ui-list>` in JSX:  its own attributes, and HTML's global ones. */
@@ -31977,7 +32333,7 @@ export interface UIPageLayoutAttributes {
    */
   "prop:left"?: "hidden"
   /**
-   * `hidden`:  the right side bar isn't shown, until its button (`<ui-site-nav-button toggles="right">`) shows it again.  `toggleSidebar("right")` switches it, and says so with `ui-toggle`.  Below 64em, a side bar with such a button is hidden behind it, and shows over the page while open.
+   * `hidden`:  the right side bar isn't shown, until its button (`<ui-site-nav-button toggles="right">`) shows it again.  `toggleSidebar("right")` switches it, and says so with `ui-toggle`.  Below 64em (80em beside a drawer showing all of it), a side bar with such a button is hidden behind it, and shows over the page while open, as wide as what's in it when that's wider than the side bar's width.
    * - takes:  `hidden`
    */
   right?: "hidden"
@@ -59514,12 +59870,12 @@ export interface UITreeAttributes {
    */
   "prop:items"?: unknown
   /**
-   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.
+   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.  With an `id`, the tree remembers it in this browser, and opens it again on a page that sets none;  a script that gives the tree a new `id` calls `readKept()` to read that id's path and column widths.
    * - a JS property (rich data):  an object, array or function, given as it is
    */
   path?: unknown
   /**
-   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.
+   * `appearance="columns"`:  the ids of each column's pick, from the top (`string[]`;  a `<ui-tree-item>`'s id is its `value`, else its `label`).  The last one's rows are the next column.  Set it to open a path, its last item selected, each column scrolled to its pick;  read it as people pick.  Set, it takes any list (a Spell list too) or JSON text.  With an `id`, the tree remembers it in this browser, and opens it again on a page that sets none;  a script that gives the tree a new `id` calls `readKept()` to read that id's path and column widths.
    * - a JS property (rich data):  an object, array or function, given as it is
    * @deprecated write `path` -- `prop:` stays only for compiled spell
    */
@@ -59555,9 +59911,8 @@ export interface UITreeAttributes {
    */
   "prop:columnMaxWidth"?: string
   /**
-   * `appearance="columns"`:  how many columns at the end never narrow.  While the columns don't fit the tree's width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's icon and name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The selected row's column never narrows.  On a tree under 600px wide (a phone's), while the full columns don't fit even at `column-min-width`, more narrow, the selected row's too, down to the last alone.
+   * `appearance="columns"`:  how many columns at the end never narrow;  none:  no column ever narrows, the columns keep their widths and the box scrolls sideways.  While the columns don't fit the tree's width, the ones before those narrow, from the first, as few as it takes, each to a strip with its pick's icon and name;  the pointer or the focus on one widens it again, and so does picking it from the path line.  The selected row's column never narrows.  On a tree under 600px wide (a phone's), while the full columns don't fit even at `column-min-width`, more narrow, the selected row's too, down to the last alone.
    * - takes:  number
-   * - default:  `2`
    */
   "narrow-before"?: number | `${number}`
   /**
@@ -63257,6 +63612,13 @@ declare module "@solidjs/web/types/jsx.js" {
        */
       "ui-checkbox": UICheckboxJSXAttributes
       /**
+       * `<ui-chip-grid>`:  A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text.
+       * - also known as:  aligned chips, pill grid, badge columns, tag columns, aligned labels, equal width chips
+       * - slots:
+       *   - default:  The rows, with the chips to line up anywhere inside them.
+       */
+      "ui-chip-grid": UIChipGridJSXAttributes
+      /**
        * `<ui-code>`:  Code shows a block of source code coloured by its language, from the element's own text or a file on this site.
        * - also known as:  code block, syntax highlighting, highlighter, pre, snippet, source code, listing
        * - events:  `ui-loaded`, `ui-changed`, `ui-saving`, `ui-saved`, `ui-error`, `ui-coloured`, `ui-copied`
@@ -63611,7 +63973,7 @@ declare module "@solidjs/web/types/jsx.js" {
        * - also known as:  ul, ol, bullet list, list view
        * - slots:
        *   - default:  `<ui-item>`s;  a nested `<ui-list>` inside an item is its sub-list.
-       * - events:  `ui-chosen`
+       * - events:  `ui-chosen`, `ui-item-dropped`
        */
       "ui-list": UIListJSXAttributes
       /**
@@ -64357,6 +64719,7 @@ export interface UIEventMap {
   "ui-typed": CustomEvent<unknown>
   "ui-navigating": CustomEvent<unknown>
   "ui-removing": CustomEvent<unknown>
+  "ui-item-dropped": CustomEvent<unknown>
   "ui-drawn": CustomEvent<unknown>
   "ui-ready": CustomEvent<unknown>
   "ui-toggle": CustomEvent<unknown>
@@ -64375,7 +64738,6 @@ export interface UIEventMap {
   "ui-send": CustomEvent<unknown>
   "ui-command": CustomEvent<unknown>
   "ui-scrolled-to": CustomEvent<unknown>
-  "ui-item-dropped": CustomEvent<unknown>
   "ui-starting": CustomEvent<unknown>
   "ui-started": CustomEvent<unknown>
   "ui-stepped": CustomEvent<unknown>
@@ -64420,6 +64782,7 @@ declare global {
     "ui-cards": HTMLElement
     "ui-cell": HTMLElement
     "ui-checkbox": UIHTMLElement<UICheckboxEventMap>
+    "ui-chip-grid": HTMLElement
     "ui-code": UIHTMLElement<UICodeEventMap>
     "ui-color-chip": HTMLElement
     "ui-column": HTMLElement

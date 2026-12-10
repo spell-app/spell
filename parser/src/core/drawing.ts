@@ -60,7 +60,7 @@ import {
 } from "./ui"
 import { pageWaitingLoader, standInFor, waitingLoader } from "./waiting"
 import { listenForGestures } from "./editorDriving"
-import { H_THUNK, guardedH, isElementThunk } from "./liveValues"
+import { H_THUNK, guardedH, isElementThunk, withElementListeners } from "./liveValues"
 
 /**
  * Solid's own `h()`, what compiled JavaScript draws with:  `import { h } from "@spell/core"`.
@@ -75,7 +75,9 @@ import { H_THUNK, guardedH, isElementThunk } from "./liveValues"
  */
 export const h = function h(...rawArgs: unknown[]) {
   const made = (guardedH as (...rawArgs: unknown[]) => () => Drawing)(...rawArgs)
-  const [tag, props] = rawArgs
+  const tag = rawArgs[0]
+  // its listeners by a ref, as `guardedH()` hands them, for the element kept below too
+  const props = withElementListeners(tag, rawArgs[1])
   if (rawArgs.length !== 2 || typeof tag !== "string" || !tag.includes("-") || !H_THUNK) return made
   const id = (props as { id?: unknown } | null | undefined)?.id
   if (typeof id !== "string" || !id) return made

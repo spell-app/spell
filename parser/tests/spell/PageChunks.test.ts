@@ -37,6 +37,20 @@ describe("SP.PageChunks.split():  a built site's pages, each a chunk of its own 
     expect(main).toContain("export class AddNoteDialog extends View")
   })
 
+  test("a page whose file holds a view another page draws, by its element's tag, stays in the main chunk", () => {
+    // the compiler draws a view by its tag, in quotes:  `h("guide-shelf-card")`, never its class's name
+    const withSharedView = COMPILED.replace(
+      "export class Notes extends Page {}",
+      'export class Notes extends Page {}\nexport class ShelfCard extends View {\n  static elementTag = core.defineElement(this, "Guide")\n}'
+    ).replace('return h("p", "home, in words")', 'return h("guide-shelf-card", { slot: "title" })')
+    const { main, pages } = SP.PageChunks.split(withSharedView)
+    expect([...pages.keys()]).toEqual(["Grammar"])
+    expect(main).toContain("export class ShelfCard extends View")
+    // drawn by no other file:  its page is still a chunk of its own
+    const ownView = withSharedView.replace('h("guide-shelf-card", { slot: "title" })', 'h("p", "home, in words")')
+    expect([...SP.PageChunks.split(ownView).pages.keys()]).toEqual(["Grammar", "Notes"])
+  })
+
   test("a page template and a page built on it, which the compiler puts together, stay in the main chunk (data-explorer I14)", () => {
     const templated = [
       `import { core, Page, Site, h } from "@spell/core"\n\nexport class FilmPage extends Page {}\n\nexport class Home extends FilmPage {}\nexport const home = new Home()`,

@@ -919,13 +919,13 @@ export type DeclarationPatterns = {
   valueKindDeclaration: RegExp
   /**
    * A line of a type's body declaring a property with a list of values, its property's words captured
-   * (in the first group, or the second), e.g. `suit` in `- its "suit" is one of ...`:
+   * (in the first group, the second or the third), e.g. `suit` in `- its "suit" is one of ...` or `- its "suit" as one of ...`:
    * it declares the kind `card suit` (epic `spanish` P22).
    * - `iu`, never `g`:  it's tried line by line.
    */
   propertyListDeclaration: RegExp
   /**
-   * A line of a type's body declaring a property, the `-` gone, its words in group `has` or `is`:
+   * A line of a type's body declaring a property, the `-` gone, its words in group `has`, `is` or `its`:
    * `it has a deck as a deck`, `its "suit" is a suit`, `deck is a deck`.
    * - `iu`, never `g`:  it's tried line by line.
    */

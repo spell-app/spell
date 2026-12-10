@@ -585,8 +585,13 @@ export function solidFolders(scripts: string[]): Record<string, Set<string>> {
  * - 150 MB since 0.8.16 (Owen, 2026-11-19):  it measured 141 MB, the epic docs' pictures and the bundles grown;
  *   trimming it is epic `epic-engine` T109.
  * - 200 MB since 0.8.18 (Owen, 2026-11-20:  "200 MB is fine"):  it measured 159 MB, with the Mermaid and ELK diagram engines.
+ * - 160 MB and 32 packages since 0.8.19 (epic `repo-split` P32, Owen's plan):  it measured 155 MB and 29 packages,
+ *   183 MB before:  no brotli copies, the editor's icons and sounds read from Spell UI's, ONE build of Mermaid and ELK
+ *   (`ui/engines/`), no frozen test projects;  KEPT on purpose:  the declarations (`dist-types`, Spell UI's
+ *   `jsx.d.ts`:  a TypeScript project importing `spell` needs them), the README pictures (the epic server shows the
+ *   docs offline), and no source maps (none ship)
  */
-const LEAN_LIMITS = { packages: 40, megabytes: 200 }
+const LEAN_LIMITS = { packages: 32, megabytes: 160 }
 
 /**
  * A definition of the element base class in built JavaScript, as esbuild or Rolldown write it, minified or not:

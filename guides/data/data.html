@@ -497,6 +497,18 @@ a "recipe" is a thing
                   them, as the page server reads an authenticated place. <code>offline: true</code> reads them alone,
                   and takes no writes; <code>offline: ["/api/reports"]</code>, only those paths.
                 </li>
+                <li>
+                  <code>it reads its saved answers first</code> (Spanish <code>lee primero sus respuestas
+                  guardadas</code>), under the server: a read its saved answers hold something for is answered from
+                  them, with no request; only the rest go to the server, one at a time, each tried up to three times,
+                  and what comes back is saved for next time (a thing at its own address, or the rows a list's question
+                  picks, <code>?number=820-0691-00</code>; never a page, a search or a sort of a list).
+                </li>
+                <li>
+                  <code>the deployment</code> (Spanish <code>el despliegue</code>) is the name of the deployment the run
+                  picked, as text: <code>if the deployment is "prod"</code>. The same on every page; <code>""</code>
+                  when none is picked. A page asks its page server once, the first time something reads it.
+                </li>
               </ul>
             </li>
           </ul>
@@ -515,6 +527,16 @@ a "recipe" is a thing
               <tr>
                 <td><code>it is optionally authenticated with the secret "GITHUB_TOKEN"</code></td>
                 <td>works without a key, and allows more with one (GitHub)</td>
+              </tr>
+              <tr>
+                <td><code>its rows are in "results"</code></td>
+                <td>
+                  wraps its rows in a field of its answer. In a type's own block, under its
+                  <code>it is loaded from</code> line, it's that list's alone and wins over the place's: one answer
+                  holding several lists side by side is one place, each type saying its own field. Spanish
+                  <code>sus filas están en "results"</code>; the old words <code>its rows are its "results"</code> still
+                  read
+                </td>
               </tr>
               <tr>
                 <td><code>its next page is in its "Link" header</code></td>
@@ -956,6 +978,12 @@ a "recipe" is a thing
                   <code>&lt;cell value={the row's (its name) property} sort={its name} search={its name} /&gt;</code>.
                 </li>
                 <li>
+                  Such a cell can name its column in braces, worked out for each column the loop makes:
+                  <code>&lt;cell {its title} sort={its property}&gt;</code> heads the column with the loop's item's
+                  <code>title</code>. A cell no loop makes names its column in quotes, <code>&lt;cell "Title"&gt;</code>;
+                  braces there are an error.
+                </li>
+                <li>
                   <code>row's (prop) property</code> (Spanish <code>la propiedad (prop) de la fila</code>) reads the
                   property whose name <code>prop</code> holds: text (<code>start time</code>, <code>startTime</code>),
                   or one of <code>collection's properties</code>. On a thing, a name its type doesn't declare reads
@@ -1078,13 +1106,55 @@ a "recipe" is a thing
                       <code>class</code> too. Its <code>onClick</code>, or a cell's, is passed over the same way: a
                       click a link or a button inside handled is that control's alone, so a row's click never follows a
                       link's and replaces it. With <code>selectable</code> on the <code>&lt;for&gt;</code>, rows light
-                      up on hover and show the pointer. A <code>&lt;row&gt;</code> beside other tags is an error.
+                      up on hover and show the pointer. A <code>&lt;row&gt;</code> beside a bare cell or another tag is an error.
                       <!-- prettier-ignore -->
                       <ui-code language="spellml" collapsed>&lt;for film in its films as="table" selectable&gt;
 	&lt;row link={the address of the film page for film}&gt;
 		&lt;cell "Title"&gt;{its title}&lt;/cell&gt;
 		&lt;cell "Year"&gt;{its year}&lt;/cell&gt;
 	&lt;/row&gt;
+&lt;/for&gt;</ui-code>
+                    </li>
+                    <li>
+                      Several <code>&lt;row&gt;</code>s: each item draws them all, one under another, sharing the
+                      table's columns. Only the first row's cells make the head, sort and search.
+                      <ul>
+                        <li>
+                          A later row's cells fill the columns left to right, skipping any a cell above covers; a named
+                          one, <code>&lt;cell "Owner"&gt;</code>, goes under that column instead.
+                          <code>columns="3"</code> (Spanish <code>columnas</code>) makes a cell cover three columns;
+                          <code>rows="2"</code> (Spanish <code>filas</code>) its own row and the one under it, in its
+                          item only, never the next.
+                        </li>
+                        <li>
+                          An <code>&lt;if&gt;</code> around a later row draws it only for the items it holds for. A
+                          cell above it still counts it; an item that doesn't draw it gets a cell covering the rows it
+                          has.
+                        </li>
+                        <li>
+                          Each item is one block: a click anywhere on it follows its first row's <code>link</code> or
+                          <code>onClick</code> (a later row's own wins for that row), hover lights all its rows,
+                          stripes tint whole items, and the line falls between items. Paging, "Showing 1-10 of 42",
+                          sorting and ticking count items; while it waits, one skeleton row an item.
+                        </li>
+                        <li>
+                          The parser says, on the line it's about: a name the first row doesn't have, a name under a
+                          column a cell above covers, a row wider than the table, a cell covering more rows than its
+                          item has.
+                        </li>
+                      </ul>
+                      <!-- prettier-ignore -->
+                      <ui-code language="spellml" collapsed>&lt;for part in its parts as="table" paging="pages" page-size="10"&gt;
+	&lt;row link={its page}&gt;
+		&lt;cell "Name" sort="name" rows="2"&gt;{its name}&lt;/cell&gt;
+		&lt;cell "Revision"&gt;{its revision}&lt;/cell&gt;
+		&lt;cell "Owner"&gt;{its owner}&lt;/cell&gt;
+	&lt;/row&gt;
+	&lt;if its notes is not nothing&gt;
+		&lt;row&gt;
+			&lt;cell columns="2"&gt;&lt;text color="grey"&gt;{its notes}&lt;/text&gt;&lt;/cell&gt;
+		&lt;/row&gt;
+	&lt;/if&gt;
 &lt;/for&gt;</ui-code>
                     </li>
                     <li>
@@ -1095,7 +1165,7 @@ a "recipe" is a thing
                     <li>
                       <code>fixed</code> on the <code>&lt;for&gt;</code>: the table is never wider than its box; a
                       column is its cell's <code>width</code>, or an equal share of what's left, never narrower than its
-                      <code>min-width</code>; a cell's <code>span</code> covers columns. What overflows a cell is cut,
+                      <code>min-width</code>; a cell's <code>columns</code> covers columns. What overflows a cell is cut,
                       its text ending in …, text inside a link or a stack too; buttons, icons and tick boxes keep their
                       size. With <code>single-line</code> as well, each cell's text stays on one line.
                       <!-- prettier-ignore -->
@@ -1291,6 +1361,14 @@ a "recipe" is a thing
                   whole) is read and counted, as is a <code>where</code> left to the Spell server.
                   <code>the number of jobs, roughly</code> (Spanish <code>el número de trabajos, más o menos</code>)
                   takes a server's estimate, pages × page size, rather than reading its last page for an exact count.
+                </li>
+                <li>
+                  "50 of 1,234" from one read: <code>the total calibrations found</code> (Spanish <code>el total de
+                  calibraciones encontradas</code>), <code>the total</code> and the name of a list the thing already
+                  reads (<code>its "calibrations found" is the first 50 calibrations where ...</code>), is the server's
+                  count of everything that read asked, read off the same answer: no second request. A
+                  <code>where</code> checked here rather than by the server doesn't narrow it. A server that doesn't
+                  count: the list's own count once its read holds every page, else no value.
                 </li>
                 <li>
                   <code>spell place ingest</code> writes a list's own lines from its API description: each question

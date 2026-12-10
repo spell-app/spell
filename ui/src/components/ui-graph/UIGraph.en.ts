@@ -46,7 +46,8 @@ export const graphVocabulary = {
       reflect: false,
       description:
         "The graph to draw, a `GraphData`:  `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` " +
-        "(`from` / `to` `{ node, port }`).  An end with no `node` is the enclosing node's port.  A JS property (JSON in " +
+        "(`from` / `to` `{ node, port }`, `label`, `arrow`:  `end` or `start`, an arrowhead at that end pointing into it).  " +
+        "An end with no `node` is the enclosing node's port.  A JS property (JSON in " +
         "the attribute);  set a NEW graph to redraw."
     },
     {
@@ -76,11 +77,10 @@ export const graphVocabulary = {
       values: GraphArrangements,
       default: "auto",
       description:
-        "How nodes are placed:  `layers`, left to right by their edges;  `groups`, a column per node `group` (its " +
-        "header from the graph's `groups`), stacked top to bottom by `order`, nodes with none in a last column;  " +
-        "`auto`, groups when any node has one.  `groups` needs a node with a `group` too:  with none, it draws " +
-        "layers, as `auto` does.  For one column with no header, give every node the same `group`.  " +
-        "NOT `layout`:  that's the laid out drawing, a property already."
+        "How nodes are placed:  `auto` and `groups`, each node with a `group` in an open box for its group (its " +
+        "header from the graph's `groups`, the boxes one width), laid out with the other nodes left to right by " +
+        "their edges, an edge to another group crossing the boxes' borders;  `layers`, groups ignored, every node " +
+        "laid out alone.  NOT `layout`:  that's the laid out drawing, a property already."
     },
     {
       name: "selected",
@@ -89,6 +89,16 @@ export const graphVocabulary = {
       reflect: false,
       description:
         "PROPERTY:  what's selected, `{ kind: 'node' | 'edge' | 'port', id, path }`;  `undefined`:  nothing.  Clicks set it."
+    },
+    {
+      name: "tooltip",
+      group: "content",
+      kind: "json",
+      reflect: false,
+      description:
+        "PROPERTY:  a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked " +
+        "each time one shows:  a text, or `{ title, rows, list, note }`;  `undefined`:  none.  It shows in the " +
+        "page's shared tooltip, by the pointer.  None:  a node's `title`."
     },
     {
       name: "boundary",
@@ -131,11 +141,23 @@ export const graphVocabulary = {
     { name: "container", description: "A node opened in place, its child graph inside;  also part `node`." },
     { name: "edge", description: "Each edge's `<path>`." },
     { name: "edge-label", description: "Each edge's label." },
+    {
+      name: "arrow",
+      description:
+        "An edge's arrowhead (its `arrow`), filled in its line's colour:  lit and selected as its line.  It follows " +
+        "the line as drawn into its end, the line through the middle of its broad edge;  none on a line shorter " +
+        "than 3 of them (the metrics' `arrowSize`)."
+    },
     { name: "port", description: "Each port's `<g>`:  its dot and label." },
     { name: "pin", description: "Each pin, the enclosing node's port, on a modal or drilled graph's side." },
     { name: "toggle", description: "Each node's open / close button." },
-    { name: "column", description: "Each column of the `groups` arrangement:  its band and header." },
-    { name: "toolbar", description: "The buttons at the right of the bar over the drawing (a subclass's, then fit)." },
+    { name: "group", description: "Each group box:  its box and its header, behind its group's nodes." },
+    {
+      name: "toolbar",
+      description:
+        "The buttons at the right of the bar over the drawing (a subclass's, then fit);  too wide for the graph, it " +
+        "takes a line of its own and scrolls sideways."
+    },
     { name: "breadcrumbs", description: "The trail back up, when drilled in." }
   ],
   states: [
@@ -147,6 +169,7 @@ export const graphVocabulary = {
     { key: "graphOpenNode", text: "Open {label}", description: "A closed node's toggle." },
     { key: "graphCloseNode", text: "Close {label}", description: "An open node's toggle." },
     { key: "graphFit", text: "Fit", description: "The button that fits the drawing to the view." },
+    { key: "graphFitTip", text: "Fit the whole drawing to the view", description: "The Fit button's tooltip." },
     { key: "graphTop", text: "Top", description: "The first breadcrumb, the graph itself." },
     { key: "graphLoading", text: "Loading …", description: "A node whose children are loading." }
   ],

@@ -109,7 +109,9 @@ class ComponentCatalogWriter {
   private row(family: SiteFamily, { hasPictures }: { hasPictures: boolean }): string {
     const main = this.tags.get(family.mainTag)
     const status = family.status === "done" ? "" : ` *(${STATUS_TEXT[family.status] ?? family.status})*`
-    const name = family.docs ? family.title : `[${family.title}](${this.pageLink(family.mainTag, family.title)})${status}`
+    const name = family.docs
+      ? family.title
+      : `[${family.title}](${this.pageLink(family.mainTag, family.title)})${status}`
     const tags = family.tags.map((tag) => this.tagCell(family, tag)).join(" ")
     const aka = (main?.aka ?? []).slice(0, MAX_AKA).join(", ")
     const description = main?.description ?? family.summary

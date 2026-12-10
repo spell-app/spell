@@ -40,7 +40,7 @@ export class Task extends View {
   }
 
   delete() {
-    this.checklist.remove(this)
+    this.checklist?.remove(this)
   }
 
   /** a form of its own, bound to the task:  ticking the box changes its "done" */
@@ -108,6 +108,7 @@ export class TaskList extends App {
   get activeCount() {
     return this.checklist.filter((task) => task.isActive).length
   }
+  static { core.rememberGetter(this.prototype, "activeCount") }
 
   /** a new task at the end of the list;  the field empties */
   addTheDraft() {

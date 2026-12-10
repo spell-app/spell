@@ -15,8 +15,10 @@
 			    left, `out` or `output` on the right, else the side most of its edges come from.
 			  - `children`:  a graph, or a function giving one (or a promise of one), called the first time it opens.
 			  - `kind`:  a word added to its classes and parts (`kind-hub`), for a page's own style.
-			- `edges`, each `{ id?, from: { node, port? }, to: { node, port? }, kind?, label?, data? }`
+			- `edges`, each `{ id?, from: { node, port? }, to: { node, port? }, kind?, label?, arrow?, data? }`
 			  - Inside a child graph, an end with NO `node` is the enclosing node:  `port` names its port.
+			  - `arrow`:  `end` or `start`, an arrowhead at that end, pointing into it.  It follows the line as drawn, the
+			    line through the middle of its broad edge;  a line shorter than 3 arrowheads (`arrowSize`, 10) draws none.
 
 			It lays the graph out in layers, left to right, and fits it to the view.
 			Set a NEW graph to redraw:  one changed in place isn't seen.
@@ -84,7 +86,8 @@
 			| `renderNode(placed)` | What its group holds:  the box and label, inside the box the layout gave it. |
 			| `edgeLabel(edge)`, `edgeClass(edge)` | An edge's text and classes. |
 			| `portLabel(port, node)`, `portClass(port, node)` | A port's text and classes. |
-			| `metrics` | The sizes the layout works in. |
+			| `metrics` | The sizes the layout works in and draws at:  `arrowSize`, `portRadius` ... |
+			| `engine` | Who lays the levels out:  `"layered"` for ELK's layered algorithm (its curved lines, an open box fitted round its inside);  none:  the graph's own. |
 			| `trail()` | The breadcrumbs. |
 			| `toolButtons()`, `overlay()` | More buttons beside Fit;  something drawn over the drawing. |
 

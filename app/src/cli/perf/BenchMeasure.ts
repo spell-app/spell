@@ -4,7 +4,7 @@ import { PerfBrowser, median } from "./PerfBrowser"
 /**
  * The LIST BENCHMARK (epic `solid-2-final` P39, TLDR 75):  the same list as Spell views and as plain Solid components,
  * timed the same way, before Spell claims anything about speed.
- * - The Spell half:  `@spell/test/list-bench` on the run page, each row a view, drawn with Spell UI.
+ * - The Spell half:  `@spell/test/list-bench` on Preview's page (`/preview/`), each row a view, drawn with Spell UI.
  * - The plain Solid half:  `bench/list-bench-solid.html`, each row a component, plain DOM.
  * - Lit's half waits on Owen:  Lit would be a new dependency.
  * - Each press, timed from the click to the frame that shows it (`pressAndTime()`), to the frame:  ~16 ms steps

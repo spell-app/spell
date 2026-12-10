@@ -307,6 +307,7 @@ const GROUPS: GroupDefinition[] = [
       [/^--ui-duration-(\w+)$/, (match) => `Duration \`${match[1]}\`.`],
       [/^--ui-hover-delay$/, () => "How long a hover popup waits before it shows."],
       [/^--ui-tooltip-delay$/, () => "How long a tooltip waits before it shows:  as long as the browser's own."],
+      [/^--ui-tooltip-next-delay$/, () => "How long a tooltip waits, moving on from one that shows:  at once."],
       [
         /^--ui-control-height$/,
         () => "A control's height at the medium size;  `0px`:  its padding says how tall it is."

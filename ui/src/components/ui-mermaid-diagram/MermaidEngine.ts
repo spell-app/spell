@@ -18,6 +18,9 @@ import type { DiagramIcon, DrawnDiagram, MermaidDrawRequest, MermaidProblemCause
  *   used (`fa:fa-car`'s `fa`, `fa7-free:car`'s `fa7-free`).  A text with none fetches none.
  * - ELK:  Mermaid's own lazy file imports `elkjs/lib/elk.bundled.js`, the same file Spell UI's `ElkEngine` does,
  *   so the bundler makes them one chunk.
+ * - The docs pages' bundle and the built editor bundle no Mermaid:  their builds send `mermaid` to Spell UI's one
+ *   build of it, `/_ui/engines/mermaid.js` (`DiagramEngines.external()`;  epic `repo-split` P32), whose ELK is
+ *   `/_ui/engines/elk.js`, the one `ElkEngine` loads there.
  * - Knows nothing of the element:  settings in, SVG text out.
  ****************/
 export class MermaidEngine {

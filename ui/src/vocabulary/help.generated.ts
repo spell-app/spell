@@ -301,9 +301,11 @@ export const HELP_TABLE: Readonly<
       header: "A header cell: in a `header` row it names its column; in a body row, its row (the first cell, say).",
       sort: "A header cell of a table with a `sort`: the sort name or field its column asks for, `completion`, `name`.",
       search: "A header cell of a table with a `search`: the property its column's box looks in, `title`.",
-      span: "How many columns it covers; default 1.",
+      columns: "How many columns it covers; default 1.",
+      rows: "How many of its item's rows it covers, its own and those under it; default 1.",
       align: "Aligns its text: `left`, `center`, `right` or `justified`.",
-      "vertical-align": "Aligns its content to the `top`, `middle` or `bottom` of the row."
+      "vertical-align":
+        "Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`; its box always fills the row."
     }
   },
   "ui-checkbox": {
@@ -328,6 +330,19 @@ export const HELP_TABLE: Readonly<
       label: "Label text; slotted content is the rich version.",
       "off-value":
         'Value submitted while unchosen: `value="open" off-value="closed"`; default its class\'s `defaultUnchosenValue`, else nothing, as a native checkbox.'
+    }
+  },
+  "ui-chip-grid": {
+    description:
+      "A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text.",
+    attributes: {
+      parts:
+        'The parts of each chip to line up, by their `part` names, in the chip\'s own order: `parts="text detail"`.',
+      texts:
+        "The texts to measure, by part: `{ device: [...], port: [...] }`; by group: `{ left: { device, port }, right: { ...",
+      max: 'Each column\'s cap, by part: `max="device 220px, port 110px"`.',
+      narrow:
+        "Hide a part while there's little room: `narrow=\"port 760px\"` hides each chip's `port` while the box around the grid is under 760px wide."
     }
   },
   "ui-code": {
@@ -753,13 +768,15 @@ export const HELP_TABLE: Readonly<
     empty: true,
     attributes: {
       graph:
-        "The graph to draw, a `GraphData`: `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`).",
+        "The graph to draw, a `GraphData`: `nodes` (`id`, `label`, `kind`, `ports`, `children`, `data`) and `edges` (`from` / `to` `{ node, port }`, `label`, `arrow`: `end` or `start`, an arrowhead at that end pointing into it).",
       "child-view":
         "How a node's children show when it's opened: `inline`, inside the node, which grows round them; `modal`, a graph in a modal; `drill`, the graph replaced by them, with breadcrumbs back.",
       path: 'The node whose child graph is shown, drilled to, by its ids from the top joined by `/` (`cpu/alu`); `""`: the top.',
       arrange:
-        "How nodes are placed: `layers`, left to right by their edges; `groups`, a column per node `group` (its header from the graph's `groups`), stacked top to bottom by `order`, nodes with none in a last column; `auto`, groups when any node has one.",
+        "How nodes are placed: `auto` and `groups`, each node with a `group` in an open box for its group (its header from the graph's `groups`, the boxes one width), laid out with the other nodes left to right by their edges, an edge to another group crossing the boxes' borders; `layers`, groups ignored, every node laid out alone.",
       selected: "PROPERTY: what's selected, `{ kind: 'node' | 'edge' | 'port', id, path }`; `undefined`: nothing.",
+      tooltip:
+        "PROPERTY: a function giving a node's, a port's or an edge's tip, `({ kind, id, path }) => content`, asked each time one shows: a text, or `{ title, rows, list, note }`; `undefined`: none.",
       boundary: "PROPERTY: the enclosing node's ports, drawn as pins on the graph's sides, for edges with no `node`."
     }
   },
@@ -1101,7 +1118,9 @@ export const HELP_TABLE: Readonly<
       spacing: "Room between items: `lg` more, `xl` even more.",
       padding: "`none`: no horizontal item padding; a `selection` list's hover background reaches past its edges.",
       inverted: "For dark backgrounds: the dark scheme.",
-      "vertical-align": "Aligns each item's icon, image and content: `top` (default), `middle` or `bottom`."
+      "vertical-align": "Aligns each item's icon, image and content: `top` (default), `middle` or `bottom`.",
+      reorderable:
+        "Its items can be moved into a new order: dragged, the dragged one dimmed, a line where it would land, before or after the item under the pointer; or Alt with an arrow along them, focus in one."
     }
   },
   "ui-loader": {
@@ -2509,7 +2528,8 @@ export const HELP_TABLE: Readonly<
         '`appearance="columns"`: the narrowest a full column is drawn, however it got its width (`size`, a fit to its rows, a drag): a number of px (`200`, `200px`), `em`, `rem` or a percent of the tree\'s width.',
       "column-max-width":
         '`appearance="columns"`: the widest a full column is drawn, however it got its width, written as `column-min-width` is; `size="auto"` fits a column to its rows up to it.',
-      "narrow-before": '`appearance="columns"`: how many columns at the end never narrow.',
+      "narrow-before":
+        '`appearance="columns"`: how many columns at the end never narrow; none: no column ever narrows, the columns keep their widths and the box scrolls sideways.',
       show: '`appearance="columns"`: which parts each row shows, as words: `icon which count chevron`; the label always shows.',
       groups:
         '`appearance="columns"` with headers in `items` (`kind: "header"`): how a column shows the groups under them.',

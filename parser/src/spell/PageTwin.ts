@@ -1,4 +1,5 @@
 import { withoutAccents } from "spell/util"
+import { tableItemPlaces } from "spell/util/tableItemPlaces"
 import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 
@@ -88,6 +89,9 @@ export class PageTwin {
     for (const token of line.tokens) {
       const message = SP.pageErrorOf(token)
       if (message) errors.push(SP.spellParser.createParseError(scope, [token], message))
+      // what's wrong in its body, each over its own token:  a list table's cell, on the cell's line
+      for (const inner of SP.pageErrorsWithin(token))
+        errors.push(SP.spellParser.createParseError(scope, [inner], SP.pageErrorOf(inner)!))
     }
     return errors
   }
@@ -545,8 +549,15 @@ export class PageTwin {
    * - `head`:  `<row data-header-row>`, a heading cell for each cell, in order (`headingOf()`).
    * - `body`:  the `<for>`'s body, as each item's row draws it:  each cell without what it puts in its column's head
    *   (`slot="head"`).
-   * - The cells may be inside ONE `<row>`, the body's only tag:  its attributes, worked out for each item, are that
-   *   item's row's (`link`, `onClick`, `color` ...);  one beside other tags is an error, on the `<for>`'s line.
+   * - The cells may be inside a `<row>`:  its attributes, worked out for each item, are that item's row's (`link`,
+   *   `onClick`, `color` ...);  a `<row>` beside a bare cell or other tag is an error, on the `<for>`'s line.
+   * - Several `<row>`s, an `<if>` around any after the first:  each item draws them all, under the same columns
+   *   (`itemRowsOf()`).  Only the first row's cells make the head.
+   *   - The item is a row of rows, one body row to the table:  the first row's attributes on it, so a click anywhere
+   *     on the item follows its link, and its first row bare inside it, `<row link={...} data-item-rows></row>
+   *     <row>...</row>`;  the core puts the later rows in it as they're drawn (`core.drawRead()`).
+   *   - Each later row says its place among those written (`data-row`):  a row above it may not be drawn.
+   *   - What's wrong with where its cells go is said on the line it's about (`checkItemRows()`).
    * - `undefined`:  not a `<for ... as="table">`, or a body with no cells.
    */
   private tableHead(): { head: P.JSXElementToken; body: P.BlockToken | undefined } | undefined {
@@ -556,16 +567,13 @@ export class PageTwin {
     const layout = tag.attributes.find((attribute) => attribute.name === "as")?.value?.text
     if (layout !== words.table) return undefined
     const headings: P.JSXElementToken[] = []
-    // a `<row>` around the cells:  its own attributes on each item's row;  ONE row an item, its cells the columns
-    const tops: P.JSXElementToken[] = []
-    const inRow = (token: P.Token, top = false): P.Token => {
+    const item = this.itemRowsOf(block.tokens)
+    if (item.beside) this.noteOnce(this.rowAloneError())
+    const [first] = item.rows
+    const several = item.rows.length > 1
+    // a cell of the first row, or a bare cell:  its heading made, the cell as each item's row draws it
+    const cellOf = (token: P.Token): P.Token => {
       if (!(token instanceof P.JSXElementToken)) return token
-      if (top) tops.push(token)
-      if (top && this.isTagWord(token, words.row))
-        return new P.JSXElementToken({
-          ...token.record,
-          children: token.children?.map((child) => inRow(child)) as P.JSXElementToken[] | undefined
-        })
       // an inner `<for>` in the row, making cells:  its heads made by a loop of their own, as on a line of its own
       const loop = this.innerLoopIn(token)
       if (loop) {
@@ -573,32 +581,198 @@ export class PageTwin {
         return token
       }
       if (!this.isTagWord(token, words.cell)) return token
+      // a name in braces is worked out for each column a loop makes:  here there's no loop to work it out for
+      if (PageTwin.bracedNameOf(token)) this.noteAt(token, this.bracedNameError())
       const { heading, cell } = this.headingOf(token)
       headings.push(heading)
       return cell
     }
-    const lines = block.tokens.map((item, at) => {
+    // a `<row>`:  the first's cells make the head;  of several, the first is the item's, a later one says its place
+    const rowOf = (row: P.JSXElementToken): P.Token[] => {
+      if (row !== first) {
+        const place = item.places.get(row)
+        if (place === undefined || place < 2) return [row]
+        const attributes = [...(row.attributes ?? []), PageTwin.attributeAt(row.start, WRITTEN_ROW, `"${place}"`)]
+        return [new P.JSXElementToken({ ...row.record, attributes })]
+      }
+      const children = row.children?.map(cellOf) as P.JSXElementToken[] | undefined
+      if (!several) return [new P.JSXElementToken({ ...row.record, children })]
+      const closer = new P.JSXEndTagToken({ raw: `</${row.tagName}>`, tagName: row.tagName, start: row.start })
+      const attributes = [...(row.attributes ?? []), PageTwin.attributeAt(row.start, ITEM_ROWS)]
+      const box = new P.JSXElementToken({ ...row.record, attributes, children: [closer] as P.JSXElementToken[] })
+      return [box, new P.JSXElementToken({ ...row.record, attributes: [], children })]
+    }
+    const tokensOf = (token: P.Token): P.Token[] =>
+      token instanceof P.JSXElementToken && this.isTagWord(token, words.row) ? rowOf(token) : [cellOf(token)]
+    const lineOf = (line: P.LineToken) => {
+      const tokens = line.tokens.map((token) => {
+        const children = token instanceof P.JSXFragmentToken && token.isImplicit ? token.children : undefined
+        const made = children ? children.flatMap(tokensOf) : tokensOf(token)
+        if (children) return new P.JSXFragmentToken({ ...token.record, children: made })
+        // the item's row and its first row, where the first was written alone
+        return made.length > 1
+          ? new P.JSXFragmentToken({ start: token.start, raw: "", children: made, isImplicit: true })
+          : made[0]!
+      })
+      return new P.LineToken({ ...line.record, tokens })
+    }
+    const lines = block.tokens.map((each, at) => {
       // an inner `<for>` making cells, its columns known only as the page runs:  its heads made by a loop of its own
       const loop = this.innerLoopAt(block.tokens, at)
       if (loop) {
         headings.push(loop.head)
-        return item
+        return each
       }
-      if (item instanceof P.BlockToken && this.innerLoopAt(block.tokens, at - 1)) return this.innerBody(item)
-      if (!(item instanceof P.LineToken)) return item
-      const tokens = item.tokens.map((token) =>
-        token instanceof P.JSXFragmentToken && token.isImplicit
-          ? new P.JSXFragmentToken({ ...token.record, children: token.children?.map((child) => inRow(child, true)) })
-          : inRow(token, true)
-      )
-      return new P.LineToken({ ...item.record, tokens })
+      if (each instanceof P.BlockToken && this.innerLoopAt(block.tokens, at - 1)) return this.innerBody(each)
+      // a later row's `<if>`:  its rows say their place
+      if (each instanceof P.BlockToken && first && PageTwin.isIfLine(block.tokens[at - 1]))
+        return new P.BlockToken({
+          ...each.record,
+          tokens: each.tokens.map((line) => (line instanceof P.LineToken ? lineOf(line) : line))
+        })
+      return each instanceof P.LineToken ? lineOf(each) : each
     })
-    const rows = tops.filter((top) => this.isTagWord(top, words.row))
-    if (rows.length && tops.length > 1) this.noteOnce(this.rowAloneError())
+    if (first && !item.beside) this.checkItemRows(item.rows, item.places)
     if (!headings.length) return undefined
     const at = this.head.start
     const row = this.elementAt(at, words.row, [PageTwin.attributeAt(at, HEADER_ROW)], headings)
     return { head: row, body: new P.BlockToken({ ...block.record, tokens: lines }) }
+  }
+
+  /**
+   * The `<row>`s of a list table's body, `items`, as written:  each at the top, or in an `<if>` (or its `<otherwise>`)
+   * after the first.
+   * - `places`:  each row's place among the item's rows as written, the first 1.  The branches of one `<if>`
+   *   (`<otherwise if>`, `<otherwise>`) share theirs, as only one is drawn:  the rows after them follow the longest.
+   * - `beside`:  a `<row>` beside a bare cell or another tag, at the top or in an `<if>`;  or an `<if>` before the
+   *   first row, which makes the head.
+   * - Other tags (`<empty>`, an inner `<for>` making cells) aren't rows, and are left as they are.
+   */
+  private itemRowsOf(items: readonly P.Token[]): {
+    rows: P.JSXElementToken[]
+    places: Map<P.JSXElementToken, number>
+    beside: boolean
+  } {
+    const { row } = this.words.forTag
+    const rows: P.JSXElementToken[] = []
+    const places = new Map<P.JSXElementToken, number>()
+    let others = 0
+    let ifFirst = false
+    // the next row's place;  in an `<if>`'s branches, where they start and the most rows one has
+    let next = 1
+    let branches: { from: number; most: number } | undefined
+    const endBranches = () => {
+      if (branches) next = branches.from + branches.most
+      branches = undefined
+    }
+    const read = (line: P.Token, from: number): number => {
+      if (!(line instanceof P.LineToken)) return from
+      let place = from
+      for (const token of line.tokens.flatMap(childrenOf)) {
+        if (!(token instanceof P.JSXElementToken)) continue
+        if (!this.isTagWord(token, row)) {
+          others++
+          continue
+        }
+        rows.push(token)
+        places.set(token, place++)
+      }
+      return place
+    }
+    items.forEach((each, at) => {
+      const kind = PageTwin.ifKindOf(each)
+      if (kind === "if") endBranches()
+      if (kind) return
+      if (each instanceof P.BlockToken && PageTwin.ifKindOf(items[at - 1])) {
+        if (!rows.length) ifFirst = true
+        branches ??= { from: next, most: 0 }
+        let place = branches.from
+        for (const line of each.tokens) place = read(line, place)
+        branches.most = Math.max(branches.most, place - branches.from)
+        return
+      }
+      endBranches()
+      next = read(each, next)
+    })
+    endBranches()
+    return { rows, places, beside: rows.length > 0 && (others > 0 || ifFirst) }
+  }
+
+  /** Is `item` the line of an `<if>`, `<otherwise if>` or `<otherwise>`, whose block is the item after it? */
+  private static isIfLine(item: P.Token | undefined): boolean {
+    return PageTwin.ifKindOf(item) !== undefined
+  }
+
+  /** The kind of `<if>` tag `item` is the line of:  `"if"`, `"otherwise if"`, `"otherwise"`;  else `undefined`. */
+  private static ifKindOf(item: P.Token | undefined): string | undefined {
+    const tag = item instanceof P.LineToken ? item.tokens[0] : undefined
+    return tag instanceof SP.PageTagToken && IF_KINDS.has(tag.tag.kind) ? tag.tag.kind : undefined
+  }
+
+  /**
+   * Where the cells of an item's `rows` go, as written (`tableItemPlaces()`):  what's wrong said on the line it's
+   * about, a cell's or a row's.
+   * - A first row with a cell an inner `<for>` makes has columns known only as the page runs:  only how many rows a
+   *   cell covers is checked;  the page cuts a row too wide as it draws it.
+   */
+  private checkItemRows(rows: readonly P.JSXElementToken[], places: ReadonlyMap<P.JSXElementToken, number>) {
+    const { row, cell } = this.words.forTag
+    const cellsOf = (each: P.JSXElementToken) =>
+      ((each.children ?? []) as P.Token[]).filter(
+        (child): child is P.JSXElementToken => child instanceof P.JSXElementToken && this.isTagWord(child, cell)
+      )
+    const cells = rows.map(cellsOf)
+    const open = !!rows[0]?.children?.some((child) => child instanceof P.JSXElementToken && this.innerLoopIn(child))
+    const written = cells.map((each, at) => ({
+      written: places.get(rows[at]!),
+      cells: each.map((token) => ({
+        name: token.attributes?.find((attribute) => attribute.name === COLUMN_NAME)
+          ? this.columnNameOf(token)
+          : undefined,
+        columns: this.countOf(token, COLUMNS),
+        rows: this.countOf(token, ROWS)
+      }))
+    }))
+    const tags = { row: `<${row}>`, cell: `<${cell}>` }
+    for (const problem of tableItemPlaces(written, { open }).problems) {
+      if (problem.kind === "too-wide") {
+        const said = { ...tags, N: problem.columns, M: problem.of }
+        this.noteAt(rows[problem.row]!, this.language.parserMessage("page-for-table-row-too-wide", said))
+        continue
+      }
+      const at = cells[problem.row]![problem.cell]!
+      if (problem.kind === "too-tall") {
+        const said = { ...tags, N: problem.rows, M: problem.left }
+        this.noteAt(at, this.language.parserMessage("page-for-table-cell-too-tall", said))
+      } else if (open) continue
+      else if (problem.kind === "no-column") {
+        const names = problem.names.map((name) => `"${name}"`).join(", ")
+        const said = { ...tags, name: problem.name, names }
+        this.noteAt(at, this.language.parserMessage("page-for-table-no-column", said))
+      } else {
+        const said = { ...tags, name: problem.name, N: problem.rows }
+        this.noteAt(at, this.language.parserMessage("page-for-table-column-covered", said))
+      }
+    }
+  }
+
+  /** The column `cell` names, `<cell "Owner">`. */
+  private columnNameOf(cell: P.JSXElementToken): string {
+    const named = cell.attributes?.find((attribute) => attribute.name === COLUMN_NAME)
+    return named ? attributeText(named) : ""
+  }
+
+  /**
+   * How many columns or rows `cell` covers, its `english` attribute (`columns`, `rows`) as the file's language writes
+   * it:  a whole number, at least 1;  1 when it's worked out as the page runs.
+   */
+  private countOf(cell: P.JSXElementToken, english: string): number {
+    const { lang } = this.language
+    const name = SP.ComponentPacks.attributeNameFor(CELL_TAG, english, lang)
+    const attribute = cell.attributes?.find((each) => each.name === english || each.name === name)
+    if (!attribute || attribute.value instanceof P.JSXExpressionToken) return 1
+    const count = Math.floor(Number(attributeText(attribute)))
+    return Number.isFinite(count) && count > 1 ? count : 1
   }
 
   /**
@@ -759,13 +933,13 @@ export class PageTwin {
       .filter((attribute) => this.isHeadingAttribute(attribute, heads.length > 0))
       .map((attribute) => `${attribute.raw ?? ""}`.trim())
     const key = name.replace(/[[\]]/g, "$&$&").replace(/"/g, "”")
-    said.push(`${COLUMN_KEY}="${key}"`)
+    // named in braces, `<cell {its title}>`:  worked out for the loop's item, as its heading and its key
+    const braced = PageTwin.bracedNameOf(cell)
+    said.push(braced ? `${COLUMN_KEY}=${braced}` : `${COLUMN_KEY}="${key}"`)
     if (heads.length) said.push(`${SORTABLE}="false"`)
     const contents = heads.length
       ? heads.map((head) => `${head.raw ?? ""}`.replace(/\s+slot="[^"]*"/, "")).join("")
-      : name
-        ? name.replace(/[{}<>]/g, "")
-        : this.namedBy(cell)
+      : (braced ?? (name ? name.replace(/[{}<>]/g, "") : this.namedBy(cell)))
     return `<${cell.tagName} ${said.join(" ")}>${contents}</${cell.tagName}>`
   }
 
@@ -791,6 +965,22 @@ export class PageTwin {
     )
   }
 
+  /**
+   * The name `cell` gives its column in braces, `{its title}` for `<cell {its title}>`, as written:
+   * `undefined` for a quoted name, or none.
+   */
+  private static bracedNameOf(cell: P.JSXElementToken): string | undefined {
+    const value = cell.attributes?.find((attribute) => attribute.name === COLUMN_NAME)?.value
+    return value instanceof P.JSXExpressionToken && typeof value.contents === "string"
+      ? `{${value.contents}}`
+      : undefined
+  }
+
+  /** What's wrong with a cell named in braces that no loop makes:  its name goes in quotes. */
+  private bracedNameError(): string {
+    return this.language.parserMessage("cell-name-in-braces-outside-loop", { cell: this.words.forTag.cell })
+  }
+
   /** What's wrong with a list table's body holding a `<row>` beside other tags:  the row holds its cells alone. */
   private rowAloneError(): string {
     const { row, cell } = this.words.forTag
@@ -804,6 +994,14 @@ export class PageTwin {
    */
   private noteOnce(message: string) {
     if (!SP.pageErrorOf(this.head)?.includes(message)) SP.addPageError(this.head, message)
+  }
+
+  /**
+   * Note `message` on `token`, in the tag's body (a cell, a row), for `errorsIn()` to report on ITS line, unless it's
+   * noted there already:  as `noteOnce()`, the head keeping the token (`SP.addPageErrorWithin()`).
+   */
+  private noteAt(token: P.Token, message: string) {
+    if (!SP.pageErrorOf(token)?.includes(message)) SP.addPageErrorWithin(this.head, token, message)
   }
 
   /** An element the twin makes, `<tag ...attributes>...children</tag>`, standing at `start` (`isSynthetic()`). */
@@ -947,6 +1145,19 @@ function attributeText(attribute: P.JSXAttributeToken): string {
 /** What names a list table's cell's column, `<cell "Name">`:  the parser's quoted name for it. */
 const COLUMN_NAME = "data-column"
 
+/** The mark on an item of several rows (`<row data-item-rows>`):  the core puts its later rows in it. */
+const ITEM_ROWS = "data-item-rows"
+
+/** A later row's place among its item's rows as written (`data-row="2"`):  Spell UI's table places its cells by it. */
+const WRITTEN_ROW = "data-row"
+
+/** A cell's columns and rows, by their English names:  how many it covers. */
+const COLUMNS = "columns"
+const ROWS = "rows"
+
+/** The kinds of an `<if>`'s tags, whose block a later row may be in. */
+const IF_KINDS = new Set(["if", "otherwise if", "otherwise"])
+
 /** What a header cell says it sorts by, Spell UI's:  its column's name. */
 const COLUMN_KEY = "data-key"
 
@@ -967,9 +1178,9 @@ const SLOT = "slot"
 
 /**
  * The attributes of a list table's cell its heading takes, by their English names:  so the head is aligned, sized,
- * spans and sorts as its column does.  ONE list:  a new one is a word here.
+ * covers columns and sorts as its column does;  never `rows`, the item's own.  ONE list:  a new one is a word here.
  */
-const HEADING_TAKES = ["align", "vertical-align", SORT, SEARCH, "span", "width", "min-width", "max-width"]
+const HEADING_TAKES = ["align", "vertical-align", SORT, SEARCH, COLUMNS, "width", "min-width", "max-width"]
 
 /** Spell UI's table cell, whose attribute names a language's cells are read by. */
 const CELL_TAG = "ui-cell"

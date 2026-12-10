@@ -1,5 +1,6 @@
 import { backoffFor, rateLimitLeft, rateLimitResetAt, retryAfter } from "spell/util/retrying"
 import { clockTime } from "spell/util/time"
+import { isThisMachine } from "spell/util/thisMachine"
 import { after } from "spell/util/timing"
 import { addressWithoutKey, keyHidden, putKeyOn, type KeyGoes } from "spell/places/keyGoes"
 import { ROOM_TOKEN_PROTOCOL, type RoomAnswer, type RoomAsk } from "spell/places/RoomCopy"
@@ -15,9 +16,6 @@ export const READER_NAME = "spell-place-ingest (+https://github.com/spell-app/sp
  */
 export const READER_ORIGIN = "https://example.com"
 
-/** A host on this machine:  `127.0.0.1` (any `127.x`), `localhost`, `*.localhost`, `[::1]`. */
-const THIS_MACHINE = /^(?:127(?:\.\d{1,3}){3}|(?:.+\.)?localhost|\[::1\])$/
-
 /**
  * The `Origin` it asks `url` as, or none.
  * - none on this machine:  a server there, as a local proxy is, answers only its own pages, and refuses a foreign one
@@ -25,7 +23,7 @@ const THIS_MACHINE = /^(?:127(?:\.\d{1,3}){3}|(?:.+\.)?localhost|\[::1\])$/
  */
 export function readerOriginFor(url: string): string | undefined {
   try {
-    return THIS_MACHINE.test(new URL(url).hostname) ? undefined : READER_ORIGIN
+    return isThisMachine(new URL(url).hostname) ? undefined : READER_ORIGIN
   } catch {
     return READER_ORIGIN
   }

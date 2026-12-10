@@ -1,7 +1,6 @@
-import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 
-import { packageFolderFor } from "spell/toolchain/sourceNames"
+import { packageFolderFor, resolvedFile } from "spell/toolchain/sourceNames"
 
 /****************
  * ### `packageDir()`
@@ -34,15 +33,16 @@ export function packageDir(name: string, from: string = import.meta.filename): s
 /**
  * `node --import` loaders for a child that runs TypeScript, as resolved from `from` (default spell-epic's own
  * install), each a file URL;  `[]` when `tsx` isn't installed:
- * - `tsx`'s ESM loader:  every repo's files run by their package names, no alias hook (epic `repo-split` P14)
+ * - the kit's `tsx` loader (`spell/toolchain/tsx`):  every repo's files run by their package names, a folder's
+ *   name too (epic `repo-split` P14, P33)
  *
  * ```js
  * spawnSync(process.execPath, [...tsxImports(), "src/tools/notes.ts", ...args])
  * ```
  */
 export function tsxImports(from: string = import.meta.filename): string[] {
-  const tsx = packageDir("tsx", from)
-  return tsx ? ["--import", pathToFileURL(join(tsx, "dist", "loader.mjs")).href] : []
+  const loader = packageDir("tsx", from) && resolvedFile("spell/toolchain/tsx", from)
+  return loader ? ["--import", pathToFileURL(loader).href] : []
 }
 
 /** The kit's package names, newest first:  `spell` since epic `repo-split` P17 (Q54), `spell-kit` in a checkout from before. */

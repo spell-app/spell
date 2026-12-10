@@ -66,6 +66,16 @@ export class Derived<T = unknown> implements TrackerSource, TrackerReader, Check
     if (this.signal !== null) scheduleTrackerCheck(this)
   }
 
+  /**
+   * Compute with `fn` from now on, if it isn't the one it has:  e.g. a getter a live edit changed (`deriveWith()`).
+   * - Stale then, as when a source changed:  its next read works it out again, and its readers hear if it moved.
+   */
+  computeWith(fn: (this: any) => T): void {
+    if (fn === this.fn) return
+    this.fn = fn
+    this.mark(READER_DIRTY)
+  }
+
   /** Bring `value` up to date;  bump `version` only if the new value differs. */
   refresh(): void {
     if (this.state === READER_CHECK) this.state = sourcesChanged(this) ? READER_DIRTY : READER_CLEAN

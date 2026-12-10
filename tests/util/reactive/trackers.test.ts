@@ -6,6 +6,7 @@ import {
   trackersContext,
   trackersOf,
   derived,
+  deriveWith,
   flushTrackers,
   getProps,
   observe,
@@ -313,6 +314,42 @@ describe("updates only on differences:  the equality cutoff", () => {
     card.suit = "spades"
     expect(card.cachedColor).toBe("black")
     expect(colorRuns.cached).toBe(2)
+  })
+})
+
+describe("`deriveWith()`:  a getter that can be swapped, as a live edit swaps it", () => {
+  /** Two getters for one name, as a class's before and after an edit. */
+  const before = function (this: Card) {
+    return `${this.rank}`
+  }
+  const after = function (this: Card) {
+    return `rank ${this.rank}`
+  }
+
+  test("the same getter:  worked out once, until what it read changes", () => {
+    const card = new Card({})
+    const getter = vi.fn(before)
+    expect(deriveWith(card, "shown", getter)).toBe("1")
+    expect(deriveWith(card, "shown", getter)).toBe("1")
+    expect(getter).toHaveBeenCalledTimes(1)
+    card.rank = 2
+    expect(deriveWith(card, "shown", getter)).toBe("2")
+    expect(getter).toHaveBeenCalledTimes(2)
+  })
+
+  test("another getter:  worked out again with it, and its readers hear of it", () => {
+    const card = new Card({})
+    let getter = before
+    const seen: string[] = []
+    const stop = observe(() => void seen.push(deriveWith(card, "shown", getter)))
+    getter = after
+    expect(deriveWith(card, "shown", getter)).toBe("rank 1")
+    flushTrackers()
+    expect(seen).toEqual(["1", "rank 1"])
+    card.rank = 3
+    flushTrackers()
+    expect(seen.at(-1)).toBe("rank 3")
+    stop()
   })
 })
 

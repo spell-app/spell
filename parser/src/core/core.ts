@@ -10,11 +10,13 @@ import { isArrayLike as _isArrayLike, isEqual } from "lodash-es"
 
 import {
   brokenRule,
+  deriveWith,
   flushTrackers,
   onNestedWrite,
   onThingMade,
   peekProp,
   ruleWarning,
+  untrackReads,
   withoutCreate,
   type NestedWrite
 } from "spell/util"
@@ -399,6 +401,37 @@ export const coreMethods = defineCoreModule({
     flushTrackers()
   },
 
+  /**
+   * `read()`'s answer, with nothing it reads followed:  whatever is running now (a drawing, a remembered getter)
+   * doesn't run again when those things change.
+   * - For a project's code file (`call native`), which imports `core` from `@spell/core` as compiled spell does:
+   *   e.g. a sort worked out once for a list, whose items never change, while the caller follows the list's length.
+   * - See `untrackReads()` in `spell/util`.
+   */
+  untracked<T>(read: () => T): T {
+    return untrackReads(read)
+  },
+
+  /**
+   * `prototype`'s getter `name`, remembered:  worked out again only when something it read changes, and its readers
+   * told only when its value moved.  What compiled TypeScript's `@derived` does, for compiled javascript.
+   * - The compiler says it, in the class's body, for a property that loops over a list:
+   *   `static { core.rememberGetter(this.prototype, "typeCount") }`.
+   * - A live edit giving the class a new getter works the value out again with it (`deriveWith()`).
+   * - No getter of that name:  nothing changes.
+   */
+  rememberGetter(prototype: object, name: string): void {
+    const descriptor = Object.getOwnPropertyDescriptor(prototype, name)
+    const getter = descriptor?.get
+    if (!getter) return
+    Object.defineProperty(prototype, name, {
+      ...descriptor,
+      get(this: object) {
+        return deriveWith(this, name, getter)
+      }
+    })
+  },
+
   ////////////////
   // ## Meta-programming
   ////////////////
@@ -419,7 +452,9 @@ export const coreMethods = defineCoreModule({
       return false
     }
     const oneOf = typeof check?.oneOf === "function" ? check.oneOf() : check?.oneOf
-    if (oneOf && !oneOf.includes(value)) {
+    // `one of a, b or nothing`:  nothing is no choice, but it's allowed
+    const isAllowedNothing = check?.orNothing && (value === null || value === undefined)
+    if (oneOf && !oneOf.includes(value) && !isAllowedNothing) {
       core.console.warn(`Expected ${property} to be one of '${oneOf}', got:`, value)
       return false
     }
