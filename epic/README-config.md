@@ -215,6 +215,11 @@ Before it hands the worktree over, the hook:
   `my-app.worktrees/my-app.epics`, so a page's `../my-app.epics/...` links work from a worktree too
 - links the worktree's saved Claude sessions to the main checkout's (`linkSessionFolders`)
 - runs `installCommand` in it, when `installOnCreate` is on
+  - a yarn install shares yarn's store:  the hook writes `nmMode: hardlinks-global` in `my-app.worktrees/.yarnrc.yml`,
+    so each worktree's packages are hard links to one copy (about 20 MB of its own, not a full copy each), whoever
+    runs the install later;  your main checkout isn't in that folder, and keeps its own copy
+  - not with `patch-package` in your `package.json`:  a file patched in one worktree would change in all of them
+  - `nmMode: classic` in that file turns it off
 - then in each of `extraInstalls`
 
 <details>
