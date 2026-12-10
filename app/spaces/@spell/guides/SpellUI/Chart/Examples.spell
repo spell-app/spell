@@ -47,7 +47,7 @@
 				<html>
 					<ui-chart label="Sales by month and region" source="/components/ui/examples/sales.csv" height="300">
 						<script type="application/json">
-							{ "marks": [{ "type": "dot", "x": "month", "y": "sales", "fill": "region", "r": 5 }], "y": { "grid": true } }
+							{ "marks": [{ "type": "dot", "x": "month", "y": "sales", "fill": "region", "r": 5 }], "y": { "grid": true }, "color": { "legend": true } }
 						</script>
 					</ui-chart>
 				</html>

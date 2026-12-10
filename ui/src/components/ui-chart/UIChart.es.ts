@@ -24,11 +24,12 @@ export const chartEs = {
   slots: { actions: "acciones" },
   parts: { chart: "grafico", drawing: "dibujo", controls: "controles", message: "mensaje", table: "tabla" },
   texts: {
-    chartEmpty: "Aún no hay datos que mostrar.",
+    chartEmpty:
+      "Aún no hay datos que mostrar.\nAñade algunos al archivo del gráfico, o dentro del gráfico, y aparecerán aquí.",
     chartCantDraw: "No se pudo dibujar este gráfico.",
     chartFixIt: "Cámbialo en la descripción del gráfico, el JSON que lleva dentro, y el gráfico vuelve.",
     chartUnknownEngine:
-      "Spell no puede dibujar gráficos escritos para {engine}.\nPara arreglarlo, borra el ajuste engine del gráfico:  Spell lo dibuja entonces con Plot, su propia biblioteca de gráficos.",
+      'Encanto no puede dibujar este gráfico:  está hecho para dibujarse con {engine}, que Encanto no tiene.\nEn el HTML de tu página, busca la etiqueta del gráfico y borra la parte que dice engine="{engine}".\nLuego recarga la página, y Encanto dibujará el gráfico donde ahora está este mensaje.',
     chartLoadError: "No se pudieron cargar los datos de {source}.",
     chartLabel: "Gráfico",
     chartMenu: "Acciones del gráfico",

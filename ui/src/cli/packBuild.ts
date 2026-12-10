@@ -66,7 +66,9 @@ function packFolders(root: string): string[] {
 
 /** Every component pack in kit `root`, by its pack name (`ComponentPack.read()`'s:  `brand`, `epics`), sorted. */
 export function packNames(root: string): string[] {
-  return [...new Set(packFolders(root).map((folder) => ComponentPack.read(folder).name))].sort()
+  return [...new Set(packFolders(root).map((folder) => ComponentPack.read(folder).name))].sort((a, b) =>
+    a.localeCompare(b)
+  )
 }
 
 /** `run()`'s result;  a `ComponentPackError` it throws becomes a `CliError` (exit 1), with the same message. */

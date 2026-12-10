@@ -117,7 +117,7 @@ describe("<ui-chart>", () => {
   it("says there's no data yet when there are no rows", async () => {
     const host = await ElementFixture.render<DOMChartElement>(markup({ marks: [{ type: "barY", x: "a", y: "b" }] }))
     await ElementFixture.tick()
-    expect(messageOf(host)).toBe("No data to show yet.")
+    expect(messageOf(host)).toMatch(/^No data to show yet\./)
   })
 
   it("keeps the last drawing dimmed under the message for a bad description, and comes back once fixed", async () => {
@@ -135,7 +135,7 @@ describe("<ui-chart>", () => {
 
   it("names an engine it doesn't know", async () => {
     const host = await ElementFixture.render<DOMChartElement>(markup(BARS, ' label="Fruit" engine="nope"'))
-    await vi.waitFor(() => expect(host.error).toMatch(/charts written for nope/))
+    await vi.waitFor(() => expect(host.error).toMatch(/drawn by nope/))
   })
 
   it("names a mark Plot hasn't", async () => {

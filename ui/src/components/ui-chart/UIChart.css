@@ -2,9 +2,10 @@
  * The style sheet of `<ui-chart>`:  ours, not Fomantic's.
  * - It styles the component's shadow DOM, in class names:
  *   `<div class="ui chart" part="chart">`, its `color-scheme` the one `scheme` holds it in
- *     `<div class="drawing [stale]" part="drawing" role="figure">` + the engine's `<svg>`
- *     `[<div class="message" part="message">]`, when there's no data yet or it couldn't draw
- *     `<ui-dropdown class="controls" part="controls">`, the `...` menu in the upper-right corner
+ *     `<div class="frame">`, as wide as the drawing, so the menu sits at the drawing's corner
+ *       `<div class="drawing [stale]" part="drawing" role="figure">` + the engine's `<svg>`
+ *       `[<div class="message [empty]" part="message">]`, when there's no data yet or it couldn't draw
+ *       `<ui-dropdown class="controls" part="controls">`, the `...` menu in the upper-right corner
  *     `[<ui-section class="data" part="table">` + `<ui-table>`], after "Show the data"
  * - The drawing's colours:  the engine draws with stand-ins, swapped for the private aliases below
  *   (`ChartColorTokens`), so one drawing follows light, dark and an edited theme.
@@ -39,14 +40,23 @@
     --_ui-chart-grid: var(--ui-chart-grid, var(--ui-border-color));
     --_ui-chart-background: var(--ui-chart-background, transparent);
     --_ui-chart-stale-opacity: var(--ui-chart-stale-opacity, 0.32);
-    position: relative;
     color: var(--_ui-chart-ink);
+  }
+
+  /* as wide as the drawing, centred:  the menu and the table line up with it */
+  .frame,
+  .data {
+    max-width: var(--_chart-width);
+    margin-inline: auto;
+  }
+
+  .frame {
+    position: relative;
   }
 
   /* its box keeps the drawing's shape before it's drawn, so nothing on the page jumps */
   .drawing {
     width: 100%;
-    margin-inline: auto;
   }
 
   /* the engine sizes its drawing to `width` and `height`:  scaled down to the box */
@@ -91,6 +101,21 @@
     transition: opacity var(--ui-duration-fast, 0.15s) var(--ui-ease, ease);
   }
 
+  /* the icon alone:  no caret, no box around it */
+  .controls {
+    min-width: 0;
+  }
+
+  .controls::part(trigger) {
+    min-width: 0;
+    min-height: 0;
+    padding: 0.25em;
+  }
+
+  .controls::part(icon) {
+    display: none;
+  }
+
   :host(:hover) .controls {
     opacity: 1;
     pointer-events: auto;
@@ -104,8 +129,33 @@
     transition-delay: 0s;
   }
 
+  /* no data yet:  in the middle of the box kept for the drawing */
+  .message.empty {
+    inset-block-end: 0;
+    display: grid;
+    place-content: center;
+    padding-inline-end: 0.75em;
+  }
+
+  /* a touch screen has no hover:  the menu always shows, in a strip above the drawing */
+  @media (hover: none) {
+    .frame {
+      padding-block-start: 2.5em;
+    }
+
+    .controls {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
   .data {
     margin-block-start: 1em;
+  }
+
+  /* numbers line up by their digits */
+  .data td {
+    font-variant-numeric: tabular-nums;
   }
 }
 

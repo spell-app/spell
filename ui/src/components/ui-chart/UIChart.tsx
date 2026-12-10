@@ -8,6 +8,7 @@ import { JSON_CHANGED, JsonChild } from "spell/ui/components/ui-json/JsonChild"
 import { chartVocabulary } from "./UIChart.en"
 import type { ChartAction, ChartEngine, ChartHit, ChartMarkColumns, ChartRow } from "./UIChart.types"
 
+import tableCSS from "spell/ui/components/ui-table/UITable.css?inline"
 import chartCSS from "./UIChart.css?inline"
 
 /****************
@@ -80,7 +81,8 @@ export class DOMChartElement extends E.DOMElement<UIChart> {
 export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   @E.proto static vocabulary = chartVocabulary
   @E.protoMerged static elementSetup = {
-    styleSheets: { chart: chartCSS },
+    // `<ui-table>` styles its light-DOM `<table>` with a PAGE sheet, which never reaches one inside this shadow root
+    styleSheets: { table: tableCSS, chart: chartCSS },
     DOMElement: DOMChartElement,
     delegatesFocus: false
   } satisfies Partial<E.ElementSetup>
@@ -262,10 +264,34 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   }
 
   /** Draw when the description, the rows, the size or the engine change;  not while `source` loads. */
-  @E.onChange("drawnSpec", "rows", "width", "height", "engine", "drawCount", "isLoading", "isConnected")
+  @E.onChange("drawnSpec", "rows", "drawnSize", "engine", "drawCount", "isLoading", "isConnected")
   protected onChartChanged() {
     if (isServer || !this.domElement.isConnected || !this.drawnSpec || this.isLoading || this.isEmpty) return
     void this.draw()
+  }
+
+  /** The drawing box's width on the page, in whole pixels;  0 until it's measured. */
+  @E.state accessor boxWidth = 0
+
+  /**
+   * The size drawn:  `width` and `height`, both shrunk to fit a narrower box.
+   * - Drawn to fit rather than scaled down, so the axes' text stays its size on a phone.
+   */
+  @E.derived({ equals: (a, b) => a.width === b.width && a.height === b.height })
+  get drawnSize(): { width: number; height: number } {
+    const width = this.width ?? DEFAULT_WIDTH
+    const height = this.height ?? DEFAULT_HEIGHT
+    const fit = this.boxWidth > 0 && this.boxWidth < width ? this.boxWidth / width : 1
+    return { width: Math.round(width * fit), height: Math.round(height * fit) }
+  }
+
+  /** Measure the drawing box while on the page. */
+  @E.whileConnected
+  protected watchWidth(): (() => void) | undefined {
+    if (!this.drawingBox || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(([entry]) => (this.boxWidth = Math.round(entry!.contentRect.width)))
+    observer.observe(this.drawingBox)
+    return () => observer.disconnect()
   }
 
   /** Draw again, with the rows as they are now. */
@@ -294,8 +320,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
       const { drawing } = await engine.draw({
         spec,
         rows,
-        width: this.width ?? DEFAULT_WIDTH,
-        height: this.height ?? DEFAULT_HEIGHT,
+        ...this.drawnSize,
         document: this.domElement.ownerDocument,
         colors: ChartStandIns
       })
@@ -600,32 +625,43 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     const height = () => this.height ?? DEFAULT_HEIGHT
     const scheme = () => (this.scheme === "light" || this.scheme === "dark" ? this.scheme : undefined)
     return (
-      <div class={CHART_CLASS} part={this.partForName("chart")} style={{ "color-scheme": scheme() }}>
-        <div
-          ref={(box: HTMLElement) => (this.drawingBox = box)}
-          class={[DRAWING_CLASS, { [STALE_CLASS]: this.hasError }]}
-          part={this.partForName("drawing")}
-          role="figure"
-          aria-label={this.accessibleName}
-          aria-description={this.description || undefined}
-          style={{ "aspect-ratio": `${width()} / ${height()}`, "max-width": `${width()}px` }}
-          onPointerOver={this.onPointerOver}
-          onClick={this.onClick}
-          onKeyDown={this.onKeyDown}
-        >
-          {this.drawing}
-        </div>
-        <Show when={this.isEmpty || this.hasError}>
-          <div class={MESSAGE_CLASS} part={this.partForName("message")} role="status">
-            {this.hasError ? this.errorText : this.translationForKey("chartEmpty")}
+      <div
+        class={CHART_CLASS}
+        part={this.partForName("chart")}
+        style={{ "color-scheme": scheme(), "--_chart-width": `${width()}px` }}
+      >
+        <div class={FRAME_CLASS}>
+          <div
+            ref={(box: HTMLElement) => (this.drawingBox = box)}
+            class={[DRAWING_CLASS, { [STALE_CLASS]: this.hasError }]}
+            part={this.partForName("drawing")}
+            role="figure"
+            aria-label={this.accessibleName}
+            aria-description={this.description || undefined}
+            style={{ "aspect-ratio": `${width()} / ${height()}` }}
+            onPointerOver={this.onPointerOver}
+            onClick={this.onClick}
+            onKeyDown={this.onKeyDown}
+          >
+            {this.drawing}
           </div>
-        </Show>
-        {this.menu()}
+          <Show when={this.isEmpty || this.hasError}>
+            <div
+              class={[MESSAGE_CLASS, { [EMPTY_CLASS]: !this.hasError }]}
+              part={this.partForName("message")}
+              role="status"
+            >
+              {this.hasError ? this.errorText : this.translationForKey("chartEmpty")}
+            </div>
+          </Show>
+          {this.menu()}
+        </div>
         <Show when={this.isTableShown && this.table !== false}>
           <ui-section
             class={TABLE_CLASS}
             part={this.partForName("table")}
             label={this.translationForKey("chartData")}
+            level="4"
             collapsible=""
             open=""
           >
@@ -649,9 +685,6 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
         part={this.partForName("controls")}
         class={CONTROLS_CLASS}
         floating=""
-        button=""
-        padding="compact"
-        size="small"
         direction="left"
         aria-label={label}
         title={label}
@@ -660,6 +693,8 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
         <span slot="trigger">
           <ui-icon name={MENU_ICON} aria-hidden="true" padding="none"></ui-icon>
         </span>
+        {/* no caret:  the icon alone is the button */}
+        <span slot="icon"></span>
         <Show when={this.table !== false}>
           <ui-item value={TABLE_PICK} icon={TABLE_ICON}>
             {this.translationForKey(this.isTableShown ? "chartHideData" : "chartShowData")}
@@ -756,9 +791,11 @@ const DOWNLOAD_ICON = "download"
 
 /** Classes of the shadow DOM's boxes. */
 const CHART_CLASS = "ui chart"
+const FRAME_CLASS = "frame"
 const DRAWING_CLASS = "drawing"
 const STALE_CLASS = "stale"
 const MESSAGE_CLASS = "message"
+const EMPTY_CLASS = "empty"
 const CONTROLS_CLASS = "controls"
 const TABLE_CLASS = "data"
 

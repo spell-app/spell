@@ -171,7 +171,11 @@ export const chartVocabulary = {
     { name: "error", description: "It couldn't draw:  the message shows over the last good drawing, dimmed." }
   ],
   texts: [
-    { key: "chartEmpty", text: "No data to show yet.", description: "Shown while there are no rows." },
+    {
+      key: "chartEmpty",
+      text: "No data to show yet.\nAdd some to the chart's file, or inside the chart, and it shows up here.",
+      description: "Shown while there are no rows."
+    },
     { key: "chartCantDraw", text: "This chart couldn't be drawn.", description: "First line of the error." },
     {
       key: "chartFixIt",
@@ -180,7 +184,7 @@ export const chartVocabulary = {
     },
     {
       key: "chartUnknownEngine",
-      text: "Spell can't draw charts written for {engine}.\nTo fix it, delete the engine setting from the chart:  Spell then draws it with Plot, its own chart library.",
+      text: "Spell can't draw this chart:  it's set to be drawn by {engine}, which Spell doesn't have.\nIn your page's HTML, find the chart's tag and delete the part that reads engine=\"{engine}\".\nThen reload the page, and Spell will draw the chart where this message is now.",
       description: "The error's middle line, for an `engine` with no chart language of that name."
     },
     {

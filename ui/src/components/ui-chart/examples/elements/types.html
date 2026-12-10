@@ -37,7 +37,11 @@
     <h4>Dot chart</h4>
     <ui-chart label="Sales against month" source="/src/components/ui-chart/examples/sources/sales.csv" height="300">
       <script type="application/json">
-        { "marks": [{ "type": "dot", "x": "month", "y": "sales", "fill": "region" }], "y": { "grid": true } }
+        {
+          "marks": [{ "type": "dot", "x": "month", "y": "sales", "fill": "region" }],
+          "y": { "grid": true },
+          "color": { "legend": true }
+        }
       </script>
     </ui-chart>
   </section>
