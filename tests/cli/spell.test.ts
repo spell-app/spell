@@ -20,14 +20,20 @@ const TSX_SETTINGS = join(KIT, "tsconfig.tsx.json")
 // each run starts node and `tsx`;  slower under the load of every test file at once
 vi.setConfig({ testTimeout: 30_000 })
 
-/** Run `spell ...args` from `cwd`, with `env` added to the environment. */
+/**
+ * Node's own deprecation warnings, as it prints them:  which ones depends on the machine's Node and on whether the
+ * bin runs the prebuilt command or the source through `tsx` (`module.register()`, DEP0205, on Node 26), not on `spell`.
+ */
+const NODE_DEPRECATIONS = /^\(node:\d+\) \[DEP\d+\] DeprecationWarning: .*\n(?:\(Use `node --trace-deprecation .*\n)?/gm
+
+/** Run `spell ...args` from `cwd`, with `env` added to the environment;  its `stderr` without Node's deprecations. */
 function spell(args: string[], cwd = process.cwd(), env: NodeJS.ProcessEnv = {}) {
   const { status, stdout, stderr } = spawnSync(process.execPath, [SPELL, ...args], {
     cwd,
     encoding: "utf8",
     env: { ...process.env, INIT_CWD: undefined, SPELL_KIT: undefined, ...env }
   })
-  return { status, stdout, stderr }
+  return { status, stdout, stderr: stderr.replace(NODE_DEPRECATIONS, "") }
 }
 
 describe("spell help", () => {
