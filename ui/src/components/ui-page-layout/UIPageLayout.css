@@ -219,11 +219,21 @@
   :host(:state(page-fluid)) :is(.under-menu, .row) {
     flex: 1 1 var(--_ui-fluid-basis, 0);
   }
+  /*
+   * - Room for a focus ring round its edge, inside the box that scrolls, its box that much bigger all round
+   *   (`margin` taking it back), so what's in it sits where it did:  a card or a button on the page's edge keeps its
+   *   whole ring, which the scroller cut off (6px:  a ring and its offset, a card's the widest, 5px);  not `floating`, whose page
+   *   says its own margins (below)
+   */
   :host(:state(page-fluid)) .page {
     display: flex;
     flex-direction: column;
     min-block-size: 0;
     overflow: auto;
+  }
+  :host(:state(page-fluid):not(:state(floating))) .page {
+    padding: 6px;
+    margin: -6px;
   }
   :host(:state(page-fluid)) .page > slot::slotted(*) {
     flex: 1 1 var(--_ui-fluid-basis, 0);
