@@ -23,6 +23,11 @@
 //   - `whenChanged`:  optional, with `sources`:  without `--since` too, checked only when a source changed since its
 //     outputs last changed in git (the favicon, the content snapshots);  every other kind, without `--since`:  checked
 //   - `testsMayFail`:  optional:  its run is tests with `--update`, and one failing for another reason isn't a stale file
+//   - `inPlace`:  optional, with `sources`:  data only, every output written through `builtOutputPath()`
+//     (`src/element-tools/generatedFiles.ts`;  `writeOrCheck()` does), so a check runs it in the checkout itself, its
+//     outputs set aside in a temp folder and held up against git:  no scratch copy, no install (epic `spell-main` T8).
+//     Only while its sources, its outputs, `yarn.lock` and this list match `HEAD` there, and the install is current;
+//     else the scratch copy.  A kind needing a compile or a formatter run over its files stays without it.
 // - Vitest's `.snap` files aren't here:  the merge makes one update per package, after these.
 //   The content snapshots are (`toMatchFileSnapshot()`'s own files, which no `.snap` update rewrites).
 // - The same paths are `merge=binary` in the `.gitattributes` beside them (each folder keeps its own):  keep the two in
@@ -84,7 +89,8 @@
       "cwd": "ui",
       "run": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/gen-styles.ts"],
       "check": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/gen-styles.ts", "--check"],
-      "sources": ["ui/scripts/**", "ui/src/styles/**", "ui/package.json"]
+      "sources": ["ui/scripts/**", "ui/src/styles/**", "ui/package.json"],
+      "inPlace": true
     },
     {
       // every component's tag => its family and skeleton, and the foundation sheets each needs:  the page server's
@@ -94,7 +100,8 @@
       "cwd": "ui",
       "run": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/gen-root.ts"],
       "check": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/gen-root.ts", "--check"],
-      "sources": ["ui/scripts/**", "ui/src/**", "ui/package.json"]
+      "sources": ["ui/scripts/**", "ui/src/**", "ui/package.json"],
+      "inPlace": true
     },
     {
       // Spell UI's site data, and the vocabulary tables its elements read
@@ -107,7 +114,8 @@
       "cwd": "ui",
       "run": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/site-data.ts"],
       "check": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/site-data.ts", "--check"],
-      "sources": ["ui/scripts/**", "ui/src/**", "ui/docs/**", "ui/package.json"]
+      "sources": ["ui/scripts/**", "ui/src/**", "ui/docs/**", "ui/package.json"],
+      "inPlace": true
     },
     {
       // every Spell theme as a VS Code theme, light and dark (epic `debut` P22):  read off the theme sheets above
@@ -116,7 +124,13 @@
       "cwd": "app",
       "run": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/vscode-themes.ts"],
       "check": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/vscode-themes.ts", "--check"],
-      "sources": ["app/scripts/vscode-themes.ts", "app/vscode/package.json", "ui/src/styles/**"]
+      "sources": [
+        "app/scripts/vscode-themes.ts",
+        "app/src/cli/VscodeThemes.ts",
+        "app/vscode/package.json",
+        "ui/src/styles/**"
+      ],
+      "inPlace": true
     },
     {
       // the bubbly look's settings as plain values, for VS Code (epic `language` P49, for P51):  read off its sheet
@@ -125,7 +139,8 @@
       "cwd": "app",
       "run": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/bubbly-values.ts"],
       "check": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/bubbly-values.ts", "--check"],
-      "sources": ["app/scripts/bubbly-values.ts", "app/src/app/components/spell-code/**", "ui/src/styles/**"]
+      "sources": ["app/scripts/bubbly-values.ts", "app/src/app/components/spell-code/**", "ui/src/styles/**"],
+      "inPlace": true
     },
     {
       // the hat mark as the favicon:  PNGs drawn by headless Chromium, which draws a little differently on each
@@ -164,14 +179,16 @@
       "cwd": "app",
       "run": ["yarn", "site:data"],
       "check": ["yarn", "site:data", "--check"],
-      "sources": ["app/app/**", "app/src/**", "app/package.json", "ui/src/**", "ui/scripts/**"]
+      "sources": ["app/app/**", "app/src/**", "app/package.json", "ui/src/**", "ui/scripts/**"],
+      "inPlace": true
     },
     {
       "name": "shipped guides' list",
       "outputs": ["guides/guides.json5"],
       "cwd": ".",
       "run": ["node", "epic/bin/epic", "guides", "index"],
-      "sources": ["guides/**", "epic/src/**", "epic/bin/**"]
+      "sources": ["guides/**", "epic/src/**", "epic/bin/**"],
+      "inPlace": true
     },
     {
       // the @spell space's content snapshots:  its examples' and Spell guides' compiled output and what each prints

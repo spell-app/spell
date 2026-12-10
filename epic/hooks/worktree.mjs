@@ -59,6 +59,8 @@
  *   3. `installOnCreate` on:  runs `installCommand` in it (`installTimeout` seconds at most),
  *      so nothing opens the worktree without its packages (I2).
  *      A failure FAILS the hook, saying how to carry on:  the worktree stays
+ *      - a yarn install SHARES yarn's store (`shareInstalls()`, epic `spell-main` I17):  each worktree's packages are
+ *        hard links to one copy, about 20 MB of its own where a full copy is 0.8 GB;  the main checkout keeps its own
  *   4. then in each of its `extraInstalls` (epic `epic-engine` I65):  the folders that are yarn projects of their own,
  *      outside the one install (`epic/vscode`, `app/vscode`:  the extensions), so the linting of them
  *      finds their packages
@@ -147,6 +149,12 @@ const EPIC = EngineFiles.bin
 
 /** The main checkout's git-ignored page server settings, copied into a new worktree (`copyLocalServer()`). */
 const LOCAL_SERVER = "page-server.local.json5"
+
+/** What a folder of worktrees' `.yarnrc.yml` says so they share yarn's store (`Worktree.shareInstalls()`). */
+const SHARED_STORE =
+  "# Every worktree below shares yarn's store:  its packages are hard links to one copy, not a full copy each\n" +
+  "# (written by the epic worktree hook, epic spell-main I17;  `nmMode: classic` here turns it off).\n" +
+  "nmMode: hardlinks-global\n"
 
 /** Allowed worktree / branch names. */
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
@@ -464,8 +472,52 @@ class Worktree {
    * (`installExtra()`, epic `epic-engine` I65).
    */
   static installAll(path, config) {
+    Worktree.shareInstalls(path, config)
     Worktree.install(path, config)
     for (const folder of config.extraInstalls) Worktree.installExtra(path, folder, config)
+  }
+
+  /**
+   * Every worktree's yarn install shares yarn's store (epic `spell-main` I17, Owen's C3:  "can we make this work in
+   * general?"):  `nmMode: hardlinks-global` in a `.yarnrc.yml` in the folder of worktrees `path` is in, which yarn
+   * reads for every project below it, whoever runs the install, and whenever (this hook, `epic worktree merge-main`,
+   * an agent's `yarn install`).
+   * - Each package file is then a hard link to yarn's one copy (`~/.yarn/berry/store`):  a new worktree's
+   *   `node_modules` holds about 20 MB of its own, where a full copy was 0.8 GB;  the install takes about as long
+   * - The MAIN checkout isn't below that folder, so it keeps its own full copy:  nothing changes there
+   * - Not shared (one line says why):
+   *   - an install that isn't yarn's (`npm`, `pnpm`, `uv`:  their own stores, or none)
+   *   - a folder of worktrees that holds the main checkout too:  its install would share as well
+   *   - a repo that patches packages in place with `patch-package`:  a hard-linked file changed in one worktree
+   *     changes in all of them (`yarn patch` is fine:  yarn makes a patched package's files of its own)
+   * - A `.yarnrc.yml` there that says `nmMode` already wins, whatever it says:  `nmMode: classic` turns sharing off
+   * - Its other lines are kept;  NEVER throws:  a file it can't write is a warning, and the install goes on unshared
+   */
+  static shareInstalls(path, config) {
+    if (!/^\s*(?:\w+=\S*\s+)*yarn\b/.test(config.installCommand)) return
+    const folder = dirname(path)
+    const not = (why) => console.error(`worktree hook:  yarn's store not shared in ${folder}:  ${why}`)
+    if (pathInside(folder, config.main) !== undefined) return not(`it holds the main checkout, ${config.main}`)
+    const patcher = Worktree.patchesInPlace(config.main)
+    if (patcher) return not(`${patcher} patches packages in place`)
+    const settings = join(folder, ".yarnrc.yml")
+    const text = existsSync(settings) ? readFileSync(settings, "utf8") : ""
+    if (/^nmMode\s*:/m.test(text)) return
+    try {
+      writeFileSync(settings, `${text}${text && !text.endsWith("\n") ? "\n" : ""}${SHARED_STORE}`)
+      console.error(`worktree hook:  every worktree in ${folder} shares yarn's store (${settings})`)
+    } catch (error) {
+      not(error.message)
+    }
+  }
+
+  /** What in main checkout `main` patches packages in place:  `patch-package` in its `package.json`, else `""`. */
+  static patchesInPlace(main) {
+    try {
+      return /\bpatch-package\b/.test(readFileSync(join(main, "package.json"), "utf8")) ? "patch-package" : ""
+    } catch {
+      return ""
+    }
   }
 
   /**

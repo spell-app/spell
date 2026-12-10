@@ -184,7 +184,9 @@ yarn kit:review       # the finishing pass:  ts, lint:fix, format, test
 - Before any push to GitHub or publish to npm, the dependencies are checked and fixed (Owen, 2026-11-09;  epic `epic-engine` P67):
   - `spell deps check`:  the lockfile;  a git hook runs it before a push to `main` (`tools/pre-push.ts`, written by `yarn install`),
     after `spell names check`, which it runs before every push;  then `spell built check` on the commit pushed
-    (epic `spell-main` P4, I10:  only the kinds whose sources the push changes, in a scratch copy;  none, seconds)
+    (epic `spell-main` P4, I10:  only the kinds whose sources the push changes, in a scratch copy;  none, seconds;
+    T8:  the data-only ones in the checkout itself, their outputs set aside, while nothing they're built from is
+    changed there)
   - `spell publish`, on its scratch installs:  what someone outside gets, which the lockfile can't show
   - both fail on a deprecated package, a critical or high advisory not on [the known-open list](deps-known-open.json5),
     or an entry on it that no longer matches anything

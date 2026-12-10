@@ -173,6 +173,39 @@ describe("worktree hook", () => {
     expect(warned.stderr).toMatch(/failed in .*extras-failing\/tools\/vscode: {2}exit 4\. {2}Its packages are missing/)
   })
 
+  test("a yarn install shares yarn's store (spell-main I17):  nmMode in the worktrees' folder, never main's", () => {
+    const settings = join(BESIDE, ".yarnrc.yml")
+    rmSync(settings, { force: true })
+    // a shell function stands in for yarn:  the hook goes by the command's first word
+    const yarn = "yarn() { :; }; yarn install"
+    // not yarn's:  nothing written
+    config({ installOnCreate: true, installCommand: "true" })
+    expect(hook("create", { name: "not-yarn", cwd: MAIN }).status).toBe(0)
+    expect(existsSync(settings)).toBe(false)
+
+    // patch-package in the repo:  not shared, and it says why
+    writeFileSync(join(MAIN, "package.json"), JSON.stringify({ scripts: { postinstall: "patch-package" } }))
+    config({ installOnCreate: true, installCommand: yarn })
+    const patched = hook("create", { name: "patched", cwd: MAIN })
+    expect(patched.status, patched.stderr).toBe(0)
+    expect(patched.stderr).toMatch(/yarn's store not shared in .*:  patch-package patches packages in place/)
+    expect(existsSync(settings)).toBe(false)
+    rmSync(join(MAIN, "package.json"))
+
+    // shared:  the folder's settings say so, a line kept there stays, and main's checkout has none
+    writeFileSync(settings, "enableTelemetry: false")
+    const shared = hook("create", { name: "shared", cwd: MAIN })
+    expect(shared.status, shared.stderr).toBe(0)
+    expect(readFileSync(settings, "utf8")).toMatch(/^enableTelemetry: false\n#[^]*^nmMode: hardlinks-global\n$/m)
+    expect(existsSync(join(MAIN, ".yarnrc.yml"))).toBe(false)
+
+    // a folder whose settings name nmMode already:  left as they are
+    writeFileSync(settings, "nmMode: classic\n")
+    expect(hook("create", { name: "kept-classic", cwd: MAIN }).status).toBe(0)
+    expect(readFileSync(settings, "utf8")).toBe("nmMode: classic\n")
+    rmSync(settings)
+  })
+
   test("an install that fails, or runs out of time, fails the hook, saying how to carry on;  the worktree stays", () => {
     config({ installOnCreate: true, installCommand: "exit 3" })
     const failed = hook("create", { name: "broken", cwd: MAIN })

@@ -1015,6 +1015,14 @@ What's left is a handful of facts the reference doesn't explain:
 - `epic server <verb>` is the same command line, from spell-epic's `epic`.
 - `--spaces <dir>` sets `SPELL_SPACES_DIR`, which spaces' route modules read, and a background server inherits.
   It also gives that page server an editor of its own, so starting one checkout's never stops another's.
+- `--project-only` makes a page server for a project alone, a headless agent's:  it sets `SPELL_PROJECT_ONLY=1`,
+  which a background server and its editor inherit.
+  - The kit's bundles (Spell UI's docs site, the epics pack, spell-epic's docs) are never built:  a project's pages
+    don't load them, and a new worktree's first start no longer spends half a minute building them.
+  - Its editor is the checkout's build (`app/app/dist/`), not Vite:  one bundle to load, not thousands of modules.
+    It's built first (`vp build`, about 10 seconds) when it's missing, or built from another commit or other
+    uncommitted changes.  `SPELL_EDITOR_BUILT=1` does the same for any page server;  `SPELL_EDITOR_BUILT=0` keeps
+    Vite under `--project-only`.
 - `spell app serve [project]` brings up the editor and this server together ([README/cli.md](cli.md#spell-app)).
 - `yarn favicon [--hat 0.74]`, at the kit's root, regenerates Spell's favicon from the hat mark
   (headless Chromium draws the PNGs).

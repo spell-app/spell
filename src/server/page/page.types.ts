@@ -266,3 +266,18 @@ export { COMPONENTS_PREFIX } from "./settings.ts"
  * - each build takes a few seconds (2 s for both on an M-series Mac, 2026-10-07);  a cold `tsx` and vite add some
  */
 export const BUNDLE_WAIT_MS = 120_000
+
+/**
+ * The mark of a page server for a PROJECT ONLY (`spell server local --project-only` sets it;  a background server
+ * and its editor inherit it):  for a headless agent that serves a project's spaces and changes no Spell code.
+ * - the kit's bundles aren't built (`BundleBuild`):  the docs site's, the epics pack, spell-epic's docs bundle, which
+ *   a project's pages never load;  so a new worktree's first start isn't 35s of builds competing with its first page
+ *   (epic `spell-main` I17)
+ * - its editor is the checkout's BUILT one, built first when missing or stale (`EditorServer`, as
+ *   `SPELL_EDITOR_BUILT=1`):  one bundle, not vite's thousands of modules;  `SPELL_EDITOR_BUILT=0` keeps vite
+ * - off by default:  every other page server builds and serves as before
+ */
+export const PROJECT_ONLY_VARIABLE = "SPELL_PROJECT_ONLY"
+
+/** Is this a page server for a project only (`PROJECT_ONLY_VARIABLE`)? */
+export const isProjectOnly = (): boolean => process.env[PROJECT_ONLY_VARIABLE] === "1"
