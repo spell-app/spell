@@ -1,8 +1,10 @@
-import { spawn, type ChildProcess } from "node:child_process"
+import { spawn, spawnSync, type ChildProcess } from "node:child_process"
+import { createHash } from "node:crypto"
 import {
   closeSync,
   existsSync,
   fstatSync,
+  mkdirSync,
   openSync,
   readdirSync,
   readFileSync,
@@ -18,6 +20,7 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { stripVTControlCharacters } from "node:util"
 
 import { SRV } from "spell/server"
+import { isProjectOnly } from "spell/server/page/page.types"
 import { PAGE_SERVER } from "spell/server/page/prune"
 import environment from "spell/app/spaces/server/node/environment"
 import { defaultSpellSpacesDir, orgGroupFolders, spellSpacesDir } from "spell/app/spaces/server/node/spellSpacesDir"
@@ -69,10 +72,14 @@ import {
  * - In an npm install of `spell` (no vite, no source):  the BUILT editor, `app/dist/`, served by a small server of its own
  *   on the same port, passing the page server's paths on as vite would (`serveBuilt()`;  epic `repo-split` P26)
  * - `SPELL_NO_EDITOR=1`:  don't start it.
- * - `SPELL_EDITOR_BUILT=1`:  a checkout's BUILT editor, `app/dist/` (`yarn build` in `app/`), served as an npm install's
- *   is (`serveBuilt()`), instead of vite:  for a headless agent that changes only projects' `.spell` files, whose
- *   pages then load one bundle, not vite's thousands of modules, and no dependency optimizing.  No `app/dist/`:  vite,
- *   as always.  The editor's own code then runs as built:  an edit to it shows only after the next build.
+ * - `SPELL_EDITOR_BUILT=1`, or a page server for a project only (`SPELL_PROJECT_ONLY=1`, `--project-only`;  not with
+ *   `SPELL_EDITOR_BUILT=0`):  a checkout's BUILT editor, `app/dist/`, served as an npm install's is (`serveBuilt()`),
+ *   instead of vite:  for a headless agent that changes only projects' `.spell` files, whose pages then load one
+ *   bundle, not vite's thousands of modules, and no dependency optimizing (epic `spell-main` I17).
+ *   - built first (`vp build` in `app/`, about 10s) when it's missing or stale:  built from another commit, or other
+ *     uncommitted changes (`builtEditorStamp()`);  page servers on one checkout take turns, and the second finds it
+ *     current (`ensureBuiltEditor()`)
+ *   - a failed build:  vite, as always
  * - NOTE: if the page server dies without stopping (kill -9), vite keeps running:  `yarn stop`, at spell-app's root.
  */
 export class EditorServer {
@@ -148,6 +155,7 @@ export class EditorServer {
     if (process.env.SPELL_NO_EDITOR || this.child || this.built) return this.pickedPort(this.port)
     // a worktree's editor is for this Mac alone:  127.0.0.1, never every address (epic `epic-engine` I455)
     thisMachineOnly ||= Boolean(SRV.checkoutOf(this.root)?.worktree)
+    if (wantsBuiltEditor()) await ensureBuiltEditor(this.logFile)
     if (isBuiltEditor()) return this.pickedPort(await this.serveBuilt(pagePort, guard, { thisMachineOnly }))
     const kept = await this.adopt(pagePort, guard, { thisMachineOnly })
     await this.stopStrays()
@@ -677,11 +685,87 @@ const BUILT_EDITOR = join(APP_DIR, "dist")
 /**
  * Is this the published `spell`, its editor built and no vite config beside it (epic `repo-split` P26)?
  * - a checkout runs vite, built or not:  its editor is the source, live
- *   - unless `SPELL_EDITOR_BUILT=1` asks for its build, and there is one (see the class)
+ *   - unless it asks for its build (`wantsBuiltEditor()`), and there is one (see the class)
  */
 function isBuiltEditor(): boolean {
   if (!existsSync(join(BUILT_EDITOR, "index.html"))) return false
-  return process.env.SPELL_EDITOR_BUILT === "1" || !existsSync(join(APP_DIR, "vite.config.ts"))
+  return wantsBuiltEditor() || !existsSync(join(APP_DIR, "vite.config.ts"))
+}
+
+/**
+ * Does a CHECKOUT's page server ask for its built editor:  `SPELL_EDITOR_BUILT=1`, or a page server for a project only
+ * (`isProjectOnly()`) unless `SPELL_EDITOR_BUILT=0`?  An npm install's has no vite config, and serves its build anyway.
+ */
+export function wantsBuiltEditor(): boolean {
+  if (!existsSync(join(APP_DIR, "vite.config.ts"))) return false
+  const asked = process.env.SPELL_EDITOR_BUILT
+  return asked === "1" || (isProjectOnly() && asked !== "0")
+}
+
+/** Where the built editor says what it was built from (`builtEditorStamp()`):  a dot file, in the build. */
+const BUILT_STAMP = join(BUILT_EDITOR, ".built-from.json")
+
+/** How long a page server waits for another's build of the editor, in ms, and when a build's lock is a crashed one's. */
+const BUILD_TURN_MS = 5 * 60_000
+
+/**
+ * What a checkout's editor is built from:  its commit, and a hash of its uncommitted changes to tracked files
+ * (`git diff HEAD`, docs aside);  `undefined` outside git.
+ * - an edit to the editor's own code is a change, so the next start builds again;  a new untracked file isn't
+ */
+export function builtEditorStamp(kit: string = APP_KIT): string | undefined {
+  const git = (...args: string[]) => spawnSync("git", args, { cwd: kit, encoding: "utf8", maxBuffer: 256 << 20 })
+  const head = git("rev-parse", "HEAD")
+  if (head.status !== 0) return undefined
+  const diff = git("diff", "HEAD", "--", ".", ":(exclude)*.md")
+  const changes = createHash("sha256").update(diff.stdout ?? "").digest("hex").slice(0, 16)
+  return `${head.stdout.trim()} ${changes}`
+}
+
+/** Is the checkout's built editor missing, or built from other code than `stamp`? */
+function isBuiltEditorStale(stamp: string | undefined): boolean {
+  if (!existsSync(join(BUILT_EDITOR, "index.html"))) return true
+  const built = existsSync(BUILT_STAMP) ? (JSON.parse(readFileSync(BUILT_STAMP, "utf8")) as { from?: string }) : {}
+  return stamp === undefined || built.from !== stamp
+}
+
+/**
+ * Build the checkout's editor (`vp build` in `APP_DIR`) when it's missing or stale (`builtEditorStamp()`), and stamp it.
+ * - in turn with every other page server on this checkout (a lock in its git-ignored cache):  on its turn it looks
+ *   again, so a second server finds the first's build current
+ * - the build's output goes to `log`, the editor's log
+ * - NEVER throws:  a failed build is logged, and leaves no `index.html`, so vite serves instead
+ */
+async function ensureBuiltEditor(log: string): Promise<void> {
+  const cache = join(APP_KIT, "node_modules", ".cache", "spell-editor")
+  try {
+    mkdirSync(cache, { recursive: true })
+    await SRV.FileLock.runAsync(
+      join(cache, "build"),
+      async () => {
+        const stamp = builtEditorStamp()
+        if (!isBuiltEditorStale(stamp)) return
+        console.warn(`editor:  building the editor (vp build in ${APP_DIR});  its output in ${log}`)
+        const started = Date.now()
+        const out = openSync(log, "a")
+        const child = spawn(process.execPath, [vpScript(), "build"], { cwd: APP_DIR, stdio: ["ignore", out, out] })
+        closeSync(out)
+        const code = await new Promise<number | null>((done) => {
+          child.once("error", () => done(null))
+          child.once("exit", (exit) => done(exit))
+        })
+        if (code !== 0 || !existsSync(join(BUILT_EDITOR, "index.html"))) {
+          console.error(`editor:  the build failed (exit ${code});  see ${log}.  Serving vite instead`)
+          return
+        }
+        writeFileSync(BUILT_STAMP, `${JSON.stringify({ from: stamp }, null, 2)}\n`)
+        console.warn(`editor:  built in ${((Date.now() - started) / 1000).toFixed(1)}s`)
+      },
+      { wait: BUILD_TURN_MS, stale: BUILD_TURN_MS, label: "spell editor build" }
+    )
+  } catch (error) {
+    console.error("editor:  couldn't build the editor:", error)
+  }
 }
 
 /**
