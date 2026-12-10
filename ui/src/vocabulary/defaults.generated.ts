@@ -842,6 +842,7 @@ export const DEFAULTS_TABLE: Readonly<
   "ui-json": [
     { name: "source", kind: "string" },
     { name: "load", kind: "enum", values: ["eager", "visible", "idle"] },
+    { name: "from", kind: "json", group: "behaviour" },
     { name: "depth", kind: "number", group: "behaviour" },
     { name: "quotes", kind: "boolean", group: "appearance" },
     { name: "no-header", kind: "boolean", group: "appearance" },

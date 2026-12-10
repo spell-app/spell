@@ -49,6 +49,16 @@ export const jsonVocabulary = {
   attributes: [
     ...UIT.SourceAttributes,
     {
+      name: "from",
+      group: "behaviour",
+      kind: "json",
+      reflect: false,
+      description:
+        "What it shows, as a PROPERTY:  any value, or a thing as its data, every field it holds (a json document's " +
+        "whole file, every key as it was sent), without Spell's own `$type`.  Shown over its text and `source`;  " +
+        "`from={its measurement's file}`."
+    },
+    {
       name: "depth",
       group: "behaviour",
       kind: "number",

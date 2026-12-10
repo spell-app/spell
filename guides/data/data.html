@@ -397,6 +397,14 @@ a "recipe" is a thing
                       <code>a "provenance" is an object</code>, its named fields under it, typed.
                     </li>
                     <li>
+                      A whole file at a thing's own address, any keys, any depth, is a <b>json document</b>, an object
+                      type by another name: <code>a "data file" is a json document</code>, with
+                      <code>it lives in</code> its place, and <code>its "file" is a data file, loaded from
+                      "/measurements/{id}/file"</code>. It's read whole, each key as the server sent it
+                      (<code>channel_data</code>, never <code>channelData</code>), and
+                      <code>&lt;json from={its file} /&gt;</code> shows it. Spanish: <code>un documento json</code>.
+                    </li>
+                    <li>
                       What's inside a row is saved under the server's own keys: a field read as
                       <code>checked_at</code> goes back as <code>checked_at</code>, never <code>checkedAt</code>; one
                       whose line says <code>stored as "note"</code>, as <code>note</code>.

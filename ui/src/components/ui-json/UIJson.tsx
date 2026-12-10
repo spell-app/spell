@@ -152,8 +152,10 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
    */
   @E.state accessor given: GivenJson | undefined = (this.domElement as DOMJsonElement).takePendingValue()
 
-  /** What's shown:  the `value` given, else the text, parsed. */
+  /** What's shown:  `from`'s data, else the `value` given, else the text, parsed. */
   get shown(): ParsedJson {
+    const from: unknown = this.from
+    if (from !== undefined) return { value: dataOf(from) }
     return this.given ?? this.parsed
   }
 
@@ -1005,6 +1007,17 @@ function shownOf(value: unknown): unknown {
   if (!isContainer(value) || Array.isArray(value)) return value
   const toJSON = (value as { toJSON?: unknown }).toJSON
   return typeof toJSON === "function" ? toJSON.call(value) : value
+}
+
+/**
+ * What `from` shows of `given`:  a thing's data, as its JSON shows it (`shownOf()`) without Spell's own `$type`;
+ * anything else as it is.
+ */
+function dataOf(given: unknown): unknown {
+  const shown = shownOf(given)
+  if (shown === given || !isContainer(shown) || Array.isArray(shown)) return shown
+  const { $type: _type, ...data } = shown as Record<string, unknown>
+  return data
 }
 
 /** An object's or array's members, as `[key, value]`, as its JSON shows them (`shownOf()`);  anything else has none. */

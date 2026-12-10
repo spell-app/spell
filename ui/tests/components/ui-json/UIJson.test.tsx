@@ -147,6 +147,31 @@ describe("<ui-json> value", () => {
     expect(element.shadowRoot!.querySelector("[part~=preview]")!.textContent).toMatch(/^\{ "\$type": "Record", /)
   })
 
+  test("`from` shows a thing's data, every field, without its `$type`;  any other value as it is;  over its text", async () => {
+    // as a Spell json document holds its file:  every key as it was sent, in its JSON
+    class DataFile {
+      readonly #sent = { channel_data: [1, 2], "odd key": "x" }
+      toJSON() {
+        return { $type: "DataFile", ...this.#sent }
+      }
+    }
+    const element = await json(`<ui-json depth="2">{ "text": true }</ui-json>`)
+    const file = new DataFile()
+    ;(element as unknown as { from: unknown }).from = file
+    await ElementFixture.settle()
+    expect(element.value).toEqual({ channel_data: [1, 2], "odd key": "x" })
+    const text = element.shadowRoot!.querySelector("[part~=viewer]")!.textContent!
+    expect(text).toContain('"channel_data"')
+    expect(text).not.toContain("$type")
+    ;(element as unknown as { from: unknown }).from = [1, 2]
+    await ElementFixture.settle()
+    expect(element.value).toEqual([1, 2])
+    // none:  its text again
+    ;(element as unknown as { from: unknown }).from = undefined
+    await ElementFixture.settle()
+    expect(element.value).toEqual({ text: true })
+  })
+
   test("`item` shows a thing:  its `data`, else the thing itself;  an element without `data`, nothing", async () => {
     const element = await json(`<ui-json></ui-json>`)
     element.item = { id: "acme", data: { client: "Acme" } }

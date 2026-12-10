@@ -21953,6 +21953,14 @@
           "members": [
             {
               "kind": "field",
+              "name": "from",
+              "description": "What it shows, as a PROPERTY:  any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), without Spell's own `$type`.  Shown over its text and `source`;  `from={its measurement's file}`.  A JS property (rich data), not an attribute.",
+              "type": {
+                "text": "unknown"
+              }
+            },
+            {
+              "kind": "field",
               "name": "editors",
               "description": "With `editable`, the control for each key, as a PROPERTY:  `{ direction: [\"in\", \"out\"], when: \"date\" }`.  A list of strings makes a pick list;  a word names the control:  `text`, `number`, `date`, `datetime`, `boolean` or `json` (a text field read as JSON).  A key it doesn't name gets the control its value's type picks.  A JS property (rich data), not an attribute.",
               "type": {

@@ -560,7 +560,7 @@ export class RestPlace extends WebPlace implements Place {
     // what it was asked for, sent as the query, each row holds
     const askedValues = handled.filter ? askedValuesIn(askedBy, query.filter) : undefined
     const read = (kept as unknown[]).map((row) =>
-      withAsked(this.noted(collection, this.rowOf(collection, row)), askedValues)
+      withAsked(this.noted(collection, this.rowOf(collection, row), undefined, query.asSent), askedValues)
     )
     if (query.under) this.noteReadUnder(collection, query.under, read)
     const total = isOne
@@ -1056,9 +1056,13 @@ export class RestPlace extends WebPlace implements Place {
     return names
   }
 
-  /** `row` from the server, named our way, its version noted.  `response`:  where an `ETag` may be. */
-  private noted(collection: string, wireRow: PlaceRow, response?: Response): PlaceRow {
-    const row = withPictures(this.namesOf(collection).fromServer(wireRow), this.mappingOf(collection).pictures)
+  /**
+   * `row` from the server, named our way, its version noted.  `response`:  where an `ETag` may be.
+   * - `asSent`:  each field no program named keeps the server's name (`ListQuery.asSent`).
+   */
+  private noted(collection: string, wireRow: PlaceRow, response?: Response, asSent = false): PlaceRow {
+    const names = this.namesOf(collection).fromServer(wireRow, asSent)
+    const row = withPictures(names, this.mappingOf(collection).pictures)
     const id = idOfRow(row, this.capabilities.idOf)
     if (id !== undefined) this.noteVersion(collection, id, row, response)
     return row

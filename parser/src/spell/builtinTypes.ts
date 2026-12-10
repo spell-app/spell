@@ -927,6 +927,9 @@ export const TYPE_WORDS: P.TypeWords = {
   // what stays on screen around a site's pages (epic `mockup` T39)
   "page layout": "page layout",
   "page-layout": "page layout",
+  // an object type, its file kept whole, every key as it was sent:  `a "data file" is a json document`
+  "json document": "Object",
+  "json-document": "Object",
   // a kind of measure:  `length is a dimension:` (epic `language` P23)
   dimension: "dimension",
   nothing: "nothing",
