@@ -635,10 +635,16 @@ export class EditorStore extends Observable {
       // while it compiled, so the key before and after agree (I57)
       if (editor.opening?.projectId === project.projectId) editor.noteOpening(project, "checking")
       const keyBefore = editor.compileElsewhere ? await project.compileCacheKey() : undefined
-      const elsewhere = await editor.compileElsewhere?.(project)
-      const cacheKey = elsewhere && keyBefore && (await project.compileCacheKey()) === keyBefore ? keyBefore : undefined
-      if (elsewhere) await project.takeCompiled(elsewhere, { save, cacheKey })
-      else await project.compile(undefined, { save })
+      // the compile cache asked first, as the page's own compile asks it (epic `spell-main` I17):  a reload of a project
+      // that hasn't changed since compiles nothing.  Not as typing pauses:  that text was just typed, so never kept.
+      const fromCache = !!keyBefore && onPurpose && (await project.takeFromCache(keyBefore, { save }))
+      if (!fromCache) {
+        const elsewhere = await editor.compileElsewhere?.(project)
+        const cacheKey =
+          elsewhere && keyBefore && (await project.compileCacheKey()) === keyBefore ? keyBefore : undefined
+        if (elsewhere) await project.takeCompiled(elsewhere, { save, cacheKey })
+        else await project.compile(undefined, { save })
+      }
       // its built text changed:  a program that imports it reads it again (`fetchCompiled()`)
       forgetCompiled(project.projectId)
       // every file's loaded now, whichever was shown first
