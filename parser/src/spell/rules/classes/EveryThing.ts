@@ -434,10 +434,12 @@ export function handedPartsOf(predicate: P.ASTMethodDefinition, fields: readonly
     if (node instanceof P.ASTCoreMethodInvocation && node.methodName === "includes") {
       const [lhs, rhs] = node.args?.args ?? []
       const field = ownField(lhs)
-      if (field !== undefined && rhs && !mentions(rhs, item) && fields.length && isSearchedField(fields, field)) {
-        if (!parts.search.some((part) => `${part.property.value}` === field)) {
+      // by its name in code, as a filter's is (`fieldOfPart()`):  `its session name` is the `session-names` searched
+      const searched = field === undefined ? undefined : fieldNamed(field)
+      if (searched !== undefined && rhs && !mentions(rhs, item) && fields.length && isSearchedField(fields, searched)) {
+        if (!parts.search.some((part) => `${part.property.value}` === searched)) {
           const value = rhs as P.ASTExpression
-          parts.search.push(new P.ASTObjectLiteralProperty(node.match, { property: field as never, value }))
+          parts.search.push(new P.ASTObjectLiteralProperty(node.match, { property: searched as never, value }))
         }
         parts.isWhole = false
         return
