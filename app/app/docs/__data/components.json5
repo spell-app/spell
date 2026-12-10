@@ -5446,13 +5446,13 @@
         {
           "name": "--ui-focus-width",
           "default": "2px",
-          "description": "Focus ring width.",
+          "description": "Focus ring width (2px).",
           "type": "length"
         },
         {
           "name": "--ui-focus-offset",
-          "default": "2px",
-          "description": "Focus ring offset.",
+          "default": "0px",
+          "description": "Focus ring's gap from the box (0:  it hugs the box).",
           "type": "length"
         },
         {
@@ -5460,6 +5460,12 @@
           "default": "0.45",
           "description": "Opacity of disabled controls.",
           "type": "number"
+        },
+        {
+          "name": "--ui-focus-reach",
+          "default": "max(0px, var(--ui-focus-width) + var(--ui-focus-offset))",
+          "description": "How far a focus ring draws past a box:  its width plus its offset.  Read only.",
+          "type": "length"
         },
         {
           "name": "--ui-link",
