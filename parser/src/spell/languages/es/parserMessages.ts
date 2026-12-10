@@ -85,7 +85,8 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "dashed-list-needs-dash": 'Cada elemento de la lista empieza con "- ", uno por línea',
   "dashed-list-nested": "Un elemento por línea:  un elemento de una lista no lleva nada con sangría debajo",
   "dashed-list-rule-under-colon": 'Una regla sobre la lista va en su línea, antes de los ":", p. ej. ", que {rule}"',
-  "dashed-list-pairs-in-values": "Un {type} no tiene propiedades que fijar:  escribe cada uno como un valor, - {example}",
+  "dashed-list-pairs-in-values":
+    "Un {type} no tiene propiedades que fijar:  escribe cada uno como un valor, - {example}",
   "dashed-list-not-an-item": "Cada línea bajo una lista de {types} es un {type}:  {value} es {aKind}",
   "untyped-dashed-list-property": 'Di qué contiene "{name}", p. ej. "{line} una lista de {items}:"',
   "dashed-list-under-steps":
@@ -417,9 +418,7 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "not-an-item-it":
     'eso es {what} aquí, que no es {aItem}, y {list} guarda {items}:  di qué {item}, u "obtener" eso antes',
   "not-an-item": '"{thing}" es {what}, que no es {aItem}:  {list} guarda {items}',
-  "not-items-in": '{list} guarda {items}, no {named}:  di "{say} en {list}"',
-  "not-items-in-any-word":
-    '{list} guarda {items}, no {named}:  nómbralos con una palabra que no sea de un tipo, pues "{named} en" nombra {aType}',
+  "not-items-in": '{list} guarda {items}, no {named}:  di "{items} en {list}"',
   "can-do-yes-or-no":
     '"{call}" no responde sí o no, así que "puede" no puede preguntarlo:  termina la acción con "devolver sí" o "devolver no"',
   "item-of-each-asks-an-action":
