@@ -103,14 +103,14 @@ export class PicnicLetter extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
 
   static { this.declareProp("shifts", { declaredAt: { path: "/PicnicLetter.spell", start: 441, end: 495 }, readsFrom: ["@spell/examples/PicnicLetter#published_sheet"] }) }
-  get shifts() { return core.waitedValue(this, "shifts", async () => {
-    return core.filter(await core.savedThings(Listing, {}, "looks through"), (listing: Listing) => core.isCurrentPerson(listing.person))
-  }) }
+  get shifts() { return core.waitedValue(this, "shifts", () => core.waitedSteps(this, function* () {
+    return core.filter((yield* core.waitFor(core.savedThings(Listing, {}, "looks through"))), (listing: Listing) => core.isCurrentPerson(listing.person))
+  })) }
 
   static { this.declareProp("counts", { declaredAt: { path: "/PicnicLetter.spell", start: 497, end: 560 }, readsFrom: ["@spell/examples/PicnicLetter#my_inbox"] }) }
-  get counts() { return core.waitedValue(this, "counts", async (how) => {
-    return await core.savedThings(Message, { filter: { thread: "invitations" } }, how)
-  }) }
+  get counts() { return core.waitedValue(this, "counts", (how) => core.waitedSteps(this, function* () {
+    return yield* core.waitFor(core.savedThings(Message, { filter: { thread: "invitations" } }, how))
+  })) }
 
   @drawn draw() {
     return (

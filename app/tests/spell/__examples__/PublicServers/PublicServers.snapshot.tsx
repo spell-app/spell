@@ -2313,9 +2313,9 @@ export class OpenLibraryPage extends Thing {
 
   /** What the search finds:  Open Library looks, by the title, and gives back the first hundred */
   static { this.declareProp("found", { declaredAt: { path: "/OpenLibrary.spell", start: 543, end: 604 }, readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
-  get found() { return core.waitedValue(this, "found", async () => {
-    return core.filter(await core.savedThings(Book, { search: { title: this.search } }, "looks through"), (book: Book) => core.includes(book.title, this.search))
-  }, () => [this.search]) }
+  get found() { return core.waitedValue(this, "found", () => core.waitedSteps(this, function* () {
+    return core.filter((yield* core.waitFor(core.savedThings(Book, { search: { title: this.search } }, "looks through"))), (book: Book) => core.includes(book.title, this.search))
+  }), () => [this.search]) }
 
   @drawn draw() {
     return (
@@ -2638,15 +2638,15 @@ export class JsonplaceholderPage extends Thing {
 
   /** Whose todos and posts these are:  the first person it has */
   static { this.declareProp("person", { declaredAt: { path: "/JSONPlaceholder.spell", start: 525, end: 579 }, readsFrom: ["@spell/examples/PublicServers#jsonplaceholder"] }) }
-  get person() { return core.waitedValue(this, "person", async () => {
-    return await core.savedThingWithId(JsonplaceholderUser, 1)
-  }) }
+  get person() { return core.waitedValue(this, "person", () => core.waitedSteps(this, function* () {
+    return yield* core.waitFor(core.savedThingWithId(JsonplaceholderUser, 1))
+  })) }
 
   /** Theirs, from every todo */
   static { this.declareProp("todos", { declaredAt: { path: "/JSONPlaceholder.spell", start: 644, end: 692 }, readsFrom: ["@spell/examples/PublicServers#jsonplaceholder"] }) }
-  get todos() { return core.waitedValue(this, "todos", async (how) => {
-    return await core.savedThings(Todo, { filter: { userId: 1 } }, how)
-  }) }
+  get todos() { return core.waitedValue(this, "todos", (how) => core.waitedSteps(this, function* () {
+    return yield* core.waitFor(core.savedThings(Todo, { filter: { userId: 1 } }, how))
+  })) }
 
   addTheNewTodo(): PromiseLike<void> {
     return core.steps(this, function* addTheNewTodo() {
@@ -2876,9 +2876,9 @@ export class OpenMeteoPage extends Thing {
 
   /** The city's, from Open-Meteo:  asked for by where it is, with no list of them all */
   static { this.declareProp("forecasts", { declaredAt: { path: "/OpenMeteo.spell", start: 945, end: 1072 }, readsFrom: ["@spell/examples/PublicServers#open_meteo"] }) }
-  get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {
-    return await core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } }, how)
-  }, () => [this.city]) }
+  get forecasts() { return core.waitedValue(this, "forecasts", (how) => core.waitedSteps(this, function* () {
+    return yield* core.waitFor(core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } }, how))
+  }), () => [this.city]) }
 
   /** Its one forecast:  Open-Meteo answers with one, for the nearest place it has */
   static { this.declareProp("forecast", { declaredAt: { path: "/OpenMeteo.spell", start: 1160, end: 1209 }, readsFrom: ["@spell/examples/PublicServers#open_meteo"] }) }
@@ -3389,9 +3389,9 @@ export class MetMuseumPage extends Thing {
 
   /** What the Met finds for the search, looking at all of each artwork:  ids only, each read as it's drawn */
   static { this.declareProp("found", { declaredAt: { path: "/MetMuseum.spell", start: 538, end: 586 }, readsFrom: ["@spell/examples/PublicServers#met_museum"] }) }
-  get found() { return core.waitedValue(this, "found", async (how) => {
-    return await core.savedThings(Artwork, { search: { "*": this.search } }, how)
-  }, () => [this.search]) }
+  get found() { return core.waitedValue(this, "found", (how) => core.waitedSteps(this, function* () {
+    return yield* core.waitFor(core.savedThings(Artwork, { search: { "*": this.search } }, how))
+  }), () => [this.search]) }
 
   tryWords(words: string): PromiseLike<void> {
     return core.steps(this, function* tryWords() {
@@ -3743,9 +3743,9 @@ export class RestCountriesPage extends Thing {
 
   /** The region's, looked through here:  REST Countries sends every one at once */
   static { this.declareProp("countries", { declaredAt: { path: "/RestCountries.spell", start: 719, end: 826 }, readsFrom: ["@spell/examples/PublicServers#rest_countries"] }) }
-  get countries() { return core.waitedValue(this, "countries", async () => {
-    return core.sortedBy(core.filter(await core.savedThings(Country, {}, "looks through"), (country: Country) => country.region === this.region), (item: Country) => item.name?.common)
-  }, () => [this.region]) }
+  get countries() { return core.waitedValue(this, "countries", () => core.waitedSteps(this, function* () {
+    return core.sortedBy(core.filter((yield* core.waitFor(core.savedThings(Country, {}, "looks through"))), (country: Country) => country.region === this.region), (item: Country) => item.name?.common)
+  }), () => [this.region]) }
 
   pickRegionRegion(region: string) {
     this.region = region
@@ -3904,9 +3904,9 @@ core.heading("Wikipedia")
 export class WikipediaPage extends Thing {
   /** English Wikipedia's own:  the stream tells of every wiki's */
   static { this.declareProp("edits", { declaredAt: { path: "/Wikipedia.spell", start: 316, end: 424 }, readsFrom: ["@spell/examples/PublicServers#wikipedia"] }) }
-  get edits() { return core.waitedValue(this, "edits", async () => {
-    return core.sortedBy(core.filter(await core.savedThings(RecentChange, {}, "looks through"), (recentchange: RecentChange) => recentchange.wiki === "enwiki"), (item: RecentChange) => core.descending(item.id))
-  }) }
+  get edits() { return core.waitedValue(this, "edits", () => core.waitedSteps(this, function* () {
+    return core.sortedBy(core.filter((yield* core.waitFor(core.savedThings(RecentChange, {}, "looks through"))), (recentchange: RecentChange) => recentchange.wiki === "enwiki"), (item: RecentChange) => core.descending(item.id))
+  })) }
 
   @drawn draw() {
     return (
@@ -3959,12 +3959,12 @@ export class PublicDataPage extends DataExplorerPage {
   static elementTag = core.defineElement(this, "test-project")
 
   /** JSONPlaceholder's first, then REST Countries' */
-  get collections() { return core.waitedValue(this, "collections", async () => {
+  get collections() { return core.waitedValue(this, "collections", () => core.waitedSteps(this, function* () {
     const found = new List<collection>({ instanceType: "collection" })
-    core.map(await core.collectionsIn("@spell/examples/PublicServers#jsonplaceholder"), (listed) => found.append(listed))
-    core.map(await core.collectionsIn("@spell/examples/PublicServers#rest_countries"), (listed) => found.append(listed))
+    core.map((yield* core.waitFor(core.collectionsIn("@spell/examples/PublicServers#jsonplaceholder"))), (listed) => found.append(listed))
+    core.map((yield* core.waitFor(core.collectionsIn("@spell/examples/PublicServers#rest_countries"))), (listed) => found.append(listed))
     return found
-  }) }
+  })) }
 
   static drawsWaiting = true
   @drawn draw() {

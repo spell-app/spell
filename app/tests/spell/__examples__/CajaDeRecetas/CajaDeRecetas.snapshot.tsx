@@ -222,9 +222,9 @@ export class CajaDeRecetas extends App {
 
   /** Las más nuevas primero, por cuándo se guardó cada una */
   static { this.declareProp("coincidencias", { declaredAt: { path: "/CajaDeRecetas.es.spell", start: 3675, end: 3870 }, readsFrom: ["@spell/examples/CajaDeRecetas#recetario_familiar"] }) }
-  get coincidencias() { return core.waitedValue(this, "coincidencias", async () => {
-    return core.sortedBy(core.filter(await core.savedThings(Receta, {}, "looks through"), (receta: Receta) => core.includes(receta.título, this.búsqueda)), (item: Receta) => core.descending(item.creado))
-  }, () => [this.búsqueda]) }
+  get coincidencias() { return core.waitedValue(this, "coincidencias", () => core.waitedSteps(this, function* () {
+    return core.sortedBy(core.filter((yield* core.waitFor(core.savedThings(Receta, {}, "looks through"))), (receta: Receta) => core.includes(receta.título, this.búsqueda)), (item: Receta) => core.descending(item.creado))
+  }), () => [this.búsqueda]) }
 
   agregarLaRecetaNueva() {
     core.saveThing(this.recetaNueva)

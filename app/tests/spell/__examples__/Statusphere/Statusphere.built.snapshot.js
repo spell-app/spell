@@ -62,9 +62,9 @@ export class Statusphere extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
 
   static { this.declareProp("recent", { readsFrom: ["@spell/examples/Statusphere#status_board"] }) }
-  get recent() { return core.waitedValue(this, "recent", async (how) => {
-    return await core.savedThings(Status, { sort: [{ field: "created", descending: true }] }, how)
-  }) }
+  get recent() { return core.waitedValue(this, "recent", (how) => core.waitedSteps(this, function* () {
+    return yield core.savedThings(Status, { sort: [{ field: "created", descending: true }] }, how)
+  })) }
 
   postEmoji(emoji) {
     core.saveThing(new Status({ status: emoji, createdAt: new Date() }))

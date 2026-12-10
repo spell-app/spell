@@ -161,9 +161,9 @@ export class AisleList extends View {
 
   /** Each aisle with something still to get in it, once, in the order of their names */
   static { this.declareProp("aisles", { declaredAt: { path: "/AisleList.spell", start: 507, end: 942 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
-  get aisles() { return core.waitedValue(this, "aisles", async () => {
+  get aisles() { return core.waitedValue(this, "aisles", () => core.waitedSteps(this, function* () {
     const found = new List({ instanceType: "Aisle" })
-    core.map(core.sortedBy(await core.savedThings(Item, { filter: { got: false } }), (item) => item.aisle), (item) => {
+    core.map(core.sortedBy(yield core.savedThings(Item, { filter: { got: false } }), (item) => item.aisle), (item) => {
       let aisle = found.filter((aisle) => aisle.name === item.aisle).firstItem
       if (aisle === undefined) {
         aisle = new Aisle({ name: item.aisle })
@@ -172,13 +172,13 @@ export class AisleList extends View {
       core.append(aisle?.items, item)
     })
     return found
-  }) }
+  })) }
 
   /** In the trolley already */
   static { this.declareProp("got", { declaredAt: { path: "/AisleList.spell", start: 944, end: 988 }, readsFrom: ["@spell/examples/ShoppingList#shopping_sheet"] }) }
-  get got() { return core.waitedValue(this, "got", async (how) => {
-    return await core.savedThings(Item, { filter: { got: true } }, how)
-  }) }
+  get got() { return core.waitedValue(this, "got", (how) => core.waitedSteps(this, function* () {
+    return yield core.savedThings(Item, { filter: { got: true } }, how)
+  })) }
 
   draw() {
     return h("ui-stack", { class: "aisle-list" },

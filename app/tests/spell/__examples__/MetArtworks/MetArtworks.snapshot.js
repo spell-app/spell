@@ -501,9 +501,9 @@ export class MetArtwork extends App {
 
   /** What the Met finds for the search, looking at all of each artwork:  ids only, each read as it's drawn */
   static { this.declareProp("found", { declaredAt: { path: "/MetArtworks.spell", start: 661, end: 709 }, readsFrom: ["@spell/examples/MetArtworks#met_museum"] }) }
-  get found() { return core.waitedValue(this, "found", async (how) => {
-    return await core.savedThings(Artwork, { search: { "*": this.search } }, how)
-  }, () => [this.search]) }
+  get found() { return core.waitedValue(this, "found", (how) => core.waitedSteps(this, function* () {
+    return yield core.savedThings(Artwork, { search: { "*": this.search } }, how)
+  }), () => [this.search]) }
 
   tryWords(words) {
     this.search = words

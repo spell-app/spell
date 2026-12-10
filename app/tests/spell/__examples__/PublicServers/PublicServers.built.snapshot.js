@@ -2010,9 +2010,9 @@ export class OpenLibraryPage extends Thing {
   }
 
   static { this.declareProp("found", { readsFrom: ["@spell/examples/PublicServers#open_library"] }) }
-  get found() { return core.waitedValue(this, "found", async () => {
-    return core.filter(await core.savedThings(Book, { search: { title: this.search } }, "looks through"), (book) => core.includes(book.title, this.search))
-  }, () => [this.search]) }
+  get found() { return core.waitedValue(this, "found", () => core.waitedSteps(this, function* () {
+    return core.filter(yield core.savedThings(Book, { search: { title: this.search } }, "looks through"), (book) => core.includes(book.title, this.search))
+  }), () => [this.search]) }
 
   draw() {
     return h("ui-stack", { spacing: "xl" },
@@ -2301,14 +2301,14 @@ export class JsonplaceholderPage extends Thing {
   set newTodo(value) { this.setProp("newTodo", value) }
 
   static { this.declareProp("person", { readsFrom: ["@spell/examples/PublicServers#jsonplaceholder"] }) }
-  get person() { return core.waitedValue(this, "person", async () => {
-    return await core.savedThingWithId(JsonplaceholderUser, 1)
-  }) }
+  get person() { return core.waitedValue(this, "person", () => core.waitedSteps(this, function* () {
+    return yield core.savedThingWithId(JsonplaceholderUser, 1)
+  })) }
 
   static { this.declareProp("todos", { readsFrom: ["@spell/examples/PublicServers#jsonplaceholder"] }) }
-  get todos() { return core.waitedValue(this, "todos", async (how) => {
-    return await core.savedThings(Todo, { filter: { userId: 1 } }, how)
-  }) }
+  get todos() { return core.waitedValue(this, "todos", (how) => core.waitedSteps(this, function* () {
+    return yield core.savedThings(Todo, { filter: { userId: 1 } }, how)
+  })) }
 
   addTheNewTodo() {
     return core.steps(this, function* addTheNewTodo() {
@@ -2514,9 +2514,9 @@ export class OpenMeteoPage extends Thing {
   }
 
   static { this.declareProp("forecasts", { readsFrom: ["@spell/examples/PublicServers#open_meteo"] }) }
-  get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {
-    return await core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } }, how)
-  }, () => [this.city]) }
+  get forecasts() { return core.waitedValue(this, "forecasts", (how) => core.waitedSteps(this, function* () {
+    return yield core.savedThings(Forecast, { filter: { latitude: this.city?.latitude, longitude: this.city?.longitude } }, how)
+  }), () => [this.city]) }
 
   static { this.declareProp("forecast", { readsFrom: ["@spell/examples/PublicServers#open_meteo"] }) }
   get forecast() {
@@ -2963,9 +2963,9 @@ export class MetMuseumPage extends Thing {
   }
 
   static { this.declareProp("found", { readsFrom: ["@spell/examples/PublicServers#met_museum"] }) }
-  get found() { return core.waitedValue(this, "found", async (how) => {
-    return await core.savedThings(Artwork, { search: { "*": this.search } }, how)
-  }, () => [this.search]) }
+  get found() { return core.waitedValue(this, "found", (how) => core.waitedSteps(this, function* () {
+    return yield core.savedThings(Artwork, { search: { "*": this.search } }, how)
+  }), () => [this.search]) }
 
   tryWords(words) {
     return core.steps(this, function* tryWords() {
@@ -3291,9 +3291,9 @@ export class RestCountriesPage extends Thing {
   }
 
   static { this.declareProp("countries", { readsFrom: ["@spell/examples/PublicServers#rest_countries"] }) }
-  get countries() { return core.waitedValue(this, "countries", async () => {
-    return core.sortedBy(core.filter(await core.savedThings(Country, {}, "looks through"), (country) => country.region === this.region), (item) => item.name?.common)
-  }, () => [this.region]) }
+  get countries() { return core.waitedValue(this, "countries", () => core.waitedSteps(this, function* () {
+    return core.sortedBy(core.filter(yield core.savedThings(Country, {}, "looks through"), (country) => country.region === this.region), (item) => item.name?.common)
+  }), () => [this.region]) }
 
   pickRegionRegion(region) {
     this.region = region
@@ -3433,9 +3433,9 @@ export const wikipedia = core.place(new Wikipedia(), {
 // -----------
 export class WikipediaPage extends Thing {
   static { this.declareProp("edits", { readsFrom: ["@spell/examples/PublicServers#wikipedia"] }) }
-  get edits() { return core.waitedValue(this, "edits", async () => {
-    return core.sortedBy(core.filter(await core.savedThings(RecentChange, {}, "looks through"), (recentchange) => recentchange.wiki === "enwiki"), (item) => core.descending(item.id))
-  }) }
+  get edits() { return core.waitedValue(this, "edits", () => core.waitedSteps(this, function* () {
+    return core.sortedBy(core.filter(yield core.savedThings(RecentChange, {}, "looks through"), (recentchange) => recentchange.wiki === "enwiki"), (item) => core.descending(item.id))
+  })) }
 
   draw() {
     return h("ui-stack", { spacing: "xl" },
@@ -3474,12 +3474,12 @@ export class WikipediaPage extends Thing {
 export class PublicDataPage extends DataExplorerPage {
   static elementTag = core.defineElement(this, "test-project")
 
-  get collections() { return core.waitedValue(this, "collections", async () => {
+  get collections() { return core.waitedValue(this, "collections", () => core.waitedSteps(this, function* () {
     const found = new List({ instanceType: "collection" })
-    core.map(await core.collectionsIn("@spell/examples/PublicServers#jsonplaceholder"), (listed) => found.append(listed))
-    core.map(await core.collectionsIn("@spell/examples/PublicServers#rest_countries"), (listed) => found.append(listed))
+    core.map((yield core.collectionsIn("@spell/examples/PublicServers#jsonplaceholder")), (listed) => found.append(listed))
+    core.map((yield core.collectionsIn("@spell/examples/PublicServers#rest_countries")), (listed) => found.append(listed))
     return found
-  }) }
+  })) }
 
   static drawsWaiting = true
   draw() {

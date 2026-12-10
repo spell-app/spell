@@ -175,7 +175,7 @@ describe("the first few things in a collection picked at run time", () => {
     })
     expect(page!.errors).toEqual([])
     expect(oneLine(page!.compiled)).toContain(
-      `await core.savedThings(core.collectionType(this.collection), { page: { size: 50 } }, how)`
+      `yield core.savedThings(core.collectionType(this.collection), { page: { size: 50 } }, how)`
     )
   })
 
@@ -186,7 +186,7 @@ describe("the first few things in a collection picked at run time", () => {
     })
     expect(page!.errors).toEqual([])
     expect(oneLine(page!.compiled)).toContain(
-      `await core.savedThingsSortedBy(this.order, core.collectionType(this.collection), { page: { size: 50 } }, how)`
+      `yield core.savedThingsSortedBy(this.order, core.collectionType(this.collection), { page: { size: 50 } }, how)`
     )
   })
 
@@ -213,7 +213,7 @@ describe("every thing in a collection picked at run time (epic `data-explorer` I
       )
     })
     expect(page!.errors).toEqual([])
-    expect(oneLine(page!.compiled)).toContain(`await core.savedThings(core.collectionType(this.collection), {}, how)`)
+    expect(oneLine(page!.compiled)).toContain(`yield core.savedThings(core.collectionType(this.collection), {}, how)`)
     expect(oneLine(page!.compiled)).toContain(`core.savedThings(core.collectionType(this.collection), {}, "as drawn")`)
   })
 
@@ -240,6 +240,6 @@ describe("every thing in a collection picked at run time (epic `data-explorer` I
       ]
     })
     expect(page!.errors).toEqual([])
-    expect(oneLine(page!.compiled)).toContain(`await core.savedThings(core.collectionType(this.colección), {}, how)`)
+    expect(oneLine(page!.compiled)).toContain(`yield core.savedThings(core.collectionType(this.colección), {}, how)`)
   })
 })

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vit
 import { useSolid } from "spell/util"
 import { core } from "spell/parser/core"
 import { morePagesOf } from "spell/parser/core/saved"
-import { registerTestComponentPack, runSpellFiles } from "spell/parser/spell/test"
+import { parseSpellProject, registerTestComponentPack, runSpellFiles } from "spell/parser/spell/test"
 
 /**
  * A property holding a read of a place, drawn in a table that pages (epic `data-explorer` I18):
@@ -197,5 +197,75 @@ describe("a property holding a read of a place, drawn in a table that pages (epi
     const rows = (await core.answerOf(table as never, "rows")) as { items: unknown[] }
     expect(rows.items).toHaveLength(20)
     expect(asked).toHaveLength(11)
+  })
+})
+
+/**
+ * A read a getter that waits starts AFTER a wait, drawn in a table that pages:  held by the getter's value all the
+ * same, so its next page is read as it's drawn (`core.waitedSteps()`).
+ * - The wait here is the one the compiler puts in:  `the cook id` reads `core.answerOf()`, as another type's getter
+ *   that waits has that name.  Before, the read ran with no owner after it, was let go as its first page came, and
+ *   its next page was never read.
+ */
+describe("a read started after a wait, in a getter drawn in a table that pages", () => {
+  /** The program:  a table of one cook's recipes;  `waits`, the kitchen's `cook id` waits, sharing the table's name. */
+  const program = (waits: boolean) => `family cookbook is a web server at "${HOST}"
+	its next page is asked for with "limit" and "offset"
+	it gives up to 2 at a time
+
+a "recipe" is a thing
+	it is loaded from "/recipes"
+	it filters by cook
+	its "title" is text
+	its "cook" is text
+
+a "kitchen" is a thing
+	its "${waits ? "cook id" : "chef id"}" is
+		pause for 1 msec
+		return "ann"
+
+a "cook table" is a view
+	its "cook id" is text
+	its "rows" is every recipe where its cook is the cook id
+	to draw it
+		<for row in its rows as="table" paging="infinite" page-size="2">
+			<cell "Title">{row's title}</cell>
+		</for>
+
+set table to a new cook table
+`
+
+  /** A new run of `program(waits)`, its table showing ann's recipes. */
+  async function cooksTable(waits: boolean) {
+    const contents = program(waits)
+    const { table } = runSpellFiles([{ path: "/T.spell", contents }], { registered: true })("table") as {
+      table: Record<string, unknown>
+    }
+    table.cookId = "ann"
+    await core.collectionsIn("family_cookbook")
+    return table
+  }
+
+  const FIRST = "/recipes?cook=ann&limit=2&offset=0"
+  const SECOND = "/recipes?cook=ann&limit=2&offset=2"
+
+  test("its read waits first:  the cook id is read with `core.answerOf()`", () => {
+    const { files } = parseSpellProject([{ path: "/T.spell", contents: program(true) }])
+    expect(files[0]!.compiled).toContain(`cook: (yield core.answerOf(this, "cookId"))`)
+  })
+
+  test("its first page as the table opens, then its next as it's drawn", async () => {
+    const table = await cooksTable(true)
+    await drawing(table, async () => {
+      expect(asked).toEqual([FIRST])
+      await nextPageOf(table)
+    })
+    expect(asked).toEqual([FIRST, SECOND])
+  })
+
+  test("the same as a read that doesn't wait", async () => {
+    const table = await cooksTable(false)
+    await drawing(table, async () => nextPageOf(table))
+    expect(asked).toEqual([FIRST, SECOND])
   })
 })

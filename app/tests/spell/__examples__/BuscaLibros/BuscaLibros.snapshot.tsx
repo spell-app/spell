@@ -96,9 +96,9 @@ export class BuscaLibros extends App {
 
   /** Lo que Open Library encuentra para la búsqueda */
   static { this.declareProp("coincidencias", { declaredAt: { path: "/BuscaLibros.es.spell", start: 497, end: 566 }, readsFrom: ["@spell/examples/BuscaLibros#biblioteca_abierta"] }) }
-  get coincidencias() { return core.waitedValue(this, "coincidencias", async () => {
-    return core.filter(await core.savedThings(Libro, { search: { título: this.búsqueda } }, "looks through"), (libro: Libro) => core.includes(libro.título, this.búsqueda))
-  }, () => [this.búsqueda]) }
+  get coincidencias() { return core.waitedValue(this, "coincidencias", () => core.waitedSteps(this, function* () {
+    return core.filter((yield* core.waitFor(core.savedThings(Libro, { search: { título: this.búsqueda } }, "looks through"))), (libro: Libro) => core.includes(libro.título, this.búsqueda))
+  }), () => [this.búsqueda]) }
 
   @drawn draw() {
     return (

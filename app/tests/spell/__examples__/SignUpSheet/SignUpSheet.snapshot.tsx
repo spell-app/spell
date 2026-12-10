@@ -291,9 +291,9 @@ export class SignUpPage extends App {
   accessor newTicket!: Ticket
 
   static { this.declareProp("counts", { declaredAt: { path: "/SignUpSheet.spell", start: 2087, end: 2150 }, readsFrom: ["@spell/examples/SignUpSheet#my_inbox"] }) }
-  get counts() { return core.waitedValue(this, "counts", async (how) => {
-    return await core.savedThings(Message, { filter: { thread: "invitations" } }, how)
-  }) }
+  get counts() { return core.waitedValue(this, "counts", (how) => core.waitedSteps(this, function* () {
+    return yield* core.waitFor(core.savedThings(Message, { filter: { thread: "invitations" } }, how))
+  })) }
 
   // "new letter" is a new message
   @prop({ init: () => new Message(), early: true })
