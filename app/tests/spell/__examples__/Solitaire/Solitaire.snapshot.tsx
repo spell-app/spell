@@ -4,7 +4,10 @@ import { E, SpellElement } from "@spell/elements"
 export type Rank = (typeof Card.Ranks)[number]
 export type Suit = (typeof Card.Suits)[number]
 
-/** A standard playing card with rank, suit and color. */
+/**
+ * A standard playing card with rank, suit and color.
+ * You can drag cards around and drop them on piles if the game allows.
+ */
 export class Card extends TwoSidedView {
   static elementTag = core.defineElement(this, "test-project")
 
@@ -73,12 +76,14 @@ export class Card extends TwoSidedView {
     return <test-project-card-image direction={"down"} part="back" />
   }
 
-  /** Move the card, and every card on top of it, onto the pile. */
+  /**
+   * Move the card, and every card on top of it, onto the pile.
+   * The card's current pile can refuse to let go of it.
+   * The new pile may refuse to take it.
+   * If either of those is the case, the card doesn't move.
+   * A game can add its own steps after it:
+   */
   moveToPile(pile: Pile) {
-    // The card's current pile can refuse to let go of it.
-    // The new pile may refuse to take it.
-    // If either of those is the case, the card doesn't move.
-    // A game can add its own steps after it:
     // see `after moving a card to a pile` in Solitaire.spell
     if (!core.canGiveUp(this.pile, this) || !core.canTake(pile, this)) core.cancel()
     this.pile.startingWith(this).forEach((card) => pile.append(card))
@@ -187,11 +192,15 @@ core.useElement(Card, CardElement)
 core.describeAction(Card, "moveToPile", { title: "Move Card to Pile", cancels: true, undoneAs: "Move Card to Pile" })
 core.addAfterHook(Card, "moveToPile", { hook: "afterMoveToPile" })
 core.describeAction(Card, "thePointsForCardOnPile", { title: "The Points for Card on Pile", undoneAs: "The Points for Card on Pile" })
-// You can drag cards around and drop them on piles if the game allows.
 
 // identifying a card
 
-/** Give it a card to draw, or a rank and a suit:  `<card-image card={the card} />`, `<card-image rank=ace suit={its suit} />`. */
+/**
+ * Give it a card to draw, or a rank and a suit:  `<card-image card={the card} />`, `<card-image rank=ace suit={its suit} />`.
+ * It's face up, unless it's `direction=down`:  then it's the back every card shares.
+ * Today it's one letter of unicode's Playing Cards, at the size of the text around it:  its pile scales it to fit -- styles.css
+ * Real pictures of the cards can take its place:  only its picture and `to draw it` change.
+ */
 // A card's picture:  the one place a card's look lives
 export type Direction = (typeof CardImage.Directions)[number]
 
@@ -199,12 +208,7 @@ export type Direction = (typeof CardImage.Directions)[number]
 export class CardImage extends View {
   static elementTag = core.defineElement(this, "test-project")
 
-  /**
-   * It's face up, unless it's `direction=down`:  then it's the back every card shares.
-   * Today it's one letter of unicode's Playing Cards, at the size of the text around it:  its pile scales it to fit -- styles.css
-   * Real pictures of the cards can take its place:  only its picture and `to draw it` change.
-   */
-  // the card it draws
+  /** the card it draws */
   // - its "card" is a card
   @prop({ type: "Card" })
   accessor card!: Card
@@ -239,15 +243,17 @@ export class CardImage extends View {
     return this.card?.color
   }
 
-  /** draw the unicode character for card images */
+  /**
+   * draw the unicode character for card images
+   * see https://www.compart.com/en/unicode/block/U+1F0A0
+   */
   get picture() {
-    // see https://www.compart.com/en/unicode/block/U+1F0A0
     if (this.isFaceDirection("down")) return "🂠"
     const column = this.card?.value
-    if (this.card?.suit === "clubs") return core.getItemAt(["🃑", "🃒", "🃓", "🃔", "🃕", "🃖", "🃗", "🃘", "🃙", "🃚", "🃛", "🃝", "🃞"], position(column))
-    if (this.card?.suit === "diamonds") return core.getItemAt(["🃁", "🃂", "🃃", "🃄", "🃅", "🃆", "🃇", "🃈", "🃉", "🃊", "🃋", "🃍", "🃎"], position(column))
-    if (this.card?.suit === "hearts") return core.getItemAt(["🂱", "🂲", "🂳", "🂴", "🂵", "🂶", "🂷", "🂸", "🂹", "🂺", "🂻", "🂽", "🂾"], position(column))
-    return core.getItemAt(["🂡", "🂢", "🂣", "🂤", "🂥", "🂦", "🂧", "🂨", "🂩", "🂪", "🂫", "🂭", "🂮"], position(column))
+    if (this.card?.suit === "clubs") return core.getItemAt(["🃑", "🃒", "🃓", "🃔", "🃕", "🃖", "🃗", "🃘", "🃙", "🃚", "🃛", "🃝", "🃞"], position(column)) ?? "🂠"
+    if (this.card?.suit === "diamonds") return core.getItemAt(["🃁", "🃂", "🃃", "🃄", "🃅", "🃆", "🃇", "🃈", "🃉", "🃊", "🃋", "🃍", "🃎"], position(column)) ?? "🂠"
+    if (this.card?.suit === "hearts") return core.getItemAt(["🂱", "🂲", "🂳", "🂴", "🂵", "🂶", "🂷", "🂸", "🂹", "🂺", "🂻", "🂽", "🂾"], position(column)) ?? "🂠"
+    return core.getItemAt(["🂡", "🂢", "🂣", "🂤", "🂥", "🂦", "🂧", "🂨", "🂩", "🂪", "🂫", "🂭", "🂮"], position(column)) ?? "🂠"
   }
 
   @drawn draw() {
@@ -345,20 +351,24 @@ export function testCardImages() {
 // -----------
 export type Layout = (typeof Pile.Layouts)[number]
 
-/** A pile of cards, e.g. in a game like solitaire. */
+/**
+ * A pile of cards, e.g. in a game like solitaire.
+ * A card can only be in one pile at a time.
+ */
 export class Pile extends ViewableList<Card> {
   static instanceType = Card
   static elementTag = core.defineElement(this, "test-project")
 
-  // A card can only be in one pile at a time.
-  /** stacked = on top of each other */
+  /**
+   * stacked = on top of each other
+   * vertical = spread down in a column
+   */
   // - its "layout" is one of stacked or vertical
   //   -- stacked = on top of each other
   //   -- vertical = spread down in a column
   static Layouts = ["stacked", "vertical"] as const
   @prop({ oneOf: () => Pile.Layouts })
   accessor layout!: Layout
-  // vertical = spread down in a column
 
   get color() {
     if (this.isEmpty) return "none"
@@ -670,20 +680,24 @@ export class ColumnElement extends SpellElement<Column> {
 }
 core.useElement(Column, ColumnElement)
 
-/** A fully playable game in 300 lines of code! */
+/**
+ * A fully playable game in 300 lines of code!
+ * See https://en.wikipedia.org/wiki/Klondike_(solitaire) for the rules
+ */
 @thing
 export class Solitaire extends App {
   static elementTag = core.defineElement(this, "test-project", "App")
 
-  /** See https://en.wikipedia.org/wiki/Klondike_(solitaire) for the rules */
   create() {
     this.deck.forEach((card) => this.stock.append(card))
     core.holdWhile(() => this.dealTheCards())
   }
 
-  /** Use magical HTML tags to draw the game. */
+  /**
+   * Use magical HTML tags to draw the game.
+   * Parts in purple are "views" which can be used in the program.
+   */
   @drawn draw() {
-    // Parts in purple are "views" which can be used in the program.
     return (
       <>
         <ui-segment inverted={true} attach-to="top">

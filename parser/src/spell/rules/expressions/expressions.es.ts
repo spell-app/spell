@@ -36,6 +36,7 @@ import { TheDate } from "./TheDate"
 import { TimeLiteral } from "./TimeLiteral"
 import { TimeOfDay } from "./TimeOfDay"
 import { AsUppercase } from "./AsUppercase"
+import { TextBeforeOrAfter } from "./TextBeforeOrAfter"
 import { CompoundExpression } from "./CompoundExpression"
 import { DoesNotInclude } from "./DoesNotInclude"
 import { Exists } from "./Exists"
@@ -723,6 +724,72 @@ expressionsEs.addRule(AsUppercase, {
   ]
 })
 
+// La parte de un texto antes o después de una marca en él, en la vez que dice un ordinal (epic `spell-main` P5):
+// `su dueño antes de "@"`, `la ruta después del último "/"`;  `exactamente` justo tras `antes de`, el artículo
+// entonces escrito:  `antes de exactamente la última "X"`.  El operando sin más primero, así el ordinal de una lista
+// sigue siendo suyo (`antes del primer item de marcas`)
+expressionsEs.addRule(TextBeforeOrAfter.specialize({ pileEnds: ["arriba", "abajo"] }), {
+  roles: { match: "value" },
+  syntax:
+    "{operator:before_or_after} ((exactly:exactamente)? {expression:operand}|(exactly:exactamente) (el|la) {ordinal} {expression:operand}|la? {ordinal} {expression:operand})",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach: addTexts,
+      tests: [
+        ['correo antes de "@"', 'core.textBefore(correo, "@")'],
+        ['correo después de "@"', 'core.textAfter(correo, "@")'],
+        ['correo despues de "@"', 'core.textAfter(correo, "@")'],
+        ['ruta antes del segundo "/"', 'core.textBefore(ruta, "/", { at: 1 })'],
+        ['ruta antes de la segunda "/"', 'core.textBefore(ruta, "/", { at: 1 })'],
+        ['ruta después del último "/"', 'core.textAfter(ruta, "/", { at: -1 })'],
+        ['ruta después de la última "/"', 'core.textAfter(ruta, "/", { at: -1 })'],
+        ['ruta despues del ultimo "/"', 'core.textAfter(ruta, "/", { at: -1 })'],
+        ['correo antes de exactamente "X"', 'core.textBefore(correo, "X", { exactly: true })'],
+        ['ruta antes de exactamente la última "X"', 'core.textBefore(ruta, "X", { at: -1, exactly: true })'],
+        ['ruta antes de exactamente el último "X"', 'core.textBefore(ruta, "X", { at: -1, exactly: true })'],
+        ['correo antes de "@" en mayúsculas', 'core.textBefore(correo, "@").toLocaleUpperCase()'],
+        ['correo antes de "@" + " hasta las 6"', '`${core.textBefore(correo, "@")} hasta las 6`']
+      ]
+    },
+    {
+      title: "cada ordinal, una vez",
+      compileAs: "expression",
+      beforeEach: addTexts,
+      tests: [
+        ['ruta después del primer "/"', 'core.textAfter(ruta, "/")'],
+        ['ruta después del primero "/"', 'core.textAfter(ruta, "/")'],
+        ['ruta después del segundo "/"', 'core.textAfter(ruta, "/", { at: 1 })'],
+        ['ruta después del tercer "/"', 'core.textAfter(ruta, "/", { at: 2 })'],
+        ['ruta después del tercero "/"', 'core.textAfter(ruta, "/", { at: 2 })'],
+        ['ruta después del cuarto "/"', 'core.textAfter(ruta, "/", { at: 3 })'],
+        ['ruta después del quinto "/"', 'core.textAfter(ruta, "/", { at: 4 })'],
+        ['ruta después del sexto "/"', 'core.textAfter(ruta, "/", { at: 5 })'],
+        ['ruta después del séptimo "/"', 'core.textAfter(ruta, "/", { at: 6 })'],
+        ['ruta después del octavo "/"', 'core.textAfter(ruta, "/", { at: 7 })'],
+        ['ruta después del noveno "/"', 'core.textAfter(ruta, "/", { at: 8 })'],
+        ['ruta después del décimo "/"', 'core.textAfter(ruta, "/", { at: 9 })'],
+        ['ruta después del penúltimo "/"', 'core.textAfter(ruta, "/", { at: -2 })'],
+        ['ruta después de la penúltima "/"', 'core.textAfter(ruta, "/", { at: -2 })'],
+        ['ruta después del último "/"', 'core.textAfter(ruta, "/", { at: -1 })'],
+        ['ruta después del final "/"', 'core.textAfter(ruta, "/", { at: -1 })']
+      ]
+    },
+    {
+      title: "agregar a una lista en un lugar sigue siendo de la línea de la lista",
+      compileAs: "statement",
+      beforeEach(scope: P.Scope) {
+        addTexts(scope)
+        scope.variables?.add("nombres")
+      },
+      tests: [
+        ['agregar "b" a nombres antes de "c"', 'core.addBefore(nombres, "c", "b")'],
+        ['agregar "b" a nombres después de "c"', 'core.addAfter(nombres, "c", "b")']
+      ]
+    }
+  ]
+})
+
 // Unir en texto:  `&` tal cual, `&&` con un espacio
 expressionsEs.addRule(Wording.specialize({ ruleName: "join_mark", meanings: ["spaced"] }), {
   syntax: "((spaced:&&)|&)"
@@ -798,6 +865,11 @@ expressionsEs.addRule(Now, {
 ////////////////
 
 /** Una fecha `due`, en el ámbito de una prueba de las palabras de fechas. */
+/** Textos que cortar, para las pruebas de `text_before_or_after`. */
+function addTexts(scope: P.Scope) {
+  for (const name of ["correo", "ruta"]) scope.variables?.add({ name, datatype: "text" })
+}
+
 function addDue(scope: P.Scope) {
   scope.variables?.add({ name: "due", datatype: "date" })
 }

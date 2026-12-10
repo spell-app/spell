@@ -46,6 +46,19 @@ describe("OpenedFile", () => {
     expect(OpenedFile.pagesIn(undefined, "/home.spell")).toEqual([])
   })
 
+  test("a page alone in its file:  from `alonePages`, as a site built page by page has no statement for it (I5)", () => {
+    // AppUI's frame:  the site's statement, its notebook pages each alone in its file
+    const frame = {
+      statements: [{ type: "AppUi", superType: "Site", defined: "/AppUI.spell:188-2498" }],
+      alonePages: { Home: "/Home.spell", Chrome: "/Chrome.spell" }
+    }
+    expect(OpenedFile.pagesIn(frame, "/Chrome.spell")).toEqual(["Chrome"])
+    expect(OpenedFile.pagesIn(frame, "/AppUI.spell")).toEqual([])
+    // a whole compile says it both ways:  once
+    const whole = { statements: [...DECLARATIONS.statements], alonePages: { HomeScreen: "/home.spell" } }
+    expect(OpenedFile.pagesIn(whole, "/home.spell")).toEqual(["HomeScreen"])
+  })
+
   test("names no file for a site's own address", async () => {
     expect(await OpenedFile.of("/racks/d16", "/nowhere.json5")).toBeUndefined()
   })

@@ -126,9 +126,9 @@ export class ChatPage extends App {
   set newMessage(value) { this.setProp("newMessage", value) }
 
   static { this.declareProp("picked", { readsFrom: ["@spell/library/OrgChat#my_threads"] }) }
-  get picked() { return core.waitedValue(this, "picked", async () => {
-    return core.getItemAt(core.filter(await core.savedThings(Thread), (thread) => thread.current), 0)
-  }) }
+  get picked() { return core.waitedValue(this, "picked", () => core.waitedSteps(this, function* () {
+    return core.getItemAt(core.filter(yield core.savedThings(Thread), (thread) => thread.current), 0)
+  })) }
 
   static { this.declareProp("drawerOpen", { type: "choice" }) }
   get drawerOpen() { return this.getProp("drawerOpen") }

@@ -35,6 +35,7 @@ import { TheDate } from "./TheDate"
 import { TimeLiteral } from "./TimeLiteral"
 import { TimeOfDay } from "./TimeOfDay"
 import { AsUppercase } from "./AsUppercase"
+import { TextBeforeOrAfter } from "./TextBeforeOrAfter"
 import { CompoundExpression } from "./CompoundExpression"
 import { DoesNotInclude } from "./DoesNotInclude"
 import { Exists } from "./Exists"
@@ -728,6 +729,96 @@ expressions.addRule(AsUppercase, {
   ]
 })
 
+// The part of a text before or after a mark in it, at the time an ordinal says (epic `spell-main` P5):
+// `its owner before "@"`, `the path after the last "/"`;  the plain operand first, so a list's own ordinal stays its
+// (`before the first item of marks`)
+expressions.addRule(TextBeforeOrAfter.specialize({ pileEnds: ["top", "bottom"] }), {
+  roles: { match: "value" },
+  syntax: "{operator:before_or_after} (exactly:exactly)? ({expression:operand}|the {ordinal} {expression:operand})",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach: addTexts,
+      tests: [
+        ['owner before "@"', 'core.textBefore(owner, "@")'],
+        ['owner after "@"', 'core.textAfter(owner, "@")'],
+        ['path after the last "/"', 'core.textAfter(path, "/", { at: -1 })'],
+        ['path before the last "/"', 'core.textBefore(path, "/", { at: -1 })'],
+        ['path before the second "/"', 'core.textBefore(path, "/", { at: 1 })'],
+        ['path after the second "/"', 'core.textAfter(path, "/", { at: 1 })'],
+        ['path before the penultimate "/"', 'core.textBefore(path, "/", { at: -2 })'],
+        ['path before the first "/"', 'core.textBefore(path, "/")'],
+        ['owner before exactly "X"', 'core.textBefore(owner, "X", { exactly: true })'],
+        ['path after exactly the last "X"', 'core.textAfter(path, "X", { at: -1, exactly: true })'],
+        ['"scheduler" before "@"', 'core.textBefore("scheduler", "@")'],
+        ["owner before mark", "core.textBefore(owner, mark)"]
+      ]
+    },
+    {
+      title: "every ordinal, once",
+      compileAs: "expression",
+      beforeEach: addTexts,
+      tests: [
+        ['path after the first "/"', 'core.textAfter(path, "/")'],
+        ['path after the second "/"', 'core.textAfter(path, "/", { at: 1 })'],
+        ['path after the third "/"', 'core.textAfter(path, "/", { at: 2 })'],
+        ['path after the fourth "/"', 'core.textAfter(path, "/", { at: 3 })'],
+        ['path after the fifth "/"', 'core.textAfter(path, "/", { at: 4 })'],
+        ['path after the sixth "/"', 'core.textAfter(path, "/", { at: 5 })'],
+        ['path after the seventh "/"', 'core.textAfter(path, "/", { at: 6 })'],
+        ['path after the eighth "/"', 'core.textAfter(path, "/", { at: 7 })'],
+        ['path after the ninth "/"', 'core.textAfter(path, "/", { at: 8 })'],
+        ['path after the tenth "/"', 'core.textAfter(path, "/", { at: 9 })'],
+        ['path after the penultimate "/"', 'core.textAfter(path, "/", { at: -2 })'],
+        ['path after the last "/"', 'core.textAfter(path, "/", { at: -1 })'],
+        ['path after the final "/"', 'core.textAfter(path, "/", { at: -1 })']
+      ]
+    },
+    {
+      title: "tighter than `+`, and `as upper case` after it changes what's cut:  left to right",
+      compileAs: "expression",
+      beforeEach: addTexts,
+      tests: [
+        ['owner before "@" + " until 6:15"', '`${core.textBefore(owner, "@")} until 6:15`'],
+        ['"by " + owner before "@"', '`by ${core.textBefore(owner, "@")}`'],
+        ['owner before "@" as upper case', 'core.textBefore(owner, "@").toLocaleUpperCase()'],
+        ['owner as upper case before "@"', 'core.textBefore(owner.toLocaleUpperCase(), "@")'],
+        ['(owner or "") before "@"', 'core.textBefore(owner || "", "@")']
+      ]
+    },
+    {
+      title: "adding to a list at a place stays the list line's, whatever the list is",
+      compileAs: "statement",
+      beforeEach(scope: P.Scope) {
+        addTexts(scope)
+        scope.variables?.add("names")
+      },
+      tests: [
+        ['add "b" to names before "c"', 'core.addBefore(names, "c", "b")'],
+        ['add "b" to marks after "c"', 'core.addAfter(marks, "c", "b")'],
+        ['add owner before "@" to names before "c"', 'core.addBefore(names, "c", core.textBefore(owner, "@"))']
+      ]
+    },
+    {
+      title: "a list's own ordinal stays its:  the whole `the first item of marks` is the mark",
+      compileAs: "expression",
+      beforeEach: addTexts,
+      tests: [
+        [
+          "owner before the first item of marks",
+          "core.textBefore(owner, core.getItemAt(marks, 0))",
+          "core.textBefore(owner, core.getItemAt(marks, 0)!)"
+        ],
+        [
+          "owner after the last item of marks",
+          "core.textAfter(owner, core.getItemAt(marks, -1))",
+          "core.textAfter(owner, core.getItemAt(marks, -1)!)"
+        ]
+      ]
+    }
+  ]
+})
+
 // Join into text, `&` as they are, `&&` with a space (HyperTalk's)
 expressions.addRule(Wording.specialize({ ruleName: "join_mark", meanings: ["spaced"] }), {
   syntax: "((spaced:&&)|&)"
@@ -827,6 +918,13 @@ expressions.addRule(Now, {
 ////////////////
 
 /** A date variable `due`, in the scope of a test of the date words. */
+/** Texts to cut, and a date and a list of marks that aren't, for `text_before_or_after`'s tests. */
+function addTexts(scope: P.Scope) {
+  for (const name of ["owner", "path", "mark"]) scope.variables?.add({ name, datatype: "text" })
+  scope.variables?.add({ name: "marks", datatype: "list of text" })
+  scope.variables?.add({ name: "due", datatype: "date" })
+}
+
 function addDue(scope: P.Scope) {
   scope.variables?.add({ name: "due", datatype: "date" })
 }

@@ -53,19 +53,44 @@
 
 	<section label="Variations">
 		<section label="Spacing" sticky="stack" collapsible dividing>
-			<example "Spacing" description="`spacing`:  `none`, `xs`, `sm`, `md` (the default), `lg`, `xl`.">
+			<example "Spacing" description="`spacing`:  a step of the theme's scale, `none`, `3xs` (2px at 16px text), `2xs` (4px), `xs`, `sm`, `md` (the default), `lg`, `xl`;  or a length, `20px`, `1.25em` or a bare number of pixels.  Use a step:  a step grows with the text, a pixel length doesn't.">
 				<stack spacing="lg">
 					<stack direction="horizontal" spacing="none">
 						<button>none</button>
 						<button>none</button>
 					</stack>
+					<stack direction="horizontal" spacing="3xs">
+						<button>3xs</button>
+						<button>3xs</button>
+					</stack>
+					<stack direction="horizontal" spacing="2xs">
+						<button>2xs</button>
+						<button>2xs</button>
+					</stack>
+					<stack direction="horizontal" spacing="xs">
+						<button>xs</button>
+						<button>xs</button>
+					</stack>
 					<stack direction="horizontal" spacing="sm">
 						<button>sm</button>
 						<button>sm</button>
 					</stack>
+					<stack direction="horizontal" spacing="md">
+						<button>md</button>
+						<button>md</button>
+					</stack>
+					<stack direction="horizontal" spacing="lg">
+						<button>lg</button>
+						<button>lg</button>
+					</stack>
 					<stack direction="horizontal" spacing="xl">
 						<button>xl</button>
 						<button>xl</button>
+					</stack>
+					// 20px:  no step is 20px, so a length
+					<stack direction="horizontal" spacing="20px">
+						<button>20px</button>
+						<button>20px</button>
 					</stack>
 				</stack>
 			</example>

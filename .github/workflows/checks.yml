@@ -20,7 +20,11 @@ jobs:
     # a hung test fails the run in an hour (four folders' tests), not GitHub's 6 hours (epic `repo-split` I73)
     timeout-minutes: 60
     steps:
+      # the whole history (epic `spell-main` I11):  the built files' check decides which kinds to run from it, as it does
+      # on a laptop, rather than skipping the favicon and the content snapshots as a shallow clone must
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: corepack enable
       - uses: actions/setup-node@v4
         with:
@@ -42,6 +46,22 @@ jobs:
       - run: yarn playwright install --with-deps chromium
       # tests that commit make throwaway git repos
       - run: git config --global user.name CI && git config --global user.email ci@spell.invalid
+
+      # the files the repo builds and keeps in git, against their builds (epic `spell-main` P4):  early, so a stale one
+      # is its own named failure;  in a scratch copy, so the tests below run on the checkout as pushed
+      # - only the kinds whose sources changed (I10):  since the pull request's base, or the commit the push moved main
+      #   from;  run by hand, or a push git can't place (a new branch, a forced one):  every kind
+      - name: built files match their sources
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          since=""
+          if [ "$EVENT" = pull_request ]; then since="origin/$BASE"
+          elif [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then since="$BEFORE"
+          fi
+          node bin/spell.mjs built check ${since:+--since "$since"}
 
       - run: yarn ts
       - run: yarn lint

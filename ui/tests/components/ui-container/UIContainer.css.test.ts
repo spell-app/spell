@@ -185,14 +185,14 @@ describe("UIContainer.css tokens", () => {
 ////////////////
 
 describe("UIContainer.css in shadow roots", () => {
-  it("keeps the host out of layout and centres the root", async () => {
+  it("gives the host a box of its own and centres the root", async () => {
     await resize(1000)
     Sheets.adopt(foundationCSS)
     const host = Sheets.host(`<div class="ui container" part="container"><slot></slot></div>`, [
       ...foundationCSS,
       containerCSS
     ])
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("block") // a box of its own (epic spell-main T4)
     expect(Sheets.inner(host).getBoundingClientRect().width).toBeCloseTo(933, 0)
   })
 
@@ -205,7 +205,7 @@ describe("UIContainer.css in shadow roots", () => {
       [...foundationCSS, gridCSS, containerCSS]
     )
     host.innerHTML = "<div>A</div>".repeat(7)
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("block") // a box of its own (epic spell-main T4)
     const box = Sheets.inner(host)
     // the grid's rules never reach the container box:  no flex, no negative margins
     expect(getComputedStyle(box).display).toBe("block")

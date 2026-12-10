@@ -4,7 +4,7 @@
  * ```js
  * export const familyCookbook = core.place(new FamilyCookbook(), { name: "@owen/cookbook#family_cookbook", kind: "web server", at: "..." })
  * Recipe.savedIn = { place: "@owen/cookbook#family_cookbook", collection: "recipes" }
- * get matches() { return core.waitedValue(this, "matches", async () => core.filter(await core.savedThings(Recipe), ...)) }
+ * get matches() { return core.waitedValue(this, "matches", () => core.waitedSteps(this, function* () { return core.filter(yield core.savedThings(Recipe), ...) })) }
  * ```
  *
  * - Each run of a program has ONE `ProgramPlaces`, made when it first names a place:  no place named, nothing here runs.
@@ -1677,9 +1677,43 @@ function flipped(sort: PageSort): PageSort {
 /** How long a search drawn as it's typed waits for the typing to stop before it asks its place:  a quarter second. */
 export const TYPING_PAUSE_MS = 250
 
+/** When someone last typed in a text field on this page (`hearTyping()`), as `performance.now()`;  never, -Infinity. */
+let lastTypedAt = -Infinity
+/** The page `hearTyping()` listens to. */
+let heardIn: Document | undefined
+
 /**
- * `reading()`, for `read`:  at once, unless it's a search no one has asked yet, drawn as someone types it,
- * `its name includes the search`;  then only once they've stopped for `TYPING_PAUSE_MS`.
+ * Hears typing in every text field on the page, once:  a text input, a textarea or rich text, through shadow roots
+ * (an `input` event is composed).  A checkbox, a slider or a picker changing isn't typing.  Nothing off a page.
+ */
+function hearTyping(): void {
+  if (typeof document === "undefined" || heardIn === document) return
+  heardIn = document
+  const notText =
+    /^(button|checkbox|radio|range|reset|submit|color|file|image|hidden|date|datetime-local|month|time|week)$/
+  document.addEventListener(
+    "input",
+    (event) => {
+      const field = event.composedPath?.()[0] ?? event.target
+      const isText =
+        field instanceof HTMLTextAreaElement ||
+        (field instanceof HTMLInputElement && !notText.test(field.type)) ||
+        (field instanceof HTMLElement && field.isContentEditable)
+      if (isText) lastTypedAt = performance.now()
+    },
+    { capture: true }
+  )
+}
+/** Has someone typed in a text field in the last `TYPING_PAUSE_MS`:  are they typing now? */
+function isTypingNow(): boolean {
+  hearTyping()
+  return performance.now() - lastTypedAt < TYPING_PAUSE_MS
+}
+
+/**
+ * `reading()`, for `read`:  at once, unless it's a read no one has asked yet, drawn as someone types what it's asked
+ * for:  a search, `its name includes the search`, or a filter on what they type, `its search is the search`;  then only
+ * once they've stopped for `TYPING_PAUSE_MS`.
  * - Typed on meanwhile, what drew it runs again with the new text, and this one never asks:  "sweep" typed is one
  *   search, not five.  What was shown stays until the new answer lands (`core.waitedValue()`).
  * - Only in a drawing:  an action's read, and one asked before, answer as they always did.
@@ -1692,7 +1726,8 @@ function afterTypingPause<T>(read: SavedRead, reading: () => Promise<T>): Promis
     typedPast = true
   })
   return new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE_MS)).then(() => {
-    if (typedPast) throw new DOMException(`${read.Class.name}'s search changed before it was asked`, "AbortError")
+    if (typedPast)
+      throw new DOMException(`${read.Class.name}'s search or filter changed before it was asked`, "AbortError")
     return reading()
   })
 }
@@ -1895,11 +1930,13 @@ class SavedRead {
   }
 
   /**
-   * Should it wait for typing to stop before it's asked (`afterTypingPause()`)?  A search, never asked before, read by
-   * a drawing.
+   * Should it wait for typing to stop before it's asked (`afterTypingPause()`)?  One never asked before, read by a
+   * drawing, that's a search, or is asked for as someone types (`isTypingNow()`):  a filter by what's typed is drawn
+   * again at every key as a search is, so it waits as one does.
    */
   waitsForTyping(): boolean {
-    return !!this.query.search && !this.answered && !this.result && !!getOwner()
+    if (this.answered || this.result || !getOwner()) return false
+    return !!this.query.search || isTypingNow()
   }
 
   /** Is a read of it under way, or has it its answer, with someone holding it? */
@@ -3507,6 +3544,8 @@ export const savedMethods = defineCoreModule({
               },
               more,
               atOnce,
+              // a table's end, while there's more:  a waiting row, as its rows look while they're read
+              moreBelow: row && !riders.waiting ? () => waitingRowBelow(row, around!, riders, items) : undefined,
               ...SPELL_WINDOW
             })
       if (row) {
@@ -3664,9 +3703,7 @@ function waitingTable(riders: ReadRiders): Drawing | undefined {
   const { head, row } = tablePartsOf(table)
   if (!head || !row) return undefined
   row.remove()
-  // its heads as drawn:  an inner loop's are made as the page runs, and may not be there yet (one column, then)
-  const heads = [...head.children].map((cell) => Math.max(1, Math.floor(Number(cell.getAttribute(COLUMNS))) || 1))
-  const spans = heads.length ? heads : [1]
+  const spans = spansOf(head)
   if (riders.waiting) {
     const own = riders.waiting()
     if (own === null || own === undefined || (Array.isArray(own) && !own.length)) return table as unknown as Drawing
@@ -3680,6 +3717,46 @@ function waitingTable(riders: ReadRiders): Drawing | undefined {
     riders.paging?.() === "all" ? WHOLE_WAITING_ROWS : Math.min(riders.pageSize?.() ?? MOST_AT_ONCE, MOST_WAITING_ROWS)
   table.append(...waitingTableRows(row, spans, count, riders.waitingSay?.()))
   return table as unknown as Drawing
+}
+
+/**
+ * How many columns each of a table's heads covers.
+ * - Its heads as drawn:  an inner loop's are made as the page runs, and may not be there yet (one column, then).
+ */
+function spansOf(head: Element | undefined): number[] {
+  const heads = [...(head?.children ?? [])].map((cell) =>
+    Math.max(1, Math.floor(Number(cell.getAttribute(COLUMNS))) || 1)
+  )
+  return heads.length ? heads : [1]
+}
+
+/**
+ * The waiting row at the end of a list's table while it has more to draw or read (`drawnInWindow()`'s `moreBelow`):
+ * one of the rows `waitingTable()` draws, so scrolling to the end shows the next page coming, in the table's own look
+ * and as tall as its rows (`data-waiting-row`).
+ * - Its cells follow the table's heads, made again as its rows change:  an inner loop's heads are made as the page
+ *   runs, after this row is.
+ * - `undefined` where the look here draws no waiting rows (`loading={no}`):  the list's own empty end.
+ */
+function waitingRowBelow(
+  row: Element,
+  table: Element,
+  riders: ReadRiders,
+  items: () => readonly unknown[]
+): HTMLElement | undefined {
+  const drawing = getOwner()
+  const made = () =>
+    waitingTableRows(row, spansOf(tablePartsOf(table).head), 1, riders.waitingSay?.())[0] as HTMLElement | undefined
+  const below = made()
+  if (!below) return undefined
+  createEffect(
+    () => items().length,
+    () => {
+      const now = runWithOwner(drawing, made)
+      if (now && now.children.length !== below.children.length) below.replaceChildren(...now.children)
+    }
+  )
+  return below
 }
 
 /** The most skeleton rows a list's table shows while it waits. */

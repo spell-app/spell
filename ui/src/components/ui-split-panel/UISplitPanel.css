@@ -30,17 +30,25 @@
     display: none;
   }
 
-  /* a pane:  what it holds never pushes it past its share */
+  /*
+   * a pane:  what it holds never pushes it past its share
+   * - clipped, not hidden:  nothing scrolls it (a hidden box can still be scrolled by `scrollIntoView()`)
+   * - its clip a focus ring's reach out past its edge:  a control on its edge (a tab bar's search box, its button)
+   *   keeps its whole ring, drawn over the bar between the panes;  a length (the 2px ring and its 2px offset), as
+   *   `overflow-clip-margin` takes no `calc()` (Chromium computes it to 0)
+   */
   ::slotted(*) {
     position: relative;
     box-sizing: border-box;
     min-width: 0;
     min-height: 0;
-    overflow: hidden;
+    overflow: clip;
+    overflow-clip-margin: 4px;
   }
   /*
-   * a pane that draws no box of its own (`display: contents`:  `<ui-segment>`, a view's `<slot>`), marked by the
-   * component:  given one, a single cell what's in it fills;  else its `flex` sizes nothing
+   * a pane that draws no box of its own (`display: contents`:  a view's `<slot>`), or whose box only wraps its top box
+   * (`<ui-segment>`, `<ui-card>`), marked by the component:  given one, a single cell what's in it fills;  else its
+   * `flex` sizes nothing
    */
   ::slotted([data-split-box]) {
     display: grid;
@@ -66,8 +74,9 @@
   :host(:state(dragging)) .bar:active {
     background: var(--ui-split-panel-bar-active-background, var(--ui-split-panel-bar-background, transparent));
   }
+  /* inside the bar:  it runs the panel's whole width or height, so a ring past its ends would be cut by the box round it */
   .bar:focus-visible {
     outline: var(--ui-focus-ring-width, 2px) solid var(--ui-focus-ring-color, currentColor);
-    outline-offset: -1px;
+    outline-offset: calc(-1 * var(--ui-focus-ring-width, 2px));
   }
 }

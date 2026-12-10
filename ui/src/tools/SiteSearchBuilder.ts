@@ -109,5 +109,3 @@ const SUMMARY = 'ui-header[level="1"] > ui-header'
 
 /** Between a page's title and its parent's:  as the search's results show where a section is (`TRAIL`). */
 const TRAIL = " › "
-
-

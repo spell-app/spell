@@ -43,6 +43,21 @@ describe("Inspector.partFor()", () => {
   })
 })
 
+describe("Inspector.rowWordsFor() (epic `spell-main` I13)", () => {
+  test("a Spell UI element:  its tag, then which one, quoted", async () => {
+    const area = await inArea(`<ui-app-menu></ui-app-menu><ui-button label="Notices"></ui-button>`)
+    expect(Inspector.rowWordsFor(area.querySelector("ui-app-menu")!)).toMatchObject({
+      label: "ui-app-menu",
+      which: "",
+      tag: "<ui-app-menu />"
+    })
+    expect(Inspector.rowWordsFor(area.querySelector("ui-button")!)).toMatchObject({
+      label: "ui-button",
+      which: '"Notices"'
+    })
+  })
+})
+
 describe("inspecting", () => {
   test("a click in the app selects the control under it, and never reaches the app", async () => {
     const area = await inArea(`<ui-button>Go</ui-button>`)
@@ -238,7 +253,7 @@ describe("the parts tree and events", () => {
     flush()
     await ElementFixture.settle(host)
     const rows = [...host.querySelectorAll<HTMLElement>(".InspectorTree ui-tree-item")]
-    expect(rows.map((row) => row.getAttribute("label"))).toEqual(["Segment", "Go"])
+    expect(rows.map((row) => row.getAttribute("label"))).toEqual(["ui-segment", "ui-button"])
     expect(rows.map((row) => row.title)).toEqual(["<ui-segment />", '<ui-button "Go" />'])
     expect(rows[1]!.getAttribute("icon")).toBe("hand point up outline")
     rows[1]!.click()
@@ -259,11 +274,11 @@ describe("the parts tree and events", () => {
         .map((row) => row.getAttribute("label"))
     const toggle = () =>
       host.querySelector(".InspectorTree ui-tree-item")!.shadowRoot!.querySelector<HTMLElement>('[part~="toggle"]')!
-    expect(labels()).toEqual(["Segment", "go", "Stop"])
+    expect(labels()).toEqual(["ui-segment", "ui-button", "ui-button"])
     toggle().click()
     flush()
     await ElementFixture.settle(host)
-    expect(labels()).toEqual(["Segment", "Stop"])
+    expect(labels()).toEqual(["ui-segment", "ui-button"])
     toggle().click()
     flush()
     await ElementFixture.settle(host)

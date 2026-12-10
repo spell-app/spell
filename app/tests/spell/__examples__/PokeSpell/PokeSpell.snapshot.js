@@ -150,10 +150,10 @@ export class Pokemon extends Thing {
 
   /** Is it one of your favourites? */
   static { this.declareProp("loved", { declaredAt: { path: "/Pokemon.spell", start: 790, end: 928 }, readsFrom: ["@spell/examples/PokeSpell#my_favourites"] }) }
-  get loved() { return core.waitedValue(this, "loved", async () => {
+  get loved() { return core.waitedValue(this, "loved", () => core.waitedSteps(this, function* () {
     const address = this.id
-    return core.itemCountOf(await core.savedThings(Favourite, { filter: { address: address } })) > 0
-  }, () => [this.id]) }
+    return core.itemCountOf(yield core.savedThings(Favourite, { filter: { address: address } })) > 0
+  }), () => [this.id]) }
 
   /** Its own page:  the page before it is kept, for Back */
   open() {
@@ -485,9 +485,9 @@ export class PokemonSpecies extends Thing {
 
   /** The Pokémon it is, as the games show it first */
   static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7442, end: 7565 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
-  get pokemon() { return core.waitedValue(this, "pokemon", async () => {
-    return await core.answerOf(core.getItemAt(this.varieties, 0), "pokemon")
-  }, () => [this.varieties]) }
+  get pokemon() { return core.waitedValue(this, "pokemon", () => core.waitedSteps(this, function* () {
+    return yield core.answerOf(core.getItemAt(this.varieties, 0), "pokemon")
+  }), () => [this.varieties]) }
 
   static drawsWaiting = true
   draw() {
@@ -1555,9 +1555,9 @@ export class Favourite extends Thing {
   set address(value) { this.setProp("address", value) }
 
   static { this.declareProp("pokemon", { declaredAt: { path: "/Pokemon.spell", start: 7695, end: 7747 }, readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
-  get pokemon() { return core.waitedValue(this, "pokemon", async () => {
-    return await core.savedThingWithId(Pokemon, this.address)
-  }, () => [this.address]) }
+  get pokemon() { return core.waitedValue(this, "pokemon", () => core.waitedSteps(this, function* () {
+    return yield core.savedThingWithId(Pokemon, this.address)
+  }), () => [this.address]) }
 
   static drawsWaiting = true
   draw() {
@@ -1807,16 +1807,16 @@ export class Pokedex extends App {
   }
 
   static { this.declareProp("kindsToPick", { declaredAt: { path: "/PokeSpell.spell", start: 1115, end: 1180 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
-  get kindsToPick() { return core.waitedValue(this, "kindsToPick", async () => {
-    return core.filter(await core.savedThings(Type, {}, "looks through"), (type) => type.isReal)
-  }) }
+  get kindsToPick() { return core.waitedValue(this, "kindsToPick", () => core.waitedSteps(this, function* () {
+    return core.filter(yield core.savedThings(Type, {}, "looks through"), (type) => type.isReal)
+  })) }
 
   /** Pokémon names are all small letters:  so the search is too */
   static { this.declareProp("found", { declaredAt: { path: "/PokeSpell.spell", start: 1183, end: 1381 }, readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
-  get found() { return core.waitedValue(this, "found", async () => {
+  get found() { return core.waitedValue(this, "found", () => core.waitedSteps(this, function* () {
     const lookingFor = this.search.toLocaleLowerCase()
-    return core.filter(await core.savedThings(Pokemon, {}, "looks through"), (pokemon) => core.includes(pokemon.name, lookingFor))
-  }, () => [this.search]) }
+    return core.filter(yield core.savedThings(Pokemon, {}, "looks through"), (pokemon) => core.includes(pokemon.name, lookingFor))
+  }), () => [this.search]) }
 
   draw() {
     return [

@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vite-plus/test"
 
+import { LiveEdit } from "spell/app/app/runner/LiveEdit"
 import {
   asFunction,
+  importAsRun,
   linkModule,
   nativeImportsOf,
   packImportsOf,
@@ -259,5 +261,22 @@ describe("withoutAppStart():  only the program run starts its app", () => {
     expect(startsAnApp("if (!core.isCarryingOver) galaxyGuide.start()")).toBe(true)
     expect(startsAnApp(withoutAppStart(LIBRARY))).toBe(false)
     expect(startsAnApp(COMPILED)).toBe(false)
+  })
+
+  test("importAsRun():  an import fetched again is weighed as it was linked, so an edit to the site is live (I8)", () => {
+    const SITE = `${COMPILED}\nif (!core.isCarryingOver) galaxyGuide.start()`
+    const running = importAsRun(LIBRARY, SITE)
+    expect(running).toBe(withoutAppStart(LIBRARY))
+    // the same import, fetched again as the site is edited:  nothing of it changed
+    const again = importAsRun(LIBRARY, SITE)
+    expect(LiveEdit.between({ compiled: running, stamped: running }, { compiled: again, stamped: again }).kind).toBe(
+      "same"
+    )
+    // as it was weighed before:  start and all, against the running one without it
+    expect(LiveEdit.between({ compiled: running, stamped: running }, { compiled: LIBRARY, stamped: LIBRARY }).kind).toBe(
+      "restart"
+    )
+    // a program that starts no app runs its import's
+    expect(importAsRun(LIBRARY, COMPILED)).toBe(LIBRARY)
   })
 })

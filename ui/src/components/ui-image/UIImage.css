@@ -58,7 +58,7 @@
 
 @layer ui.components.image.types {
   /*
-   * The DOM elements:  no box of their own;  the inner box is the image.
+   * The DOM elements:  an inline box round the image (epic `spell-main` T4), so `style="opacity"` draws.
    * - Owner token `--_ui-image-owner-display` (a list item:  `table-cell`):  the ELEMENT takes that box,
    *   so the image is a cell beside its owner's content.
    *   The inner `<img>` can't be one (a replaced element is never a table cell),
@@ -72,8 +72,12 @@
    *   and `--_ui-image-owner-align-self` (stacked Items:  `center`) centres it instead of stretching it to the column.
    */
   :host {
-    display: var(--_ui-image-owner-display, contents);
+    /* A box of its own (epic `spell-main` T4):  inline round the image, unless its owner lays it out. */
+    display: var(--_ui-image-owner-display, inline);
     vertical-align: var(--_ui-image-owner-align, baseline);
+    align-self: var(--_ui-image-owner-align-self, auto);
+    /* no line of its own:  a row's item is as tall as the image */
+    line-height: 0;
   }
 
   /* Tokens:  one per `image.variables` entry that still matters, each the private alias of its public token. */

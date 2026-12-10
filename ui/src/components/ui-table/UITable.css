@@ -1976,6 +1976,9 @@
     > :is(ui-text, es-texto, ui-link, es-enlace, a, span) {
     flex-shrink: 1;
     min-inline-size: 0;
+    /* a text's or link's element is the row's item (a box of its own):  it cuts its letters */
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .ui.fixed.table:state(rows)
     > :is(ui-row, es-fila)

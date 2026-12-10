@@ -199,6 +199,9 @@ describe("<ui-form> layout", () => {
     expect(e).toBeCloseTo(f, 0)
     expect(e).toBeCloseTo(g, 0)
     expect(e + f + g).toBeGreaterThan(790)
+    // each field's DOM element is the row's item, as wide as its root (epic spell-main T4)
+    const elements = [...host.querySelectorAll("ui-field")].map((field) => field.getBoundingClientRect().width)
+    elements.forEach((width, index) => expect(width).toBeCloseTo(widths[index]!, 0))
   })
 
   it("stacks rows on a narrow form, not an unstackable one", async () => {
@@ -249,9 +252,10 @@ describe("<ui-form> layout", () => {
       <ui-message state="success">Yay</ui-message><ui-message state="error">Nay</ui-message><ui-message>Plain</ui-message>
     </form></ui-form>`)
     const [success, error, plain] = host.querySelectorAll("ui-message")
-    expect(getComputedStyle(success!).display).toBe("contents")
+    // shown:  a message's own box (epic spell-main T4)
+    expect(getComputedStyle(success!).display).toBe("block")
     expect(getComputedStyle(error!).display).toBe("none")
-    expect(getComputedStyle(plain!).display).toBe("contents")
+    expect(getComputedStyle(plain!).display).toBe("block")
   })
 })
 
@@ -506,7 +510,7 @@ describe("<ui-form> validation", () => {
     expect(native.querySelector("[name=name]")!.getAttribute("aria-invalid")).toBe("true")
     expect(host.matches(":state(error)")).toBe(true)
     expect(host.shadowRoot!.querySelector("[part~=form]")!.className).toBe("ui error form")
-    expect(getComputedStyle(message).display).toBe("contents")
+    expect(getComputedStyle(message).display).toBe("block") // shown, a box of its own (epic spell-main T4)
     expect(document.activeElement).toBe(native.querySelector("[name=name]"))
   })
 

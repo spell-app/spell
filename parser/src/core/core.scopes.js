@@ -310,7 +310,7 @@
       path: "type:App/property:page_title",
       name: "page title",
       detail: "text",
-      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a site it's every page's, unless the page says its own.\n- None:  the page's name in the navigation, then the site's, `Film · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
+      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a site it's every page's, unless the page says its own.\n- The tab says it, then the site's:  `A New Hope · Galaxy Guide`;  none, the page's name in the navigation, `Film · Galaxy Guide`.\n- The site's `its page titles show breadcrumbs` puts the pages above it between:  `A New Hope · Films · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
     },
     {
       path: "type:App/property:page_summary",
@@ -362,7 +362,7 @@
       path: "type:Page/property:page_title",
       name: "page title",
       detail: "text",
-      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a page it's its own, over its site's;  it may read the page's things, `its film's title`.\n- None:  the page's name in the navigation, then the site's, `Film · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
+      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a page it's its own, over its site's;  it may read the page's things, `its film's title`.\n- The tab says it, then the site's:  `A New Hope · Galaxy Guide`;  none, the page's name in the navigation, `Film · Galaxy Guide`.\n- The site's `its page titles show breadcrumbs` puts the pages above it between:  `A New Hope · Films · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
     },
     {
       path: "type:Page/property:page_summary",
@@ -447,6 +447,13 @@
         { name: "as_uppercase", syntax: "as (upper case|uppercase)" },
         { name: "as_lowercase", syntax: "as (lower case|lowercase)" },
         { name: "as_title_case", syntax: "as (title case|titlecase)" }
+      ]
+    },
+    {
+      path: "type:Text/method:(a text) before (a text)",
+      description: "The part before a mark in it, e.g. `its owner before \"@\"` is `ada` for `ada@example.com`.\n- `after` for the part after it:  `its owner after \"@\"` is `example.com`.\n- Which time the mark comes, with an ordinal:  `the path after the last \"/\"`, `the path before the second \"/\"`.\n  The first, unless it says.\n- The whole text when the mark isn't there, or is there fewer times than the ordinal asks.\n- Capitals don't count when finding the mark, unless it says `exactly`:  `before exactly \"X\"`.\n- Cuts before `+` joins:  `its owner before \"@\" + \" until 6:15\"`.",
+      rules: [
+        { name: "text_before_or_after", syntax: "{operator:before_or_after} (exactly:exactly)? ({expression:operand}|the {ordinal} {expression:operand})" }
       ]
     },
     {

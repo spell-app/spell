@@ -1,6 +1,7 @@
 # <data-tabs>:  a place's collections as tabs
 // Spell UI's toolbar as the editor's file tab bar uses it:  a tab per collection in one row that scrolls, the ones
-// opened lately shown, each with a ✕;  at the right end, a dropdown of every collection, to open one.  The toolbar
+// opened lately shown, each with a ✕;  at the right end, a dropdown of every collection, to open one.  Both in order of
+// name, a-z:  the dropdown lists the items in their order, and the row keeps it too.  The toolbar
 // keeps the open tabs itself (`remember`).  At its right end, the open collection's
 // Columns button (data-columns.spell).  A tab picked opens its collection:  the page's collection, in its address.
 
@@ -13,7 +14,7 @@ a "data tabs" is a view
 		// Never typed in:  what a collection opened starts with (Spell has no word for a new, empty search)
 	to draw it
 		<toolbar appearance="segmented link header" tabs shrinkable scroll-only reorderable max-visible="6" all-items-icon="table" all-items-at-end remember="data explorer tabs" label="Collections">
-			<for collection in its collections>
+			<for collection in its collections sorted by its name a-z>
 				<item icon="table" value={its name} selected={its name is the open's name} closable="when-limited" onClick={open collection}>{its name}</item>
 			</for>
 			// at the row's right end:  the open collection's Columns button

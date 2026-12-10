@@ -12,6 +12,7 @@ import type { AttributeSpec, ComponentVocabulary, SharedDictionary, StateSpec } 
  *   where a click goes, how its letters look, the browser's tooltip, its accessible name
  * - `shadow`, and `width`, `min-width` and `max-width` (epic `language` P35, I63):
  *   a hard shadow behind its letters, and how wide its box is where it sits
+ * - `opacity` (epic `spell-main` T4):  how see-through its box is;  against its own fade, the stronger wins
  * - `height`, `min-height` and `max-height`:  how tall its box is;  OPT-IN, only on a
  *   tag whose vocabulary says `heights: true` (a tree, a table, a segment, a card, a graph, code, JSON, a flyout,
  *   a modal, an embed, markdown), where a height means something
@@ -218,6 +219,15 @@ const SHARED_ATTRIBUTES: readonly AttributeSpec[] = [
     description:
       'A hard shadow behind its letters, down and to the right, in a hue:  `shadow="yellow"`, a sticker\'s look ' +
       "for a logo or a title.  Its size follows the letters (0.06em)."
+  },
+  {
+    name: "opacity",
+    group: "appearance",
+    kind: "string",
+    description:
+      'How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does ' +
+      "nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never " +
+      "multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
   },
   {
     name: "width",

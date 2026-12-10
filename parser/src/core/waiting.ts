@@ -7,6 +7,8 @@
  *     a memo holds the drawing back until its answer lands, which freezes a deal that changes what it read
  *     (epic `language` P8:  the counter froze at 28, then jumped to 56).
  *     `lazy`, so a value nobody reads runs no slow work again.
+ * - Its work is steps, `core.waitedSteps()`:  after each wait it goes on under its value's computation, so what it
+ *   reads from a place after a wait is held by the value, as what it reads before one is.
  * - `core.whileWaiting()`:  the "…" around one read in a drawing.  A whole thing held has one too (`drawInBoundary()`).
  * - `core.drawLooking()`:  how what waits inside an element looks meanwhile, `<card loading="skeleton">`;
  *   a site's for every page, `galaxy guide is a site with loading "skeleton"` (`WaitingLook`).
@@ -125,6 +127,46 @@ export const waitingMethods = defineCoreModule({
     if (answering.answers.has(value)) return answering.answers.get(value) as Value
     answering.needed.push(value)
     throw NOT_ANSWERED
+  },
+
+  /**
+   * The work of a getter that waits, `run`, on `self`:  each wait a `yield`, as an action's steps' are.  What a getter
+   * that waits compiles to, inside `waitedValue()`:
+   * `core.waitedValue(this, "rows", (how) => core.waitedSteps(this, function* () {...}))`.
+   * - After each wait it goes on under what was running it as it started, its value's own computation
+   *   (`runWithOwner()`), which an `async` function's rest never is:  so a read of a place it starts after a wait is
+   *   held by its value, as one before any wait is, and its later pages are read as they're drawn (`hold()`).
+   *   Before, held by nothing, it was let go as its first page came:  e.g. after the `core.answerOf()` the compiler
+   *   puts in, for a name another type's getter that waits shares.
+   * - Untracked after a wait, as an `async` function's rest is:  `follows` is what it reads then (`waitedValue()`).
+   * - Once that computation has run again, or been let go, the rest goes on under none, as it would have.
+   * - Not an action's steps (`core.steps()`):  nothing holds the page while it runs.
+   * - throws what `run` throws, as its promise's rejection
+   */
+  waitedSteps<S, T>(self: S, run: (this: S) => Generator<unknown, T, unknown>): Promise<T> {
+    const owner = getOwner()
+    let over = !owner
+    if (owner) onCleanup(() => void (over = true))
+    const steps = run.call(self)
+    const resumed = (step: () => IteratorResult<unknown, T>) => (over ? step() : runWithOwner(owner, step))
+    return new Promise<T>((resolve, reject) => {
+      const go = (step: () => IteratorResult<unknown, T>) => {
+        let next: IteratorResult<unknown, T>
+        try {
+          next = step()
+        } catch (error) {
+          reject(error)
+          return
+        }
+        if (next.done) return resolve(next.value)
+        Promise.resolve(next.value).then(
+          (answer) => go(() => resumed(() => steps.next(answer))),
+          (error: unknown) => go(() => resumed(() => steps.throw(error)))
+        )
+      }
+      // its first step as it's called:  inside its value's computation, followed, as an `async` function's is
+      go(() => steps.next())
+    })
   },
 
   /**

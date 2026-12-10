@@ -11,6 +11,7 @@ import { endProcess, isProcessAlive } from "./Heartbeat"
 import { SERVER_API } from "./liveClient"
 import { LoadedCode } from "./LoadedCode"
 import { isFree } from "./ports"
+import { sweepStaleRecords } from "./staleRecords"
 // Import directly:  through the `SRV` barrel, the Linker's HTML parser lands in spell-epic's extension (I58)
 import { HttpError } from "./server.types"
 
@@ -151,13 +152,18 @@ export class PidFile {
     }
   }
 
-  /** remove the file if it's `pid`'s (default:  this process's) -- a newer server may own it by now;  its token's too */
+  /**
+   * remove the file if it's `pid`'s (default:  this process's) -- a newer server may own it by now;  its token's and
+   * loaded-code record's too.  The ones a server that never got here leaves:  `sweepStaleRecords()`
+   */
   removeIfOurs(pid = process.pid): void {
     if (this.read()?.pid === pid) rmSync(this.file, { force: true })
-    try {
-      if ((JSON.parse(readFileSync(this.tokenFile, "utf8")) as { pid?: number }).pid === pid) rmSync(this.tokenFile)
-    } catch {
-      // none, or unreadable:  nothing of ours to remove
+    for (const file of [this.tokenFile, this.codeFile]) {
+      try {
+        if ((JSON.parse(readFileSync(file, "utf8")) as { pid?: number }).pid === pid) rmSync(file)
+      } catch {
+        // none, or unreadable:  nothing of ours to remove
+      }
     }
   }
 
@@ -224,6 +230,8 @@ export class PidFile {
     timeout = START_LIMIT_MS,
     port
   }: EnsureOptions): Promise<RunningServer & { launched: boolean }> {
+    // a start is a good moment to clear what stopped servers left (`sweepStaleRecords()`)
+    sweepStaleRecords(this.root)
     const running = await this.status()
     const holder = port ? await this.ourServerOn(port) : undefined
     const isCurrent = (server: RunningServer) => !this.isOlderThanCode(server, sources)

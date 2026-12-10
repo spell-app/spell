@@ -18,6 +18,7 @@ export const sharedEs = {
     target: "destino",
     font: "letra",
     shadow: "sombra",
+    opacity: "opacidad",
     width: "ancho",
     "min-width": "ancho-min",
     "max-width": "ancho-max",

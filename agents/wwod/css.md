@@ -51,6 +51,9 @@ From:  original WWOD §19 ("CSS"), rewritten for plain `.css` and `spell-ui`'s t
   - shared spacing is one set of tokens, used everywhere:  `--spell-tight-padding` / `-normal-` / `-loose-`
     (`packages/app/src/solid/spell.css`), read by `SplitPanel.css` for padding AND the gap between panes
   - static look in the sheet;  inline `style` only for values computed per instance (a row's indent)
+  - sizes from the theme's space scale, by their step's name (`spacing="3xs"`, `var(--ui-space-3xs)`),
+    never a raw length that equals a step;  a raw length only where no step fits, with a comment saying why
+    ("20px:  lines up with the day strip's blocks")
 
 - **Colours and themes through `ui`'s tokens:**
   - intent tokens (`--ui-text-muted`, `--ui-surface`, `--ui-border-color`, `--ui-link`), never the raw per-scheme

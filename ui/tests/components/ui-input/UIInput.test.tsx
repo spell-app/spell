@@ -920,4 +920,15 @@ describe("<ui-input> accessibility", () => {
     await ElementFixture.tick()
     await expectAccessible(root)
   })
+
+  it("`compact` is as tall as a compact button, in whole pixels, its text the usual size", async () => {
+    const { control } = await input(`<ui-input compact aria-label="Search"></ui-input>`)
+    const usual = (await input(`<ui-input aria-label="Search"></ui-input>`)).control
+    const button = await ElementFixture.render(`<ui-button padding="compact">Columns</ui-button>`)
+    const buttonHeight = button.shadowRoot!.querySelector("[part~=button]")!.getBoundingClientRect().height
+    expect(control.getBoundingClientRect().height).toBe(buttonHeight)
+    expect(Number.isInteger(buttonHeight)).toBe(true)
+    expect(control.getBoundingClientRect().height).toBeLessThan(usual.getBoundingClientRect().height)
+    expect(getComputedStyle(control).fontSize).toBe(getComputedStyle(usual).fontSize)
+  })
 })

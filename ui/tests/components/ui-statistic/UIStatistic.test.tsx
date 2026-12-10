@@ -237,7 +237,8 @@ describe("<ui-statistic> tokens from outside", () => {
     const group = await render(
       `<ui-statistics style="--ui-statistic-row-spacing: 20px"><ui-statistic value="1"></ui-statistic></ui-statistics>`
     )
-    const member = group.host.querySelector("ui-statistic")!.shadowRoot!.firstElementChild!
+    // the member's DOM element is the group's flex item, with the gutters (epic spell-main T4)
+    const member = group.host.querySelector("ui-statistic")!
     expect(getComputedStyle(member).marginBottom).toBe("20px")
   })
 

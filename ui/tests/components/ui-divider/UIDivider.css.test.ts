@@ -153,13 +153,13 @@ describe("UIDivider.css tokens", () => {
 ////////////////
 
 describe("UIDivider.css in shadow roots", () => {
-  it("keeps the host out of layout and draws the root", () => {
+  it("gives the host a box of its own and draws the root", () => {
     Sheets.adopt(foundationCSS)
     const host = Sheets.host(`<div class="ui divider" role="separator" part="divider"><slot></slot></div>`, [
       ...foundationCSS,
       dividerCSS
     ])
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("block") // a box of its own (epic spell-main T4)
     expect(getComputedStyle(Sheets.inner(host)).borderTopWidth).toBe("1px")
   })
 })

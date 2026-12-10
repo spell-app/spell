@@ -372,3 +372,44 @@ describe("an <if> straight inside a <for>", () => {
     expect(look()).toEqual(["Alien", "after"])
   })
 })
+
+/**
+ * A DRAWING THAT'S ONE `<if>`, with nothing around it:  a branch standing alone, an error saying so (write `if ...` on
+ * a line of its own), but drawn only while its phrase holds, a chain of its own.
+ * - It drew its children whatever its phrase said:  the `<if>` was left out as it compiled.
+ * - Beside other markup at a drawing's top, or with an `<otherwise>` after it, it was a chain already.
+ */
+describe("a drawing that's one <if>", () => {
+  /** A card whose whole drawing is `<if its up is yes>` around a button. */
+  const LONE = [
+    'a "card" is a view:',
+    '\tits "up" is yes or no',
+    "\tto draw it:",
+    "\t\t<if its up is yes>",
+    "\t\t\t<button>shown</button>",
+    "\t\t</if>",
+    "set card to a new card"
+  ]
+
+  beforeAll(() => registerTestComponentPack())
+
+  test("still an error, saying to write `if ...` on a line of its own", () => {
+    const [file] = parseSpellProject([{ path: "/Card.spell", contents: LONE.join("\n") }]).files
+    expect(file!.errors.map(String).join("\n")).toContain("on a line of its own")
+  })
+
+  test("its button drawn only while its phrase holds:  a chain of its own, `core.drawIf()`", () => {
+    const [file] = parseSpellProject([{ path: "/Card.spell", contents: LONE.join("\n") }]).files
+    expect(file!.compiled).toContain(`return [() => core.drawIf(() => this.up, () => [h("ui-button", "shown")])]`)
+    expect(file!.compiled).not.toContain(`return [h("ui-button", "shown")]`)
+  })
+
+  test("drawn the same as the chain beside other markup, which always was one", () => {
+    const drawOf = (lines: string[]) => {
+      const [file] = parseSpellProject([{ path: "/Card.spell", contents: lines.join("\n") }]).files
+      return /draw\(\) \{[^]*?\n {2}\}/.exec(file!.compiled)![0]
+    }
+    const beside = [...LONE.slice(0, 3), "\t\t<text>first</text>", ...LONE.slice(3)]
+    expect(drawOf(beside)).toContain(`() => core.drawIf(() => this.up, () => [h("ui-button", "shown")])`)
+  })
+})

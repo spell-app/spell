@@ -42,10 +42,13 @@ export const stackVocabulary = {
     {
       name: "spacing",
       group: "layout",
-      kind: "enum",
-      values: ["none", "xs", "sm", "md", "lg", "xl"],
+      kind: "string",
       default: "md",
-      description: "The space between children:  `none` to `xl`;  `md` (1em) by default."
+      description:
+        "Space between children:  a step of the theme's scale, `none`, `3xs` (2px at 16px text), `2xs` (4px), " +
+        "`xs`, `sm`, `md` (1em, the default), `lg` to `xl`.  Use a step.  A length (`20px`, `1.25em`, or a bare " +
+        "number of pixels) only when a design needs a size no step gives:  a step grows with the text, a pixel " +
+        "length doesn't."
     },
     {
       name: "align",

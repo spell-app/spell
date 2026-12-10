@@ -55,7 +55,7 @@ export class UIStack extends E.UIComponent<typeof stackVocabulary> {
   /** Its `:host` rule:  direction, wrap, spacing, alignment, width;  and, `stackable`, the column it becomes. */
   @E.derived
   protected get hostLayout(): string {
-    const rules = [`gap: ${UIT.SpaceSteps[this.spacing as UIT.SpaceStep] ?? UIT.SpaceSteps.md}`]
+    const rules = [`gap: ${UIT.spaceLength(this.spacing) ?? UIT.SpaceSteps.md}`]
     if (this.isHorizontal) rules.push("flex-direction: row", "align-items: center")
     if (this.wrap) rules.push("flex-wrap: wrap")
     const align = ALIGN[this.align as keyof typeof ALIGN]

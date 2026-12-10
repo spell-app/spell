@@ -35,9 +35,13 @@
    *   `<ui-segment>`'s, a `<ui-card>`'s) own box is its shadow's top box, which a `flex-grow` on the element never
    *   reaches.  As with `--_ui-stacked`, the top boxes reset the mark and ask their host.
    * - `!important` for the same reason:  it beats a family's own `flex` (a segment's).
+   * - An element with a box of its own (epic `spell-main` T4) grows itself (the column's `flex-grow`), and turns
+   *   into a flex column its top box grows in:  `display: var(--_ui-grown-display, block)` in its sheet, the column
+   *   setting `--_ui-grown-display: flex`.
    */
   :host > * {
     --_ui-grown: initial;
+    --_ui-grown-display: initial;
   }
   @container style(--_ui-grown: 1) {
     :host > * {
@@ -98,8 +102,13 @@
     max-inline-size: 100%;
   }
 
-  /* NOTE: the host's own ring is left to each component -- it depends on `delegatesFocus`. */
-  :host :where(:focus-visible) {
+  /*
+   * NOTE: the host's own ring is left to each component -- it depends on `delegatesFocus`.
+   * - So a Spell UI element drawn in this root that takes focus itself and draws its own ring inside (a tree's row,
+   *   `<ui-tree-item>`, the row ringed inset) gets no second ring round its whole box:  that one, past the row's edge,
+   *   was cut off by the column round it.  This root's rule would beat the element's own `:host { outline: none }`.
+   */
+  :host :where(:focus-visible:not(ui-tree-item)) {
     outline: var(--ui-focus-width, 2px) solid var(--ui-focus-color, Highlight);
     outline-offset: var(--ui-focus-offset, 2px);
   }
@@ -178,8 +187,23 @@
    * - NOTE: a top-level `<slot>` has no box either, so an element whose shadow root is only a slot isn't dimmed.
    *   - A `::slotted()` rule for it would dim every component's root in the static render (`StaticSelectors`).
    */
-  :host(:state(dimmed)) > :not(slot) {
+  :host(:state(dimmed):not(:state(opacity))) > :not(slot) {
     opacity: var(--ui-disabled-opacity, 0.45);
+  }
+
+  /*
+   * The element's OWN fade (`--_ui-own-fade`):  dimmed here;  a family sets its own (a text's `disabled` and
+   * `placeholder`, `UIText.css`).
+   * - With the shared `opacity` too, the stronger of the two wins, never both multiplied (Owen, 2026-12-10:
+   *   `opacity="0.5"` and `disabled` draw at 0.45, not 0.5 × 0.45):  the opacity rule below draws
+   *   `min(opacity, own fade)`, and the dimmed rule above stands aside.
+   * - Cleared on every element, as it's inherited:  a dimmed segment's fade is never its texts' own.
+   */
+  :host {
+    --_ui-own-fade: initial;
+  }
+  :host(:state(dimmed)) {
+    --_ui-own-fade: var(--ui-disabled-opacity, 0.45);
   }
 
   /*
@@ -378,6 +402,25 @@
 :host(:state(max-width)),
 :host(:state(max-width):state(sized-inside)) > :not(slot) {
   max-width: var(--_ui-max-width);
+}
+
+/*
+ * The shared `opacity` (`UIComponent`, "Shared words"):  how see-through its box is, 0 to 1.
+ * - `UIComponent` writes it as `--_ui-opacity` on the element, and `:state(opacity)`.
+ * - Where the sizes go:  on the element where it draws a box, on its shadow root's top-level boxes where it's
+ *   `display: contents` (`:state(sized-inside)`).
+ * - Against the element's own fade (`--_ui-own-fade`:  dimmed, disabled, a stand-in), the stronger wins:
+ *   `min()`, never the two multiplied.
+ * - Unlayered, as the sizes:  it beats the family's own opacity;  a page's own rules still win.
+ */
+:host(:state(opacity):not(:state(sized-inside))),
+:host(:state(opacity):state(sized-inside)) > :not(slot) {
+  opacity: min(var(--_ui-opacity), var(--_ui-own-fade, 1));
+}
+/* ... and where the element's box wraps its top box (a segment's;  epic `spell-main` T4), the top box's own dimmed
+   look (`.ui.disabled.segment`) stands aside:  the element draws the stronger of the two already. */
+:host(:state(opacity):state(dimmed):not(:state(sized-inside))) > :not(slot) {
+  opacity: 1;
 }
 
 /*

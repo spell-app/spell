@@ -34,7 +34,14 @@ import { h } from "spell/parser/core/liveValues"
 import { core } from "spell/parser/core/core"
 import { addressPartOf, sameInAddress, valueFromAddress } from "spell/parser/core/addressParts"
 import { isPageSearch } from "spell/parser/core/collection-other"
-import type { SiteHead, SiteHost, SiteLinkEntry, SiteOverlayEntry, SitePageEntry } from "spell/parser/core/core.types"
+import type {
+  SiteHead,
+  SiteHost,
+  SiteLinkEntry,
+  SiteOverlayEntry,
+  SitePageEntry,
+  SitePageTitles
+} from "spell/parser/core/core.types"
 import { followsEditsOf, isElementThunk, type Drawing } from "spell/parser/core/drawing"
 import { drawnWithLook, pageWaitingLoader } from "spell/parser/core/waiting"
 // Import directly to avoid circular import
@@ -107,6 +114,13 @@ export class SiteBase extends App {
    *   this;  a page's own are its entry's `head`, its `head` getter, or its own words (`headOf()`).
    */
   static head?: SiteHead
+
+  /**
+   * What its pages' browser tabs say before its title, and what goes between (`SitePageTitles`, epic `system-page`
+   * J95):  `its page titles show breadcrumbs with separator " • "` => `{ show: "breadcrumbs", separator: " • " }`.
+   * - None:  each page's name, then its title, `Film · Galaxy Guide` (`tabTitleOf()`).
+   */
+  static pageTitles?: SitePageTitles
 
   /**
    * The class of its MAIN layout, every page's unless its own line picks another, when the program has one:
@@ -193,7 +207,9 @@ export class SiteBase extends App {
    *   - the site's:  its `static head`, then its own words, `its page title is "Galaxy Guide"` (Q37)
    *   - the page's:  its `head` getter, then its own words, which may read its things:
    *     `its page title is its film's title`
-   * - none says a title:  the page's name in the navigation, then the site's title, `Film · Galaxy Guide`
+   * - its title, the tab's:  the page's own or its line's, else its name in the navigation, then the site's title,
+   *   `A New Hope · Galaxy Guide`, `Film · Galaxy Guide`;  the pages between too, when the site says
+   *   `its page titles show breadcrumbs` (`tabTitleOf()`)
    * - its picture's address, a file of the project's (`core.addressOfFile()`)
    * - Followed as the page's things change (`followHead()`):  a film read after the page shows gives it its title.
    */
@@ -207,10 +223,38 @@ export class SiteBase extends App {
         if (typeof value === "string" && value) head[key] = value
       }
     }
-    if (!entry.head?.title && !pageHead?.title && entry.title)
-      head.title = siteHead.title ? `${entry.title} · ${siteHead.title}` : entry.title
+    const title = this.tabTitleOf(entry, siteHead.title, entry.head?.title || pageHead?.title)
+    if (title) head.title = title
     if (head.picture) head.picture = core.addressOfFile(head.picture)
     return head
+  }
+
+  /**
+   * What page `entry`'s browser tab says, its pieces joined by the site's separator (`static pageTitles`, epic
+   * `system-page` J95):  `own`, the title the page says of itself, else its name in the navigation, then the site's
+   * title `site`, `Film · Galaxy Guide`.
+   * - `its page titles show breadcrumbs`:  the pages above it too, the way its breadcrumbs go read backwards,
+   *   `A New Hope · Films · Galaxy Guide`;  a page with no name in the navigation by its words (`film page`), as the
+   *   breadcrumbs show it
+   *   - the site's home page, at `/`, is the site:  its title stands for it, `Galaxy Guide`
+   *   - a group's heading isn't a page:  never in it
+   * - `its page titles show the page name`, the default:  the page alone;  one with no name in the navigation, the
+   *   site's title alone
+   * - A piece the same as the one after it is said once:  a home page whose own title is the site's.
+   * - `undefined`:  nothing to say, the site's title (if any) stands
+   */
+  private tabTitleOf(entry: SitePageEntry, site: string | undefined, own: string | undefined): string | undefined {
+    const { show, separator = TITLE_SEPARATOR } = this.siteClass.pageTitles ?? {}
+    const trail =
+      show === "breadcrumbs"
+        ? this.pathTo(entry).filter((each) => !(site && plainAddressOf(each) === "/"))
+        : [entry].filter((each) => each.title || own)
+    const pieces = trail.map((each) => each.title ?? each.name).reverse()
+    if (pieces.length && own) pieces[0] = own
+    else if (!pieces.length && own) pieces.push(own)
+    if (site) pieces.push(site)
+    const said = pieces.filter((piece, at) => piece !== pieces[at + 1])
+    return said.length ? said.join(separator) : undefined
   }
 
   ////////////////
@@ -1330,17 +1374,21 @@ export class SiteBase extends App {
   /** The page shown, and the pages above it, from the site's top:  none for the not found and error pages. */
   private shownPath(): SitePageEntry[] {
     const showing = this.getState<Showing>("showing")
-    if (!isAPage(showing)) return []
-    const pathTo = (entries: SitePageEntry[] | undefined, above: SitePageEntry[]): SitePageEntry[] | undefined => {
-      for (const entry of entries ?? []) {
+    return isAPage(showing) ? this.pathTo(showing.entry) : []
+  }
+
+  /** Page `entry`, and the pages above it, from the site's top:  none for a page the site doesn't list. */
+  private pathTo(entry: SitePageEntry): SitePageEntry[] {
+    const walk = (entries: SitePageEntry[] | undefined, above: SitePageEntry[]): SitePageEntry[] | undefined => {
+      for (const each of entries ?? []) {
         // by name:  a page compiled in as it's shown leaves the site with a new list of the same pages
-        if (entry.name === showing.entry.name) return [...above, entry]
-        const found = pathTo(entry.pages, [...above, entry])
+        if (each.name === entry.name) return [...above, each]
+        const found = walk(each.pages, [...above, each])
         if (found) return found
       }
       return undefined
     }
-    return pathTo(this.siteClass.pages, []) ?? []
+    return walk(this.siteClass.pages, []) ?? []
   }
 
   /**
@@ -1727,6 +1775,9 @@ const HEAD_OWNER = createRoot(() => getOwner())
 
 /** How many of the last pages a layout keeps drawn:  Back to any of them is instant. */
 const KEPT_PAGES = 3
+
+/** What goes between the pieces of a page's tab title, unless its site says (`its page titles show ... with separator`). */
+const TITLE_SEPARATOR = " · "
 
 /** What a head says (`SiteHead`), each a text. */
 const HEAD_KEYS = ["title", "description", "picture"] as const

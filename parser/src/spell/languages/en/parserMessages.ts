@@ -725,6 +725,12 @@ export const PARSER_MESSAGES = {
    * A bracketed list of things ending a line, `[(a new box with ...), ...]`:  `{list}` is what the line ends in now,
    * `a new list of boxes:`;  `{item}` the first thing's line under it.
    */
+  /**
+   * A stack's `spacing` (or a space's `width`) written as a length that equals a step of the theme's space scale
+   * (epic `spell-main` T4):  `{value}` as written, `16px`;  `{step}` the step, `md`.
+   */
+  "space-is-a-step":
+    '{attribute}="{value}" is the step {step}:  write {attribute}="{step}", which grows with the text as a length doesn\'t',
   "old-form-bracketed-things":
     'A list of things goes one to a line:  end this line "{list}", then each under it, "- {item}".',
   /** A list one item to a line, as an old form's fix ends its line:  `{items}` what it holds, `boxes`. */
