@@ -31,9 +31,12 @@
 *******************************/
 
 @layer ui.components.shape.types {
-  /* A shape's DOM element has no box;  a side's DOM element IS the face. */
+  /* A side's DOM element IS the face. */
   :host {
-    display: contents;
+    /* A box of its own (epic `spell-main` T4):  an inline flex box round the shape's stage, so `style="opacity"` on
+       the tag draws;  a flex box, so it adds no line (and no line height) round the stage. */
+    display: inline-flex;
+    vertical-align: top;
   }
   :host(:state(side)) {
     display: block;
@@ -194,7 +197,7 @@
   }
   .ui.shape[tabindex]:focus-visible {
     outline: var(--ui-focus-width, 2px) solid var(--ui-focus-color);
-    outline-offset: var(--ui-focus-width, 2px);
+    outline-offset: var(--ui-focus-offset);
     border-radius: var(--ui-radius);
   }
 

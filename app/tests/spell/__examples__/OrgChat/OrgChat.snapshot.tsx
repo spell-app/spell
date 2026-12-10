@@ -154,9 +154,9 @@ export class ChatPage extends App {
   accessor newMessage!: Message
 
   static { this.declareProp("picked", { declaredAt: { path: "/OrgChat.spell", start: 1609, end: 1675 }, readsFrom: ["@spell/library/OrgChat#my_threads"] }) }
-  get picked() { return core.waitedValue(this, "picked", async () => {
-    return core.getItemAt(core.filter(await core.savedThings(Thread), (thread: Thread) => thread.current), 0)
-  }) }
+  get picked() { return core.waitedValue(this, "picked", () => core.waitedSteps(this, function* () {
+    return core.getItemAt(core.filter((yield* core.waitFor(core.savedThings(Thread))), (thread: Thread) => thread.current), 0)
+  })) }
 
   /** A phone only:  the threads, open in a drawer */
   // - its "drawer open" is yes or no

@@ -87,7 +87,7 @@
   }
   .ui.toolbar > .all-items:focus-visible {
     outline: var(--ui-focus-width) solid var(--ui-focus-color);
-    outline-offset: 1px;
+    outline-offset: var(--ui-focus-offset);
   }
   .ui.toolbar > .all-items > svg {
     width: 0.875em;

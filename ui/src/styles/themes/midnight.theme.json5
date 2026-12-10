@@ -94,7 +94,6 @@
       "hover": { "light": "#074e66", "dark": "#a9dbff" }
     },
     "focus": {
-      "width": "3px",
       "color": "{own.midnight-accent}"
     }
   },

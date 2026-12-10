@@ -3,7 +3,7 @@
 246:73 TS2345 Argument of type 'undefined' is not assignable to parameter of type '((item: unknown, position: number) => Element) | null'.
 342:7 TS2322 Type 'undefined' is not assignable to type 'Film'.
 366:73 TS2345 Argument of type 'undefined' is not assignable to parameter of type '((item: unknown, position: number) => Element) | null'.
-483:71 TS2345 Argument of type '(character: Character) => Promise<void>' is not assignable to parameter of type 'CollectionIterationCallback<unknown>'.
+483:102 TS2345 Argument of type '(character: Character) => Promise<void>' is not assignable to parameter of type 'CollectionIterationCallback<unknown>'.
 505:73 TS2345 Argument of type 'undefined' is not assignable to parameter of type '((item: unknown, position: number) => Element) | null'.
 613:73 TS2345 Argument of type 'undefined' is not assignable to parameter of type '((item: unknown, position: number) => Element) | null'.
 729:73 TS2345 Argument of type 'undefined' is not assignable to parameter of type '((item: unknown, position: number) => Element) | null'.

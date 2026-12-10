@@ -79,8 +79,11 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - Undo, places and `when it changes` hear every write as it happens, as before (`noteSetting()`).
   - Canceling is exact:  `core.cancelActions()` ends its steps at the wait they're in, their `finally` blocks running,
     and throws nothing into them later.
-  - What isn't an action keeps `async`:  a waiting getter's value (`core.waitedValue()`), a drawing's read, a test;
-    a library's code (`ts/lib`) too.  Python's actions stay `async` (`steps` and `waitFor` aren't ported).
+  - What isn't an action keeps `async`:  a drawing's read, a test;  a library's code (`ts/lib`) too.
+  - A waiting getter's value (`core.waitedValue()`) is steps of its own, never an action's:  `core.waitedSteps()` goes
+    on after each wait under the value's computation, so a read of a place started after a wait is held by it, and
+    its pages keep coming as they're drawn (an `async` function's rest runs under none:  the read was let go at its
+    first page).  A function inside it that waits stays `async`.  Python's actions stay `async` (`steps` and `waitFor` aren't ported).
   - Compiled TypeScript waits with `yield* core.waitFor(x)`, its answer typed.
   - A program compiled before P27 still runs:  its actions hand back promises, which run as before, only not held.
 - The step debugger's runtime half is [stepping.ts](stepping.ts) (epic `editor` P33):  `core._stepper`, ONE `Stepper`
@@ -147,7 +150,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - Find and printing draw the rest first, up to 5,000.  Going back to the same list draws as many, and scrolls where it was.
   - A read of a place that only draws:  `core.savedThings(Recipe, {}, "as drawn")`, its later pages read as they're needed.
     - A property holding one, drawn:  `core.drawnValue(this, "rows", () => this.rows)`, its getter told how
-      (`core.waitedValue(this, "rows", async (how) => ...)`);  read anywhere else, whole.
+      (`core.waitedValue(this, "rows", (how) => core.waitedSteps(this, function* () {...}))`);  read anywhere else, whole.
     - Sorted by a sort a page holds (`core.savedThingsSortedBy()`):  held by what draws it after the wait for the places
       too, so its pages keep coming;  a sort its place can't do sorts the rows read so far (`readAsDrawn()`).
       - One its place does only the other way round, for the first so many:  read that way from the end of its list

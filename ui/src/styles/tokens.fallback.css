@@ -141,7 +141,7 @@
         0 4px 8px -2px oklch(from var(--ui-shadow-ink) l c h / 0.12),
         0 12px 28px -4px oklch(from var(--ui-shadow-ink) l c h / 0.22);
       --ui-focus-width: 2px;
-      --ui-focus-offset: 2px;
+      --ui-focus-offset: 0px;
       --ui-disabled-opacity: 0.45;
       --ui-hover-delay: 800ms;
       --ui-tooltip-delay: 1500ms;
@@ -171,6 +171,7 @@
       --ui-breakpoint-computer: 992px;
       --ui-breakpoint-large-monitor: 1200px;
       --ui-breakpoint-widescreen: 1920px;
+      --ui-focus-reach: 2px;
     }
   }
 }

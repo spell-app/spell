@@ -205,8 +205,8 @@
     text-underline-offset: 0.2em;
   }
   .key.opens:focus-visible {
-    outline: 2px solid var(--_ui-json-focus-color);
-    outline-offset: 1px;
+    outline: var(--ui-focus-width) solid var(--_ui-json-focus-color);
+    outline-offset: var(--ui-focus-offset);
     border-radius: 0.25em;
   }
   .row.container:has(> .opens:hover):not(:has(.member:hover)) > .toggle {

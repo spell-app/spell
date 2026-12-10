@@ -109,10 +109,10 @@ export class Pokemon extends Thing {
   }
 
   static { this.declareProp("loved", { readsFrom: ["@spell/examples/PokeSpell#my_favourites"] }) }
-  get loved() { return core.waitedValue(this, "loved", async () => {
+  get loved() { return core.waitedValue(this, "loved", () => core.waitedSteps(this, function* () {
     const address = this.id
-    return core.itemCountOf(await core.savedThings(Favourite, { filter: { address: address } })) > 0
-  }, () => [this.id]) }
+    return core.itemCountOf(yield core.savedThings(Favourite, { filter: { address: address } })) > 0
+  }), () => [this.id]) }
 
   open() {
     return core.steps(this, function* open() {
@@ -404,9 +404,9 @@ export class PokemonSpecies extends Thing {
   set varieties(value) { this.setProp("varieties", value) }
 
   static { this.declareProp("pokemon", { readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
-  get pokemon() { return core.waitedValue(this, "pokemon", async () => {
-    return await core.answerOf(core.getItemAt(this.varieties, 0), "pokemon")
-  }, () => [this.varieties]) }
+  get pokemon() { return core.waitedValue(this, "pokemon", () => core.waitedSteps(this, function* () {
+    return yield core.answerOf(core.getItemAt(this.varieties, 0), "pokemon")
+  }), () => [this.varieties]) }
 
   static drawsWaiting = true
   draw() {
@@ -1267,9 +1267,9 @@ export class Favourite extends Thing {
   set address(value) { this.setProp("address", value) }
 
   static { this.declareProp("pokemon", { readsFrom: ["@spell/examples/PokeSpell#poke_api", "@spell/examples/PokeSpell#my_favourites"] }) }
-  get pokemon() { return core.waitedValue(this, "pokemon", async () => {
-    return await core.savedThingWithId(Pokemon, this.address)
-  }, () => [this.address]) }
+  get pokemon() { return core.waitedValue(this, "pokemon", () => core.waitedSteps(this, function* () {
+    return yield core.savedThingWithId(Pokemon, this.address)
+  }), () => [this.address]) }
 
   static drawsWaiting = true
   draw() {
@@ -1463,15 +1463,15 @@ export class Pokedex extends App {
   }
 
   static { this.declareProp("kindsToPick", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
-  get kindsToPick() { return core.waitedValue(this, "kindsToPick", async () => {
-    return core.filter(await core.savedThings(Type, {}, "looks through"), (type) => type.isReal)
-  }) }
+  get kindsToPick() { return core.waitedValue(this, "kindsToPick", () => core.waitedSteps(this, function* () {
+    return core.filter(yield core.savedThings(Type, {}, "looks through"), (type) => type.isReal)
+  })) }
 
   static { this.declareProp("found", { readsFrom: ["@spell/examples/PokeSpell#poke_api"] }) }
-  get found() { return core.waitedValue(this, "found", async () => {
+  get found() { return core.waitedValue(this, "found", () => core.waitedSteps(this, function* () {
     const lookingFor = this.search.toLocaleLowerCase()
-    return core.filter(await core.savedThings(Pokemon, {}, "looks through"), (pokemon) => core.includes(pokemon.name, lookingFor))
-  }, () => [this.search]) }
+    return core.filter(yield core.savedThings(Pokemon, {}, "looks through"), (pokemon) => core.includes(pokemon.name, lookingFor))
+  }), () => [this.search]) }
 
   draw() {
     return [

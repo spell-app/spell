@@ -174,6 +174,43 @@ describe("shadowFoundationCSS", () => {
 })
 
 ////////////////
+// ## The focus ring
+////////////////
+
+// Owen, 2026-12-10:  "make this a setting in spell, make 2px the default for spell"
+describe("the focus ring", () => {
+  it("is 2px wide and hugs the box by default:  it reaches 2px past it", () => {
+    adoptIntoPage(foundationCSS)
+    const root = document.documentElement
+    expect(property(root, "--ui-focus-width")).toBe("2px")
+    expect(property(root, "--ui-focus-offset")).toBe("0px")
+    expect(property(root, "--ui-focus-reach")).toBe("2px")
+  })
+
+  it("draws a focused control's ring at the setting, 2px out", () => {
+    adoptIntoPage(foundationCSS)
+    const button = renderShadow<HTMLButtonElement>(`<button>Go</button>`, shadowFoundationCSS)
+    button.focus({ focusVisible: true } as FocusOptions)
+    expect(getComputedStyle(button)).toMatchObject({ outlineWidth: "2px", outlineOffset: "0px" })
+  })
+
+  it("follows a theme's width and offset, and its reach is a plain length a clip margin takes", () => {
+    adoptIntoPage([...foundationCSS, "@layer ui.theme { :root { --ui-focus-width: 3px; --ui-focus-offset: 2px } }"])
+    expect(property(document.documentElement, "--ui-focus-reach")).toBe("5px")
+    const inner = renderShadow(`<div style="overflow: clip; overflow-clip-margin: var(--ui-focus-reach)"></div>`, [])
+    expect(getComputedStyle(inner).overflowClipMargin).toBe("5px")
+    const button = renderShadow<HTMLButtonElement>(`<button>Go</button>`, shadowFoundationCSS)
+    button.focus({ focusVisible: true } as FocusOptions)
+    expect(getComputedStyle(button)).toMatchObject({ outlineWidth: "3px", outlineOffset: "2px" })
+  })
+
+  it("reaches the default's 2px where the page never loaded the tokens", () => {
+    const inner = renderShadow(`<b></b>`, [...shadowFoundationCSS, ...fallbackCSS])
+    expect(property(inner, "--ui-focus-reach")).toBe("2px")
+  })
+})
+
+////////////////
 // ## Schemes and themes
 ////////////////
 

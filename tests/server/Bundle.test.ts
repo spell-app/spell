@@ -256,6 +256,46 @@ describe("a committed bundle", () => {
   })
 })
 
+// epic `spell-main` P4 (Owen, Q3:  A):  the main checkout's servers rewrite nothing git tracks
+describe("a bundle that writes committed files beside its own (keeps)", () => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "assembler-keeps-")))
+  install(dir, { "@demo/pack": "pack" })
+  put(dir, "pack/src/a.ts", "a")
+  const main = fakeMainCheckout(join(dir))
+  const worktree = fakeWorktree(main, join(dir, "w"))
+  /** writes its git-ignored script and a committed catalog beside it, from the source */
+  const SPEC_KEEPS: SRV.BundleSpec = {
+    ...SPEC,
+    package: "@demo/pack",
+    sources: ["@demo/pack/src"],
+    run: [
+      process.execPath,
+      "-e",
+      `const fs = require("fs");  fs.mkdirSync("out", { recursive: true });  fs.writeFileSync("out/entry.js", "built");  ` +
+        `fs.writeFileSync("out/demo.catalog.ts", "from " + fs.readFileSync("src/a.ts", "utf8"))`
+    ],
+    keeps: ["out/demo.catalog.ts"]
+  }
+
+  afterAll(() => rmSync(dir, { recursive: true, force: true }))
+
+  test("in the main checkout:  built, but a committed file it changed is put back, and named", () => {
+    put(dir, "pack/out/demo.catalog.ts", "from an older a")
+    const built = new SRV.Bundle(main, SPEC_KEEPS).build({ stdio: "ignore" })
+    expect(readFileSync(join(dir, "pack/out/entry.js"), "utf8")).toBe("built")
+    expect(readFileSync(join(dir, "pack/out/demo.catalog.ts"), "utf8")).toBe("from an older a")
+    expect(built.kept).toEqual(["pack/out/demo.catalog.ts"])
+  })
+
+  test("in a worktree:  the rewrite stays, the fix to commit", () => {
+    const built = new SRV.Bundle(worktree, SPEC_KEEPS).build({ stdio: "ignore" })
+    expect(readFileSync(join(dir, "pack/out/demo.catalog.ts"), "utf8")).toBe("from a")
+    expect(built.kept).toBeUndefined()
+    // current:  nothing to put back in the main checkout either
+    expect(new SRV.Bundle(main, SPEC_KEEPS).build({ stdio: "ignore" }).kept).toBeUndefined()
+  })
+})
+
 describe("Bundle sources", () => {
   // the ONE package `spell` at the root, spell-epic its `epic/`:  the epics pack and the docs bundle write beside
   // each other's sources

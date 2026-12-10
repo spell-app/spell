@@ -283,6 +283,12 @@ export type BundleSpec = {
    * - those there after its build are required, as its `output`'s files are (`BundleRecord.files`)
    */
   generated?: string[]
+  /**
+   * the COMMITTED files its build writes, relative to `package`'s folder, when its output isn't committed as a whole
+   * (the epics pack's catalog and entry, beside its git-ignored script):  in the main checkout, put back as they were
+   * after its build, and what to run said (`SRV.KeptFiles`;  epic `spell-main` P4, Owen's Q3:  A)
+   */
+  keeps?: string[]
 }
 
 /** What `Bundle.check()` found. */
@@ -307,6 +313,8 @@ export type BundleBuilt = {
   sources: string
   /** how long the build took */
   seconds: number
+  /** the committed files it changed, put back as they were in the main checkout (`keeps`), from the checkout */
+  kept?: string[]
 }
 
 /** What `Bundle.sizeReport()` reports on:  a build script's output, as it ends. */
@@ -476,6 +484,8 @@ export const BUNDLES: BundleSpec[] = [
     entry: "epics.pack.js",
     // its catalog and entry (committed), its script and its families' chunks (`epics/`), and Epic UI's data
     generated: ["src/components/__pack", "src/docs/__data"],
+    // committed (`.epic/generators.json5`'s "epics pack"):  the main checkout builds the script, and keeps these
+    keeps: ["src/components/__pack/epics.catalog.ts", "src/components/__pack/epics.entry.ts"],
     sources: [...EPIC_SOURCES, "spell/src/element-tools"]
   },
   {

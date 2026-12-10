@@ -1,5 +1,5 @@
 import { parseHTML } from "linkedom"
-import { flush, createSignal, getObserver } from "solid-js"
+import { flush, createRoot, createSignal, getObserver, getOwner } from "solid-js"
 import { render } from "@solidjs/web"
 import { afterEach, beforeAll, describe, expect, test } from "vite-plus/test"
 
@@ -496,5 +496,80 @@ describe("core.answerOf():  an action's read", () => {
     const game = new Game()
     await expect(core.answerOf(game, "moves")).resolves.toBe(0)
     await expect(core.answerOf(undefined, "moves")).resolves.toBeUndefined()
+  })
+})
+
+/**
+ * `core.waitedSteps()`:  a getter that waits, its work written as steps, as javascript writes it
+ * (`core.waitedValue(this, "total", () => core.waitedSteps(this, function* () {...}))`).
+ * - After each wait it goes on under the computation that ran it, so what it starts then is that computation's:
+ *   an `async` function's rest runs under none.
+ */
+describe("core.waitedSteps():  a getter's work, after a wait", () => {
+  /** Runs `run` as steps inside a computation of its own:  the owner each step saw, and its answer. */
+  function stepsIn(run: (owners: unknown[]) => Generator<unknown, string, unknown>) {
+    const owners: unknown[] = []
+    let answer!: Promise<string>
+    const disposeRoot = createRoot((disposeIt) => {
+      answer = core.waitedSteps({}, function* () {
+        return yield* run(owners)
+      })
+      return disposeIt
+    })
+    return { owners, answer, disposeRoot }
+  }
+
+  test("its owner after each wait is the one it started under;  an `async` function's is none", async () => {
+    let afterAwait: unknown = "unread"
+    void createRoot(async () => {
+      await Promise.resolve()
+      afterAwait = getOwner()
+    })
+    await settled()
+    expect(afterAwait).toBe(null)
+
+    const { owners, answer } = stepsIn(function* (seen) {
+      seen.push(getOwner())
+      yield Promise.resolve()
+      seen.push(getOwner())
+      yield 1
+      seen.push(getOwner())
+      return "done"
+    })
+    expect(await answer).toBe("done")
+    const [first] = owners
+    expect(first).toBeTruthy()
+    expect(owners).toEqual([first, first, first])
+  })
+
+  test("once its computation is let go, the rest goes on under none", async () => {
+    let unpause!: () => void
+    const paused = new Promise<void>((resolve) => (unpause = resolve))
+    const { owners, answer, disposeRoot } = stepsIn(function* (seen) {
+      yield paused
+      seen.push(getOwner())
+      return "done"
+    })
+    disposeRoot()
+    unpause()
+    expect(await answer).toBe("done")
+    expect(owners.at(-1)).toBe(null)
+  })
+
+  test("a wait that fails is thrown where it waited;  what the work throws is its answer's rejection", async () => {
+    const { answer } = stepsIn(function* () {
+      try {
+        yield Promise.reject(new Error("no"))
+      } catch (error) {
+        return `caught ${(error as Error).message}`
+      }
+      return "not caught"
+    })
+    expect(await answer).toBe("caught no")
+    const failed = stepsIn(function* () {
+      yield 1
+      throw new Error("broken")
+    })
+    await expect(failed.answer).rejects.toThrow("broken")
   })
 })

@@ -417,11 +417,11 @@
   }
   .ui.checkbox > input:focus-visible ~ label::before {
     outline: var(--_ui-checkbox-focus-width) solid var(--_ui-checkbox-focus-color);
-    outline-offset: 2px;
+    outline-offset: var(--ui-focus-offset);
   }
   .ui.invisible.checkbox > input:focus-visible ~ label {
     outline: var(--_ui-checkbox-focus-width) solid var(--_ui-checkbox-focus-color);
-    outline-offset: 2px;
+    outline-offset: var(--ui-focus-offset);
   }
 
   /* Chosen:  the mark shows;  a colour fills the box. */

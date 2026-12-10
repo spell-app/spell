@@ -36,6 +36,14 @@
     --_ui-tree-path-background: var(--ui-tree-path-background, var(--ui-background));
     --_ui-tree-nav-font-size: var(--ui-tree-nav-font-size, 0.875em);
     --_ui-tree-nav-row-height: var(--ui-tree-nav-row-height, round(2.25em, var(--ui-grid, 4px)));
+    /*
+     * how far past a label's box what's in it may draw:  a focus ring's reach.  A label, its words and its which clip
+     * to end in an ellipsis;  clipped at their box, a link in a label (a site's nav, a row's own link) lost its whole
+     * focus ring.  `overflow: clip` ends the text in an ellipsis as `hidden` does, and lets the ring out.
+     * - `--ui-focus-reach`, the theme's ring width plus its offset, registered so it's a plain length:
+     *   `overflow-clip-margin` takes no `calc()` (Chromium computes it to 0)
+     */
+    --_ui-tree-ring-room: var(--ui-focus-reach, 2px);
     display: block;
     min-width: 0;
     color: var(--ui-text-color);
@@ -213,20 +221,23 @@
     display: flex;
     gap: 0.33em;
     min-width: 0;
-    overflow: hidden;
+    overflow: clip;
+    overflow-clip-margin: var(--_ui-tree-ring-room);
     text-overflow: ellipsis;
   }
   .words {
     flex: 0 1 auto;
     min-width: 0;
-    overflow: hidden;
+    overflow: clip;
+    overflow-clip-margin: var(--_ui-tree-ring-room);
     text-overflow: ellipsis;
   }
   /* which one it is:  shortened before the words are */
   .which {
     flex: 0 10 auto;
     min-width: 0;
-    overflow: hidden;
+    overflow: clip;
+    overflow-clip-margin: var(--_ui-tree-ring-room);
     text-overflow: ellipsis;
     color: var(--_ui-tree-muted-color);
   }

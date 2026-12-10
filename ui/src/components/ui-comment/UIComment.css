@@ -34,9 +34,11 @@
 *******************************/
 
 @layer ui.components.comment.types {
-  /* DOM elements:  no box of their own;  the roots are the list, the thread and the comment. */
+  /* DOM elements:  the roots are the list, the thread and the comment. */
   :host {
-    display: contents;
+    /* A box of its own (epic `spell-main` T4):  a block round the root, so `style="opacity"` on the tag draws;  the
+       root's margins collapse through it, so threads indent and comments space as before. */
+    display: block;
   }
 
   /* Tokens:  one private alias per `comment.variables` entry that still matters;  threads inherit them.

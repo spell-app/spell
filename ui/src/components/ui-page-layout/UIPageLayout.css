@@ -4,7 +4,7 @@
  *   menu, then `.under-menu`:  the page menu, `.row` (left, page, right) and the footer.
  *   An empty region isn't drawn, so takes no room.
  * - Tokens:
- *   | `--ui-page-layout-gap` | the room between the page and its side bars |
+ *   | `--ui-page-layout-gap` | the room round the page:  above it and at its start (both sides, narrow), between the menu, page and footer, and between the page and its side bars;  a font size on the grid |
  *   | `--ui-page-layout-shadow` | the soft shadow round the page's side, beside the drawer |
  *   | `--ui-page-layout-end-room` | the strip of the drawer's fill down the page's end side, beside a drawer |
  * - The drawer:  a column the whole height, on a muted fill;  its box a scroller stuck at the top,
@@ -57,9 +57,11 @@
  */
 @layer ui.components {
   :host {
-    --_ui-page-layout-gap: var(--ui-page-layout-gap, var(--_page-layout-room));
-    /* a font size, on the 4px grid:  the room between the menu, the page and the footer, and the page's inset */
-    --_page-layout-room: round(var(--ui-font-size, 16px), var(--ui-grid, 4px));
+    /* the one gap:  a font size on the 4px grid unless the theme says (`--ui-page-layout-gap`), used for the room
+       between the menu, the page and the footer, above the page and at its start, and between the page and its
+       side bars */
+    --_page-layout-room: var(--ui-page-layout-gap, round(var(--ui-font-size, 16px), var(--ui-grid, 4px)));
+    --_ui-page-layout-gap: var(--_page-layout-room);
     --_ui-page-layout-duration: var(--ui-duration-normal, 200ms);
     --_page-layout-close-duration: 0.2s;
     --_page-layout-flyout-radius: var(--ui-panel-radius, var(--ui-radius-l, 14px));
@@ -219,11 +221,26 @@
   :host(:state(page-fluid)) :is(.under-menu, .row) {
     flex: 1 1 var(--_ui-fluid-basis, 0);
   }
+  /*
+   * - Room for a focus ring round its edge, inside the box that scrolls, its box that much bigger at its start
+   *   sides (`margin` taking it back), so what's in it sits where it did:  a card or a button on the page's edge keeps its
+   *   whole ring, which the scroller cut off (`--ui-focus-reach`:  the theme's ring width plus its offset, 2px by
+   *   default);  not `floating`, whose page says its own margins (below)
+   * - Its box bigger at its start sides alone:  bigger at its end sides too, it ran past the box round it, which then
+   *   scrolled that much (a page in a scrolling box, the editor's Run, grew a second scroll bar, and every line
+   *   beside it moved over by the bar's width).  A box is never scrolled to what's past its start, so there it's free;
+   *   at its end sides its padding is the room, inside where it was
+   */
   :host(:state(page-fluid)) .page {
     display: flex;
     flex-direction: column;
     min-block-size: 0;
     overflow: auto;
+  }
+  :host(:state(page-fluid):not(:state(floating))) .page {
+    padding: var(--ui-focus-reach, 2px);
+    margin-block-start: calc(-1 * var(--ui-focus-reach, 2px));
+    margin-inline-start: calc(-1 * var(--ui-focus-reach, 2px));
   }
   :host(:state(page-fluid)) .page > slot::slotted(*) {
     flex: 1 1 var(--_ui-fluid-basis, 0);

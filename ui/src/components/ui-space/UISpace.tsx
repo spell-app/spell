@@ -50,10 +50,7 @@ export class UISpace extends E.UIComponent<typeof spaceVocabulary> {
    * - A value that could end the rule (`;`, `{`, `}`) is left out:  it's written into a style sheet.
    */
   static lengthFor(value: string | undefined): string | undefined {
-    const text = value?.trim()
-    if (!text || /[;{}]/.test(text)) return undefined
-    if (NUMBER.test(text)) return `${text}px`
-    return UIT.SpaceSteps[text as UIT.SpaceStep] ?? text
+    return UIT.spaceLength(value)
   }
 
   /**

@@ -247,9 +247,9 @@ export class Weather extends App {
 
   /** The city's, from Open-Meteo:  asked for by where it is;  it answers with one */
   static { this.declareProp("forecasts", { declaredAt: { path: "/Weather.spell", start: 929, end: 1056 }, readsFrom: ["@spell/examples/Weather#open_meteo"] }) }
-  get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {
-    return await core.savedThings(Forecast, { filter: { latitude: this.city.latitude, longitude: this.city.longitude } }, how)
-  }, () => [this.city]) }
+  get forecasts() { return core.waitedValue(this, "forecasts", (how) => core.waitedSteps(this, function* () {
+    return yield* core.waitFor(core.savedThings(Forecast, { filter: { latitude: this.city.latitude, longitude: this.city.longitude } }, how))
+  }), () => [this.city]) }
 
   @drawn draw() {
     return (

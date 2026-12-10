@@ -1593,6 +1593,32 @@
           "aliases": ["expression_suffix"]
         },
         {
+          "className": "TextBeforeOrAfter",
+          "ruleNames": ["text_before_or_after"],
+          "internal": false,
+          "file": "src/spell/rules/expressions/TextBeforeOrAfter.ts",
+          "line": 24,
+          "purpose": "The part of a text before or after a mark in it -- `its owner before \"@\"`, `the path after the last \"/\"`, `the path before the second \"/\"` (epic `spell-main` P5).",
+          "syntaxes": [
+            {
+              "syntax": "{operator:before_or_after} (exactly:exactly)? ({expression:operand}|the {ordinal} {expression:operand})",
+              "example": "owner before \"@\"",
+              "outputs": {
+                "js": {
+                  "code": "core.textBefore(owner, \"@\")"
+                },
+                "ts": {
+                  "code": "core.textBefore(owner, \"@\")"
+                },
+                "py": {
+                  "code": "core.text_before(owner, \"@\")"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression_suffix"]
+        },
+        {
           "className": "Joined",
           "ruleNames": ["joined"],
           "internal": false,
@@ -2153,6 +2179,7 @@
             "site_top_bar",
             "site_main_layout",
             "site_page_state",
+            "page_titles_shown",
             "site_card_color",
             "site_not_found_page",
             "site_error_page",
@@ -2340,6 +2367,9 @@
             },
             {
               "syntax": "((old:old)|(new:new)|(mocked:mocked)|(built:built))"
+            },
+            {
+              "syntax": "((breadcrumbs:breadcrumbs)|(page_name:the page name))"
             },
             {
               "syntax": "((red:red)|(orange:orange)|(yellow:yellow)|(olive:olive)|(teal:teal)|(green:green)|(blue:blue)|(violet:violet)|(purple:purple)|(pink:pink)|(brown:brown)|(grey:grey|gray))"
@@ -5756,7 +5786,7 @@
           "ruleNames": ["list_add_relative"],
           "internal": false,
           "file": "src/spell/rules/lists/ListAddRelative.ts",
-          "line": 19,
+          "line": 21,
           "purpose": "Add to list before/after some other item, e.g. `add thing to my-list before other-thing`.",
           "syntaxes": [
             {
@@ -13212,6 +13242,32 @@
           "aliases": ["statement"]
         },
         {
+          "className": "PageTitles",
+          "ruleNames": ["page_titles"],
+          "internal": false,
+          "file": "src/spell/rules/sites/PageTitles.ts",
+          "line": 19,
+          "purpose": "What a site's pages' browser tabs say, and what goes between its pieces (epic `system-page` J95).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_its} page titles show {show:page_titles_shown} (with separator {separator:text})?",
+              "example": "galaxy guide is a site in the cloud:\n\tits page titles show breadcrumbs with separator \" • \"",
+              "outputs": {
+                "js": {
+                  "code": "export class GalaxyGuide extends Site {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n  static livesAt = \"cloud\"\n\n  static pageTitles = { show: \"breadcrumbs\", separator: \" • \" }\n}\nexport const galaxyGuide = new GalaxyGuide()"
+                },
+                "ts": {
+                  "code": "export class GalaxyGuide extends Site {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n  static livesAt = \"cloud\"\n\n  static pageTitles = { show: \"breadcrumbs\", separator: \" • \" }\n}\n\nexport class GalaxyGuideElement extends SpellElement<GalaxyGuide> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-galaxy-guide\", \"galaxy guide\", [])\n}\ncore.useElement(GalaxyGuide, GalaxyGuideElement)\nexport const galaxyGuide = new GalaxyGuide()"
+                },
+                "py": {
+                  "code": "class GalaxyGuide(Site):\n    element_tag = \"syntax-block-galaxy-guide\"\n    lives_at = \"cloud\"\n\n    page_titles = {\"show\": \"breadcrumbs\", \"separator\": \" • \"}\n\ngalaxy_guide = GalaxyGuide()"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "SitePage",
           "ruleNames": ["site_page"],
           "internal": false,
@@ -13389,7 +13445,7 @@
           "ruleNames": ["jsxElement"],
           "internal": false,
           "file": "src/spell/rules/JSX/SpellJSX.ts",
-          "line": 154,
+          "line": 174,
           "purpose": "Match a JSX element (`<tag attr=.../>` or `<tag>...</tag>`) as an `expression`/`jsxChild`.",
           "syntaxes": [
             {

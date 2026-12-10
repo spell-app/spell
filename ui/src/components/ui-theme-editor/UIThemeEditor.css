@@ -241,8 +241,8 @@
     -webkit-user-select: none;
   }
   .page-head:focus-visible {
-    outline: 2px solid var(--ui-focus-color, var(--ui-primary));
-    outline-offset: 1px;
+    outline: var(--ui-focus-width) solid var(--ui-focus-color, var(--ui-primary));
+    outline-offset: var(--ui-focus-offset);
   }
   /* while a page is dragged:  the frames let the drag through, so each cell hears it */
   .pages.dragging iframe {
@@ -659,8 +659,8 @@
     background: color-mix(in oklab, currentColor 10%, transparent);
   }
   .toggle-all:focus-visible {
-    outline: 2px solid var(--ui-focus-color, var(--ui-link));
-    outline-offset: 1px;
+    outline: var(--ui-focus-width) solid var(--ui-focus-color, var(--ui-link));
+    outline-offset: var(--ui-focus-offset);
   }
   .chevrons {
     display: block;

@@ -105,6 +105,48 @@
 				<segment>This is <text disabled>disabled inline text</text> and <text color="red" disabled>disabled red inline text</text>.</segment>
 			</example>
 		</>
+
+		<section label="Placeholder" sticky="stack" collapsible dividing>
+			<example "Placeholder" description="`placeholder`:  a stand-in, not data (None, Not known), drawn faint at the theme's `--ui-text-placeholder-opacity` (0.33).  With a text, that text stands in, faint, while its own is empty.  Not the loading skeleton, which is `<placeholder>`.">
+				<segment>
+					<text paragraph>Owner: <text placeholder>None</text></text>
+					<text paragraph>Serial: <text placeholder="Not known"></text></text>
+					<text paragraph>Serial: <text placeholder="Not known">SN-0042</text></text>
+				</segment>
+			</example>
+		</>
+
+		<section label="Faded" sticky="stack" collapsible dividing>
+			<example "Faded" description="`opacity`, which every tag takes:  0 to 1, or a percentage.  With `disabled` or a `placeholder`, the stronger fade wins:  the two never multiply.">
+				<segment>
+					<text opacity="0.8">0.8</text>
+					<text opacity="0.5">0.5</text>
+					<text opacity="25%">25%</text>
+					<text opacity="0.8" disabled>0.8 and disabled:  0.45</text>
+				</segment>
+			</example>
+		</>
+	</>
+
+	<section label="Lines">
+		<section label="Wrap" sticky="stack" collapsible dividing>
+			<example "Wrap" description="`wrap`:  how a line that doesn't fit breaks.  `words` (bare `wrap` too), between words;  `anywhere`, inside a long word rather than run out of its column;  `none`, one line, which may run past its box.">
+				<stack spacing="sm" style="width: 12em">
+					<segment><text wrap="words">A part numbered QX-2209-ALPHA-REVISION-C</text></segment>
+					<segment><text wrap="anywhere">A part numbered QX-2209-ALPHA-REVISION-C</text></segment>
+					<segment><text wrap="none">A part numbered QX-2209-ALPHA-REVISION-C</text></segment>
+				</stack>
+			</example>
+		</>
+
+		<section label="Ellipsis" sticky="stack" collapsible dividing>
+			<example "Ellipsis" description="`ellipsis`:  one line, cut off with … at its parent's width;  in a row it shrinks to the room left, as `<button ellipsis>` does.">
+				<stack spacing="sm" style="width: 12em">
+					<segment><text ellipsis>A part numbered QX-2209-ALPHA-REVISION-C</text></segment>
+					<segment><stack direction="horizontal" spacing="xs"><icon name="tag"/><text ellipsis>A part numbered QX-2209-ALPHA-REVISION-C</text></stack></segment>
+				</stack>
+			</example>
+		</>
 	</>
 
 	<section label="Variations">

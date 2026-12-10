@@ -60,8 +60,6 @@
     --ui-secondary-active: light-dark(#000000, #ffffff);
     --ui-link: var(--mockup-ink);
     --ui-link-hover: light-dark(#000000, #ffffff);
-    --ui-focus-width: 3px;
-    --ui-focus-offset: 2px;
     --ui-focus-color: var(--mockup-accent);
     --ui-focus-border: var(--mockup-ink);
     --ui-shadow-ink: light-dark(#000000, #000000);

@@ -13,9 +13,10 @@
  *   `aria-busy` isn't needed (the loader IS the busy indicator).
  *   With no slotted text, the element's accessible name is the `loading` text ("Loading…").
  *
- * - The DOM element is `display: contents` (`:host`):  the inner box IS the loader.
- *   So a centred loader is absolutely positioned against the nearest positioned ancestor in the flat tree,
- *   across shadow boundaries, exactly where Fomantic's `<div class="ui loader">` would sit.
+ * - The DOM element is an inline box round the inner box (`:host`;  epic `spell-main` T4), so `style="opacity"`
+ *   draws;  before, `display: contents`.  The inner box IS the loader:  the element isn't positioned, so a centred
+ *   loader is absolutely positioned against the nearest positioned ancestor in the flat tree, across shadow
+ *   boundaries, exactly where Fomantic's `<div class="ui loader">` would sit.
  *
  * - Visibility:  Fomantic's rule, kept:  a loader shows only when `active` (or inside an active dimmer).
  *   - The component puts `active` on its box while the element is `visible` (or fading out):
@@ -103,10 +104,11 @@
 *******************************/
 
 @layer ui.components.loader.types {
-  /* The DOM element:  no box of its own;  the inner box is the loader. */
   /* No `:host([hidden])`:  hiding is `reset.css`'s, which keeps a loader on screen while it fades out. */
   :host {
-    display: contents;
+    /* A box of its own (epic `spell-main` T4):  an inline box round the inner one, so `style="opacity"` on the tag
+       draws. */
+    display: inline;
   }
 
   /*

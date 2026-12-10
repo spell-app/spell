@@ -129,7 +129,7 @@
   }
   .ui.rating .icon:has(> input:focus-visible) {
     outline: var(--_ui-rating-focus-width) solid var(--_ui-rating-focus-color);
-    outline-offset: 1px;
+    outline-offset: var(--ui-focus-offset);
   }
 }
 

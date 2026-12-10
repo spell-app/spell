@@ -299,8 +299,8 @@
       "hover": { "light": "{own.spell-violet-700}", "dark": "{own.spell-violet-200}" }
     },
     "focus": {
-      // focus:  a 3px violet ring off the box;  `violet-500` (4.3:1) where the brand's 28% halo would be 1.5:1
-      "width": "3px",
+      // focus:  Spell's 2px violet ring, hugging the box (Owen, 2026-12-10:  "max only 2px wide";  was 3px, 2px off);
+      // `violet-500` (4.3:1) where the brand's 28% halo would be 1.5:1
       "color": { "light": "{own.spell-violet-500}", "dark": "{own.spell-violet-300}" },
       "border": "{own.spell-violet-400}"
     }

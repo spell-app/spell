@@ -169,6 +169,7 @@ describe("Vocabulary.define() with the English identity dictionary", () => {
       "target",
       "font",
       "shadow",
+      "opacity",
       "width",
       "min-width",
       "max-width",

@@ -7,9 +7,14 @@
  *     part="segment"><slot></slot></div>`;  `loading` sets `aria-busy="true"` on the element
  *   - `<ui-segments>`:  `<div class="ui [size] [keyOnly ...] segments" part="group"><slot></slot></div>`
  *
- * - The DOM elements are `display: contents` (`:host`):  the inner box IS the segment.
- *   So margins collapse, floats float, and `vertical` dividers and `attached` labels position against it,
- *   exactly as in Fomantic's markup.
+ * - The DOM elements are a block round the inner box (`:host`;  epic `spell-main` T4), so `style="opacity"` draws;
+ *   before, `display: contents`.  The inner box IS the segment:  its margins collapse through the element's, floats
+ *   float, and `vertical` dividers and `attached` labels position against it, exactly as in Fomantic's markup.
+ *   - In a group, the ELEMENT is the group's flex item (`--_ui-segments-flex`, width, min width), a flex column its
+ *     inner box fills, so the segments in a horizontal group keep one height.
+ *   - With a height of its own (`SharedHeights.css` sizes the element), or grown in a `stretched` grid's column
+ *     (`--_ui-grown-display`), the same flex column.
+ *   - `resizable` drags the inner box, as before (`UISegment.resizeBox`).
  *   - Every inner box is its shadow root's only child,
  *     so the ELEMENT's position decides the `:first-child` / `:last-child` spacing (`:host(:not(:first-child))`);
  *     static markup keeps Fomantic's selectors.
@@ -52,7 +57,7 @@
  * - A nested GROUP loses its own box the same way:  `.ui.segments > .segments` (static markup)
  *   and `.ui.segments > ::slotted(ui-segments)` set the private `--_segments-*`,
  *   which the nested group's OWN inner box reads.
- *   - Why:  a nested `<ui-segments>` is a `display: contents` element, so its box can't be styled directly.
+ *   - Why:  a nested `<ui-segments>`'s look is its inner box's, which the outer group's `::slotted()` can't reach.
  *   - Fomantic's `.ui.segments > .ui.segments` has no border, shadow or radius of its own:
  *     just a divider line, when it isn't first.
  *
@@ -86,9 +91,32 @@
 *******************************/
 
 @layer ui.components.segment.types {
-  /* The DOM elements:  no box of their own;  the inner box is the segment. */
+  /*
+   * The DOM elements:  a box of their own (epic `spell-main` T4), a block round the inner one, so `style="opacity"`
+   * on the tag draws.
+   * - In a group (`--_ui-segments-host-display`), or grown in a `stretched` grid's column (`--_ui-grown-display`):
+   *   a flex column the inner box fills;  the group's flex and widths are the element's.
+   */
   :host {
-    display: contents;
+    /* its box only wraps the segment:  a split panel's pane makes it a cell the segment fills (`UISplitPanel`) */
+    --_ui-wraps-root: 1;
+    display: var(--_ui-grown-display, var(--_ui-segments-host-display, block));
+    flex-direction: column;
+    flex: var(--_ui-segments-flex, 0 1 auto);
+    width: var(--_ui-segments-width, auto);
+    min-width: var(--_ui-segments-min-width, auto);
+  }
+  /* A height of its own (`SharedHeights.css` sizes the ELEMENT):  a flex column the inner box fills, scrolling what
+     doesn't fit. */
+  :host(:is(:state(height), :state(min-height), :state(max-height), :state(fluid-height))) {
+    display: flex;
+  }
+  :host(:is(:state(height), :state(min-height), :state(max-height), :state(fluid-height))) > :is(.ui.segment, .ui.segments) {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  :host(:is(:state(height), :state(max-height), :state(fluid-height))) > :is(.ui.segment, .ui.segments) {
+    overflow: auto;
   }
   /* Piled:  the element becomes the stacking context the rotated sheets sit behind. */
   :host(:state(piled)) {
@@ -253,6 +281,8 @@
    * (they'd make a nested segment raised, attached ...), no colour, no scale (see the header).
    */
   .ui.segment > * {
+    --_ui-wraps-root: initial;
+    --_ui-segments-host-display: initial;
     --_ui-segments-margin: initial;
     --_ui-segments-margin-inline: initial;
     --_ui-segments-width: initial;
@@ -444,6 +474,13 @@
   }
 
   /* Children:  one box, hairlines between them;  only the outer corners round. */
+  .ui.segments > slot {
+    --_ui-wraps-root: initial;
+  }
+  .ui.segments > ::slotted(*) {
+    /* an element's:  a flex column its inner box fills */
+    --_ui-segments-host-display: flex;
+  }
   .ui.segments > *,
   .ui.segments > ::slotted(*) {
     --_ui-segments-margin: 0;
@@ -469,8 +506,8 @@
   }
   /*
    * Nested group:  a divider line above it, no box of its own.
-   * - Shadow DOM:  a nested `<ui-segments>` is a `display: contents` element,
-   *   so its box can't be styled from here (`::slotted()` only reaches the top-level slotted node).
+   * - Shadow DOM:  a nested `<ui-segments>`'s look is its inner box's,
+   *   which can't be styled from here (`::slotted()` only reaches the top-level slotted node).
    *   So this sets the `--_segments-*` tokens above instead:
    *   they inherit into the nested element's OWN shadow root, where its `.ui.segments` reads them.
    */

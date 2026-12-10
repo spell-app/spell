@@ -379,9 +379,9 @@ export class MetArtwork extends App {
   }
 
   static { this.declareProp("found", { readsFrom: ["@spell/examples/MetArtworks#met_museum"] }) }
-  get found() { return core.waitedValue(this, "found", async (how) => {
-    return await core.savedThings(Artwork, { search: { "*": this.search } }, how)
-  }, () => [this.search]) }
+  get found() { return core.waitedValue(this, "found", (how) => core.waitedSteps(this, function* () {
+    return yield core.savedThings(Artwork, { search: { "*": this.search } }, how)
+  }), () => [this.search]) }
 
   tryWords(words) {
     this.search = words

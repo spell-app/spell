@@ -145,6 +145,10 @@ export class StyleGenerator {
    * - Type, spacing, radii, borders, ink + text / border alphas, shadows, focus ring, motion, stacking,
    *   breakpoints.
    * - No shared part:  it's only tokens.
+   * - `--ui-focus-reach`, the focus ring's width plus its offset, is REGISTERED (`<length>`):  so it computes to a plain
+   *   length on `:root`, from the theme's own width and offset, and a property that takes no `calc()` can read it
+   *   (`overflow-clip-margin`:  Chromium computes a `calc()` there to 0).  The fallback part, with no registration,
+   *   has the default's length.
    */
   tokensParts(): SheetParts {
     const declarations: GeneratedDeclaration[] = [
@@ -211,10 +215,25 @@ export class StyleGenerator {
         `${px}px`
       ])
     ]
+    const reach = `${Math.max(0, focusRing.width + focusRing.offset)}px`
     return {
-      page: this.layer("ui.tokens", this.rootTokens("tokens", declarations)),
+      page: [
+        ...this.comment("A focus ring's reach past a box:  registered, so it computes to a length where it's declared."),
+        ...this.block("@property --ui-focus-reach", ['syntax: "<length>";', "inherits: true;", `initial-value: ${reach};`]),
+        "",
+        ...this.layer(
+          "ui.tokens",
+          this.rootTokens("tokens", [
+            ...declarations,
+            ["--ui-focus-reach", "max(0px, var(--ui-focus-width) + var(--ui-focus-offset))"]
+          ])
+        )
+      ],
       shared: [],
-      fallback: this.layer("ui.tokens", this.fallbackTokens("tokens", declarations))
+      fallback: this.layer(
+        "ui.tokens",
+        this.fallbackTokens("tokens", [...declarations, ["--ui-focus-reach", reach]])
+      )
     }
   }
 

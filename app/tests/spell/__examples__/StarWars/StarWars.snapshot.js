@@ -102,16 +102,16 @@ export class Character extends Thing {
   }
 
   static { this.declareProp("page", { declaredAt: { path: "/StarWars.spell", start: 10680, end: 10728 }, readsFrom: ["@spell/examples/StarWars#wikipedia", "@spell/examples/StarWars#star_wars"] }) }
-  get page() { return core.waitedValue(this, "page", async () => {
-    return await core.savedThingWithId(WikiPage, this.name)
-  }, () => [this.name]) }
+  get page() { return core.waitedValue(this, "page", () => core.waitedSteps(this, function* () {
+    return yield core.savedThingWithId(WikiPage, this.name)
+  }), () => [this.name]) }
 
   /** Their own picture on Wikipedia, or nothing */
   static { this.declareProp("picture", { declaredAt: { path: "/StarWars.spell", start: 10730, end: 10905 }, readsFrom: ["@spell/examples/StarWars#wikipedia", "@spell/examples/StarWars#star_wars"] }) }
-  get picture() { return core.waitedValue(this, "picture", async () => {
-    if ((await core.answerOf(this, "page")) && (await core.answerOf(this, "page"))?.fits && (await core.answerOf(this, "page"))?.thumbnail) return (await core.answerOf(this, "page"))?.thumbnail?.source
+  get picture() { return core.waitedValue(this, "picture", () => core.waitedSteps(this, function* () {
+    if ((yield core.answerOf(this, "page")) && (yield core.answerOf(this, "page"))?.fits && (yield core.answerOf(this, "page"))?.thumbnail) return (yield core.answerOf(this, "page"))?.thumbnail?.source
     return ""
-  }) }
+  })) }
 
   draw() {
     return core.drawThing(this.card)
@@ -532,14 +532,14 @@ export class Species extends Thing {
 
   /** Its first character's picture:  asking for everyone at once costs one read, and each link then asks nothing */
   static { this.declareProp("picture", { declaredAt: { path: "/StarWars.spell", start: 15859, end: 16144 }, readsFrom: ["@spell/examples/StarWars#star_wars", "@spell/examples/StarWars#wikipedia"] }) }
-  get picture() { return core.waitedValue(this, "picture", async () => {
-    const everyone = await core.savedThings(Character)
+  get picture() { return core.waitedValue(this, "picture", () => core.waitedSteps(this, function* () {
+    const everyone = yield core.savedThings(Character)
     let found = ""
-    await core.forEachSequential(await core.answerOf(this, "people"), async (character) => {
+    yield core.forEachSequential((yield core.answerOf(this, "people")), async (character) => {
       if (found === "") found = await core.answerOf(character, "picture")
     })
     return found
-  }) }
+  })) }
 
   draw() {
     return core.drawThing(this.card)
@@ -1228,9 +1228,9 @@ export class WikiNote extends Thing {
   set name(value) { this.setProp("name", value) }
 
   static { this.declareProp("page", { declaredAt: { path: "/StarWars.spell", start: 7809, end: 7857 }, readsFrom: ["@spell/examples/StarWars#wikipedia"] }) }
-  get page() { return core.waitedValue(this, "page", async () => {
-    return await core.savedThingWithId(WikiPage, this.name)
-  }, () => [this.name]) }
+  get page() { return core.waitedValue(this, "page", () => core.waitedSteps(this, function* () {
+    return yield core.savedThingWithId(WikiPage, this.name)
+  }), () => [this.name]) }
 
   draw() {
     return core.drawRead(() => h("slot", { name: "words" }, () => this.drawWords()), undefined, { waiting: () => h("ui-text", { color: "grey" }, "Asking Wikipedia"), failed: () => h("ui-text", { color: "grey" }, "Wikipedia can't be reached just now.") })
@@ -1413,16 +1413,16 @@ export class Guide extends App {
 
   /** Whatever's found:  the film, character, planet, ship or anything else with that in its name */
   static { this.declareProp("found", { declaredAt: { path: "/StarWars.spell", start: 596, end: 1376 }, readsFrom: ["@spell/examples/StarWars#star_wars"] }) }
-  get found() { return core.waitedValue(this, "found", async () => {
+  get found() { return core.waitedValue(this, "found", () => core.waitedSteps(this, function* () {
     const matches = new List({ instanceType: "Thing" })
-    core.map(core.filter(await core.savedThings(Film, { search: { title: this.search } }, "looks through"), (film) => core.includes(film.title, this.search)), (film) => matches.append(film))
-    core.map(core.filter(await core.savedThings(Character, { search: { name: this.search } }, "looks through"), (character) => core.includes(character.name, this.search)), (character) => matches.append(character))
-    core.map(core.filter(await core.savedThings(Planet, { search: { name: this.search } }, "looks through"), (planet) => core.includes(planet.name, this.search)), (planet) => matches.append(planet))
-    core.map(core.filter(await core.savedThings(Starship, { search: { name: this.search } }, "looks through"), (starship) => core.includes(starship.name, this.search)), (starship) => matches.append(starship))
-    core.map(core.filter(await core.savedThings(Vehicle, { search: { name: this.search } }, "looks through"), (vehicle) => core.includes(vehicle.name, this.search)), (vehicle) => matches.append(vehicle))
-    core.map(core.filter(await core.savedThings(Species, { search: { name: this.search } }, "looks through"), (species) => core.includes(species.name, this.search)), (one) => matches.append(one))
+    core.map(core.filter(yield core.savedThings(Film, { search: { title: this.search } }, "looks through"), (film) => core.includes(film.title, this.search)), (film) => matches.append(film))
+    core.map(core.filter(yield core.savedThings(Character, { search: { name: this.search } }, "looks through"), (character) => core.includes(character.name, this.search)), (character) => matches.append(character))
+    core.map(core.filter(yield core.savedThings(Planet, { search: { name: this.search } }, "looks through"), (planet) => core.includes(planet.name, this.search)), (planet) => matches.append(planet))
+    core.map(core.filter(yield core.savedThings(Starship, { search: { name: this.search } }, "looks through"), (starship) => core.includes(starship.name, this.search)), (starship) => matches.append(starship))
+    core.map(core.filter(yield core.savedThings(Vehicle, { search: { name: this.search } }, "looks through"), (vehicle) => core.includes(vehicle.name, this.search)), (vehicle) => matches.append(vehicle))
+    core.map(core.filter(yield core.savedThings(Species, { search: { name: this.search } }, "looks through"), (species) => core.includes(species.name, this.search)), (one) => matches.append(one))
     return matches
-  }, () => [this.search]) }
+  }), () => [this.search]) }
 
   goBack() {
     if (core.isEmpty(this.trail)) {
@@ -1726,20 +1726,20 @@ export class Portrait extends Thing {
   set species(value) { this.setProp("species", value) }
 
   static { this.declareProp("page", { declaredAt: { path: "/StarWarsPortrait.spell", start: 410, end: 458 }, readsFrom: ["@spell/examples/StarWars#wikipedia"] }) }
-  get page() { return core.waitedValue(this, "page", async () => {
-    return await core.savedThingWithId(WikiPage, this.name)
-  }, () => [this.name]) }
+  get page() { return core.waitedValue(this, "page", () => core.waitedSteps(this, function* () {
+    return yield core.savedThingWithId(WikiPage, this.name)
+  }), () => [this.name]) }
 
   get initial() {
     return core.getItemAt(this.name, 0)
   }
 
   static { this.declareProp("picture", { declaredAt: { path: "/StarWarsPortrait.spell", start: 507, end: 682 }, readsFrom: ["@spell/examples/StarWars#wikipedia", "@spell/examples/StarWars#star_wars"] }) }
-  get picture() { return core.waitedValue(this, "picture", async () => {
-    if ((await core.answerOf(this, "page")) && (await core.answerOf(this, "page"))?.fits && (await core.answerOf(this, "page"))?.thumbnail) return (await core.answerOf(this, "page"))?.thumbnail?.source
-    if (await core.answerOf(this, "species")) return await core.answerOf((await core.answerOf(this, "species")), "picture")
+  get picture() { return core.waitedValue(this, "picture", () => core.waitedSteps(this, function* () {
+    if ((yield core.answerOf(this, "page")) && (yield core.answerOf(this, "page"))?.fits && (yield core.answerOf(this, "page"))?.thumbnail) return (yield core.answerOf(this, "page"))?.thumbnail?.source
+    if ((yield core.answerOf(this, "species"))) return yield core.answerOf((yield core.answerOf(this, "species")), "picture")
     return ""
-  }) }
+  })) }
 
   draw() {
     return h("ui-segment", { class: () => `portrait ${this.shape}`, style: () => `--hue: ${this.hue}`, appearance: "basic" },

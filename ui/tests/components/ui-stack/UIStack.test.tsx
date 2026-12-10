@@ -41,10 +41,17 @@ describe("<ui-stack>", () => {
 
   it.each([
     ["none", 0],
+    ["3xs", 2],
+    ["2xs", 4],
     ["xs", 8],
     ["sm", 12],
     ["lg", 24],
-    ["xl", 32]
+    ["xl", 32],
+    // any length (epic spell-main T4):  a bare number is pixels
+    ["20", 20],
+    ["20px", 20],
+    ["1.25em", 20],
+    ["no such step", 16]
   ])('`spacing="%s"`:  %ipx', async (spacing, gap) => {
     const { boxes } = await stack(`spacing="${spacing}"`)
     expect(boxes[1]!.top - boxes[0]!.bottom).toBe(gap)
@@ -140,6 +147,20 @@ describe("<ui-stack> and its Spell UI children", () => {
       (header) => header.shadowRoot!.querySelector<HTMLElement>("[part~=header]")!.getBoundingClientRect().top
     )
     expect(Math.round(second!)).toBe(Math.round(first!))
+  })
+
+  it("a modal in a stack still centres in the window, up and down as well as across", async () => {
+    await import("spell/ui/components/ui-modal")
+    const host = await ElementFixture.render<HTMLElement>(
+      `<ui-stack><ui-modal><ui-content>Body</ui-content></ui-modal></ui-stack>`
+    )
+    await ElementFixture.settle()
+    const modal = host.querySelector("ui-modal") as HTMLElement & { visible: boolean }
+    modal.visible = true
+    await ElementFixture.settle()
+    const box = modal.shadowRoot!.querySelector("dialog")!.getBoundingClientRect()
+    expect(Math.round(box.top)).toBe(Math.round(innerHeight - box.bottom))
+    expect(Math.round(box.left)).toBe(Math.round(innerWidth - box.right))
   })
 
   it("only for its own children:  a header inside a child keeps its margins", async () => {

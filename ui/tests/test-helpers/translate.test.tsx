@@ -76,6 +76,7 @@ describe("UIComponent.define(tag, dictionary)", () => {
       "destino",
       "letra",
       "sombra",
+      "opacidad",
       "ancho",
       "ancho-min",
       "ancho-max",

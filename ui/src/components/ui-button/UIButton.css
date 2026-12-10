@@ -391,7 +391,7 @@
     --_button-icon-opacity: 1;
     --_button-min-width: var(--_button-bare-box);
     padding: calc((var(--_button-bare-box) - var(--_button-bare-icon)) / 2);
-    outline-offset: calc((var(--_button-bare-icon) - var(--_button-bare-box)) / 2 + var(--ui-focus-offset, 2px));
+    outline-offset: calc((var(--_button-bare-icon) - var(--_button-bare-box)) / 2 + var(--ui-focus-offset, 0px));
   }
   /* on a dark surface, pointing at it lights the icon, as there's no fill to turn dark ink on */
   .ui.bare.inverted.icon.button {

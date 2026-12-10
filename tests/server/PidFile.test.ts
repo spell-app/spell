@@ -53,8 +53,11 @@ describe("PidFile's write token (epic `data` P40)", () => {
       expect(pidFile.readToken()).toBe("secret")
       // never in what `/api/server` answers
       expect(readFileSync(pidFile.file, "utf8")).not.toContain("secret")
+      writeFileSync(pidFile.codeFile, JSON.stringify({ pid: process.pid, files: {} }))
       pidFile.removeIfOurs()
       expect(pidFile.readToken()).toBeUndefined()
+      // its loaded-code record goes with it
+      expect(existsSync(pidFile.codeFile)).toBe(false)
       // one a server that's gone left:  no token
       writeFileSync(pidFile.tokenFile, JSON.stringify({ pid: 999_999_999, token: "stale" }))
       expect(pidFile.readToken()).toBeUndefined()

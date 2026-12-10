@@ -396,10 +396,16 @@ export const radii = {
 /** Border width in px (Fomantic's `@borderWidth`). */
 export const borderWidth = 1
 
-/** Focus ring geometry in px:  `outline: <width> solid var(--ui-focus-color)`, `outline-offset: <offset>`. */
+/**
+ * Focus ring geometry in px:  `outline: <width> solid var(--ui-focus-color)`, `outline-offset: <offset>`.
+ * - Its REACH, how far the ring draws past a control's edge, is the two together:  2px, a ring hugging the box
+ *   (the default since 2026-12;  it was a 2px ring 2px off the box, 4px out, which the box round a control cut off).
+ * - A theme sets its own (`brand.focus.width`, `brand.focus.offset`);  `--ui-focus-reach` follows it, for a box that
+ *   leaves room round its edge for a ring (`overflow-clip-margin`, a scroller's padding).
+ */
 export const focusRing = {
   width: 2,
-  offset: 2
+  offset: 0
 } as const satisfies Record<string, number>
 
 /** Opacity of disabled controls (Fomantic's `@disabledOpacity`). */
