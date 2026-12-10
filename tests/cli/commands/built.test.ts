@@ -356,3 +356,148 @@ describe("BuiltFiles.kindsOf()", () => {
     expect(kinds.at(-1)).toMatchObject({ name: "content snapshots", review: expect.any(String) })
   })
 })
+
+describe(
+  "in place:  a data-only kind, checked in the checkout, its outputs set aside (epic `spell-main` T8)",
+  {
+    timeout: 60_000
+  },
+  () => {
+    /** A data-only generator:  the components' names, written through `SPELL_BUILT_OUT` as `builtOutputPath()` does. */
+    const DATA_TOOL = `import { mkdirSync, readdirSync, writeFileSync } from "node:fs"
+import { dirname, join, relative, resolve } from "node:path"
+const file = resolve("data/tags.json")
+const out = process.env.SPELL_BUILT_OUT
+  ? join(process.env.SPELL_BUILT_OUT, relative(process.env.SPELL_BUILT_ROOT, file))
+  : file
+mkdirSync(dirname(out), { recursive: true })
+writeFileSync(out, JSON.stringify(readdirSync("components").sort()) + "\\n")
+`
+
+    /** The list with the data kind added first, `inPlace`. */
+    const withData = (tool = "tools/data.mjs") =>
+      LIST.replace(
+        '"generators": [',
+        `"generators": [
+    {
+      "name": "site data",
+      "outputs": ["data/**"],
+      "cwd": ".",
+      "run": ["node", "${tool}"],
+      "sources": ["components/**", "tools/data.mjs"],
+      "inPlace": true
+    },`
+      )
+
+    beforeEach(() => {
+      writeFileSync(join(repo, "tools/data.mjs"), DATA_TOOL)
+      writeFileSync(join(repo, BuiltFiles.FILE), withData())
+      execFileSync("node", ["tools/data.mjs"], { cwd: repo })
+      git(repo, "add", "-A")
+      git(repo, "commit", "-q", "-m", "site data")
+      git(repo, "branch", "start")
+    })
+
+    /** `check()` with `Git.run` watched:  the report, whether it made a scratch copy, and `git status` before and after. */
+    function watched(options: Parameters<BuiltFiles["check"]>[0] = {}) {
+      const status = () => git(repo, "status", "--porcelain", "--untracked-files=all")
+      const before = status()
+      const run = vi.spyOn(Git, "run")
+      try {
+        const report = new BuiltFiles(repo).check({ cache: false, ...options })
+        const scratch = run.mock.calls.some(([args]) => args[0] === "worktree" && args[1] === "add")
+        return { report, scratch, before, after: status() }
+      } finally {
+        run.mockRestore()
+      }
+    }
+
+    /** The commands run, each where and with what env:  `yarn install` pretends to pass, the rest run. */
+    const recording = () =>
+      vi.fn((command: string[], cwd: string, env?: Record<string, string>) => {
+        if (command.join(" ") === "yarn install") return { status: 0, output: "" }
+        const run = spawnSync(command[0]!, command.slice(1), { cwd, encoding: "utf8", env: { ...process.env, ...env } })
+        return { status: run.status, output: `${run.stdout}${run.stderr}` }
+      })
+
+    /** Each kind checked in place, by name. */
+    const inPlace = (report: BuiltReport) => report.results.filter((each) => each.inPlace).map(({ name }) => name)
+
+    test("current, then stale:  no scratch copy, the stale file named, the checkout's files untouched", () => {
+      const current = watched({ names: ["site data"] })
+      expect(states(current.report)).toEqual({ "site data": "current" })
+      expect(inPlace(current.report)).toEqual(["site data"])
+      expect(current.scratch).toBe(false)
+
+      commitSource(repo, "components/Card.en.ts", "export default {}\n")
+      writeFileSync(join(repo, "notes.txt"), "someone's untracked file\n")
+      const stale = watched({ since: "start" })
+      expect(states(stale.report)).toEqual({
+        "site data": "stale",
+        "epics pack": "stale",
+        "spell libraries": "skipped",
+        "content snapshots": "skipped"
+      })
+      expect(stale.report.results[0]).toMatchObject({ inPlace: true, files: ["data/tags.json"] })
+      expect(BuiltFiles.lines(stale.report).slice(0, 2)).toEqual([
+        "stale:  site data (data/tags.json)",
+        "  run:  node tools/data.mjs   in the repo's root"
+      ])
+      expect(stale.after).toBe(stale.before)
+      expect(readFileSync(join(repo, "data/tags.json"), "utf8")).toBe('["Page.en.ts"]\n')
+    })
+
+    test("only in-place kinds to check:  no scratch copy and no install, though the repo has a yarn.lock", () => {
+      commitSource(repo, "yarn.lock", "# packages\n")
+      mkdirSync(join(repo, "node_modules"))
+      writeFileSync(join(repo, "node_modules/.yarn-state.yml"), "# installed\n")
+      git(repo, "branch", "-f", "start")
+      commitSource(repo, "components/Card.en.ts", "export default {}\n")
+      const runner = recording()
+      const report = new BuiltFiles(repo, undefined, runner).check({ since: "start", names: ["site data"] })
+      expect(states(report)).toEqual({ "site data": "stale" })
+      expect(runner.mock.calls.map(([command]) => command.join(" "))).toEqual(["node tools/data.mjs"])
+    })
+
+    test("a source edited and not committed:  the scratch copy, which checks what's committed", () => {
+      writeFileSync(join(repo, "components/Card.en.ts"), "export default {}\n")
+      const { report, scratch, before, after } = watched({ names: ["site data"] })
+      expect(states(report)).toEqual({ "site data": "current" })
+      expect(inPlace(report)).toEqual([])
+      expect(scratch).toBe(true)
+      expect(after).toBe(before)
+    })
+
+    test("the packages not installed off yarn.lock as it is, or a revision not HEAD:  the scratch copy", () => {
+      commitSource(repo, "yarn.lock", "# packages\n")
+      const runner = recording()
+      const report = new BuiltFiles(repo, undefined, runner).check({ names: ["site data"], cache: false })
+      expect(inPlace(report)).toEqual([])
+      expect(runner.mock.calls.map(([command]) => command.join(" "))).toEqual(["yarn install", "node tools/data.mjs"])
+      const head = git(repo, "rev-parse", "HEAD")
+      commitSource(repo, "README.md", "a repo\n")
+      expect(watched({ names: ["site data"], at: head }).scratch).toBe(true)
+    })
+
+    test("a push of both:  the data kind in place, the scratch copy for the library alone", () => {
+      commitSource(repo, "components/Card.en.ts", "export default {}\n")
+      commitSource(repo, "library/people/People.spell", "a person has a name and a birthday\n")
+      const { report, scratch, before, after } = watched({ since: "start" })
+      expect(states(report)).toMatchObject({ "site data": "stale", "spell libraries": "stale" })
+      expect(inPlace(report)).toEqual(["site data"])
+      expect(scratch).toBe(true)
+      expect(after).toBe(before)
+    })
+
+    test("marked inPlace, yet its run writes into the checkout:  failed, saying so", () => {
+      writeFileSync(join(repo, "tools/careless.mjs"), DATA_TOOL.replace("process.env.SPELL_BUILT_OUT\n", "false\n"))
+      writeFileSync(join(repo, BuiltFiles.FILE), withData("tools/careless.mjs"))
+      git(repo, "add", "-A")
+      git(repo, "commit", "-q", "-m", "careless")
+      commitSource(repo, "components/Card.en.ts", "export default {}\n")
+      const report = new BuiltFiles(repo).check({ names: ["site data"], cache: false })
+      expect(report.results[0]).toMatchObject({ state: "failed", inPlace: true, files: ["data/tags.json"] })
+      expect(report.results[0]!.why).toMatch(/builtOutputPath/)
+    })
+  }
+)

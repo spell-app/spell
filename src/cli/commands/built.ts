@@ -1,8 +1,17 @@
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from "node:fs"
 import { tmpdir } from "node:os"
-import { join, matchesGlob, posix } from "node:path"
+import { join, matchesGlob, posix, relative } from "node:path"
 
 import JSON5 from "json5"
 
@@ -33,6 +42,12 @@ import { Git } from "spell/server/Git"
  *   - check:  in a SCRATCH checkout of a revision (default `HEAD`:  what's committed), installed and thrown away,
  *     so it never changes the checkout it runs in (the main checkout's servers watch it);  which kinds to run is
  *     decided first, off the revision's own files, so when none is left there's no scratch copy and no install
+ *   - or IN PLACE, no scratch copy (epic `spell-main` T8):  an `inPlace` kind (data only:  its run honours
+ *     `SPELL_BUILT_OUT`, `builtOutputPath()`) runs in this checkout, its outputs written to a temp folder and held up
+ *     against the revision's blobs;  the checkout's files never change.  Only when it's safe (`inPlaceGuard()`):  the
+ *     revision is this checkout's `HEAD`, the packages are installed off its `yarn.lock`, and none of the kind's
+ *     sources, its outputs, `yarn.lock` or the list differs from `HEAD` here;  else the scratch copy, as for the
+ *     heavy kinds (a compile, the snapshots).  Only in-place kinds left:  no scratch copy and no install at all.
  *   - fix:  in place, the stale ones rebuilt where they are;  a `review` one too, left for someone to read and commit
  * - Commands run through `BuiltFiles.runner`:  a test hands in its own.
  */
@@ -97,12 +112,13 @@ export class BuiltFiles {
         !optional("check") ||
         !optional("sources") ||
         (kind.review !== undefined && typeof kind.review !== "string") ||
-        (kind.whenChanged !== undefined && (typeof kind.whenChanged !== "boolean" || !kind.sources))
+        (kind.whenChanged !== undefined && (typeof kind.whenChanged !== "boolean" || !kind.sources)) ||
+        (kind.inPlace !== undefined && (typeof kind.inPlace !== "boolean" || !kind.sources))
       )
         throw new TypeError(
           `${file}'s generator ${index + 1} must be { "name", "outputs": [...], "cwd", "run": [...] }, ` +
             `and may have "check": [...], "sources": [...], "whenChanged": true (with sources), "review": "...", ` +
-            `"testsMayFail": true`
+            `"testsMayFail": true, "inPlace": true (with sources)`
         )
       return kind as BuiltKind
     })
@@ -149,6 +165,12 @@ export class BuiltFiles {
     })
     if (plan.every((step) => "result" in step))
       return { checked, fixed: false, results: plan.map((step) => ("result" in step ? step.result : undefined!)) }
+    const inPlace = this.inPlaceGuard(revision)
+    const here = (kind: BuiltKind) => inPlace?.(kind) ?? false
+    const run = (folder?: string) => (kind: BuiltKind) =>
+      here(kind) ? this.runInPlace(kind, revision) : this.runKind(kind, folder!)
+    if (plan.every((step) => "result" in step || here(step.kind)))
+      return { checked, fixed: false, results: this.runPlan(plan, run(), progress, here) }
     const scratch = mkdtempSync(join(tmpdir(), "spell-built-"))
     try {
       Git.mustRun(["worktree", "add", "--detach", scratch, revision], this.root, {
@@ -159,7 +181,7 @@ export class BuiltFiles {
         const install = this.runner(["yarn", "install"], scratch)
         if (install.status !== 0) throw new Error(`yarn install failed in the scratch copy:\n${tail(install.output)}`)
       }
-      return { checked, fixed: false, results: this.runPlan(plan, scratch, progress) }
+      return { checked, fixed: false, results: this.runPlan(plan, run(scratch), progress, here) }
     } finally {
       Git.run(["worktree", "remove", "--force", scratch], this.root, { timeout: BuiltFiles.SCRATCH_TIMEOUT })
       rmSync(scratch, { recursive: true, force: true })
@@ -178,7 +200,11 @@ export class BuiltFiles {
       history: (kind) => historySkip(kind, this.root, "HEAD", changedSince(this.root, "HEAD")),
       cache
     })
-    return { checked: "this checkout, in place", fixed: true, results: this.runPlan(plan, this.root, progress) }
+    return {
+      checked: "this checkout, in place",
+      fixed: true,
+      results: this.runPlan(plan, (kind) => this.runKind(kind, this.root), progress)
+    }
   }
 
   /**
@@ -207,17 +233,21 @@ export class BuiltFiles {
     })
   }
 
-  /** The plan's kinds run in `folder`, in order (`runKind()`);  each found current is remembered by its fingerprint. */
+  /**
+   * The plan's kinds run by `run`, in order;  each found current is remembered by its fingerprint.
+   * - `here`:  whether `run` checks a kind in place, for its progress line
+   */
   private runPlan(
     plan: Array<{ kind: BuiltKind; fingerprint?: string } | { result: BuiltResult }>,
-    folder: string,
-    progress: BuiltRunOptions["progress"]
+    run: (kind: BuiltKind) => BuiltResult,
+    progress: BuiltRunOptions["progress"],
+    here: (kind: BuiltKind) => boolean = () => false
   ): BuiltResult[] {
     const passed: Record<string, string> = {}
     const results = plan.map((step) => {
       if ("result" in step) return step.result
-      progress?.(`${step.kind.name} ...`)
-      const result = this.runKind(step.kind, folder)
+      progress?.(`${step.kind.name}${here(step.kind) ? ", in place" : ""} ...`)
+      const result = run(step.kind)
       if (result.state === "current" && step.fingerprint) passed[step.kind.name] = step.fingerprint
       return result
     })
@@ -252,6 +282,68 @@ export class BuiltFiles {
   private passedFile(): string {
     const common = Git.mustRun(["rev-parse", "--path-format=absolute", "--git-common-dir"], this.root)
     return join(common, BuiltFiles.PASSED_FILE)
+  }
+
+  /**
+   * Which kinds may run IN PLACE when checking `revision`:  a test of a kind;  `undefined` when none may.
+   * - none:  `revision` isn't this checkout's `HEAD`, or its packages aren't installed off its `yarn.lock` as it is
+   *   (`installCurrent()`)
+   * - a kind marked `inPlace`, none of whose sources and outputs (and `yarn.lock`, the list) differs from `HEAD` here:
+   *   changed, staged, or new and not ignored
+   */
+  private inPlaceGuard(revision: string): ((kind: BuiltKind) => boolean) | undefined {
+    if (Git.run(["rev-parse", "--verify", "HEAD^{commit}"], this.root).out !== revision) return undefined
+    if (!installCurrent(this.root)) return undefined
+    const dirty = changedSince(this.root, "HEAD")
+    return (kind) => {
+      if (!kind.inPlace || !kind.sources) return false
+      const globs = [...kind.sources, ...kind.outputs, ...SHARED_SOURCES]
+      return !dirty.some((file) => globs.some((glob) => posix.matchesGlob(file, glob)))
+    }
+  }
+
+  /**
+   * One `inPlace` kind, in this checkout, its outputs set aside:  its `run` with `SPELL_BUILT_OUT` (a temp folder,
+   * removed afterwards), each output it wrote there held up against `revision`'s blob;  any differing (or new), stale.
+   * - its `check` isn't run:  it would compare with the files here, and the run costs the same
+   * - its run changed one of its outputs here after all (it doesn't write through `builtOutputPath()`):  failed
+   */
+  private runInPlace(kind: BuiltKind, revision: string): BuiltResult {
+    const result = {
+      name: kind.name,
+      fix: fixLine(kind),
+      inPlace: true,
+      ...(kind.review ? { review: kind.review } : {})
+    }
+    const out = mkdtempSync(join(tmpdir(), "spell-built-out-"))
+    try {
+      const before = outputHashes(this.root, kind.outputs)
+      const run = this.runner(kind.run, join(this.root, kind.cwd), {
+        SPELL_BUILT_OUT: out,
+        SPELL_BUILT_ROOT: this.root
+      })
+      const after = outputHashes(this.root, kind.outputs)
+      const wrote = [...new Set([...before.keys(), ...after.keys()])].filter(
+        (file) => before.get(file) !== after.get(file)
+      )
+      if (wrote.length)
+        return {
+          ...result,
+          state: "failed",
+          files: wrote.sort(),
+          why: `marked inPlace, yet its run wrote into the checkout:  it must write through builtOutputPath()`
+        }
+      const committed = treeHashes(this.root, revision)
+      const files = filesUnder(out)
+        .filter((file) => kind.outputs.some((glob) => posix.matchesGlob(file, glob)))
+        .filter((file) => committed.get(file) !== blobHash(readFileSync(join(out, file))))
+        .sort()
+      if (run.status !== 0 && !kind.testsMayFail)
+        return { ...result, state: "failed", files, why: `${kind.run.join(" ")} failed:\n${tail(run.output)}` }
+      return { ...result, state: files.length ? "stale" : "current", files }
+    } finally {
+      rmSync(out, { recursive: true, force: true })
+    }
   }
 
   /** One kind in `folder` -- see the class. */
@@ -336,6 +428,8 @@ export class BuiltFiles {
  * - `sources`:  globs, from the repo's root:  what it's built from;  with `since`, checked only when one changed
  * - `whenChanged`:  without `since` too, checked only when a source changed since its outputs last did
  * - `testsMayFail`:  its run's exit code doesn't count, only the files it changes
+ * - `inPlace`:  data only, its run honouring `SPELL_BUILT_OUT` (`builtOutputPath()`):  a check may run it in the
+ *   checkout, its outputs set aside (`BuiltFiles.inPlaceGuard()`)
  */
 export type BuiltKind = {
   name: string
@@ -347,6 +441,7 @@ export type BuiltKind = {
   sources?: string[]
   whenChanged?: boolean
   testsMayFail?: boolean
+  inPlace?: boolean
 }
 
 /**
@@ -354,6 +449,7 @@ export type BuiltKind = {
  * - `files`:  its outputs a rebuild changed, from the repo's root
  * - `fix`:  what to run, and where:  `yarn site:data   in app/`
  * - `why`:  failed:  its command's last lines;  skipped:  why it wasn't rebuilt
+ * - `inPlace`:  checked in the checkout, its outputs set aside, no scratch copy
  */
 export type BuiltResult = {
   name: string
@@ -362,6 +458,7 @@ export type BuiltResult = {
   fix: string
   review?: string
   why?: string
+  inPlace?: boolean
 }
 
 /** What a check or a fix found:  `checked`, what was checked, for people;  `fixed`:  rebuilt in place. */
@@ -381,20 +478,24 @@ type PlanInputs = {
   cache: boolean
 }
 
-/** Runs `command` in `cwd`:  its exit status, and what it printed (both streams). */
-export type BuiltRunner = (command: string[], cwd: string) => { status: number | null; output: string }
+/** Runs `command` in `cwd`, `env` added to the process's:  its exit status, and what it printed (both streams). */
+export type BuiltRunner = (
+  command: string[],
+  cwd: string,
+  env?: Record<string, string>
+) => { status: number | null; output: string }
 
 ////////////////
 // ## Helpers
 ////////////////
 
 /** `spawnSync`, both streams kept, never throwing. */
-const spawnRunner: BuiltRunner = (command, cwd) => {
+const spawnRunner: BuiltRunner = (command, cwd, env = {}) => {
   const run = spawnSync(command[0]!, command.slice(1), {
     cwd,
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
-    env: { ...process.env, FORCE_COLOR: "0" }
+    env: { ...process.env, FORCE_COLOR: "0", ...env }
   })
   return { status: run.status, output: `${run.stdout ?? ""}${run.stderr ?? ""}${run.error ? String(run.error) : ""}` }
 }
@@ -519,4 +620,28 @@ function workingHashes(folder: string): Map<string, string> {
     differ.forEach((file, index) => hashes[index] && files.set(file, hashes[index]))
   }
   return files
+}
+
+/** Every file under `folder`, by its path from it, `/`-separated. */
+function filesUnder(folder: string): string[] {
+  return readdirSync(folder, { recursive: true, encoding: "utf8" })
+    .filter((file) => statSync(join(folder, file)).isFile())
+    .map((file) => relative(folder, join(folder, file)).split("\\").join("/"))
+}
+
+/** `bytes`' git blob hash:  what `git hash-object` says, and `treeHashes()` reads off a commit. */
+function blobHash(bytes: Buffer): string {
+  return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex")
+}
+
+/**
+ * Are `root`'s packages installed off its `yarn.lock` as it is?  No `yarn.lock`:  nothing to install, yes.  Else yarn's
+ * record of its last install (`node_modules/.yarn-state.yml`) is there, and no older than `yarn.lock`:  a lockfile
+ * changed since (a merge, a pull) says no.
+ */
+function installCurrent(root: string): boolean {
+  const lock = join(root, "yarn.lock")
+  if (!existsSync(lock)) return true
+  const state = join(root, "node_modules", ".yarn-state.yml")
+  return existsSync(state) && statSync(state).mtimeMs >= statSync(lock).mtimeMs
 }
