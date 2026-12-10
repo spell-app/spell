@@ -2341,6 +2341,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/vscode@npm:^1.100.0":
+  version: 1.150.0
+  resolution: "@types/vscode@npm:1.150.0"
+  checksum: 10c0/06749a46da4c8c8ef7f581b70a5073e85379ef02271907b5904497465e204243d7e5e0b7eb40cacfd705b73b319d50fdde1c51dd6a45c8f200020b6132fbca4f
+  languageName: node
+  linkType: hard
+
 "@typescript/old@npm:typescript@^6":
   version: 6.0.3
   resolution: "typescript@npm:6.0.3"
@@ -6012,6 +6019,7 @@ __metadata:
     "@solidjs/h": "npm:2.0.3"
     "@solidjs/web": "npm:2.0.4"
     "@types/node": "npm:^22.20.4"
+    "@types/vscode": "npm:^1.100.0"
     "@vitest/browser-playwright": "catalog:"
     axe-core: "npm:^4.13.0"
     chalk: "npm:^5.6.0"
