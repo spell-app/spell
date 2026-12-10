@@ -14,6 +14,7 @@ import "spell/ui/components/ui-loader"
 import "spell/ui/components/ui-reveal"
 import "spell/ui/components/ui-shape"
 import "spell/ui/components/ui-image"
+import "spell/ui/components/ui-statistic"
 
 /****************
  * The shared `opacity` (epic `spell-main` T4):  every tag fades, on its own box, or on its shadow root's top box where
@@ -72,7 +73,9 @@ describe("the shared `opacity`", () => {
     ["a shape", `<ui-shape style="opacity: 0.25"><ui-side>A</ui-side></ui-shape>`],
     ["a group of labels", `<ui-labels style="opacity: 0.25"><ui-label>A</ui-label></ui-labels>`],
     ["a group of icons", `<ui-icons style="opacity: 0.25"><ui-icon name="check"></ui-icon></ui-icons>`],
-    ["a group of images", `<ui-images style="opacity: 0.25"><ui-image src="a.png"></ui-image></ui-images>`]
+    ["a group of images", `<ui-images style="opacity: 0.25"><ui-image src="a.png"></ui-image></ui-images>`],
+    ["a statistic", `<ui-statistic value="1" style="opacity: 0.25"></ui-statistic>`],
+    ["a statistic in a group", `<ui-statistics><ui-statistic value="1" style="opacity: 0.25"></ui-statistic></ui-statistics>`, "ui-statistic"]
   ])("`style` opacity fades a tag that draws a box of its own now:  %s", async (_, html, inside?: string) => {
     const host = await render(html)
     expect(drawn(inside ? host.querySelector(inside)! : host)).toBe(0.25)
