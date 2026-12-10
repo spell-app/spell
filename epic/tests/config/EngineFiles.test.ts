@@ -24,9 +24,9 @@ describe("EngineFiles, in a checkout", () => {
     expect(EngineFiles.path("src/tools/_assets", "/x")).toBe(join("/x", "src", "tools", "_assets"))
   })
 
-  it("runs a script under tsx with the engine's tsconfig", () => {
+  it("runs a script under tsx with the engine's tsconfig, Node's warning about tsx's module.register() left out", () => {
     const { args, env } = EngineFiles.nodeRun("/x/y.js", ["--flag"], {})
-    expect(args).toEqual(["--import", "tsx", "/x/y.js", "--flag"])
+    expect(args).toEqual(["--disable-warning=DEP0205", "--import", "tsx", "/x/y.js", "--flag"])
     expect(env).toEqual({ TSX_TSCONFIG_PATH: join(dirname(EngineFiles.code), "tsconfig.json") })
   })
 })

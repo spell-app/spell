@@ -59,17 +59,22 @@ export class EngineFiles {
   /**
    * How to run `script` (a file of the engine's code) as a child `node`, for `spawnSync(process.execPath, args, { env })`:
    * - a checkout:  under `tsx`, with the engine's `tsconfig.json`:  every repo's files by their package names
+   *   - Node's deprecation of `module.register()` (DEP0205, Node 26), which `tsx` loads through, left unsaid:  the
+   *     script's stderr is its own (`epic migrate` warns each line of it)
    * - an install:  plain `node`, the code being built (no `tsconfig.json` ships)
    * - `env`:  what to start from, default this process's
    */
   static nodeRun(script, args = [], env = process.env) {
     if (EngineFiles.isBuilt) return { args: [script, ...args], env }
     return {
-      args: ["--import", "tsx", script, ...args],
+      args: [TSX_REGISTER_QUIET, "--import", "tsx", script, ...args],
       env: { ...env, TSX_TSCONFIG_PATH: join(EngineFiles.root, "tsconfig.json") }
     }
   }
 }
+
+/** Node's flag that leaves out its warning that `module.register()` is deprecated, which `tsx` still calls. */
+const TSX_REGISTER_QUIET = "--disable-warning=DEP0205"
 
 /** The built package's folder of built code, `dist/`. */
 const DIST = "dist"
