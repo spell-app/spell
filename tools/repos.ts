@@ -266,28 +266,48 @@ function isLink(path: string): boolean {
 function links(): number {
   linkKit()
   for (const dir of kitFolders(TOP)) linkAgents(dir)
-  installPrePush()
+  installHook("pre-push", PRE_PUSH_MARK, PRE_PUSH_HOOK)
+  installHook("reference-transaction", MAIN_MOVED_MARK, MAIN_MOVED_HOOK)
   return 0
 }
 
 /**
- * The git hook that checks every push for the private names (epic `epic-engine` T153), and the dependencies before
- * a push to `main` (P67):  `tools/pre-push.ts`.
- * - In the checkout's shared git folder, so every worktree has it;  it runs whichever checkout is pushing's own tool.
- * - A checkout from before the tool has no such file:  the hook does nothing there.
- * - Leaves alone a hook it didn't write, and a checkout with no git (an unpacked copy).
+ * Git hook `name`, written in the checkout's SHARED git folder, so every worktree has it;  each one's work is the
+ * checkout's own tool, so a checkout from before the tool does nothing.
+ * - Leaves alone a hook it didn't write (`mark` not in it), and a checkout with no git (an unpacked copy).
  */
-function installPrePush(): void {
+function installHook(name: string, mark: string, text: string): void {
   const found = spawnSync("git", ["rev-parse", "--git-common-dir"], { cwd: TOP, encoding: "utf8" })
   if (found.status !== 0) return
   const hooks = resolve(TOP, found.stdout.trim(), "hooks")
-  const hook = join(hooks, "pre-push")
-  if (existsSync(hook) && !readFileSync(hook, "utf8").includes(PRE_PUSH_MARK)) return
+  const hook = join(hooks, name)
+  if (existsSync(hook) && !readFileSync(hook, "utf8").includes(mark)) return
   mkdirSync(hooks, { recursive: true })
-  writeFileSync(hook, PRE_PUSH_HOOK, { mode: 0o755 })
+  writeFileSync(hook, text, { mode: 0o755 })
 }
 
-/** Says the hook is ours. */
+/**
+ * The git hook that keeps the standing worktree for agents on `main` (epic `spell-main` I17):  each move of `main` runs
+ * `tools/agents-worktree.ts refresh` in the background (that file says what it does).
+ * - `reference-transaction`:  git runs it for EVERY ref update, in every worktree, so it's plain `sh`, and does
+ *   nothing unless `refs/heads/main` moved;  then it starts the checkout's own tool and returns at once
+ */
+const MAIN_MOVED_MARK = "spell reference-transaction hook"
+
+/** The hook itself:  `main` moved, committed, and this checkout has the tool:  the tool, in the background. */
+export const MAIN_MOVED_HOOK = `#!/bin/sh
+# ${MAIN_MOVED_MARK}:  written by \`yarn install\`;  the work is tools/agents-worktree.ts
+[ "$1" = committed ] || { cat >/dev/null; exit 0; }
+grep -q ' refs/heads/main$' || exit 0
+[ -f tools/agents-worktree.ts ] || exit 0
+nohup node tools/agents-worktree.ts refresh </dev/null >/dev/null 2>&1 &
+exit 0
+`
+
+/**
+ * The git hook that checks every push for the private names (epic `epic-engine` T153), and the dependencies before
+ * a push to `main` (P67):  `tools/pre-push.ts`, the pushing checkout's own (`installHook()`).
+ */
 const PRE_PUSH_MARK = "spell pre-push hook"
 
 /** The hook itself, as small as it can be:  everything it does is the checkout's own `tools/pre-push.ts`. */
