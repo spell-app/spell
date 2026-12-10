@@ -46,7 +46,7 @@
     background: oklch(from currentColor l c h / 0.08);
   }
   .error-pane > .retry:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
+    outline: var(--ui-focus-width) solid currentColor;
+    outline-offset: var(--ui-focus-offset);
   }
 }

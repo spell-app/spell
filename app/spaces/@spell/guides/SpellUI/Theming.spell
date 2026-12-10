@@ -546,6 +546,22 @@
 			</>
 		</>
 
+		<section label="Focus ring" sticky="stack" collapsible dividing>
+			<markdown>
+				- Every focused control draws one ring:  `outline: var(--ui-focus-width) solid var(--ui-focus-color)`,
+				  `outline-offset: var(--ui-focus-offset)`.
+				- The default is a 2px ring that hugs the box (`--ui-focus-width: 2px`, `--ui-focus-offset: 0px`):  it reaches 2px
+				  past the control, so the box round a control seldom cuts it off.
+				- A theme sets its own in its theme file, `brand.focus.width` and `brand.focus.offset` (the theme editor's
+				  Brand group);  or set the two tokens on `:root`.  Every built-in theme takes the default, but Crisp, the high
+				  contrast one:  a 3px ring 2px off the box.
+				- `--ui-focus-reach` is the two together, the ring's reach, worked out for you (read only):  a box that clips
+				  keeps that much room round its edge for a ring (a split panel's panes, a tree's labels, a page that fills the
+				  window).
+				- A ring drawn inside its box (a table's cell, a tree's row, a menu's item) stays inside, whatever the setting.
+			</>
+		</>
+
 		<section label="Remaps" sticky="stack" collapsible dividing>
 			<markdown>
 				Component CSS never names a hue. A colour class re-points the GENERIC tokens (`--ui-color`, `--ui-color-text` ...)

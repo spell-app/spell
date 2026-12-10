@@ -105,8 +105,6 @@
       "hover": { "light": "#000000", "dark": "#ffffff" }
     },
     "focus": {
-      "width": "3px",
-      "offset": "2px",
       "color": "{own.mockup-accent}",
       "border": "{own.mockup-ink}"
     }

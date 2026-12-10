@@ -1150,7 +1150,7 @@
   /* The search input shows its ring on the root, around the whole box. */
   .ui.dropdown:has(> input.search:focus-visible) {
     outline: var(--ui-focus-width, 2px) solid var(--ui-focus-color, Highlight);
-    outline-offset: var(--ui-focus-offset, 2px);
+    outline-offset: var(--ui-focus-offset, 0px);
   }
 
   /* Searching:  the old text dims under the query;  clicks go to the input. */

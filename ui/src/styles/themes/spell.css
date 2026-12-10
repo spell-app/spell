@@ -198,7 +198,6 @@
     --ui-accent-active: oklch(from var(--ui-accent) calc(l - 0.05) calc(c * 1.15) h);
     --ui-link: light-dark(var(--spell-violet-600), var(--spell-violet-300));
     --ui-link-hover: light-dark(var(--spell-violet-700), var(--spell-violet-200));
-    --ui-focus-width: 3px;
     --ui-focus-color: light-dark(var(--spell-violet-500), var(--spell-violet-300));
     --ui-focus-border: var(--spell-violet-400);
     --ui-positive-text: light-dark(#006229, #8ef6a5);

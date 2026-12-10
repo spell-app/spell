@@ -141,9 +141,8 @@
       "hover": { "light": "#004fa8", "dark": "#7dbcff" }
     },
     "focus": {
-      // focus:  macOS's ring, 3px in the accent, hugging the box
-      "width": "3px",
-      "offset": "1px",
+      // focus:  Spell's 2px ring in the accent, hugging the box (Owen, 2026-12-10:  "max only 2px wide";  was macOS's
+      // 3px ring, 1px off the box, and cut off at a scroller's edge)
       "color": { "light": "#7c5ae0", "dark": "{own.glass-accent-dark}" },
       "border": "{own.glass-accent-dark}"
     }

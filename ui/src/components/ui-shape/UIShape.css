@@ -194,7 +194,7 @@
   }
   .ui.shape[tabindex]:focus-visible {
     outline: var(--ui-focus-width, 2px) solid var(--ui-focus-color);
-    outline-offset: var(--ui-focus-width, 2px);
+    outline-offset: var(--ui-focus-offset);
     border-radius: var(--ui-radius);
   }
 

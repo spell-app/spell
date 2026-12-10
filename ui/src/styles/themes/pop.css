@@ -76,7 +76,6 @@
     );
     --ui-link: light-dark(#b0104f, #ff9cca);
     --ui-link-hover: light-dark(#7f0b39, #ffc4df);
-    --ui-focus-width: 3px;
     --ui-focus-color: var(--pop-accent);
     --ui-yellow-text: light-dark(
       oklch(from var(--ui-yellow) min(l, 0.46) c h),

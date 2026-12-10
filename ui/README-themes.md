@@ -116,6 +116,7 @@ This is red, six of its fourteen tokens, from the generated [colour sheet](src/s
 | spacing | `--ui-space-3xs` ... `--ui-space-3xl` | nine steps, `0.125em` to `4em` |
 | radius | `--ui-radius`;  `--ui-radius-s`, `-m`, `-l`, `-pill`, `-circle` | `--ui-radius` is `-m`, `0.375em` |
 | shadows | `--ui-shadow-raised`, `-floating`, `-overlay` | |
+| focus ring | `--ui-focus-width`, `--ui-focus-offset`, `--ui-focus-color`;  `--ui-focus-reach` (read only) | a 2px ring hugging the box:  it reaches 2px past it;  a theme file's `brand.focus` sets its own |
 | motion | `--ui-duration-fast`, `-normal`, `-slow`;  the `--ui-ease-*` curves | |
 | colour | `--ui-primary`, `--ui-secondary`, every hue, each with its roles:  `-hover`, `-focus`, `-text`, `-border`, `-background`, `-inverted`, `-on` ... | three quarters of the 400, each a `light-dark()` pair or worked out from one |
 | a family's own | `--ui-<tag>-*`:  `--ui-button-background`, `--ui-checkbox-mark-color` | 42 on `<ui-button>` alone;  each family's docs page lists its own on a Theming tab, with their defaults |

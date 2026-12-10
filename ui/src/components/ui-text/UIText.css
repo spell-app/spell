@@ -145,10 +145,10 @@
   :host(:state(icon-only)) > a.ui.text::before {
     content: "\2060";
   }
-  /* The text's line is only as tall as its letters:  a ring a little away from them, lightly rounded. */
+  /* The text's line is only as tall as its letters:  the ring at the theme's offset, lightly rounded. */
   a.ui.text:focus-visible,
   p.ui.text > a:focus-visible {
-    outline-offset: 1px;
+    outline-offset: var(--ui-focus-offset);
     border-radius: 2px;
   }
 

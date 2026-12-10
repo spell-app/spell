@@ -62,7 +62,6 @@
     --ui-secondary-active: var(--ui-grey-active);
     --ui-link: light-dark(#0b6b8a, #7cc7ff);
     --ui-link-hover: light-dark(#074e66, #a9dbff);
-    --ui-focus-width: 3px;
     --ui-focus-color: var(--midnight-accent);
     --ui-shadow-ink: light-dark(#14283c, #000000);
     --ui-shadow-subtle: 0 1px 2px light-dark(#14283c0f, #00000066);

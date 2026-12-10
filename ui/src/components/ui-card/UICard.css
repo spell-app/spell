@@ -259,7 +259,7 @@
   .ui.cards > a.card:focus-visible,
   .ui.card[tabindex]:focus-visible {
     outline: var(--_ui-card-focus-width) solid var(--ui-focus-color);
-    outline-offset: var(--_ui-card-focus-width);
+    outline-offset: var(--ui-focus-offset);
   }
 
   /*

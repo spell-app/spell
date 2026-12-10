@@ -354,7 +354,7 @@ Notes on reading them:
 
 - **C61  Focus rings show on keyboard focus**
   - Look for (focus shot):  no ring at all, a ring on a mouse click, or a ring that vanishes against the colour it crosses.
-  - Fix:  style `:focus-visible`, never remove the outline without a replacement (fruity:  a 3px violet ring).
+  - Fix:  style `:focus-visible`, never remove the outline without a replacement (Spell UI:  a 2px ring hugging the box, `--ui-focus-width` / `--ui-focus-offset`).
     A custom ring reaches 3:1 against every colour next to it;  2px solid all round is the AAA target.
   - Source:  [CS] https://interfaces.dev/cheat-sheet ("Accessibility");  [J12];  [a11y] G/better-accessibility/SKILL.md, G/better-accessibility/focus-and-keyboard.md
 - **C62  Focus order follows the page**

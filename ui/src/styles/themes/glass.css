@@ -83,8 +83,6 @@
     --ui-secondary-inverted-on: var(--ui-grey-inverted-on);
     --ui-link: light-dark(#0066d6, #4da3ff);
     --ui-link-hover: light-dark(#004fa8, #7dbcff);
-    --ui-focus-width: 3px;
-    --ui-focus-offset: 1px;
     --ui-focus-color: light-dark(#7c5ae0, var(--glass-accent-dark));
     --ui-focus-border: var(--glass-accent-dark);
     --ui-shadow-ink: light-dark(#281e50, #000000);

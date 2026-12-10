@@ -162,6 +162,6 @@
   }
   .scrolling-row > .scroll:focus-visible {
     outline: var(--ui-focus-width) solid var(--ui-focus-color);
-    outline-offset: 1px;
+    outline-offset: var(--ui-focus-offset);
   }
 }

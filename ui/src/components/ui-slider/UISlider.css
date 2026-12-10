@@ -175,7 +175,7 @@
   .ui.slider:not(.disabled) .inner .thumb:focus-visible {
     --_slider-thumb-background: var(--_slider-thumb-background-hover, var(--_ui-slider-thumb-background-hover));
     outline: var(--_ui-slider-focus-width) solid var(--_ui-slider-focus-color);
-    outline-offset: 2px;
+    outline-offset: var(--ui-focus-offset);
   }
 }
 

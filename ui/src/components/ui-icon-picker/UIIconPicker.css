@@ -382,7 +382,7 @@
   }
   .ui.picker:focus-visible {
     outline: var(--ui-focus-width, 2px) solid var(--ui-focus-color, Highlight);
-    outline-offset: var(--ui-focus-offset, 2px);
+    outline-offset: var(--ui-focus-offset, 0px);
   }
   .ui.read-only.picker {
     cursor: default;
