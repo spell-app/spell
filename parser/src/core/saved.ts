@@ -3132,9 +3132,11 @@ export const savedMethods = defineCoreModule({
     if (under !== undefined) {
       program.notePaceUnder(owner, name, saved, under)
       const info = schemaOf(owner.constructor as SavedClass).info(name)
-      // an object type's, a json document's:  every key as the place sent it (`ListQuery.asSent`)
-      const asSent = (saved as { keepsEveryKey?: boolean }).keepsEveryKey === true
-      const query = { under, ...(asSent && { asSent }) }
+      // an object type's, a json document's:  every key as the place sent it (`ListQuery.asSent`);
+      // a json document's, as far as its `, up to 1 MB` (`ListQuery.mostBytes`)
+      const { keepsEveryKey, mostBytes } = saved as { keepsEveryKey?: boolean; mostBytes?: number }
+      const asSent = keepsEveryKey === true
+      const query = { under, ...(asSent && { asSent }), ...(mostBytes !== undefined && { mostBytes }) }
       if (info && info.itemType === undefined)
         return core.waitedValue(
           owner,

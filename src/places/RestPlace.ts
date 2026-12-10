@@ -506,7 +506,8 @@ export class RestPlace extends WebPlace implements Place {
     }
     const url = nextAddress ?? (query.under ? this.addressUnder(query.under) : this.listAddress(collection, handled))
     const response = await this.answerTo({ url, urlData: {}, data }, context)
-    const body = await jsonIn(response)
+    // a json document's, read no further than its `, up to 1 MB`
+    const body = await jsonIn(response, query.mostBytes)
     const { rowsAt, nextAt, askedBy } = this.mappingOf(collection)
     const held = valueAt(body, rowsAt)
     // nothing at all where its rows would be is no rows:  the Met's `objectIDs: null`, when a search finds nothing;
@@ -520,8 +521,7 @@ export class RestPlace extends WebPlace implements Place {
     const rows =
       held === null
         ? []
-        : (askedBy || isOne || (query.under && this.isFoundAtItsOwner(collection))) &&
-            isOneRow(held)
+        : (askedBy || isOne || (query.under && this.isFoundAtItsOwner(collection))) && isOneRow(held)
           ? [held]
           : !Array.isArray(held) &&
               (query.under ||
@@ -576,7 +576,11 @@ export class RestPlace extends WebPlace implements Place {
         })
     // its next page is a row's place:  so is any other row's
     const startsAtAnyRow =
-      !isOne && page === "offset" && paging.firstPageNumber === undefined && !paging.pagesByLastId && !paging.sendsNoCount
+      !isOne &&
+      page === "offset" &&
+      paging.firstPageNumber === undefined &&
+      !paging.pagesByLastId &&
+      !paging.sendsNoCount
     return {
       rows: read,
       ...(nextPage !== undefined && { nextPage }),

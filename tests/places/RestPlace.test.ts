@@ -1327,6 +1327,17 @@ describe("RestPlace, what a FastAPI service asks for (epic `data` P56)", () => {
     expect(listed.rows).toEqual(snapshot.components)
   })
 
+  test('one thing under a thing read no further than `mostBytes`:  past it, "over the ceiling" (system-page T62)', async () => {
+    const file = { id: "f1", channel_data: [1, 2, 3] }
+    fakeServer(() => file)
+    const place = shapedPlace({ collections: { files: {} } })
+    const under = "/api/measurements/7/file"
+    const whole = await place.list("files", { under, oneThing: true, mostBytes: 1000 }, {})
+    expect(whole.rows).toHaveLength(1)
+    const over = place.list("files", { under, oneThing: true, mostBytes: 10 }, {})
+    await expect(over).rejects.toMatchObject({ name: "PlaceError", cause: { kind: "over the ceiling" } })
+  })
+
   test("a list under a thing, a plain list beside wrapped ones;  an action on one, its braces from where it was read", async () => {
     const asked = fakeServer((_query, url) =>
       url.pathname.endsWith("/steps") ? [{ id: 3, name: "build" }] : { ok: 1 }
@@ -1637,7 +1648,11 @@ describe("how many the whole query matches, as the server says (`ListAnswer.tota
       pageSize: 2
     })
     expect((await numbered.list("jobs", {}, {})).startsAtAnyRow).toBeUndefined()
-    const cursor = new RestPlace({ url: "https://jobs.test", allCollections: { rowsAt: "items" }, can: { page: "cursor" } })
+    const cursor = new RestPlace({
+      url: "https://jobs.test",
+      allCollections: { rowsAt: "items" },
+      can: { page: "cursor" }
+    })
     expect((await cursor.list("jobs", {}, {})).startsAtAnyRow).toBeUndefined()
   })
 

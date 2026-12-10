@@ -2150,6 +2150,7 @@
             "media_speed_word",
             "media_loop",
             "media_place",
+            "json_document",
             "take_or_give_up",
             "drag_or_drop",
             "drag_moment",
@@ -2280,6 +2281,9 @@
             },
             {
               "syntax": "((window:in a new window)|(full_screen:full screen|in full screen))"
+            },
+            {
+              "syntax": "((json_document:json document|json-document))"
             },
             {
               "syntax": "((take:add|take)|(give_up:release|remove|give up|let go of))"
@@ -7855,11 +7859,11 @@
           "ruleNames": ["create_type"],
           "internal": false,
           "file": "src/spell/rules/classes/CreateType.ts",
-          "line": 31,
+          "line": 38,
           "purpose": "`a card is a thing` -- declares `type` as a new class extending `superType`.",
           "syntaxes": [
             {
-              "syntax": "(a|an) {type:type_words} (aka {aka:singular_type})? is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (with {defaults:object_literal_properties})? (, aka {aka:quoted_type})? {with_nested_statements}?",
+              "syntax": "(a|an) {type:type_words} (aka {aka:singular_type})? is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (with {defaults:object_literal_properties})? (, up to {size:number} {unit:size_unit})? (, aka {aka:quoted_type})? {with_nested_statements}?",
               "example": "a card is a thing",
               "outputs": {
                 "js": {
@@ -7874,7 +7878,7 @@
               }
             },
             {
-              "syntax": "(a|an) {type:quoted_type} is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (with {defaults:object_literal_properties})? (, aka {aka:quoted_type})? {with_nested_statements}?",
+              "syntax": "(a|an) {type:quoted_type} is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (with {defaults:object_literal_properties})? (, up to {size:number} {unit:size_unit})? (, aka {aka:quoted_type})? {with_nested_statements}?",
               "example": "a \"card\" is a thing",
               "outputs": {
                 "js": {
@@ -11431,7 +11435,7 @@
           "ruleNames": ["kept_on_device"],
           "internal": false,
           "file": "src/spell/rules/places/KeptOnDevice.ts",
-          "line": 23,
+          "line": 20,
           "purpose": "Keep a copy of what a place reads on each device that reads it (epic `data` P36).",
           "syntaxes": [
             {

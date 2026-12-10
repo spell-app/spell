@@ -2285,6 +2285,7 @@ exports[`rule names > spell's rules keep their names, modules and order 1`] = `
     "its_quoted_property · classes · 4",
     "join_mark · expressions · 1",
     "joined · expressions · 1",
+    "json_document · classes · 1",
     "jsxAttribute · JSX · 1",
     "jsxComment · JSX · 1",
     "jsxElement · JSX · 1",

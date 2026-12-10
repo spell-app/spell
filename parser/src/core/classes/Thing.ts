@@ -73,6 +73,15 @@ export class Thing extends Eventful(Observable) {
   static keepsEveryKey = false
 
   /**
+   * The most bytes a read of one of these takes, a json document's (epic `system-page` T62):  past it, the read stops,
+   * failing as "limit" (`ListQuery.mostBytes`).
+   * - Compiled from `a "data file" is a json document, up to 1 MB`, as `static mostBytes = 1000000`;
+   *   a json document that doesn't say gets 1 MB.
+   * - Every other thing:  none of its own;  only the place's ceiling.
+   */
+  static mostBytes: number | undefined = undefined
+
+  /**
    * Make our method `name` an action:  ONE undo step, or one that can't be undone (epic `prefs-and-undo` P6).
    * - In a static block after the method:  `static { this.declareAction("turnOver", { undoneAs: "Turn Card" }) }`.
    * - Or `{ cantBeUndone: "clears history" }`, e.g. a new game -- see `ActionInfo`, `undoing.ts`.

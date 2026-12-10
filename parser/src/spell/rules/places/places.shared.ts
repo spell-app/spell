@@ -6,6 +6,7 @@ import {
 } from "spell/places/places.types"
 import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
+import { Wording } from "spell/parser/spell/rules/expressions"
 
 // Import directly to avoid circular import
 import { DrawIt } from "spell/parser/spell/rules/classes/DrawIt"
@@ -18,6 +19,17 @@ import {
   type PagingDetails,
   type PlaceDetailValue
 } from "./PlaceDetail"
+
+/** How many bytes each of a size's units is:  as a disk says, a megabyte is a million. */
+const SIZE_UNIT_BYTES: Readonly<Record<string, number>> = { kb: 1e3, mb: 1e6, gb: 1e9 }
+
+/**
+ * A size's bytes, `{size:number} {unit:size_unit}`:  `20 MB` is 20,000,000.
+ * - `keep a copy on each device, up to 20 MB`, and a json document's `, up to 1 MB` (epic `system-page` T62).
+ */
+export function bytesOfSize(size: P.Match, unit: P.Match | undefined): number {
+  return Number(size.raw) * (SIZE_UNIT_BYTES[Wording.meaningOf(unit) ?? "mb"] ?? 1)
+}
 
 /**
  * A collection's whole name, an NSID:  `com.example.recipe`.

@@ -2165,6 +2165,7 @@
             "media_speed_word",
             "media_loop",
             "media_place",
+            "json_document",
             "take_or_give_up",
             "drag_or_drop",
             "drag_moment",
@@ -2295,6 +2296,9 @@
             },
             {
               "syntax": "((window:en una ventana nueva|en una nueva ventana)|(full_screen:a pantalla completa|en pantalla completa))"
+            },
+            {
+              "syntax": "((json_document:documento json|documento-json))"
             },
             {
               "syntax": "((take:agregar|añadir|anadir|tomar)|(give_up:soltar|quitar|eliminar|ceder))"
@@ -7850,11 +7854,11 @@
           "ruleNames": ["create_type"],
           "internal": false,
           "file": "src/spell/rules/classes/CreateType.ts",
-          "line": 31,
+          "line": 38,
           "purpose": "`a card is a thing` -- declares `type` as a new class extending `superType`.",
           "syntaxes": [
             {
-              "syntax": "(un|una) {type:type_words} (alias {aka:singular_type})? es (un|una) {superType:type} (,? [ability:{draggable_or_droppable} ,?])? (con {defaults:object_literal_properties})? (, alias {aka:quoted_type})? {with_nested_statements}?",
+              "syntax": "(un|una) {type:type_words} (alias {aka:singular_type})? es (un|una) {superType:type} (,? [ability:{draggable_or_droppable} ,?])? (con {defaults:object_literal_properties})? (, hasta {size:number} {unit:size_unit})? (, alias {aka:quoted_type})? {with_nested_statements}?",
               "example": "una card es una cosa",
               "outputs": {
                 "js": {
@@ -7869,7 +7873,7 @@
               }
             },
             {
-              "syntax": "(un|una) {type:quoted_type} es (un|una) {superType:type} (,? [ability:{draggable_or_droppable} ,?])? (con {defaults:object_literal_properties})? (, alias {aka:quoted_type})? {with_nested_statements}?",
+              "syntax": "(un|una) {type:quoted_type} es (un|una) {superType:type} (,? [ability:{draggable_or_droppable} ,?])? (con {defaults:object_literal_properties})? (, hasta {size:number} {unit:size_unit})? (, alias {aka:quoted_type})? {with_nested_statements}?",
               "example": "una \"card\" es una cosa",
               "outputs": {
                 "js": {
@@ -11382,7 +11386,7 @@
           "ruleNames": ["kept_on_device"],
           "internal": false,
           "file": "src/spell/rules/places/KeptOnDevice.ts",
-          "line": 23,
+          "line": 20,
           "purpose": "Keep a copy of what a place reads on each device that reads it (epic `data` P36).",
           "syntaxes": [
             {

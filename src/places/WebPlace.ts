@@ -131,7 +131,8 @@ export abstract class WebPlace {
    */
   protected answerTo(request: ApiRequest, context: PlaceContext, changeId?: string): Promise<Response> {
     const isRead = (request.method ?? "GET") === "GET" && changeId === undefined && !context.keepalive
-    if (isRead && request.headers === undefined && request.cache === undefined) return this.askedOnceInFlight(request, context)
+    if (isRead && request.headers === undefined && request.cache === undefined)
+      return this.askedOnceInFlight(request, context)
     if (!this.deviceCopy) return this.askServer(request, context, changeId)
     if (isRead) return this.answerFromCopy(request, context)
     return this.askServer(request, context, changeId).then((response) => {
@@ -421,11 +422,57 @@ export type WebPlaceProps = {
 
 /**
  * The JSON in `response`:  `undefined` when there's none.
- * - throws `SyntaxError` for JSON that doesn't parse:  that's no answer anyone can use
+ * - `mostBytes`:  read no further than that (`ListQuery.mostBytes`, a json document's `, up to 1 MB`):  `bytesUpTo()`.
+ * - throws `SyntaxError` for JSON that doesn't parse:  that's no answer anyone can use;
+ *   `PlaceError` `"over the ceiling"` for more than `mostBytes`
  */
-export async function jsonIn(response: Response): Promise<unknown> {
-  const text = await response.text()
+export async function jsonIn(response: Response, mostBytes?: number): Promise<unknown> {
+  const text =
+    mostBytes === undefined
+      ? await response.text()
+      : new TextDecoder().decode(
+          await bytesUpTo(response, mostBytes, () => {
+            throw new PlaceError(`"${response.url}" is more than ${mostBytes} bytes, the most it reads`, {
+              cause: { kind: "over the ceiling" }
+            })
+          })
+        )
   return text.trim() ? (JSON.parse(text) as unknown) : undefined
+}
+
+/**
+ * `response`'s body, stopping as soon as it's more than `most` bytes:  then `over()` throws.
+ * - Its stated size first:  a `Content-Length` over it reads nothing.
+ * - Else counted as it arrives:  once it's past, the rest is never fetched (its reader is cancelled).
+ * - A file's place's ceiling (`SheetPlace`), and a json document's `, up to 1 MB` (`jsonIn()`).
+ * - throws what `over()` throws;  what reading the body throws
+ */
+export async function bytesUpTo(response: Response, most: number, over: () => never): Promise<Uint8Array> {
+  if (Number(response.headers.get("Content-Length")) > most) {
+    void response.body?.cancel().catch(() => {})
+    over()
+  }
+  if (!response.body) return new Uint8Array(await response.arrayBuffer())
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let read = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    read += value.length
+    if (read > most) {
+      void reader.cancel().catch(() => {})
+      over()
+    }
+    chunks.push(value)
+  }
+  const all = new Uint8Array(read)
+  let at = 0
+  for (const chunk of chunks) {
+    all.set(chunk, at)
+    at += chunk.length
+  }
+  return all
 }
 
 /** What's at the dotted `path` in `value`, e.g. `data.items`.  `undefined` if nothing's there.  No path:  `value`. */

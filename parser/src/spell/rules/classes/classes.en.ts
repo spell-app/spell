@@ -92,12 +92,20 @@ import { WithNestedStatements } from "./WithNestedStatements"
 /** A type head's abilities before its kind, a comma between them optional:  `a draggable, clickable two sided view`. */
 const ABILITIES = "([ability:{draggable_or_droppable} ,?] ,?)?"
 
+/** A json document's most:  `a "data file" is a json document, up to 1 MB`;  units as `keep a copy`'s (`size_unit`). */
+const UP_TO = "(, up to {size:number} {unit:size_unit})?"
+
 /** A viewable list's abilities AFTER `viewable`, a comma before each optional:  `a viewable, droppable list of cards`. */
 const MORE_ABILITIES = "(,? [ability:{draggable_or_droppable} ,?])?"
 
 ////////////////
 // ## Word rules:  each language's words for one thing, and what each form means (`Wording`)
 ////////////////
+
+// A json document, for `create_type`'s `, up to 1 MB`:  only it takes a size (epic `system-page` T62)
+classes.addRule(Wording.specialize({ ruleName: "json_document", meanings: ["json_document"] }), {
+  syntax: "((json_document:json document|json-document))"
+})
 
 // Which way a list's item moves, for `list_guard`:  `a pile can let go of a card if: ...` means `give_up`
 classes.addRule(Wording.specialize({ ruleName: "take_or_give_up", meanings: ["take", "give_up"] }), {
@@ -185,7 +193,7 @@ classes.addRule(WithNestedStatements, {
 
 classes.addRule(CreateType, {
   roles: { band: "thing", type: "declaration", ability: "name", superType: "name" },
-  syntax: `(a|an) {type:type_words} (aka {aka:singular_type})? is (a|an) ${ABILITIES} {superType:type} (with {defaults:object_literal_properties})? (, aka {aka:quoted_type})? {with_nested_statements}?`,
+  syntax: `(a|an) {type:type_words} (aka {aka:singular_type})? is (a|an) ${ABILITIES} {superType:type} (with {defaults:object_literal_properties})? ${UP_TO} (, aka {aka:quoted_type})? {with_nested_statements}?`,
   tests: [
     {
       compileAs: "statement",
@@ -293,10 +301,29 @@ classes.addRule(CreateType, {
 })
 
 classes.addRule(CreateType, {
-  syntax: `(a|an) {type:quoted_type} is (a|an) ${ABILITIES} {superType:type} (with {defaults:object_literal_properties})? (, aka {aka:quoted_type})? {with_nested_statements}?`,
+  syntax: `(a|an) {type:quoted_type} is (a|an) ${ABILITIES} {superType:type} (with {defaults:object_literal_properties})? ${UP_TO} (, aka {aka:quoted_type})? {with_nested_statements}?`,
   tests: [
     { compileAs: "statement", tests: [['a "card" is a thing', "export class Card extends Thing {}"]] },
     { compileAs: "block", tests: [['a "card" is a thing where:', "export class Card extends Thing {}"]] },
+    {
+      // a json document's most:  its own, or 1 MB (epic `system-page` T62)
+      compileAs: "statement",
+      tests: [
+        [
+          'a "data file" is a json document, up to 2 KB',
+          ["export class DataFile extends Thing {", "  static keepsEveryKey = true", "  static mostBytes = 2000", "}"]
+        ],
+        [
+          'a "data file" is a json document',
+          [
+            "export class DataFile extends Thing {",
+            "  static keepsEveryKey = true",
+            "  static mostBytes = 1000000",
+            "}"
+          ]
+        ]
+      ]
+    },
     {
       // several abilities, a comma between them optional (epic `language` I112)
       compileAs: "block",

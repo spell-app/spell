@@ -405,6 +405,13 @@ a "recipe" is a thing
                       <code>&lt;json from={its file} /&gt;</code> shows it. Spanish: <code>un documento json</code>.
                     </li>
                     <li>
+                      A json document is read up to a size: <code>a "data file" is a json document, up to 1 MB</code>
+                      (Spanish <code>, hasta 1 MB</code>; KB, MB or GB, as <code>keep a copy</code>'s), 1 MB when it
+                      doesn't say. A file whose answer says it's bigger is never read; one that doesn't say is read as
+                      it comes, and dropped once it's past. Either fails as <code>the error is "limit"</code>, so a
+                      <code>&lt;failed&gt;</code> step can say the file is too large and link to it instead.
+                    </li>
+                    <li>
                       What's inside a row is saved under the server's own keys: a field read as
                       <code>checked_at</code> goes back as <code>checked_at</code>, never <code>checkedAt</code>; one
                       whose line says <code>stored as "note"</code>, as <code>note</code>.
