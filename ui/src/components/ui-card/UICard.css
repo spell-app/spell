@@ -224,8 +224,7 @@
    */
   .ui.selected.card,
   .ui.cards > .selected.card {
-    --_card-border-shadow: 0 0 0 var(--ui-border-width)
-      var(--ui-card-selected-border-color, var(--ui-primary));
+    --_card-border-shadow: 0 0 0 var(--ui-border-width) var(--ui-card-selected-border-color, var(--ui-primary));
     --_card-bg: var(
       --ui-card-selected-background,
       color-mix(in oklch, var(--ui-primary) 5%, var(--_ui-card-background))
