@@ -2168,6 +2168,7 @@
             "site_top_bar",
             "site_main_layout",
             "site_page_state",
+            "page_titles_shown",
             "site_card_color",
             "site_not_found_page",
             "site_error_page",
@@ -2355,6 +2356,9 @@
             },
             {
               "syntax": "((old:antigua|antiguo)|(new:nueva|nuevo)|(mocked:maquetada|maquetado)|(built:construida|construido))"
+            },
+            {
+              "syntax": "((breadcrumbs:migas de pan)|(page_name:el nombre de la (página|pagina)))"
             },
             {
               "syntax": "((red:rojo|roja)|(orange:naranja)|(yellow:amarillo|amarilla)|(olive:verde oliva|oliva)|(teal:verde azulado|turquesa)|(green:verde)|(blue:azul)|(violet:violeta)|(purple:morado|morada|púrpura|purpura)|(pink:rosa)|(brown:marrón|marron)|(grey:gris))"
@@ -13158,6 +13162,32 @@
             },
             {
               "syntax": "{type:subject_implied} tiene (un|una) enlace a {address:text} (, (llamada|llamado) {title:text})? (, icono {icon:text})?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "PageTitles",
+          "ruleNames": ["page_titles"],
+          "internal": false,
+          "file": "src/spell/rules/sites/PageTitles.ts",
+          "line": 19,
+          "purpose": "What a site's pages' browser tabs say, and what goes between its pieces (epic `system-page` J95).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_its} (títulos|titulos) de (página|pagina) muestran {show:page_titles_shown} (con separador {separator:text})?",
+              "example": "guía galáctica es un sitio en la nube:\n\tsus títulos de página muestran migas de pan con separador \" • \"",
+              "outputs": {
+                "js": {
+                  "code": "export class GuíaGaláctica extends Site {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n  static livesAt = \"cloud\"\n\n  static pageTitles = { show: \"breadcrumbs\", separator: \" • \" }\n}\nexport const guíaGaláctica = new GuíaGaláctica()"
+                },
+                "ts": {
+                  "code": "export class GuíaGaláctica extends Site {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n  static livesAt = \"cloud\"\n\n  static pageTitles = { show: \"breadcrumbs\", separator: \" • \" }\n}\n\nexport class GuíaGalácticaElement extends SpellElement<GuíaGaláctica> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-guia-galactica\", \"guía galáctica\", [])\n}\ncore.useElement(GuíaGaláctica, GuíaGalácticaElement)\nexport const guíaGaláctica = new GuíaGaláctica()"
+                },
+                "py": {
+                  "code": "class GuíaGaláctica(Site):\n    element_tag = \"syntax-block-guia-galactica\"\n    lives_at = \"cloud\"\n\n    page_titles = {\"show\": \"breadcrumbs\", \"separator\": \" • \"}\n\nguía_galáctica = GuíaGaláctica()"
+                }
+              }
             }
           ],
           "aliases": ["statement"]

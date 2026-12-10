@@ -217,6 +217,7 @@ describe("priority and precedence", () => {
         "ordinal_where_expression:  Priority.specific",
         "outline_specifier_text_kind:  Priority.specific",
         "page_size_is:  Priority.declaration",
+        "page_titles:  Priority.declaration",
         "pass_the_error:  Priority.specific",
         "picture_at:  Priority.declaration",
         "place_total:  Priority.specific",

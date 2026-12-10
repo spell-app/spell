@@ -310,7 +310,7 @@
       path: "type:App/property:page_title",
       name: "page title",
       detail: "text",
-      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a site it's every page's, unless the page says its own.\n- None:  the page's name in the navigation, then the site's, `Film · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
+      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a site it's every page's, unless the page says its own.\n- The tab says it, then the site's:  `A New Hope · Galaxy Guide`;  none, the page's name in the navigation, `Film · Galaxy Guide`.\n- The site's `its page titles show breadcrumbs` puts the pages above it between:  `A New Hope · Films · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
     },
     {
       path: "type:App/property:page_summary",
@@ -362,7 +362,7 @@
       path: "type:Page/property:page_title",
       name: "page title",
       detail: "text",
-      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a page it's its own, over its site's;  it may read the page's things, `its film's title`.\n- None:  the page's name in the navigation, then the site's, `Film · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
+      description: "The title its browser tab shows, and a search result or a shared link:  `A New Hope`.\n- On a page it's its own, over its site's;  it may read the page's things, `its film's title`.\n- The tab says it, then the site's:  `A New Hope · Galaxy Guide`;  none, the page's name in the navigation, `Film · Galaxy Guide`.\n- The site's `its page titles show breadcrumbs` puts the pages above it between:  `A New Hope · Films · Galaxy Guide`.\n- Say it in its body:  `its page title is \"Galaxy Guide\"`."
     },
     {
       path: "type:Page/property:page_summary",

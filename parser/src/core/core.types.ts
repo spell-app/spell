@@ -544,6 +544,19 @@ export type SiteHead = {
 }
 
 /**
+ * What a site's pages' browser tabs say (epic `system-page` J95):  what its `its page titles show ...` line compiled to.
+ * - e.g. `its page titles show breadcrumbs with separator " • "` => `{ show: "breadcrumbs", separator: " • " }`:
+ *   a film's page's tab says `A New Hope • Films • Galaxy Guide`
+ * - e.g. `its page titles show the page name` => `{ show: "page name" }`:  `A New Hope · Galaxy Guide`, as with none
+ */
+export type SitePageTitles = {
+  /** `breadcrumbs`:  the page, then the pages above it, then the site;  `page name`, the default:  the page, then the site */
+  show?: "breadcrumbs" | "page name"
+  /** what goes between the pieces:  `" · "` when the line doesn't say */
+  separator?: string
+}
+
+/**
  * One link out of a site, in its navigation among its pages:  what its line compiled to.
  * - e.g. `- it has a link to "https://docs.example.com", named "Help", icon "book"`, after two pages =>
  *   `{ link: "https://docs.example.com", title: "Help", icon: "book", at: 2 }`

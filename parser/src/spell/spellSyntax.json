@@ -2153,6 +2153,7 @@
             "site_top_bar",
             "site_main_layout",
             "site_page_state",
+            "page_titles_shown",
             "site_card_color",
             "site_not_found_page",
             "site_error_page",
@@ -2340,6 +2341,9 @@
             },
             {
               "syntax": "((old:old)|(new:new)|(mocked:mocked)|(built:built))"
+            },
+            {
+              "syntax": "((breadcrumbs:breadcrumbs)|(page_name:the page name))"
             },
             {
               "syntax": "((red:red)|(orange:orange)|(yellow:yellow)|(olive:olive)|(teal:teal)|(green:green)|(blue:blue)|(violet:violet)|(purple:purple)|(pink:pink)|(brown:brown)|(grey:grey|gray))"
@@ -13207,6 +13211,32 @@
             },
             {
               "syntax": "{type:subject_implied} has (a|an) link to {address:text} (, named {title:text})? (, icon {icon:text})?"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "PageTitles",
+          "ruleNames": ["page_titles"],
+          "internal": false,
+          "file": "src/spell/rules/sites/PageTitles.ts",
+          "line": 19,
+          "purpose": "What a site's pages' browser tabs say, and what goes between its pieces (epic `system-page` J95).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_its} page titles show {show:page_titles_shown} (with separator {separator:text})?",
+              "example": "galaxy guide is a site in the cloud:\n\tits page titles show breadcrumbs with separator \" • \"",
+              "outputs": {
+                "js": {
+                  "code": "export class GalaxyGuide extends Site {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n  static livesAt = \"cloud\"\n\n  static pageTitles = { show: \"breadcrumbs\", separator: \" • \" }\n}\nexport const galaxyGuide = new GalaxyGuide()"
+                },
+                "ts": {
+                  "code": "export class GalaxyGuide extends Site {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n  static livesAt = \"cloud\"\n\n  static pageTitles = { show: \"breadcrumbs\", separator: \" • \" }\n}\n\nexport class GalaxyGuideElement extends SpellElement<GalaxyGuide> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-galaxy-guide\", \"galaxy guide\", [])\n}\ncore.useElement(GalaxyGuide, GalaxyGuideElement)\nexport const galaxyGuide = new GalaxyGuide()"
+                },
+                "py": {
+                  "code": "class GalaxyGuide(Site):\n    element_tag = \"syntax-block-galaxy-guide\"\n    lives_at = \"cloud\"\n\n    page_titles = {\"show\": \"breadcrumbs\", \"separator\": \" • \"}\n\ngalaxy_guide = GalaxyGuide()"
+                }
+              }
             }
           ],
           "aliases": ["statement"]
