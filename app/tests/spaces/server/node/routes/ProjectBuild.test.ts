@@ -1,6 +1,6 @@
-import type { ChildProcess } from "node:child_process"
+import { execFileSync, type ChildProcess } from "node:child_process"
 import { EventEmitter } from "node:events"
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { PassThrough } from "node:stream"
@@ -664,5 +664,48 @@ describe("ProjectBuild", () => {
     await vi.waitFor(() => expect(spawn).toHaveBeenCalledTimes(2))
     children[1]!.exit(1)
     expect(await second).toBe(false)
+  })
+})
+
+// epic `spell-main` P4 (Owen, Q3:  A):  the main checkout's page server rewrites nothing git tracks
+describe("ProjectBuild in the main checkout:  a committed library file is kept as committed", () => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "app-project-build-kept-")))
+  const worktree = join(root, ".worktrees", "branch")
+  const library = "spaces/@spell/library/people/people.lib.ts"
+  const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, stdio: "ignore" })
+  put(join(root, ".gitignore"), "node_modules/\n.worktrees/\n")
+  put(join(root, library), "// as committed\n")
+  git(root, "init", "-q", "-b", "main")
+  git(root, "add", "-A")
+  git(root, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-q", "-m", "first")
+  git(root, "worktree", "add", "-q", worktree)
+  for (const checkout of [root, worktree]) {
+    put(
+      join(checkout, "node_modules/spell/package.json"),
+      JSON.stringify({ name: "spell", exports: { "./package.json": "./package.json" } })
+    )
+    put(join(checkout, "node_modules/spell/bin/spell.mjs"))
+  }
+  afterAll(() => rmSync(root, { recursive: true, force: true }))
+
+  test("the startup compile rewrote it:  put back, and logged with what to run;  in a worktree, the rewrite stays", async () => {
+    for (const [checkout, after] of [
+      [root, "// as committed\n"],
+      [worktree, "// what the compiler writes now\n"]
+    ] as const) {
+      const { spawn, children } = spawnStub()
+      const build = new ProjectBuild({ root: checkout, spawn, warmsSites: false })
+      const warn = vi.spyOn(build.log, "warn").mockImplementation(() => {})
+      build.start()
+      put(join(checkout, library), "// what the compiler writes now\n")
+      children[0]!.exit(0)
+      await vi.waitFor(() => expect(build.isStarting).toBe(false))
+      expect(readFileSync(join(checkout, library), "utf8")).toBe(after)
+      if (checkout === root)
+        expect(warn).toHaveBeenCalledWith(
+          `${library} is stale:  kept as committed;  in a worktree, spell built check --fix, then commit`
+        )
+      else expect(warn).not.toHaveBeenCalled()
+    }
   })
 })

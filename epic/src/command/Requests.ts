@@ -28,6 +28,7 @@ import {
   type SentRequest,
   type VerbArgs
 } from "./command.types"
+import { BuiltFilesMerge } from "./BuiltFilesMerge"
 import { EpicCheckout } from "./EpicCheckout"
 import { parseTarget, phaseLabel, phaseOf, ITEM_REF } from "./epicArgs"
 import { EpicTools } from "./EpicTools"
@@ -71,6 +72,8 @@ import { Worktrees } from "./Worktrees"
  *     the main checkout
  *     - `main` moved past the branch:  taken into it first, in its worktree, as `epic worktree merge-main` does
  *       (`mergeTakingMain()`, epic `epic-engine` T83);  `--as`:  the merging agent, whose own claims don't block it
+ *     - then the files the repo builds and keeps in git (`spell built check`, Spell's):  a stale one rebuilt and
+ *       committed in the branch, the content snapshots stopping it (`BuiltFilesMerge`, epic `spell-main` P4)
  *     - a multi-repo top (epic `epic-engine` P10):  each repo whose branch `<epic>` has commits (`mergeEach()`)
  *     - stray files in a main checkout (`StrayFiles`):  generated ones moved aside by themselves;  `--ditch`, once Owen
  *       says so, the few others too
@@ -585,16 +588,19 @@ export class Requests {
   /**
    * `epic merge <epic>`:  `main` taken into the branch first when it moved (`takeMainIn()`), then `mergeEach()`
    * (epic `epic-engine` T83;  Owen, 2026-11-15:  "You should automatically merge main in before attempting to merge").
+   * - then the branch's built files made current, or the merge stopped (`BuiltFilesMerge`, epic `spell-main` P4):
+   *   a stale one rebuilt and committed in the branch;  the content snapshots changed:  left for someone to read
    * - says so in one line when it took `main` in
    * - throws as `takeMainIn()` and `mergeEach()` do;  "main has moved" only when the epic has no worktree to merge in
    */
   static mergeTakingMain(
     epic: string,
     cwd = process.cwd(),
-    { as, ...options }: MergeOptions & { as?: string } = {}
+    { as, built, ...options }: MergeOptions & { as?: string } = {}
   ): MergeResult[] {
     const took = Requests.takeMainIn(epic, cwd, { as })
     if (took) CLI.out(`took ${took.base} into ${epic} first (epic worktree merge-main):  ${took.result}`)
+    for (const line of new BuiltFilesMerge(built).keepCurrent(epic, cwd)) CLI.out(line)
     return Requests.mergeEach(epic, cwd, options)
   }
 

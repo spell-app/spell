@@ -1603,6 +1603,32 @@
           "aliases": ["expression_suffix"]
         },
         {
+          "className": "TextBeforeOrAfter",
+          "ruleNames": ["text_before_or_after"],
+          "internal": false,
+          "file": "src/spell/rules/expressions/TextBeforeOrAfter.ts",
+          "line": 24,
+          "purpose": "The part of a text before or after a mark in it -- `its owner before \"@\"`, `the path after the last \"/\"`, `the path before the second \"/\"` (epic `spell-main` P5).",
+          "syntaxes": [
+            {
+              "syntax": "{operator:before_or_after} ((exactly:exactamente)? {expression:operand}|(exactly:exactamente) (el|la) {ordinal} {expression:operand}|la? {ordinal} {expression:operand})",
+              "example": "correo antes de \"@\"",
+              "outputs": {
+                "js": {
+                  "code": "core.textBefore(correo, \"@\")"
+                },
+                "ts": {
+                  "code": "core.textBefore(correo, \"@\")"
+                },
+                "py": {
+                  "code": "core.text_before(correo, \"@\")"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression_suffix"]
+        },
+        {
           "className": "Joined",
           "ruleNames": ["joined"],
           "internal": false,
@@ -5748,7 +5774,7 @@
           "ruleNames": ["list_add_relative"],
           "internal": false,
           "file": "src/spell/rules/lists/ListAddRelative.ts",
-          "line": 19,
+          "line": 21,
           "purpose": "Add to list before/after some other item, e.g. `add thing to my-list before other-thing`.",
           "syntaxes": [
             {

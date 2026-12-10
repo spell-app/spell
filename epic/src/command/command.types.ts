@@ -13,6 +13,7 @@
  */
 import { camelCase } from "spell/util/string.ts"
 import { CliError, EXIT, type ToolSpec as CliToolSpec } from "spell/cli/cli.types.ts"
+import type { BuiltReport } from "spell/cli/commands/built.ts"
 import type { RunningSession } from "spell/epic/config/ClaudeHome.ts"
 import type { PendingQuestion } from "spell/epic/config/Transcript.ts"
 
@@ -629,7 +630,12 @@ export type MergeOptions = {
   ditched?: string
   label?: string
   install?: { command?: string[]; run?: InstallRunner }
+  /** the built-files step's check (`BuiltFilesMerge`):  a test's;  none:  the checkout's own `spell built check` */
+  built?: BuiltCheckRun
 }
+
+/** Runs `spell built check <args> --json` in checkout `cwd`:  its report (`BuiltFilesMerge`, epic `spell-main` P4). */
+export type BuiltCheckRun = (args: string[], cwd: string) => BuiltReport
 
 export type MergeMainReport = {
   branch: string

@@ -691,6 +691,21 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
           "- `as lower case` for small letters.",
           '- `as title case` for a capital at the start of each word:  `"ace of spades"` is `"Ace Of Spades"`.'
         )
+      },
+      {
+        words: "(a text) before (a text)",
+        kind: "method",
+        datatype: "text",
+        rules: ["text_before_or_after"],
+        docstring: md(
+          'The part before a mark in it, e.g. `its owner before "@"` is `ada` for `ada@example.com`.',
+          '- `after` for the part after it:  `its owner after "@"` is `example.com`.',
+          '- Which time the mark comes, with an ordinal:  `the path after the last "/"`, `the path before the second "/"`.',
+          "  The first, unless it says.",
+          "- The whole text when the mark isn't there, or is there fewer times than the ordinal asks.",
+          '- Capitals don\'t count when finding the mark, unless it says `exactly`:  `before exactly "X"`.',
+          '- Cuts before `+` joins:  `its owner before "@" + " until 6:15"`.'
+        )
       }
     ]
   },

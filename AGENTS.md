@@ -183,7 +183,8 @@ yarn kit:review       # the finishing pass:  ts, lint:fix, format, test
     Never `git push` or `spell publish` itself.
 - Before any push to GitHub or publish to npm, the dependencies are checked and fixed (Owen, 2026-11-09;  epic `epic-engine` P67):
   - `spell deps check`:  the lockfile;  a git hook runs it before a push to `main` (`tools/pre-push.ts`, written by `yarn install`),
-    after `spell names check`, which it runs before every push
+    after `spell names check`, which it runs before every push;  then `spell built check` on the commit pushed
+    (epic `spell-main` P4:  a few minutes, in a scratch copy)
   - `spell publish`, on its scratch installs:  what someone outside gets, which the lockfile can't show
   - both fail on a deprecated package, a critical or high advisory not on [the known-open list](deps-known-open.json5),
     or an entry on it that no longer matches anything
@@ -398,6 +399,9 @@ Lowest first, each using only the ones above it in this table (the lint's `spell
   catalog, rebuilt as its sources change or a page finds it stale;  on `main` it only says what to run.
 - The bundles it serves it builds wherever it runs, `main` too, as their sources change (below, "Leaving, merging,
   shelving"):  Spell UI's site, the epics pack, the docs pages' bundle.
+- In the MAIN checkout it rewrites nothing git tracks (epic `spell-main` P4):  the committed files its builds write
+  beside what they serve (the epics pack's catalog and entry, a library's `.lib.ts` from its startup compile) are put
+  back as committed, and a stale one logged with what to run in a worktree (`SRV.KeptFiles`).
 
 ## Tests
 
@@ -590,6 +594,13 @@ Lowest first, each using only the ones above it in this table (the lint's `spell
   - A new committed generated file:
     add it there AND to its repo's generators list, `.epic/generators.json5`
     (each branch's own, read by `MainMerge`;  the kit's:  [generators.json5](.epic/generators.json5)).
+- Built files stay current (epic `spell-main` P4):  `spell built check` checks every one on that list against what
+  its build writes now;  `--fix` rebuilds the stale ones in place.
+  - `epic merge` runs it in the branch's worktree before `main` moves:  a stale one is rebuilt and committed there
+    by itself;  the content snapshots changed stop it, left uncommitted for you to read the diff and commit.
+  - A push of `main` runs it too (the pre-push hook, checking only), and so does CI.
+  - So a compiler or generator change needs no rule to remember:  whatever it makes stale (a library's `.lib.ts`,
+    the snapshots, App UI's data off a Spell UI change) is caught in the same branch, before the merge.
   - NOT committed at all (since 2026-10-07):  the bundles only the page server serves,
     whose hashed chunk names churned every diff.
     - Spell UI's site bundle, which the other component sets' pages load:  its `_assets/`, in [spell-ui's site](ui/site/)

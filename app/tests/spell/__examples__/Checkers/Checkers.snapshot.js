@@ -94,9 +94,11 @@ export class Piece extends View {
     return "r"
   }
 
-  /** The piece onto the square, if the rules let it:  a jump takes the piece it jumps */
+  /**
+   * The piece onto the square, if the rules let it:  a jump takes the piece it jumps
+   * - then it's crowned on the far row, or jumps again while it can, or the other side's turn comes
+   */
   moveToSquare(square) {
-    // - then it's crowned on the far row, or jumps again while it can, or the other side's turn comes
     if (!this.canGoToSquare(square)) core.cancel()
     const board = square.board
     const start = this.square
@@ -116,9 +118,11 @@ export class Piece extends View {
     else board.endTheTurnOnBoard()
   }
 
-  /** Whether no enemy piece could jump it there:  one next to the square, with the square beyond it free */
+  /**
+   * Whether no enemy piece could jump it there:  one next to the square, with the square beyond it free
+   * inside the loop `its` is the square beside:  so its side and where it stands are named first
+   */
   wouldBeSafeOnSquare(square) {
-    /** inside the loop `its` is the square beside:  so its side and where it stands are named first */
     const board = this.square.board
     const ownSide = this.side
     const left = this.square
@@ -183,12 +187,14 @@ export class Piece extends View {
 }
 core.addAfterHook(Piece, "moveToSquare", { hook: "afterMoveToSquare" })
 
-/** One of the board's 64, by its row and column:  row 1 at the top, column 1 on the left. */
+/**
+ * One of the board's 64, by its row and column:  row 1 at the top, column 1 on the left.
+ * Only the 32 dark ones are played on;  each holds one piece, or none.
+ */
 export class Square extends ViewableList {
   static instanceType = Piece
   static elementTag = core.defineElement(this, "test-project")
 
-  /** Only the 32 dark ones are played on;  each holds one piece, or none. */
   // - its "row" is a number
   static { this.declareProp("row", { type: "number" }) }
   get row() { return this.getProp("row") }

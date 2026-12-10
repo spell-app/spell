@@ -152,9 +152,54 @@ export const stringMethods = defineCoreModule({
     const point = Number(code)
     if (code == null || !Number.isInteger(point) || point < 0 || point > 0x10ffff) return ""
     return String.fromCodePoint(point)
+  },
+
+  /**
+   * The part of `text` before a mark in it:  `its owner before "@"` is `"ada"` for `"ada@example.com"`.
+   * - Compiles from spell `{text} before {mark}`, `before the last {mark}` ... (`rules/expressions/TextBeforeOrAfter.ts`).
+   * - `at`:  which time the mark comes, as lists count:  `0` the first (the default), `1` the second, `-1` the last.
+   * - Capitals don't count when finding the mark, as `includes` ignores them, unless `exactly`.
+   * - The whole text when the mark isn't there, is there fewer times than `at` asks, or is `""`;  `""` for nothing.
+   */
+  textBefore(text: unknown, mark: unknown, { at = 0, exactly = false }: TextCut = {}): string {
+    const whole = text == null ? "" : `${text as string}`
+    const found = markAt(whole, mark, at, exactly)
+    return found ? whole.slice(0, found.index) : whole
+  },
+  /**
+   * The part of `text` after a mark in it:  `the path after the last "/"` is `"notes.md"` for `"/a/b/notes.md"`.
+   * - As `textBefore()`, the other side.
+   */
+  textAfter(text: unknown, mark: unknown, { at = 0, exactly = false }: TextCut = {}): string {
+    const whole = text == null ? "" : `${text as string}`
+    const found = markAt(whole, mark, at, exactly)
+    return found ? whole.slice(found.index + found.length) : whole
   }
 })
 Object.assign(core, stringMethods)
+
+/** How `textBefore()` / `textAfter()` find their mark:  which time it comes, and whether capitals count. */
+type TextCut = { at?: number; exactly?: boolean }
+
+/**
+ * Where `mark` comes in `text` the `at`-th time (`0` first, `-1` last), and how long it is there -- `undefined` when it
+ * doesn't come that often, or is `""`.
+ * - Each time after the one before, never overlapping:  `"aaa"` has `"aa"` once.
+ * - Not `exactly`:  capitals don't count, found where they are in `text` itself, whatever lower case would make of them.
+ */
+function markAt(
+  text: string,
+  mark: unknown,
+  at: number,
+  exactly: boolean
+): { index: number; length: number } | undefined {
+  const looking = mark == null ? "" : `${mark as string}`
+  if (!looking) return undefined
+  const pattern = new RegExp(looking.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), exactly ? "gu" : "giu")
+  const found = [...text.matchAll(pattern)]
+  const match = found.at(at)
+  return match ? { index: match.index, length: match[0].length } : undefined
+}
 
 /**
  * How a date says itself in each style -- see `dateAs()`.

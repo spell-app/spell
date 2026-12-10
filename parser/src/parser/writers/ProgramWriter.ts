@@ -47,8 +47,11 @@ const BROWSER_EVENT_TYPES = new Set(
     .map((word) => `${word}Event`)
 )
 
-/** The core's text-case helpers:  each gives text, `""` for nothing (`as upper case`, `as lower case`, `as title case`). */
-const TEXT_CASES = new Set(["upperCase", "lowerCase", "titleCase"])
+/**
+ * The core's helpers that always give text, `""` for nothing:  its text-case helpers (`as upper case`,
+ * `as lower case`, `as title case`) and its cuts (`before "@"`, `after the last "/"`).
+ */
+const TEXT_CASES = new Set(["upperCase", "lowerCase", "titleCase", "textBefore", "textAfter"])
 
 /** Built-in classes whose sub-classes nobody replaces, so a project's are never made by name:  see `makesByName()`. */
 const NEVER_REPLACED = ["App", "Place"]
@@ -959,6 +962,8 @@ export abstract class ProgramWriter extends Writer {
       case "upperCase":
       case "lowerCase":
       case "titleCase":
+      case "textBefore":
+      case "textAfter":
         return "text"
       case "itemCountOf":
       case "positionOf":
@@ -1319,7 +1324,7 @@ export abstract class ProgramWriter extends Writer {
         const index = inner.methodName === "getItemAt" && position ? this.literalIndex(position) : undefined
         return !(list && (index === 0 || index === -1) && this.hasItems(list))
       }
-      // text written in another case is text, `""` for nothing
+      // text written in another case, or cut, is text, `""` for nothing
       if (TEXT_CASES.has(inner.methodName)) return false
       // a helper given what may be nothing gives nothing back, e.g. the cards of a random pile
       const [first] = inner.args.args ?? []

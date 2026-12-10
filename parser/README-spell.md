@@ -1660,7 +1660,7 @@ each says its words, and what it reads as in `core` or JavaScript.
 | list | `length`, `size`;  `item (n) of (a list)`;  `items in (a list) where`;  `add (a thing) to (a list)`;  `shuffle (a list)` |
 | app | `start (an app)` |
 | view, viewable list | what a thing or list that draws itself adds |
-| text | `length`;  `characters`;  `character (n) of (a text)`;  `(a text) as upper case`, `as lower case`, `as title case` |
+| text | `length`;  `characters`;  `character (n) of (a text)`;  `(a text) as upper case`, `as lower case`, `as title case`;  `(a text) before (a text)`, `after`, at the time an ordinal says:  `its owner before "@"`, `the path after the last "/"` |
 | date | `year`, `day`, `hour`;  HyperTalk's ways to say it, `short date`, `long date`, `abbreviated date`, `short time`, `long time`, and `timestamp`;  `as a date and time` shows both, `Nov 7, 2026, 9:14 AM` (also `(a date) as a short date` ...) |
 
 </details>

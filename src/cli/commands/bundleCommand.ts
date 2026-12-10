@@ -10,6 +10,9 @@ import { CLI } from "spell/cli"
  *   catalog), `epics-pack`, `epic-docs` (spell-epic's docs bundle);  `SRV.BundleSpec.committed`
  *   - `--stale`, or no name:  built only in a WORKTREE;  the main checkout writes nothing, it says what to run
  *   - named:  built anywhere
+ * - A bundle whose build writes committed files beside its own (the epics pack's catalog and entry,
+ *   `SRV.BundleSpec.keeps`):  built anywhere, but in the main checkout those files are put back as committed, and
+ *   a stale one said (`... is stale:  kept as committed;  in a worktree, spell built check --fix, then commit`)
  * - Whose:  the kit's page server's (`pageServerRoot()`), from anywhere in the kit.
  * - `--json`:  the report as JSON;  a build's own output goes to stderr
  * - Throws `CliError` for an unknown name.
@@ -53,8 +56,10 @@ export async function buildBundles(names: string[], options: CLI.BundleOptions =
   }
   if (options.json) CLI.out(JSON.stringify(report, null, 2))
   else {
-    for (const built of report.built)
+    for (const built of report.built) {
       CLI.out(`built ${built.name} in ${built.seconds.toFixed(1)}s  (sources ${built.sources})`)
+      for (const file of built.kept ?? []) CLI.out(`${file} is stale:  kept as committed;  ${SRV.KeptFiles.FIX}`)
+    }
     for (const name of report.current) CLI.out(`${name}:  current`)
     for (const check of report.skipped) CLI.out(`${check.name} is stale (${check.stale}):  ${check.fix}`)
     for (const name of report.failed) CLI.out(`${name}:  FAILED`)
