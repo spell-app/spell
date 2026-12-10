@@ -17,6 +17,14 @@
 			  button's text size, never scaled twice.
 			- `paragraph` makes it a paragraph (`<p>`) instead:  a block, with the body's line height.
 			- `link` makes it a link;  `<ui-link>` is the same as a tag of its own.  `disabled` drops the link.
+			- `placeholder` marks a stand-in, not data (None, Not known):  faint, at the theme's
+			  `--ui-text-placeholder-opacity`.  `placeholder="Not known"` shows that text while its own is empty.
+			  Not the loading skeleton, which is `<ui-placeholder>`.
+			- `wrap` says how a line that doesn't fit breaks:  `words`, `anywhere` or `none`;  `ellipsis` keeps it on one
+			  line, cut off with `…` at its parent's width.
+			- The element is an inline box of its own, so `opacity`, which every tag takes, or `style="opacity: 0.5"`
+			  fades it.  With `disabled` or `placeholder`, the stronger fade wins.
+			- A cell, a row's item or any other box holding only words needs no `<ui-text>`:  write the words bare.
 			- Text has no events.
 		</>
 		<markdown>
