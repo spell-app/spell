@@ -410,6 +410,11 @@
 :host(:state(opacity):state(sized-inside)) > :not(slot) {
   opacity: min(var(--_ui-opacity), var(--_ui-own-fade, 1));
 }
+/* ... and where the element's box wraps its top box (a segment's;  epic `spell-main` T4), the top box's own dimmed
+   look (`.ui.disabled.segment`) stands aside:  the element draws the stronger of the two already. */
+:host(:state(opacity):state(dimmed):not(:state(sized-inside))) > :not(slot) {
+  opacity: 1;
+}
 
 /*
  * Motion off:  `animation="none"` turns it off for the element and everything inside it,

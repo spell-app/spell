@@ -77,6 +77,8 @@
        a flex column its root grows in, in a `stretched` grid's column (`reset.css`). */
     display: var(--_ui-grown-display, block);
     flex-direction: column;
+    /* its box only wraps the card:  a split panel's pane makes it a cell the card fills (`UISplitPanel`) */
+    --_ui-wraps-root: 1;
   }
   /*
    * A height of its own (`SharedHeights.css` sizes the ELEMENT):  a flex column its root fills, scrolling what
@@ -306,6 +308,7 @@
    * card), no colour, no scale (see the header).
    */
   :is(.ui.card, .ui.cards > .card) > * {
+    --_ui-wraps-root: initial;
     --_card-width: initial;
     --_card-max-width: initial;
     --_card-min-width: initial;
@@ -328,6 +331,7 @@
   }
   .ui.card > slot,
   .ui.cards > slot {
+    --_ui-wraps-root: initial;
     --ui-color: initial;
     --ui-color-text: initial;
     --ui-color-header: initial;

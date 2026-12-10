@@ -57,7 +57,10 @@ describe("the shared `opacity`", () => {
     ["a label", `<ui-label style="opacity: 0.25">New</ui-label>`],
     ["an icon", `<ui-icon name="check" style="opacity: 0.25"></ui-icon>`],
     ["a card", `<ui-card heading="A" style="opacity: 0.25"></ui-card>`],
-    ["a card in a group", `<ui-cards><ui-card heading="A" style="opacity: 0.25"></ui-card></ui-cards>`, "ui-card"]
+    ["a card in a group", `<ui-cards><ui-card heading="A" style="opacity: 0.25"></ui-card></ui-cards>`, "ui-card"],
+    ["a segment", `<ui-segment style="opacity: 0.25">x</ui-segment>`],
+    ["a segment in a group", `<ui-segments><ui-segment style="opacity: 0.25">x</ui-segment></ui-segments>`, "ui-segment"],
+    ["a group of segments", `<ui-segments style="opacity: 0.25"><ui-segment>x</ui-segment></ui-segments>`]
   ])("`style` opacity fades a tag that draws a box of its own now:  %s", async (_, html, inside?: string) => {
     const host = await render(html)
     expect(drawn(inside ? host.querySelector(inside)! : host)).toBe(0.25)
