@@ -8,6 +8,7 @@ import "spell/ui/components/ui-stack"
 import "spell/ui/components/ui-modal"
 import "spell/ui/components/ui-label"
 import "spell/ui/components/ui-icon"
+import "spell/ui/components/ui-card"
 
 /****************
  * The shared `opacity` (epic `spell-main` T4):  every tag fades, on its own box, or on its shadow root's top box where
@@ -52,9 +53,13 @@ describe("the shared `opacity`", () => {
     expect(drawn(await render(html))).toBeCloseTo(opacity, 2)
   })
 
-  it("`style` opacity fades a tag that draws a box of its own now:  a label, an icon", async () => {
-    const label = await render(`<ui-label style="opacity: 0.25">New</ui-label>`)
-    const icon = await render(`<ui-icon name="check" style="opacity: 0.25"></ui-icon>`)
-    expect([drawn(label), drawn(icon)]).toEqual([0.25, 0.25])
+  it.each([
+    ["a label", `<ui-label style="opacity: 0.25">New</ui-label>`],
+    ["an icon", `<ui-icon name="check" style="opacity: 0.25"></ui-icon>`],
+    ["a card", `<ui-card heading="A" style="opacity: 0.25"></ui-card>`],
+    ["a card in a group", `<ui-cards><ui-card heading="A" style="opacity: 0.25"></ui-card></ui-cards>`, "ui-card"]
+  ])("`style` opacity fades a tag that draws a box of its own now:  %s", async (_, html, inside?: string) => {
+    const host = await render(html)
+    expect(drawn(inside ? host.querySelector(inside)! : host)).toBe(0.25)
   })
 })

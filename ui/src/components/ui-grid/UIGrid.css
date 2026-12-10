@@ -741,6 +741,10 @@
     /* and a `display: contents` child's own box (a segment's, a card's), from `reset.css` */
     --_ui-grown: 1;
   }
+  /* a child with a box of its own (a segment, a card):  a flex column its own box grows in (`reset.css`) */
+  .ui.column:not(.grid, .row) > ::slotted(*) {
+    --_ui-grown-display: flex;
+  }
 
   /*
    * `height="fluid"`:  the grid takes what's left of its parent's height

@@ -126,8 +126,12 @@
 *******************************/
 
 @layer ui.components.parts.types {
-  /* DOM elements:  no box of their own;  the root is the part. */
-  :host {
+  /*
+   * DOM elements:  no box of their own;  the root is the part.
+   * - Not the owners that adopt this sheet too (card, statistic, step;  a label, for a statistic's caption):
+   *   their own sheets decide their elements' boxes.
+   */
+  :host(:not(ui-card, ui-statistic, ui-step, ui-label)) {
     display: contents;
   }
 

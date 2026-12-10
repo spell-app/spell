@@ -33,9 +33,13 @@
    *   `<ui-segment>`'s, a `<ui-card>`'s) own box is its shadow's top box, which a `flex-grow` on the element never
    *   reaches.  As with `--_ui-stacked`, the top boxes reset the mark and ask their host.
    * - `!important` for the same reason:  it beats a family's own `flex` (a segment's).
+   * - An element with a box of its own (epic `spell-main` T4) grows itself (the column's `flex-grow`), and turns
+   *   into a flex column its top box grows in:  `display: var(--_ui-grown-display, block)` in its sheet, the column
+   *   setting `--_ui-grown-display: flex`.
    */
   :host > * {
     --_ui-grown: initial;
+    --_ui-grown-display: initial;
   }
   @container style(--_ui-grown: 1) {
     :host > * {
