@@ -160,6 +160,10 @@
       ]
     },
     {
+      "why": "The words that drive the Spell editor (epic language P71):  only the editor's own page has an editor to drive;  a Python program runs in none",
+      "names": ["driveEditor", "whenEditor"]
+    },
+    {
       "why": "A repeat called by a name (epic solid-2-final P35, Q42):  `every 2 seconds, called \"polling\"` and `stop \"polling\"`;  Python's timers take no name yet",
       "names": ["stopRepeating"]
     },

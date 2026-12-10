@@ -5359,6 +5359,39 @@
       "description": "Show the step before, in the tour showing:  what `go back a step` compiles to."
     },
     {
+      "kind": "method",
+      "name": "driveEditor",
+      "of": "core",
+      "module": "editorDriving",
+      "params": [
+        {
+          "name": "command"
+        },
+        {
+          "name": "...args"
+        }
+      ],
+      "description": "Ask the editor to do `command`, one of `SP.EDITOR_COMMANDS`, with `args`:  what every word that drives the editor compiles to, `switch the editor to edit mode` => `core.driveEditor(\"switchTo\", \"edit\")`."
+    },
+    {
+      "kind": "method",
+      "name": "whenEditor",
+      "of": "core",
+      "module": "editorDriving",
+      "params": [
+        {
+          "name": "event"
+        },
+        {
+          "name": "run"
+        },
+        {
+          "name": "about"
+        }
+      ],
+      "description": "Run `run` each time the editor sends `event`, one of `SP.EDITOR_EVENTS`, about `about` (when given): what `when entering edit mode` and `after compiling the app` compile to."
+    },
+    {
       "property": "screen",
       "of": "core",
       "module": "browser",

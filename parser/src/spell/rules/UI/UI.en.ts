@@ -5,6 +5,13 @@
  * - Another language registers the same classes with its own syntax, in `UI.<lang>.ts` (epic `spanish`).
  */
 import { P } from "spell/parser/parser"
+import {
+  EDITOR_ANATOMY_LOOKS,
+  EDITOR_MODES,
+  EDITOR_NEW_KINDS,
+  EDITOR_PANELS,
+  EDITOR_STEPS
+} from "spell/parser/spell/EditorWords"
 import { Wording } from "spell/parser/spell/rules/expressions"
 
 import { UI } from "./UI.parser"
@@ -39,6 +46,8 @@ import { StartTour } from "./StartTour"
 import { StopTour } from "./StopTour"
 import { ShowTourStep } from "./ShowTourStep"
 import { MoveTourStep } from "./MoveTourStep"
+import { AgentChatText } from "./AgentChatText"
+import { DriveEditor } from "./DriveEditor"
 import { Prompt } from "./Prompt"
 import { Choose, ChooseSeveral } from "./Choose"
 import { colorWordsSyntax, MEDIA_KINDS, TEXT_SIZES } from "./UI.shared"
@@ -405,6 +414,302 @@ UI.addRule(MoveTourStep, {
 UI.addRule(MoveTourStep, {
   syntax: "go back a step",
   tests: [{ compileAs: "statement", tests: [[`go back a step`, `core.previousTourStep()`]] }]
+})
+
+////////////////
+// ## The words that drive the Spell editor (epic `language` P71):  `SP.EDITOR_COMMANDS`, `DriveEditor`
+////////////////
+
+// the editor's modes:  `switch the editor to edit mode`
+UI.addRule(Wording.specialize({ ruleName: "editor_mode", meanings: [...EDITOR_MODES] }), {
+  syntax: "((edit:edit mode)|(run:run mode)|(site:site mode)|(design:the design tab))"
+})
+// what `show`, `hide` and `toggle` show and hide:  "editor" in each, but the Inspector's own Code card's
+UI.addRule(Wording.specialize({ ruleName: "editor_panel", meanings: [...EDITOR_PANELS] }), {
+  syntax:
+    "((inspector:editor inspector)|(code:editor code panel)|(compiled:editor compiled panel)|(program:editor program panel)" +
+    "|(console:editor console)|(viewTree:editor view tree)|(viewReference:editor view reference)" +
+    "|(properties:editor properties panel)|(inspectorCode:inspector code panel)|(views:editor views panel)" +
+    "|(addPalette:editor add palette)|(lineNumbers:editor line numbers)|(anatomy:editor anatomy)" +
+    "|(keyboardShortcuts:editor keyboard shortcuts)|(help:editor help)|(toursMenu:editor tours menu))"
+})
+UI.addRule(Wording.specialize({ ruleName: "editor_anatomy_look", meanings: [...EDITOR_ANATOMY_LOOKS] }), {
+  syntax: "((views:views)|(named:named)|(outlines:outlines))"
+})
+UI.addRule(Wording.specialize({ ruleName: "editor_new_kind", meanings: [...EDITOR_NEW_KINDS] }), {
+  syntax: "((file:file)|(app:app)|(project:project))"
+})
+UI.addRule(Wording.specialize({ ruleName: "editor_step", meanings: [...EDITOR_STEPS] }), {
+  syntax: "((over:over)|(into:into)|(out:out))"
+})
+UI.addRule(AgentChatText, { syntax: "{identifier}" })
+
+// modes
+UI.addRule(DriveEditor.specialize({ command: "switchTo", args: ["mode"] }), {
+  syntax: "switch the? editor to {mode:editor_mode}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`switch the editor to edit mode`, `core.driveEditor("switchTo", "edit")`],
+        [`switch editor to run mode`, `core.driveEditor("switchTo", "run")`],
+        [`switch the editor to site mode`, `core.driveEditor("switchTo", "site")`],
+        [`switch the editor to the design tab`, `core.driveEditor("switchTo", "design")`]
+      ]
+    }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "switchBack" }), {
+  syntax: "switch the? editor back",
+  tests: [{ compileAs: "statement", tests: [[`switch the editor back`, `core.driveEditor("switchBack")`]] }]
+})
+
+// inspecting and Anatomy
+UI.addRule(DriveEditor.specialize({ command: "startInspecting" }), {
+  syntax: "start inspecting",
+  tests: [{ compileAs: "statement", tests: [[`start inspecting`, `core.driveEditor("startInspecting")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "stopInspecting" }), {
+  syntax: "stop inspecting",
+  tests: [{ compileAs: "statement", tests: [[`stop inspecting`, `core.driveEditor("stopInspecting")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "inspect", args: ["things"] }), {
+  syntax: "inspect [things:{thing:expression} (,|and)]"
+})
+UI.addRule(DriveEditor.specialize({ command: "showInCode", args: ["thing"] }), {
+  syntax: "show {thing:expression} in the code editor"
+})
+UI.addRule(DriveEditor.specialize({ command: "showInAnatomy", args: ["thing"] }), {
+  syntax: "show {thing:expression} in the editor anatomy"
+})
+UI.addRule(DriveEditor.specialize({ command: "showAnatomyAs", args: ["look"] }), {
+  syntax: "show the? editor anatomy as {look:editor_anatomy_look}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`show the editor anatomy as outlines`, `core.driveEditor("showAnatomyAs", "outlines")`]]
+    }
+  ]
+})
+
+// panels, dialogs and menus:  `show` and `hide` never toggle;  `toggle` does
+UI.addRule(DriveEditor.specialize({ command: "show", args: ["panel"] }), {
+  syntax: "show the? {panel:editor_panel}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`show the editor inspector`, `core.driveEditor("show", "inspector")`],
+        [`show editor anatomy`, `core.driveEditor("show", "anatomy")`],
+        [`show the inspector code panel`, `core.driveEditor("show", "inspectorCode")`],
+        [`show the editor keyboard shortcuts`, `core.driveEditor("show", "keyboardShortcuts")`],
+        [`show the editor tours menu`, `core.driveEditor("show", "toursMenu")`]
+      ]
+    }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "hide", args: ["panel"] }), {
+  syntax: "hide the? {panel:editor_panel}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`hide the editor code panel`, `core.driveEditor("hide", "code")`],
+        [`hide the editor help`, `core.driveEditor("hide", "help")`]
+      ]
+    }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "toggle", args: ["panel"] }), {
+  syntax: "toggle the? {panel:editor_panel}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`toggle the editor console`, `core.driveEditor("toggle", "console")`],
+        [`toggle the editor line numbers`, `core.driveEditor("toggle", "lineNumbers")`]
+      ]
+    }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "pinAddPalette" }), {
+  syntax: "pin the? editor add palette",
+  tests: [{ compileAs: "statement", tests: [[`pin the editor add palette`, `core.driveEditor("pinAddPalette")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "unpinAddPalette" }), {
+  syntax: "unpin the? editor add palette",
+  tests: [{ compileAs: "statement", tests: [[`unpin the editor add palette`, `core.driveEditor("unpinAddPalette")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "softWrap", fixed: [true] }), {
+  syntax: "turn on the? editor soft wrap",
+  tests: [{ compileAs: "statement", tests: [[`turn on the editor soft wrap`, `core.driveEditor("softWrap", true)`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "softWrap", fixed: [false] }), {
+  syntax: "turn off the? editor soft wrap",
+  tests: [{ compileAs: "statement", tests: [[`turn off the editor soft wrap`, `core.driveEditor("softWrap", false)`]] }]
+})
+
+// files
+UI.addRule(DriveEditor.specialize({ command: "open", args: ["file", "line"] }), {
+  syntax: "open {file:text} ((at|to) line {line:expression})?",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`open "Card.spell"`, `core.driveEditor("open", "Card.spell")`],
+        [`open "Card.spell" at line 12`, `core.driveEditor("open", "Card.spell", 12)`],
+        [`open "Card.spell" to line 12`, `core.driveEditor("open", "Card.spell", 12)`]
+      ]
+    }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "find", args: ["words"] }), {
+  syntax: "find {words:text} in the code",
+  tests: [{ compileAs: "statement", tests: [[`find "pile" in the code`, `core.driveEditor("find", "pile")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "find", args: ["words", "file"] }), {
+  syntax: "find {words:text} in file {file:text}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`find "pile" in file "Card.spell"`, `core.driveEditor("find", "pile", "Card.spell")`]]
+    }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "saveDraft" }), {
+  syntax: "save the? editor draft",
+  tests: [{ compileAs: "statement", tests: [[`save the editor draft`, `core.driveEditor("saveDraft")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "discardDraft" }), {
+  syntax: "discard the? editor draft",
+  tests: [{ compileAs: "statement", tests: [[`discard the editor draft`, `core.driveEditor("discardDraft")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "makeNew", args: ["kind"] }), {
+  syntax: "make a new {kind:editor_new_kind}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`make a new file`, `core.driveEditor("makeNew", "file")`],
+        [`make a new project`, `core.driveEditor("makeNew", "project")`]
+      ]
+    }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "makePropertyEditor", args: ["type"] }), {
+  syntax: "make a property editor for {type:known_type}"
+})
+UI.addRule(DriveEditor.specialize({ command: "makePropertyEditor", args: ["thing"] }), {
+  syntax: "make a property editor for {thing:expression}"
+})
+
+// running and debugging
+UI.addRule(DriveEditor.specialize({ command: "restartApp" }), {
+  syntax: "restart the app",
+  tests: [{ compileAs: "statement", tests: [[`restart the app`, `core.driveEditor("restartApp")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "resetApp" }), {
+  syntax: "reset the app",
+  tests: [{ compileAs: "statement", tests: [[`reset the app`, `core.driveEditor("resetApp")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "runTests" }), {
+  syntax: "run the project tests",
+  tests: [{ compileAs: "statement", tests: [[`run the project tests`, `core.driveEditor("runTests")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "clearConsole" }), {
+  syntax: "clear the? editor console",
+  tests: [{ compileAs: "statement", tests: [[`clear the editor console`, `core.driveEditor("clearConsole")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "startDebugging" }), {
+  syntax: "start debugging",
+  tests: [{ compileAs: "statement", tests: [[`start debugging`, `core.driveEditor("startDebugging")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "stopDebugging" }), {
+  syntax: "stop debugging",
+  tests: [{ compileAs: "statement", tests: [[`stop debugging`, `core.driveEditor("stopDebugging")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "addBreakpoint", args: ["line", "file"] }), {
+  syntax: "add a breakpoint at line {line:expression} of {file:text}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`add a breakpoint at line 12 of "Card.spell"`, `core.driveEditor("addBreakpoint", 12, "Card.spell")`]]
+    }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "step", args: ["way"] }), {
+  syntax: "step {way:editor_step} in the debugger",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`step over in the debugger`, `core.driveEditor("step", "over")`],
+        [`step into in the debugger`, `core.driveEditor("step", "into")`],
+        [`step out in the debugger`, `core.driveEditor("step", "out")`]
+      ]
+    }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "continueDebugging" }), {
+  syntax: "continue in the debugger",
+  tests: [{ compileAs: "statement", tests: [[`continue in the debugger`, `core.driveEditor("continueDebugging")`]] }]
+})
+
+// help and tours
+UI.addRule(DriveEditor.specialize({ command: "explainLines", args: ["from", "to", "file"] }), {
+  syntax: "explain lines {from:expression} to {to:expression} of {file:text}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [
+          `explain lines 3 to 8 of "Card.spell"`,
+          ["core.driveEditor(", '  "explainLines",', "  3,", "  8,", '  "Card.spell"', ")"],
+          'core.driveEditor("explainLines", 3, 8, "Card.spell")'
+        ]
+      ]
+    }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "explainThing", args: ["thing"] }), {
+  syntax: "explain {thing:expression}"
+})
+UI.addRule(DriveEditor.specialize({ command: "goHome" }), {
+  syntax: "go to the? editor home",
+  tests: [{ compileAs: "statement", tests: [[`go to the editor home`, `core.driveEditor("goHome")`]] }]
+})
+UI.addRule(DriveEditor.specialize({ command: "showProjectSettings" }), {
+  syntax: "show the? editor project settings",
+  tests: [
+    { compileAs: "statement", tests: [[`show the editor project settings`, `core.driveEditor("showProjectSettings")`]] }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "showProjectVersions" }), {
+  syntax: "show the? editor project versions",
+  tests: [
+    { compileAs: "statement", tests: [[`show the editor project versions`, `core.driveEditor("showProjectVersions")`]] }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "chatWithAgent", args: ["text"] }), {
+  syntax: "chat with the? agent about {text:agent_chat_text}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`chat with the agent about how scoring works`, `core.driveEditor("chatWithAgent", "how scoring works")`],
+        [`chat with agent about Card's suit, please?`, `core.driveEditor("chatWithAgent", "Card's suit, please?")`]
+      ]
+    }
+  ]
+})
+UI.addRule(DriveEditor.specialize({ command: "startEditorTour", args: ["name"] }), {
+  syntax: "start the? editor {name:text} tour",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`start the editor "design" tour`, `core.driveEditor("startEditorTour", "design")`]]
+    }
+  ]
 })
 
 UI.addRule(MediaCall.specialize({ methodName: "pause" }), {

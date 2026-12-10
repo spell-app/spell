@@ -59,6 +59,7 @@ import {
   shownIn
 } from "./ui"
 import { pageWaitingLoader, standInFor, waitingLoader } from "./waiting"
+import { listenForGestures } from "./editorDriving"
 import { H_THUNK, guardedH, isElementThunk } from "./liveValues"
 
 /**
@@ -584,6 +585,8 @@ export const drawingMethods = defineCoreModule({
    * - SIDE EFFECT:  a `<ui-table editable>` of its things writes them (`listenForTableEdits()`).
    * - SIDE EFFECT:  a `<ui-table sort="the order">`'s header click sets the page's sort (`listenForTableSorts()`).
    * - SIDE EFFECT:  a `<ui-table search="its searches">`'s boxes set the page's search (`listenForTableSearches()`).
+   * - SIDE EFFECT:  notes the person's clicks and key presses in it, which let it drive the editor just after
+   *   (`listenForGestures()`, epic `language` P71).
    * - SIDE EFFECT:  the run's host shows its icon as the tab's, and again as it changes, until it's unmounted
    *   (`showTabIcon()`, epic `editor` P50).
    */
@@ -598,6 +601,7 @@ export const drawingMethods = defineCoreModule({
     const stopTableEdits = listenForTableEdits(element)
     const stopTableSorts = listenForTableSorts(element)
     const stopTableSearches = listenForTableSearches(element)
+    const stopGestures = listenForGestures(element)
     const stopTabIcon = showTabIcon(app, core.siteHost)
     const mounted: MountedApp = {
       app,
@@ -607,6 +611,7 @@ export const drawingMethods = defineCoreModule({
         stopTableEdits()
         stopTableSorts()
         stopTableSearches()
+        stopGestures()
         stopTabIcon()
         if ((element as AppElement).spellRoot === mounted) delete (element as AppElement).spellRoot
       }

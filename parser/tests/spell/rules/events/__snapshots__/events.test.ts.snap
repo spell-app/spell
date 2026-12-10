@@ -14,6 +14,7 @@ exports[`testing spell module events > rule group specs > match snapshot -- if t
   "record_from_microphone": "interval",
   "send": "eventName|target?|props?",
   "trigger": "eventName|props?",
+  "when_editor": "mode?|body?|panel?|file?|thing?",
   "when_idle": "interval|body?",
   "when_media": "media|happened|body?",
   "when_someone_else_changes": "body?",
