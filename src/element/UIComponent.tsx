@@ -485,8 +485,10 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
   }
 
   /**
-   * The shared sizes changed, or the element's style sheets arrived:  its box's own width and height where it sits.
-   * - Each as a custom property (`--_ui-width`, `--_ui-height` ...) and a state (`:state(width)` ...), which
+   * The shared sizes or `opacity` changed, or the element's style sheets arrived:  its box's own width and height
+   * where it sits, and how see-through it is.
+   * - Each as a custom property (`--_ui-width`, `--_ui-height`, `--_ui-opacity` ...) and a state (`:state(width)`,
+   *   `:state(opacity)` ...), which
    *   `reset.css` draws:  on the element itself where it draws a box, else on its shadow root's top-level boxes
    *   (`:state(sized-inside)`).
    * - Which it is, the element's computed `display`:  so only once its sheets are in (`isReady`).
@@ -495,11 +497,15 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
    * - SIDE EFFECT:  writes them in the element's `style` and states;  removes them again once they're gone.
    * - Not on a server:  the static render draws no sizes.
    */
-  @onChange("sharedSizes", "isReady", { writesDOMElement: true })
-  protected onSizesChanged(sizes: SharedSizes, isReady: boolean) {
+  @onChange("sharedSizes", "sharedOpacity", "isReady", { writesDOMElement: true })
+  protected onSizesChanged(sizes: SharedSizes, opacity: string | undefined, isReady: boolean) {
     if (isServer) return
     const { domElement, internalState } = this
-    const isSized = SIZES.some((name) => sizes[name] !== undefined)
+    if (opacity !== undefined) domElement.style.setProperty(OPACITY_TOKEN, opacity)
+    else if (internalState.wroteOpacity) domElement.style.removeProperty(OPACITY_TOKEN)
+    domElement.setState(OPACITY, opacity !== undefined)
+    internalState.wroteOpacity = opacity !== undefined
+    const isSized = SIZES.some((name) => sizes[name] !== undefined) || opacity !== undefined
     if (!isSized && !internalState.wroteSizes) return
     for (const name of SIZES) {
       // `height="fluid"` is no length:  its own state instead (`:state(fluid-height)`)
@@ -512,6 +518,24 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
     const isContents = isSized && isReady && getComputedStyle(domElement).display === "contents"
     domElement.setState(SIZED_INSIDE_STATE, isContents)
     internalState.wroteSizes = isSized
+  }
+
+  /**
+   * The shared `opacity`:  how see-through its box is, as a number from 0 to 1 (`"0.33"`);  `undefined` without one,
+   * or for anything else.
+   * - A percentage is read as its number (`"33%"` => `"0.33"`), so `reset.css` can weigh it against the element's
+   *   own fade (`min()` takes no mix of the two).
+   */
+  get sharedOpacity(): string | undefined {
+    return UIComponent.opacityOf(this.sharedText(OPACITY))
+  }
+
+  /** `text` as an opacity, a number from 0 to 1:  `"0.5"`, `"50%"` => `"0.5"`;  `undefined` for anything else. */
+  static opacityOf(text: string | undefined): string | undefined {
+    const match = OPACITY_VALUE.exec(text?.trim() ?? "")
+    if (!match) return undefined
+    const number = Number(match[1]) / (match[2] ? 100 : 1)
+    return number >= 0 && number <= 1 ? String(number) : undefined
   }
 
   /** The shared `tooltip`:  the browser's own tooltip, written as the element's `title`. */
@@ -1758,6 +1782,12 @@ const SHADOW_COLOR_TOKEN = "--_ui-shadow-color"
  * - The heights only where the vocabulary takes them (`heights`).
  */
 const SIZES = ["width", "min-width", "max-width", "height", "min-height", "max-height"] as const
+/** The shared `opacity`, and the state saying it's set. */
+const OPACITY = "opacity"
+/** Where the shared `opacity` goes, which `reset.css` draws under `:state(opacity)`. */
+const OPACITY_TOKEN = "--_ui-opacity"
+/** An opacity:  a number (`0.5`, `.5`, `1`), or a percentage (`50%`).  Groups:  the number, then its `%`. */
+const OPACITY_VALUE = /^(\d+(?:\.\d+)?|\.\d+)(%)?$/
 /** `height="fluid"`:  takes what's left of its parent's height, drawn under `:state(fluid-height)`. */
 const FLUID = "fluid"
 const FLUID_HEIGHT_STATE = "fluid-height"
@@ -1835,6 +1865,8 @@ type InternalState = {
   wroteShadow?: boolean
   /** the shared sizes wrote the element's custom properties and states, so later empty ones clear them */
   wroteSizes?: boolean
+  /** it wrote the shared `opacity`'s `--_ui-opacity` (`onSizesChanged()`) */
+  wroteOpacity?: boolean
   /** the shared `on-platform` set the element's states, so a later empty one clears them */
   wrotePlatforms?: boolean
   /** `isVisible` as `onVisibleChange()` last ran with it;  `undefined` before the element first drew */

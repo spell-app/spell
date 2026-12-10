@@ -627,6 +627,7 @@ export type SharedDictionary = {
         | "target"
         | "font"
         | "shadow"
+        | "opacity"
         | "width"
         | "min-width"
         | "max-width"

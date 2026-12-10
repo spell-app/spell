@@ -96,6 +96,7 @@ describe("UISpace.lengthFor()", () => {
     ["20", "20px"],
     ["1.5", "1.5px"],
     ["md", "var(--ui-space-m)"],
+    ["3xs", "var(--ui-space-3xs)"],
     ["none", "0"],
     ["2em", "2em"],
     ["50%", "50%"],

@@ -12,6 +12,8 @@
  * - `spell local [status | on [checkout] | off]`:  run your own checkout in a project that installs `spell` from npm,
  *   for you alone (epic `repo-split` T70;  `.spell/kit.json5`)
  * - `spell deps [check]`:  the lockfile's advisories and deprecated packages, before a push
+ * - `spell built check [kinds...] [--fix]`:  the files the repo builds and keeps in git, against their builds
+ *   (`.epic/generators.json5`;  epic `spell-main` P4)
  * - `spell names [check]`:  the names on this machine's private list, in what a push or a publish would send
  * - `spell readme check | test | pictures [pages...]`:  every repo's README pages, checked, their examples run
  *   (epic `readme` P16), or their `html example` blocks pictured (epic `ui-gaps` P14)
@@ -277,6 +279,23 @@ export default function kitCommands(spell: Command): void {
     .option("--json", "print the report as JSON")
     .action((verb: string | undefined, options: CLI.DepsOptions) =>
       CLI.runCommand(async () => (await import("spell/cli/commands/depsCommand")).depsCommand(verb, options))
+    )
+
+  spell
+    .command("built")
+    .description(
+      "the files the repo builds from its own source and keeps in git (.epic/generators.json5), against what " +
+        "their builds write now:  each stale one, and what to run -- exits 1 if any is stale"
+    )
+    .argument("<verb>", "check")
+    .argument("[kinds...]", "only these kinds, by name;  none:  every one")
+    .option("--fix", "rebuild the stale ones in place (a review kind, the content snapshots:  left for you to commit)")
+    .option("--at <revision>", "check this revision (default HEAD, what's committed), in a scratch copy")
+    .option("--since <revision>", "only the kinds whose sources changed since this revision")
+    .option("--no-cache", "check even the kinds that passed before, their sources unchanged")
+    .option("--json", "print the report as JSON")
+    .action((verb: string, kinds: string[], options: CLI.BuiltOptions) =>
+      CLI.runCommand(async () => (await import("spell/cli/commands/builtCommand")).builtCommand(verb, kinds, options))
     )
 
   spell

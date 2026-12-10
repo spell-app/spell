@@ -12,8 +12,9 @@
  *     - the shorthand `<div class="content in-step">` (`.title` / `.description`, the static part classes)
  *     - the `<slot>`
  *     - when completed, a visually hidden "Completed"
- *   - a step's DOM element is `role=listitem` (internals) and `display: contents`,
- *     so the step root is the group's flex item, exactly where Fomantic's `.ui.steps > .step` sat
+ *   - a step's DOM element is `role=listitem` (internals) and a flex box round the step root (epic `spell-main` T4),
+ *     so `style="opacity"` draws;  before, `display: contents`.  The ELEMENT is the group's item, with the step's
+ *     share of the row (`flex`, `width`, by layout), where Fomantic's `.ui.steps > .step` sat;  the root fills it
  * - Every step rule has two selectors sharing one body:
  *   the element (`:host > .step`) and static class grammar (`.ui.steps > .step`).
  *   The DOM element's position (`:host(:first-child)`) stands in for `.step:first-child`.
@@ -85,9 +86,41 @@
 *******************************/
 
 @layer ui.components.step.types {
-  /* DOM elements:  a step's root is the flex item;  the group's DOM element is the size container for stacking. */
+  /* DOM elements:  the group's DOM element is the size container for stacking. */
   :host {
-    display: contents;
+    /* A box of its own (epic `spell-main` T4):  a step's element is the group's item, a flex box its root fills, so
+       `style="opacity"` on the tag draws. */
+    display: flex;
+  }
+  /* A step's element takes the step's share of the group, as its root did (the root:  "The DOM element" below). */
+  :host(:not(:state(steps))) {
+    width: var(--_ui-steps-step-width);
+  }
+  @container not style(--_ui-steps-circular: 1) {
+    :host(:not(:state(steps))) {
+      flex: var(--_ui-steps-step-flex);
+    }
+    @container style(--_ui-steps-layout: stacked) {
+      :host(:not(:state(steps))) {
+        width: 100%;
+      }
+    }
+  }
+  @container style(--_ui-steps-circular: 1) and style(--_ui-steps-line: horizontal) {
+    :host(:not(:state(steps))) {
+      flex: 1;
+    }
+    :host(:not(:state(steps)):last-child) {
+      flex: 0;
+    }
+    :host(:not(:state(steps)):last-child:state(content)) {
+      flex: 1;
+    }
+  }
+  @container style(--_ui-steps-circular: 1) and style(--_ui-steps-line: vertical) {
+    :host(:not(:state(steps))) {
+      width: 100%;
+    }
   }
   :host(:state(steps)) {
     display: block;
@@ -1054,5 +1087,17 @@
     .ui.steps > .step:not(.completed)::after {
       background: transparent;
     }
+  }
+}
+
+/*******************************
+        The DOM element
+*******************************/
+
+@layer ui.components.step.states {
+  /* The root fills its DOM element (epic `spell-main` T4), which takes the step's share of the group (above). */
+  :host(:not(:state(steps))) > .step {
+    flex: 1 1 auto;
+    width: auto;
   }
 }

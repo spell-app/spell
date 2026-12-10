@@ -470,7 +470,8 @@ describe("<ui-cards>", () => {
     const lefts = new Set(boxes.map((box) => Math.round(box.left)))
     expect(lefts.size).toBe(3)
     for (const box of boxes) expect(box.width).toBeCloseTo(boxes[0]!.width, 0)
-    expect(style(rootOf(cardsOf(group)[0]!)).breakInside).toBe("avoid")
+    // the card's DOM element is the column's box now (epic spell-main T4):  it never splits
+    expect(style(cardsOf(group)[0]!).breakInside).toBe("avoid")
   })
 
   it("a mosaic never pulls what follows it up over its last row", async () => {

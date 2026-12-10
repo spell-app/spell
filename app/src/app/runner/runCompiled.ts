@@ -106,8 +106,6 @@ async function runCompiledNow(compiled: string, options: RunCompiledOptions): Pr
     return `This program calls code from ${nativeModules.map(codeFileOf).join(", ")}, which this runner can't load yet.`
   }
   const { coreUrl } = options
-  // the program starts an app of its own:  the projects it imports start none (`withoutAppStart()`)
-  const startsOwnApp = startsAnApp(compiled)
   // blob URL of each project linked this run, by id
   const linked = new Map<string, Promise<string>>()
   // each project's text, and the order they finished linking in:  deepest first
@@ -183,7 +181,7 @@ async function runCompiledNow(compiled: string, options: RunCompiledOptions): Pr
       let url = linked.get(projectId)
       if (!url) {
         url = loadImport!(projectId).then(async (loaded) => {
-          const text = startsOwnApp ? withoutAppStart(loaded) : loaded
+          const text = importAsRun(loaded, compiled)
           importTexts.set(projectId, text)
           const linkedUrl = await link(text, [...chain, projectId])
           linkedInOrder.push(projectId)
@@ -311,7 +309,8 @@ async function takeEdit(compiled: string, options: RunCompiledOptions): Promise<
   if (importIds.length) {
     if (!options.loadImport || !sameImports(last.imports, compiled)) return undefined
     for (const [projectId, running] of last.imports) {
-      const text = await options.loadImport(projectId)
+      // as it was linked:  its app's start taken out, as the running one's was (epic `spell-main` I8)
+      const text = importAsRun(await options.loadImport(projectId), compiled)
       const before = { compiled: running.compiled, stamped: running.compiled }
       importEdits.push({ projectId, text, edit: LiveEdit.between(before, { compiled: text, stamped: text }) })
     }
@@ -788,6 +787,18 @@ export function withoutAppStart(compiled: string): string {
     .split("\n")
     .filter((line) => !APP_START_LINE.test(line))
     .join("\n")
+}
+
+/**
+ * Project `loaded`, as program `program` runs it:  without its app's start when `program` starts its own
+ * (`withoutAppStart()`), else as it is.
+ * - The ONE rule, for linking it (`runCompiled()`) and for weighing an edit against the running one (`takeEdit()`):
+ *   weighed as fetched, start and all, every import that starts an app of its own looked changed at its top level,
+ *   so any edit to a site importing one needed a restart (epic `spell-main` I8).
+ * - Pure.
+ */
+export function importAsRun(loaded: string, program: string): string {
+  return startsAnApp(program) ? withoutAppStart(loaded) : loaded
 }
 
 /** Each file's code in `compiled`, as its lines:  without blank lines, or those importing from the runtime. */

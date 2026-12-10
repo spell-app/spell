@@ -210,14 +210,14 @@ describe("UILoader.css tokens", () => {
 ////////////////
 
 describe("UILoader.css in a shadow root", () => {
-  it("renders through a display: contents host, centred against a positioned ancestor outside the shadow", () => {
+  it("renders through an inline host, centred against a positioned ancestor outside the shadow", () => {
     Sheets.adopt(foundationCSS)
     const box = Sheets.render(`<div style="position: relative; width: 300px; height: 200px"><span></span></div>`)
     const host = box.firstElementChild!
     Sheets.attach(host, `<div class="ui large red active text loader" part="loader"><slot></slot></div>`, sheets())
     host.textContent = "Loading"
     const loader = Sheets.inner(host)
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("inline") // a box of its own (epic spell-main T4)
     expect(getComputedStyle(loader).display).toBe("block")
     expect(getComputedStyle(loader, "::after").animationName).toBe("ui-loader-spin")
     expect(parseFloat(getComputedStyle(loader).fontSize)).toBeGreaterThan(16)

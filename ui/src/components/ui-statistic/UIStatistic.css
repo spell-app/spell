@@ -13,7 +13,9 @@
  *   - `<ui-statistics>`:  `<div class="ui [size] [color] [keyOnly ...] [count] statistics" part="group">`
  *     around `<slot>`
  * - DOM elements:
- *   - a statistic's is `display: contents`:  the root IS the flex column, where Fomantic's `.ui.statistic` sat
+ *   - a statistic's is an inline box round the root (epic `spell-main` T4), so `style="opacity"` draws;  before,
+ *     `display: contents`.  The root IS the flex column, where Fomantic's `.ui.statistic` sat;  in a group, the
+ *     ELEMENT is the group's flex item (its share, its gutters), a flex row the root fills
  *   - a group's is a BLOCK, and the size container `ui-statistics`, for `stackable`
  * - The DOM element's position stands in for Fomantic's sibling selectors:
  *   - `:host(:first-child)` for `:first-child`
@@ -70,9 +72,11 @@
 *******************************/
 
 @layer ui.components.statistic.types {
-  /* DOM elements:  a statistic's root is the box;  a group's DOM element is the size container for `stackable`. */
+  /* DOM elements:  a group's DOM element is the size container for `stackable`. */
   :host {
-    display: contents;
+    /* A box of its own (epic `spell-main` T4):  an inline box round the root, so `style="opacity"` on the tag draws.
+       In a group, the group's flex item (below). */
+    display: inline;
   }
   /*
    * Colour:  every DOM element drops the generic colour tokens it inherits,
@@ -195,9 +199,24 @@
     }
   }
 
-  /* A member of a group. */
+  /* A member of a group:  its DOM element is the group's flex item, the root filling it. */
   @container style(--_statistics-group: 1) {
-    :host > .ui.statistic,
+    :host(:not(:state(statistics))) {
+      display: flex;
+      flex: var(--_statistics-flex, 0 1 auto);
+      min-width: var(--_statistics-min-width, 0);
+      margin: var(
+        --_statistics-member-margin,
+        0 var(--_ui-statistic-horizontal-spacing) var(--_ui-statistic-row-spacing)
+      );
+    }
+    :host > .ui.statistic {
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-width: 0;
+      max-width: none;
+      margin: 0;
+    }
     .ui.statistics > .statistic {
       display: inline-flex;
       flex: var(--_statistics-flex, 0 1 auto);
@@ -398,6 +417,11 @@
     }
   }
   @container style(--_statistics-stacked: 1) {
+    :host(:not(:state(statistics))) {
+      flex: 0 1 auto;
+      width: 100%;
+      margin: 0;
+    }
     :host > .ui.statistic,
     .ui.statistics > .statistic {
       box-sizing: border-box;

@@ -6,6 +6,8 @@ import { ElementFixture } from "spell/test-helpers/ElementFixture"
 import "spell/ui/components/ui-root"
 import "spell/ui/components/ui-button"
 import "spell/ui/components/ui-segment"
+import "spell/ui/components/ui-input"
+import "spell/ui/components/ui-stack"
 
 /** A root element, its `defaults` property typed. */
 type RootElement = DOMElement & { defaults?: E.AttributeDefaults }
@@ -103,5 +105,33 @@ describe("<ui-root defaults>", () => {
     expect(appearance[0]).toContain('did you mean "pill"?')
     // the root itself rides along, so the console links to it
     expect(warn.mock.calls.find(([message]) => String(message).includes("label"))?.[1]).toBe(root("app"))
+  })
+
+  it("a default `compact` makes every input as tall as a compact button, in whole pixels", async () => {
+    await ElementFixture.render(
+      `<ui-root id="app" defaults='{"ui-input": {"compact": true}}'>` +
+        `<ui-input id="a" aria-label="a"></ui-input><ui-input id="b" aria-label="b"></ui-input>` +
+        `<ui-button id="c" padding="compact">Columns</ui-button></ui-root>`
+    )
+    const height = (id: string) =>
+      document
+        .getElementById(id)!
+        .shadowRoot!.querySelector<HTMLElement>("[part~=control], [part~=button]")!
+        .getBoundingClientRect().height
+    await expect.poll(() => document.getElementById("a")!.shadowRoot!.querySelector(".compact") !== null).toBe(true)
+    expect(height("a")).toBe(height("c"))
+    expect(height("a")).toBe(height("b"))
+    expect(Number.isInteger(height("a"))).toBe(true)
+  })
+
+  it('`<ui-stack spacing="xs">` as a default is 8px between children at the default size', async () => {
+    await ElementFixture.render(
+      `<ui-root id="app" defaults='{"ui-stack": {"spacing": "xs"}}'>` +
+        `<ui-stack id="s"><div>a</div><div>b</div></ui-stack>` +
+        `<ui-stack id="own" spacing="lg"><div>a</div><div>b</div></ui-stack></ui-root>`
+    )
+    const gap = (id: string) => getComputedStyle(document.getElementById(id)!).rowGap
+    await expect.poll(() => gap("s")).toBe("8px")
+    expect(gap("own")).not.toBe("8px")
   })
 })

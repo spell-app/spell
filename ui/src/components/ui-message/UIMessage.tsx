@@ -42,6 +42,12 @@ export class UIMessage extends E.UIComponent<typeof messageVocabulary> {
     cssStates: ["inverted"]
   } satisfies Partial<E.ElementSetup>
 
+  /** `padding="compact"`:  only as wide as its content, inline, so its element is too (`:state(compact)`). */
+  @E.cssState("compact")
+  get isCompact(): boolean {
+    return this.padding === "compact"
+  }
+
   /** Which of its slots have content in the light DOM:  a slotted icon. */
   readonly slots = new E.SlotContent(this.domElement)
 

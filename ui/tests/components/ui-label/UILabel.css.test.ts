@@ -183,11 +183,11 @@ describe("UILabel.css examples", () => {
 ////////////////
 
 describe("UILabel.css in shadow roots", () => {
-  it("keeps the host out of layout and styles the inner root", () => {
+  it("gives the host a box of its own and styles the inner root", () => {
     Sheets.adopt(foundationCSS)
     const host = Sheets.host(`<span class="ui teal label" part="label">New</span>`, [...foundationCSS, labelCSS])
     const teal = Sheets.render(`<span style="background-color: var(--ui-teal)"></span>`)
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("inline") // a box of its own (epic spell-main T4)
     expect(getComputedStyle(Sheets.inner(host)).backgroundColor).toBe(getComputedStyle(teal).backgroundColor)
   })
 

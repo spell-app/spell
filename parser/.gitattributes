@@ -19,3 +19,14 @@ src/core/core.declarations.json5                              linguist-generated
 # core:  the built-in types' pack the language server and the editor read (`yarn lsp:scopes --builtins`, in the app
 # folder)
 src/core/core.scopes.js                                       linguist-generated merge=binary
+
+# the core's built-in templates, compiled (`yarn core:gen:templates`;  epic `spell-main` P4 listed them)
+src/spell/spellSyntax.es.json                                 linguist-generated merge=binary
+src/spell/builtInTemplates.generated.ts                       linguist-generated merge=binary
+src/core/classes/Site.ts                                      linguist-generated merge=binary
+src/core/classes/TwoSidedView.ts                              linguist-generated merge=binary
+src/core/classes/PageLayout.ts                                linguist-generated merge=binary
+src/py/core/spell_core/site.py                                linguist-generated merge=binary
+src/py/core/spell_core/two_sided_view.py                      linguist-generated merge=binary
+src/py/core/spell_core/page_layout.py                         linguist-generated merge=binary
+src/py/core/spell_core/dimensions_generated.py                linguist-generated merge=binary

@@ -1708,6 +1708,42 @@
     },
     {
       "kind": "method",
+      "name": "textBefore",
+      "of": "core",
+      "module": "string",
+      "params": [
+        {
+          "name": "text"
+        },
+        {
+          "name": "mark"
+        },
+        {
+          "name": "options"
+        }
+      ],
+      "description": "The part of `text` before a mark in it:  `its owner before \"@\"` is `\"ada\"` for `\"ada@example.com\"`."
+    },
+    {
+      "kind": "method",
+      "name": "textAfter",
+      "of": "core",
+      "module": "string",
+      "params": [
+        {
+          "name": "text"
+        },
+        {
+          "name": "mark"
+        },
+        {
+          "name": "options"
+        }
+      ],
+      "description": "The part of `text` after a mark in it:  `the path after the last \"/\"` is `\"notes.md\"` for `\"/a/b/notes.md\"`."
+    },
+    {
+      "kind": "method",
       "name": "yearOf",
       "of": "core",
       "module": "dates",

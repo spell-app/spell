@@ -252,7 +252,9 @@ describe("UIDropdown.css in a shadow root", () => {
     // one line:  as tall as the one-word item under it, less that one's divider (a border on every item but the first)
     expect(Math.abs(item!.getBoundingClientRect().height - short!.getBoundingClientRect().height)).toBeLessThan(2)
     const wide = selection("30em", "Pick", ["One"])
-    expect(Math.abs(wide.menu.getBoundingClientRect().width - wide.dropdown.getBoundingClientRect().width)).toBeLessThan(1)
+    expect(
+      Math.abs(wide.menu.getBoundingClientRect().width - wide.dropdown.getBoundingClientRect().width)
+    ).toBeLessThan(1)
   })
 
   it("wraps an item longer than 32em, its menu no wider than 32em", () => {

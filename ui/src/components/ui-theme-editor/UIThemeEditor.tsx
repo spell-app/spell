@@ -1849,7 +1849,9 @@ export class UIThemeEditor extends E.UIComponent<ThemeEditorVocabulary> {
                 aria-label={t("name")}
                 size="small"
                 fluid=""
-                ref={(input) => input.addEventListener("ui-typed", (event) => this.choose({ name: event.detail.value }))}
+                ref={(input) =>
+                  input.addEventListener("ui-typed", (event) => this.choose({ name: event.detail.value }))
+                }
               ></ui-input>
             </ui-property>
             <ui-property name="base" label={t("base")} description={t("baseTip")} width="1/2" default={DEFAULT_BASE}>
@@ -2098,7 +2100,9 @@ export class UIThemeEditor extends E.UIComponent<ThemeEditorVocabulary> {
           step={TEXT_SIZES.step}
           value={size()}
           aria-label={t("textSize")}
-          ref={(slider) => slider.addEventListener("ui-moved", (event) => this.choose({ textSize: event.detail.value }))}
+          ref={(slider) =>
+            slider.addEventListener("ui-moved", (event) => this.choose({ textSize: event.detail.value }))
+          }
         ></ui-slider>
       </ui-property>
     )

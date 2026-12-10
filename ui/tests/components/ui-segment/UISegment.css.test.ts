@@ -321,7 +321,7 @@ describe("UISegment.css in shadow roots", () => {
       group.append(child)
       return Sheets.inner(child)
     })
-    expect(getComputedStyle(group).display).toBe("contents")
+    expect(getComputedStyle(group).display).toBe("block") // a box of its own (epic spell-main T4)
     expect(parseFloat(getComputedStyle(children[0]!).borderTopLeftRadius)).toBeGreaterThan(0)
     expect(getComputedStyle(children[1]!).borderTopLeftRadius).toBe("0px")
     expect(getComputedStyle(children[1]!).borderTopStyle).toBe("none")
@@ -343,7 +343,7 @@ describe("UISegment.css in shadow roots", () => {
     const first = document.createElement("span")
     Sheets.attach(first, `<div class="ui segment" part="segment"><slot></slot></div>`, sheets())
     outer.append(first)
-    // A nested `<ui-segments>`, second child of the outer group:  a `display: contents` DOM element with its OWN
+    // A nested `<ui-segments>`, second child of the outer group:  a DOM element with a box and its OWN
     // shadow root, standing in for the custom element (`::slotted(ui-segments)` matches it by TAG).
     const nestedHost = document.createElement("ui-segments")
     outer.append(nestedHost)

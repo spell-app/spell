@@ -101,9 +101,11 @@ export class TicTacToe extends App {
     return `${this.winner} wins!`
   }
 
-  /** Nine squares, made with the game */
+  /**
+   * Nine squares, made with the game
+   * inside the loop `it` is the count:  so the board is the game's, by name
+   */
   create() {
-    // inside the loop `it` is the count:  so the board is the game's, by name
     core.map(core.countTo(9), () => this.board.append(new Square()))
   }
 

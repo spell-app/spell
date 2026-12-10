@@ -52,7 +52,7 @@ describe("<ui-container> classes and layout", () => {
     const grid = host.shadowRoot!.querySelector<HTMLElement>("[part~=grid]")!
     expect(grid.className).toBe("ui very compact seven column grid seven-column very-compact")
     expect(grid.querySelector("slot")).not.toBeNull()
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("block") // a box of its own (epic spell-main T4)
     expect(getComputedStyle(box).paddingLeft).toBe("16px")
 
     const cells = [...host.children] as HTMLElement[]

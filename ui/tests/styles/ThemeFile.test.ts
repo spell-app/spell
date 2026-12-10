@@ -113,6 +113,10 @@ describe("ThemeFile", () => {
     )
   })
 
+  it("sets the page layout's gap from `components.page-layout.gap`", () => {
+    expect(sheet({ components: { "page-layout": { gap: "8px" } } })).toContain("--ui-page-layout-gap: 8px;")
+  })
+
   it("names a family token that belongs in the tree", () => {
     expect(() => sheet({ components: { bar: { background: "#fff" } } })).toThrow(
       /sets --ui-bar-background, which belongs in `surfaces\.bar`/

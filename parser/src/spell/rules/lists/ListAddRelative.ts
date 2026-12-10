@@ -2,7 +2,7 @@ import { proto } from "spell/util"
 import { P } from "spell/parser/parser"
 // Import directly to avoid circular import
 import { SpellStatement } from "spell/parser/spell/rules/Statement"
-import { Wording } from "spell/parser/spell/rules/expressions"
+import { TextBeforeOrAfter, Wording } from "spell/parser/spell/rules/expressions"
 import { refuseIfNotAnItem } from "./lists.shared"
 
 // TODO: Add to middle of list, pushing existing items out of the way.
@@ -14,14 +14,19 @@ import { refuseIfNotAnItem } from "./lists.shared"
  *   by what `operator` means (`before_or_after`).
  * - `item` not in the list:  `before` adds at the START, `after` at the END (epic `output-targets`, P14) --
  *   the same rule as `List`'s own `addBefore()` / `addAfter()`.
+ * - Its `before` is ours over a text cut's, `names before "c"`:  parsed `TextBeforeOrAfter.whileAddingToAList()`,
+ *   a list whose type we can't tell stays the list we add to (epic `spell-main` P5).
  * TODO: `relative_position_expression` rule?
  */
 export class ListAddRelative extends SpellStatement<"thing|list|operator|item"> {
   @proto static alias = "statement"
 
-  /** SIDE EFFECT:  it won't compile if `thing` can't be what `list` holds (`refuseIfNotAnItem()`). */
+  /**
+   * SIDE EFFECT:  it won't compile if `thing` can't be what `list` holds (`refuseIfNotAnItem()`).
+   * - A text cut gives way to our `before` / `after` -- see the class docs.
+   */
   parse(scope: P.Scope, tokens: P.Token[]): P.Match | undefined {
-    const match = super.parse(scope, tokens) as P.MatchFor<this> | undefined
+    const match = TextBeforeOrAfter.whileAddingToAList(() => super.parse(scope, tokens)) as P.MatchFor<this> | undefined
     return match && refuseIfNotAnItem(match, match.groups.thing, match.groups.list)
   }
 

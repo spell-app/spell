@@ -137,7 +137,8 @@
  * ## Commands
  * - `init`:  write the window file of every package that lacks one, and bring the others up to date:
  *   folders, `files.exclude` and the repo's own settings
- *   (a worktree's window:  `files.exclude` and the repo's settings);  themes and other settings are Owen's, kept
+ *   (a worktree's window:  `files.exclude` and the repo's settings);  themes and other settings are Owen's, kept,
+ *   and so is any `files.exclude` entry the engine doesn't name (`withKept()`;  `open` merges into an existing file too)
  * - `move [--dry-run]`:  carry the window files from the old folder, `workspaces/` in the main checkout, to the
  *   windows folder, once (`moveWindowFiles()`);  never deletes the old ones
  * - `which`:  this session's window:  pid, workspace file, folders;  a warning when it was opened through a link (I38)
@@ -454,7 +455,7 @@ export class Window {
         workspace.folders = Window.packageFolders()
         workspace.settings = {
           ...workspace.settings,
-          "files.exclude": Window.filesExclude(),
+          "files.exclude": withKept(workspace.settings?.["files.exclude"], Window.filesExclude()),
           ...CONFIG.windows.settings
         }
       })
@@ -474,7 +475,7 @@ export class Window {
           : folders.filter((folder, index) => index === 0 || !RealPath.same(resolve(ongoing, folder.path), MAIN_ROOT))
         workspace.settings = {
           ...workspace.settings,
-          "files.exclude": Window.filesExclude({ worktree: old }),
+          "files.exclude": withKept(workspace.settings?.["files.exclude"], Window.filesExclude({ worktree: old })),
           ...CONFIG.windows.settings
         }
       })
@@ -740,6 +741,15 @@ export class Window {
     if (!CONFIG.worktreeOnlyWindow(name)) Window.ensureMainMarker()
     const from = fromCurrent ? Window.currentWorkspace() : null
     const workspace = Window.worktreeWorkspace(pkg, name, { color, from })
+    // a window file that's there keeps the settings added to it by hand (`withKept()`)
+    const before = readWorkspace(file)
+    if (before?.settings) {
+      workspace.settings = {
+        ...before.settings,
+        ...workspace.settings,
+        "files.exclude": withKept(before.settings["files.exclude"], workspace.settings["files.exclude"])
+      }
+    }
     const colors = workspace.settings["workbench.colorCustomizations"] ?? null
     // opened later by hand:  the colours go in now, nothing to wait for
     if (noOpen) {
@@ -1660,6 +1670,26 @@ function checkoutMarker() {
  * - written back only when that changed something;  returns whether it was written
  * - JSONC (comments):  VS Code reads it, we don't;  left alone, `false`
  */
+/**
+ * `owned` (the `files.exclude` the engine writes) with the entries of `existing` it doesn't name kept:
+ * the ones added by hand, such as the `.spell-server` files.  Its own entries are always the engine's.
+ * - `existing` not an object (missing, or a hand-edit gone wrong):  `owned` alone
+ */
+export function withKept(existing, owned) {
+  if (!existing || typeof existing !== "object" || Array.isArray(existing)) return owned
+  return { ...existing, ...owned }
+}
+
+/** Window file `file` parsed;  `null` when it's missing or isn't JSON (comments). */
+function readWorkspace(file) {
+  try {
+    const workspace = JSON.parse(readFileSync(file, "utf8"))
+    return workspace && typeof workspace === "object" ? workspace : null
+  } catch {
+    return null
+  }
+}
+
 function refresh(file, change) {
   let text
   let workspace

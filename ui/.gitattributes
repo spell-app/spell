@@ -37,3 +37,19 @@ src/components/ui-emoji/data/**                               linguist-generated
 
 # Visual regression baselines (`yarn test:visual`):  images, never diffed or merged as text
 src/test-helpers/visual/baselines/**/*.png binary
+
+# the foundation sheets, the root catalog, the rest of the vocabulary tables (epic `spell-main` P4 listed them)
+src/styles/tokens.css                                         linguist-generated merge=binary
+src/styles/tokens.fallback.css                                linguist-generated merge=binary
+src/styles/colors.css                                         linguist-generated merge=binary
+src/styles/colors.fallback.css                                linguist-generated merge=binary
+src/styles/colors.shared.css                                  linguist-generated merge=binary
+src/styles/sizes.css                                          linguist-generated merge=binary
+src/styles/sizes.fallback.css                                 linguist-generated merge=binary
+src/styles/sizes.shared.css                                   linguist-generated merge=binary
+src/styles/sheetWords.ts                                      linguist-generated merge=binary
+src/styles/themes/mockup.css                                  linguist-generated merge=binary
+src/components/ui-root/UIRoot.catalog.ts                      linguist-generated merge=binary
+src/components/ui-root/UIRoot.sheets.ts                       linguist-generated merge=binary
+src/vocabulary/hooks.generated.ts                             linguist-generated merge=binary
+src/vocabulary/partsOfSpeech.generated.ts                     linguist-generated merge=binary
