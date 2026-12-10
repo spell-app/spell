@@ -8,9 +8,10 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 
-import { afterAll, beforeEach, describe, expect, test } from "vite-plus/test"
+import { afterAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
 import { BuiltFiles, type BuiltReport } from "spell/cli/commands/built"
+import { Git } from "spell/server/Git"
 
 const TEMP = realpathSync(mkdtempSync(join(tmpdir(), "built-check-")))
 afterAll(() => rmSync(TEMP, { recursive: true, force: true }))
@@ -133,6 +134,19 @@ describe("BuiltFiles.check()", () => {
     )
     expect(git(repo, "status", "--porcelain")).toBe("")
     expect(git(repo, "worktree", "list")).not.toMatch(/spell-built-/)
+  })
+
+  test("the scratch checkout's git worktree add and remove get minutes, not Git.run()'s default seconds", () => {
+    const run = vi.spyOn(Git, "run")
+    try {
+      new BuiltFiles(repo).check()
+      const worktree = run.mock.calls.filter(([args]) => args[0] === "worktree" && args[1] !== "prune")
+      expect(worktree.map(([args]) => args[1])).toEqual(["add", "remove"])
+      for (const [, , options] of worktree) expect(options?.timeout).toBe(BuiltFiles.SCRATCH_TIMEOUT)
+      expect(BuiltFiles.SCRATCH_TIMEOUT).toBeGreaterThanOrEqual(5 * 60_000)
+    } finally {
+      run.mockRestore()
+    }
   })
 
   test("a stale pack file and a stale library file:  both named, with what to run;  nothing here changed", () => {

@@ -30,6 +30,12 @@ export class BuiltFiles {
   /** where a repo lists its built files:  `<root>/.epic/generators.json5` */
   static readonly FILE = ".epic/generators.json5"
 
+  /**
+   * how long the scratch checkout's `git worktree add` / `remove` may take:  minutes, not `Git.run()`'s seconds --
+   * a whole Spell checkout is 13k+ files, and slower still on a busy machine
+   */
+  static readonly SCRATCH_TIMEOUT = 5 * 60_000
+
   /** the checkout whose list this is */
   readonly root: string
 
@@ -98,7 +104,7 @@ export class BuiltFiles {
     const revision = Git.mustRun(["rev-parse", "--verify", `${at}^{commit}`], this.root)
     const scratch = mkdtempSync(join(tmpdir(), "spell-built-"))
     try {
-      Git.mustRun(["worktree", "add", "--detach", scratch, revision], this.root)
+      Git.mustRun(["worktree", "add", "--detach", scratch, revision], this.root, { timeout: BuiltFiles.SCRATCH_TIMEOUT })
       // the revision's own list:  a branch that adds a kind checks it
       const kinds = new BuiltFiles(scratch, undefined, this.runner).kindsNamed(names)
       if (existsSync(join(scratch, "yarn.lock"))) {
@@ -109,7 +115,7 @@ export class BuiltFiles {
       const results = this.runKinds(kinds, scratch, { since, progress })
       return { checked: `${at} (${revision.slice(0, 9)}), as committed`, fixed: false, results }
     } finally {
-      Git.run(["worktree", "remove", "--force", scratch], this.root)
+      Git.run(["worktree", "remove", "--force", scratch], this.root, { timeout: BuiltFiles.SCRATCH_TIMEOUT })
       rmSync(scratch, { recursive: true, force: true })
       Git.run(["worktree", "prune"], this.root)
     }
