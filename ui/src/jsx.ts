@@ -415,6 +415,16 @@ export interface UIAccordionAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -945,6 +955,16 @@ export interface UIActionAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -1224,6 +1244,16 @@ export interface UIActionsAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -1584,6 +1614,16 @@ export interface UIAdAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -2237,6 +2277,16 @@ export interface UIAppMenuAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -2608,6 +2658,16 @@ export interface UIAudioAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -2906,6 +2966,16 @@ export interface UIAuthorAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -3211,6 +3281,16 @@ export interface UIAvatarAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -3494,6 +3574,16 @@ export interface UIBreadcrumbAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -3818,6 +3908,16 @@ export interface UIBreadcrumbsAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -4403,6 +4503,16 @@ export interface UIButtonAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -4914,6 +5024,16 @@ export interface UIButtonsAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
@@ -5554,6 +5674,16 @@ export interface UICalendarAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -6090,6 +6220,16 @@ export interface UICardAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -6597,6 +6737,16 @@ export interface UICardsAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -6950,6 +7100,16 @@ export interface UICellAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -7438,6 +7598,16 @@ export interface UICheckboxAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -7759,6 +7929,16 @@ export interface UIChipGridAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -8161,6 +8341,16 @@ export interface UICodeAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -8551,6 +8741,16 @@ export interface UIColorChipAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -9194,6 +9394,16 @@ export interface UIColumnAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
    */
@@ -9477,6 +9687,16 @@ export interface UICommentAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -9812,6 +10032,16 @@ export interface UICommentsAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -10105,6 +10335,16 @@ export interface UIComponentsAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -10554,6 +10794,16 @@ export interface UIContainerAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
    */
@@ -10868,6 +11118,16 @@ export interface UIContentAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -11162,6 +11422,16 @@ export interface UIDateAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -11446,6 +11716,16 @@ export interface UIDescriptionAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -11729,6 +12009,16 @@ export interface UIDetailAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -12091,6 +12381,16 @@ export interface UIDeviceAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -12446,6 +12746,16 @@ export interface UIDiagramAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -12761,6 +13071,16 @@ export interface UIDiagramNodeAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -13217,6 +13537,16 @@ export interface UIDialAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -13540,6 +13870,16 @@ export interface UIDimensionAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -13931,6 +14271,16 @@ export interface UIDimmerAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -14381,6 +14731,16 @@ export interface UIDividerAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -15128,6 +15488,16 @@ export interface UIDropdownAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -15554,6 +15924,16 @@ export interface UIEmbedAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -15908,6 +16288,16 @@ export interface UIEmojiAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -16266,6 +16656,16 @@ export interface UIFeedEventAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -16627,6 +17027,16 @@ export interface UIExampleAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -16932,6 +17342,16 @@ export interface UIExtraAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -17320,6 +17740,16 @@ export interface UIFeedAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -17771,6 +18201,16 @@ export interface UIFieldAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
    */
@@ -18105,6 +18545,16 @@ export interface UIFieldsAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -18408,6 +18858,16 @@ export interface UIFlagAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -18866,6 +19326,16 @@ export interface UIFlyoutAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
@@ -19411,6 +19881,16 @@ export interface UIFormAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -19861,6 +20341,16 @@ export interface UIGraphAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -20376,6 +20866,16 @@ export interface UIGridAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -20844,6 +21344,16 @@ export interface UIHeaderAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -21262,6 +21772,16 @@ export interface UIIconAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -21595,6 +22115,16 @@ export interface UIIconBrowserAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -21994,6 +22524,16 @@ export interface UIIconPickerAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -22352,6 +22892,16 @@ export interface UIIconsAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -22851,6 +23401,16 @@ export interface UIImageAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
    */
@@ -23184,6 +23744,16 @@ export interface UIImagesAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -23549,6 +24119,16 @@ export interface UIIncludeAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -24277,6 +24857,16 @@ export interface UIInputAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -24746,6 +25336,16 @@ export interface UIItemAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -25095,6 +25695,16 @@ export interface UIItemsAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -25507,6 +26117,16 @@ export interface UIJsonAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -25888,6 +26508,16 @@ export interface UIKeysAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -26417,6 +27047,16 @@ export interface UILabelAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -26831,6 +27471,16 @@ export interface UILabelsAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -27178,6 +27828,16 @@ export interface UILinkAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -27627,6 +28287,16 @@ export interface UIListAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -28055,6 +28725,16 @@ export interface UILoaderAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -28460,6 +29140,16 @@ export interface UIMarkdownAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -29186,6 +29876,16 @@ export interface UIMenuAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -29653,6 +30353,16 @@ export interface UIMermaidDiagramAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -30140,6 +30850,16 @@ export interface UIMessageAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -30436,6 +31156,16 @@ export interface UIMetaAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -30879,6 +31609,16 @@ export interface UIModalAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -31457,6 +32197,16 @@ export interface UINagAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -31766,6 +32516,16 @@ export interface UIOrAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -32201,6 +32961,16 @@ export interface UIPageAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
    */
@@ -32558,6 +33328,16 @@ export interface UIPageLayoutAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -33232,6 +34012,16 @@ export interface UIPanelAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -33574,6 +34364,16 @@ export interface UIPlaceholderAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -33867,6 +34667,16 @@ export interface UIPlaceholderHeaderAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -34174,6 +34984,16 @@ export interface UIPlaceholderImageAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -34468,6 +35288,16 @@ export interface UIPlaceholderLineAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -34751,6 +35581,16 @@ export interface UIPlaceholderParagraphAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -35294,6 +36134,16 @@ export interface UIPopupAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -35814,6 +36664,16 @@ export interface UIProgressAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -36324,6 +37184,16 @@ export interface UIPropertyAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
@@ -37248,6 +38118,16 @@ export interface UIPropertyEditorAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -38032,6 +38912,16 @@ export interface UIPropertyGroupAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -38356,6 +39246,16 @@ export interface UIPushableAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -38639,6 +39539,16 @@ export interface UIPusherAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -38943,6 +39853,16 @@ export interface UIQuoteAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -39411,6 +40331,16 @@ export interface UIRadioAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -39749,6 +40679,16 @@ export interface UIRailAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -40179,6 +41119,16 @@ export interface UIRatingAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -40488,6 +41438,16 @@ export interface UIRepeatAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -40852,6 +41812,16 @@ export interface UIRevealAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -41296,6 +42266,16 @@ export interface UIRootAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
@@ -41808,6 +42788,16 @@ export interface UIRowAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -42473,6 +43463,16 @@ export interface UISearchAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -43143,6 +44143,16 @@ export interface UISectionAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -43471,6 +44481,16 @@ export interface UISectionsAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -43899,6 +44919,16 @@ export interface UISegmentAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -44308,6 +45338,16 @@ export interface UISegmentsAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -44740,6 +45780,16 @@ export interface UISelectAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -45101,6 +46151,16 @@ export interface UIShapeAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -45389,6 +46449,16 @@ export interface UISideAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -45806,6 +46876,16 @@ export interface UISidebarAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
    */
@@ -46187,6 +47267,16 @@ export interface UISidesAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -46507,6 +47597,16 @@ export interface UISiteBreadcrumbsAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -46811,6 +47911,16 @@ export interface UISiteLinksAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -47225,6 +48335,16 @@ export interface UISiteNavAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -47726,6 +48846,16 @@ export interface UISiteNavButtonAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -48062,6 +49192,16 @@ export interface UISiteTabsAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -48617,6 +49757,16 @@ export interface UISliderAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -48725,7 +49875,7 @@ export interface UISpaceAttributes {
    */
   "prop:inline"?: boolean | ""
   /**
-   * How wide:  a number of pixels (`20`), a space step (`xs`, `sm`, `md`, `lg`, `xl`, or `none`) or any CSS length (`2em`, `50%`).
+   * How wide:  a space step (`none`, `3xs`, `2xs`, `xs`, `sm`, `md`, `lg`, `xl`), a number of pixels (`20`) or any CSS length (`2em`, `50%`).  Use a step:  a length only where no step gives the size, as a step grows with the text and a pixel length doesn't.
    * - takes:  text
    */
   width?: string
@@ -48970,6 +50120,16 @@ export interface UISpaceAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
@@ -49304,6 +50464,16 @@ export interface UISplitPanelAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -49410,16 +50580,16 @@ export interface UIStackAttributes {
    */
   "prop:wrap"?: boolean | ""
   /**
-   * The space between children:  `none` to `xl`;  `md` (1em) by default.
-   * - takes:  `none` · `xs` · `sm` · `md` · `lg` · `xl`
+   * Space between children:  a step of the theme's scale, `none`, `3xs` (2px at 16px text), `2xs` (4px), `xs`, `sm`, `md` (1em, the default), `lg` to `xl`.  Use a step.  A length (`20px`, `1.25em`, or a bare number of pixels) only when a design needs a size no step gives:  a step grows with the text, a pixel length doesn't.
+   * - takes:  text
    * - default:  `md`
    */
-  spacing?: "none" | "xs" | "sm" | "md" | "lg" | "xl"
+  spacing?: string
   /**
    * `spacing`, as the DOM element's property.
    * @deprecated write `spacing` -- `prop:` stays only for compiled spell
    */
-  "prop:spacing"?: "none" | "xs" | "sm" | "md" | "lg" | "xl"
+  "prop:spacing"?: string
   /**
    * Lines children up ACROSS the stack:  a column's left edges, centres or right edges;  a row's tops, middles, bottoms or text baselines.  By default a column stretches them, a row centres them.
    * - takes:  `start` · `center` · `end` · `stretch` · `baseline`
@@ -49656,6 +50826,16 @@ export interface UIStackAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -50085,6 +51265,16 @@ export interface UIStatisticAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -50472,6 +51662,16 @@ export interface UIStatisticsAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -50870,6 +52070,16 @@ export interface UIStepAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -51319,6 +52529,16 @@ export interface UIStepsAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -51648,6 +52868,16 @@ export interface UIStickyAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -52003,6 +53233,16 @@ export interface UISubmenuAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -52276,6 +53516,16 @@ export interface UISummaryAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -52669,6 +53919,16 @@ export interface UITabAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -53374,6 +54634,16 @@ export interface UITableAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -53911,6 +55181,16 @@ export interface UITabsAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -54231,6 +55511,16 @@ export interface UITermAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -54526,6 +55816,16 @@ export interface UITermsAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -54859,6 +56159,36 @@ export interface UITextAttributes {
    */
   "prop:code"?: boolean | ""
   /**
+   * A stand-in, not data (None, Not known):  drawn faint, at the theme's `--ui-text-placeholder-opacity`.  With a text, `placeholder="Not known"`, that text stands in, faint, while its own is empty.  Not the loading skeleton, which is `<ui-placeholder>`.
+   * - takes:  text
+   */
+  placeholder?: string
+  /**
+   * `placeholder`, as the DOM element's property.
+   * @deprecated write `placeholder` -- `prop:` stays only for compiled spell
+   */
+  "prop:placeholder"?: string
+  /**
+   * How a line that doesn't fit breaks:  `words`, between words (bare `wrap` too);  `anywhere`, inside a long word rather than run out of its column;  `none`, one line, which may run past its box.
+   * - takes:  `words` · `anywhere` · `none`
+   */
+  wrap?: "words" | "anywhere" | "none"
+  /**
+   * `wrap`, as the DOM element's property.
+   * @deprecated write `wrap` -- `prop:` stays only for compiled spell
+   */
+  "prop:wrap"?: "words" | "anywhere" | "none"
+  /**
+   * One line, cut off with `…` where it doesn't fit, as `<ui-button ellipsis>`.  It cuts at its parent's width;  in a row it shrinks to the room left.
+   * - takes:  flag (present / absent)
+   */
+  ellipsis?: boolean | ""
+  /**
+   * `ellipsis`, as the DOM element's property.
+   * @deprecated write `ellipsis` -- `prop:` stays only for compiled spell
+   */
+  "prop:ellipsis"?: boolean | ""
+  /**
    * Faded:  shown as unavailable.
    * - takes:  flag (present / absent)
    */
@@ -55054,6 +56384,16 @@ export interface UITextAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -55549,6 +56889,16 @@ export interface UITextareaAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -55900,6 +57250,16 @@ export interface UIThemeEditorAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -56278,6 +57638,16 @@ export interface UIThemeMenuAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -56598,6 +57968,16 @@ export interface UIThemeTokenAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -56893,6 +58273,16 @@ export interface UITitleAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -57387,6 +58777,16 @@ export interface UIToastAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -57763,6 +59163,16 @@ export interface UITocAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -58511,6 +59921,16 @@ export interface UIToolbarAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -58894,6 +60314,16 @@ export interface UITourAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -59239,6 +60669,16 @@ export interface UITourStepAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -59656,6 +61096,16 @@ export interface UITransitionAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -60167,6 +61617,16 @@ export interface UITreeAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -60547,6 +62007,16 @@ export interface UITreeDiagramAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -60970,6 +62440,16 @@ export interface UITreeItemAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -61361,6 +62841,16 @@ export interface UITreeNodeAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -61874,6 +63364,16 @@ export interface UIUploaderAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -62232,6 +63732,16 @@ export interface UIValueAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -62616,6 +64126,16 @@ export interface UIVideoAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
@@ -63013,6 +64533,16 @@ export interface UIVisibilityAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text
    */
@@ -63399,6 +64929,16 @@ export interface UIZoomAttributes {
     | "black"
     | "positive"
     | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
   /**
    * Its box's own width where it sits, any CSS length:  `width="10em"`, `"50%"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.
    * - takes:  text

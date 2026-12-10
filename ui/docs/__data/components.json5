@@ -365,6 +365,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -851,6 +857,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -1229,6 +1241,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -1552,6 +1570,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -2067,6 +2091,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -2443,6 +2473,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -2719,6 +2755,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -3005,6 +3047,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -3280,6 +3328,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -3586,6 +3640,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -4058,6 +4118,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -4517,6 +4583,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "min-width",
@@ -4987,6 +5059,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -5540,6 +5618,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -6022,6 +6106,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -6338,6 +6428,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -6738,6 +6834,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -7048,6 +7150,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -7354,6 +7462,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -7775,6 +7889,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -8254,6 +8374,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "min-width",
           "kind": "string",
           "shared": true,
@@ -8516,6 +8642,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -8839,6 +8971,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -9126,6 +9264,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -9505,6 +9649,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "min-width",
           "kind": "string",
           "shared": true,
@@ -9799,6 +9949,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -10133,6 +10289,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -10400,6 +10562,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -10695,6 +10863,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -11019,6 +11193,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -11398,6 +11578,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -11736,6 +11922,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -12102,6 +12294,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -12431,6 +12629,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -12763,6 +12967,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -13178,6 +13388,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -13718,6 +13934,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -14147,6 +14369,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -14501,6 +14729,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -14801,6 +15035,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -15120,6 +15360,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -15464,6 +15710,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -15812,6 +16064,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -16170,6 +16428,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "min-width",
@@ -16581,6 +16845,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -16879,6 +17149,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -17257,6 +17533,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "min-width",
@@ -17696,6 +17978,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -18122,6 +18410,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -18656,6 +18950,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -19057,6 +19357,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -19475,6 +19781,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -19767,6 +20079,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -20215,6 +20533,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -20613,6 +20937,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -21035,6 +21365,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "min-width",
           "kind": "string",
           "shared": true,
@@ -21376,6 +21712,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -21671,6 +22013,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -22266,6 +22614,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -22691,6 +23045,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -23073,6 +23433,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -23393,6 +23759,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -23863,6 +24235,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -24385,6 +24763,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -24783,6 +25167,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -25093,6 +25483,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -25477,6 +25873,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -25848,6 +26250,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -26183,6 +26591,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -26942,6 +27356,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -27363,6 +27783,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -27902,6 +28328,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -28208,6 +28640,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -28578,6 +29016,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -29066,6 +29510,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -29365,6 +29815,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -29734,6 +30190,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "min-width",
@@ -30141,6 +30603,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -30759,6 +31227,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -31293,6 +31767,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -31564,6 +32044,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -31841,6 +32327,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -32113,6 +32605,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -32371,6 +32869,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -32789,6 +33293,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -33250,6 +33760,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -33663,6 +34179,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "min-width",
@@ -34455,6 +34977,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -35345,6 +35873,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -35853,6 +36387,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -36120,6 +36660,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -36401,6 +36947,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -36786,6 +37338,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -37118,6 +37676,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -37474,6 +38038,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -37775,6 +38345,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -38105,6 +38681,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -38495,6 +39077,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "min-width",
@@ -38948,6 +39536,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -39437,6 +40031,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -40053,6 +40653,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -40558,6 +41164,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -40953,6 +41565,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -41337,6 +41955,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -41718,6 +42342,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -42068,6 +42698,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -42345,6 +42981,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -42717,6 +43359,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "min-width",
           "kind": "string",
           "shared": true,
@@ -43058,6 +43706,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -43402,6 +44056,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -43683,6 +44343,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -44022,6 +44688,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -44509,6 +45181,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -44873,6 +45551,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -45305,6 +45989,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -45495,7 +46185,7 @@
         {
           "name": "width",
           "kind": "string",
-          "description": "How wide:  a number of pixels (`20`), a space step (`xs`, `sm`, `md`, `lg`, `xl`, or `none`) or any CSS length (`2em`, `50%`)."
+          "description": "How wide:  a space step (`none`, `3xs`, `2xs`, `xs`, `sm`, `md`, `lg`, `xl`), a number of pixels (`20`) or any CSS length (`2em`, `50%`).  Use a step:  a length only where no step gives the size, as a step grows with the text and a pixel length doesn't."
         },
         {
           "name": "height",
@@ -45647,6 +46337,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "min-width",
@@ -45926,6 +46622,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -46103,17 +46805,9 @@
         },
         {
           "name": "spacing",
-          "kind": "enum",
-          "values": [
-            "none",
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl"
-          ],
+          "kind": "string",
           "default": "md",
-          "description": "The space between children:  `none` to `xl`;  `md` (1em) by default."
+          "description": "Space between children:  a step of the theme's scale, `none`, `3xs` (2px at 16px text), `2xs` (4px), `xs`, `sm`, `md` (1em, the default), `lg` to `xl`.  Use a step.  A length (`20px`, `1.25em`, or a bare number of pixels) only when a design needs a size no step gives:  a step grows with the text, a pixel length doesn't."
         },
         {
           "name": "align",
@@ -46279,6 +46973,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -46643,6 +47343,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -47012,6 +47718,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -47344,6 +48056,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -47778,6 +48496,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -48072,6 +48796,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -48389,6 +49119,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -48673,6 +49409,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -48997,6 +49739,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -49573,6 +50321,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -50084,6 +50838,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -50426,6 +51186,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -50726,6 +51492,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -51011,6 +51783,26 @@
           "description": "Inline code (`<code>`):  the theme's code font, on the tinted box `<code>` draws in prose."
         },
         {
+          "name": "placeholder",
+          "kind": "string",
+          "description": "A stand-in, not data (None, Not known):  drawn faint, at the theme's `--ui-text-placeholder-opacity`.  With a text, `placeholder=\"Not known\"`, that text stands in, faint, while its own is empty.  Not the loading skeleton, which is `<ui-placeholder>`."
+        },
+        {
+          "name": "wrap",
+          "kind": "enum",
+          "values": [
+            "words",
+            "anywhere",
+            "none"
+          ],
+          "description": "How a line that doesn't fit breaks:  `words`, between words (bare `wrap` too);  `anywhere`, inside a long word rather than run out of its column;  `none`, one line, which may run past its box."
+        },
+        {
+          "name": "ellipsis",
+          "kind": "boolean",
+          "description": "One line, cut off with `…` where it doesn't fit, as `<ui-button ellipsis>`.  It cuts at its parent's width;  in a row it shrinks to the room left."
+        },
+        {
           "name": "disabled",
           "kind": "keyOnly",
           "description": "Faded:  shown as unavailable."
@@ -51141,6 +51933,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -51210,6 +52008,26 @@
         {
           "name": "paragraph",
           "description": "Set while it's a paragraph (`paragraph`)."
+        },
+        {
+          "name": "placeholder",
+          "description": "Drawn faint, a stand-in:  `placeholder` bare, or its text standing in for an empty one."
+        },
+        {
+          "name": "wrap-words",
+          "description": "`wrap=\"words\"`, or bare:  lines break between words."
+        },
+        {
+          "name": "wrap-anywhere",
+          "description": "`wrap=\"anywhere\"`:  lines break inside a long word too."
+        },
+        {
+          "name": "wrap-none",
+          "description": "`wrap=\"none\"`:  one line."
+        },
+        {
+          "name": "ellipsis",
+          "description": "`ellipsis`:  one line, cut off with \"…\"."
         },
         {
           "name": "loading",
@@ -51532,6 +52350,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -51841,6 +52665,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -53148,6 +53978,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -53683,6 +54519,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -54040,6 +54882,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -54436,6 +55284,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -54828,6 +55682,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -55454,6 +56314,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -55884,6 +56750,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -56282,6 +57154,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -56601,6 +57479,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -56990,6 +57874,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -57156,6 +58046,10 @@
         {
           "name": "resizing",
           "description": "`appearance=\"columns\"`:  the line after a column is being dragged."
+        },
+        {
+          "name": "fitting",
+          "description": "`appearance=\"columns\"`:  its `size=\"auto\"` columns are taking the widths their rows were just measured at, for a frame."
         },
         {
           "name": "disabled",
@@ -57447,6 +58341,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -57829,6 +58729,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -58240,6 +59146,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -58577,6 +59489,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -59225,6 +60143,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -59541,6 +60465,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -59855,6 +60785,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -60204,6 +61140,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -60541,6 +61483,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -61085,6 +62033,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -61372,6 +62326,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -61733,6 +62693,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -62236,6 +63202,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -62645,6 +63617,12 @@
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
         },
         {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
           "name": "width",
           "kind": "string",
           "shared": true,
@@ -62979,6 +63957,12 @@
           "valueSet": "hues",
           "shared": true,
           "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
         },
         {
           "name": "width",
@@ -72425,14 +73409,21 @@
       ],
       "tokens": [
         {
+          "name": "--ui-text-disabled-opacity",
+          "default": "var(--ui-disabled-opacity)",
+          "description": "Disabled: how faded.",
+          "type": "other"
+        },
+        {
+          "name": "--ui-text-placeholder-opacity",
+          "default": "0.33",
+          "description": "A stand-in, not data (`placeholder`: None, Not known): how faded.",
+          "type": "number"
+        },
+        {
           "name": "--ui-text-line-height",
           "default": "1",
           "type": "length"
-        },
-        {
-          "name": "--ui-text-disabled-opacity",
-          "default": "var(--ui-disabled-opacity)",
-          "type": "other"
         },
         {
           "name": "--ui-text-link-color",

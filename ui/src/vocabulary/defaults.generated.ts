@@ -1689,7 +1689,7 @@ export const DEFAULTS_TABLE: Readonly<
   "ui-stack": [
     { name: "direction", kind: "enum", group: "layout", values: ["vertical", "horizontal"] },
     { name: "wrap", kind: "boolean", group: "layout" },
-    { name: "spacing", kind: "enum", group: "layout", values: ["none", "xs", "sm", "md", "lg", "xl"] },
+    { name: "spacing", kind: "string", group: "layout" },
     { name: "align", kind: "enum", group: "layout", values: ["start", "center", "end", "stretch", "baseline"] },
     { name: "justify", kind: "enum", group: "layout", values: ["start", "center", "end", "between", "around"] },
     { name: "fluid", kind: "boolean", group: "layout" },
@@ -1872,6 +1872,9 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "sans-serif", kind: "boolean", group: "appearance" },
     { name: "typewriter", kind: "boolean", group: "appearance" },
     { name: "code", kind: "boolean", group: "appearance" },
+    { name: "placeholder", kind: "string", group: "appearance" },
+    { name: "wrap", kind: "enum", group: "appearance", values: ["words", "anywhere", "none"] },
+    { name: "ellipsis", kind: "boolean", group: "appearance" },
     { name: "disabled", kind: "keyOnly", group: "states" }
   ],
   "ui-textarea": [

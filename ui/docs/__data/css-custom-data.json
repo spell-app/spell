@@ -10439,17 +10439,24 @@
       }
     },
     {
+      "name": "--ui-text-disabled-opacity",
+      "description": {
+        "kind": "markdown",
+        "value": "Disabled: how faded.\n\n`<ui-text>`'s token.  Default:  `var(--ui-disabled-opacity)`"
+      }
+    },
+    {
+      "name": "--ui-text-placeholder-opacity",
+      "description": {
+        "kind": "markdown",
+        "value": "A stand-in, not data (`placeholder`: None, Not known): how faded.\n\n`<ui-text>`'s token.  Default:  `0.33`"
+      }
+    },
+    {
       "name": "--ui-text-line-height",
       "description": {
         "kind": "markdown",
         "value": "`<ui-text>`'s token.  Default:  `1`"
-      }
-    },
-    {
-      "name": "--ui-text-disabled-opacity",
-      "description": {
-        "kind": "markdown",
-        "value": "`<ui-text>`'s token.  Default:  `var(--ui-disabled-opacity)`"
       }
     },
     {
@@ -13533,7 +13540,7 @@
       "name": ":state(ellipsis)",
       "description": {
         "kind": "markdown",
-        "value": "Custom state of:\n\n- `<ui-button>`:  Cuts its text off with `…`:  the host is never wider than its parent."
+        "value": "Custom state of:\n\n- `<ui-button>`:  Cuts its text off with `…`:  the host is never wider than its parent.\n- `<ui-text>`:  `ellipsis`:  one line, cut off with \"…\"."
       }
     },
     {
@@ -13590,6 +13597,13 @@
       "description": {
         "kind": "markdown",
         "value": "Custom state of:\n\n- `<ui-tree>`:  It has a `filter`."
+      }
+    },
+    {
+      "name": ":state(fitting)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-tree>`:  `appearance=\"columns\"`:  its `size=\"auto\"` columns are taking the widths their rows were just measured at, for a frame."
       }
     },
     {
@@ -14282,7 +14296,7 @@
       "name": ":state(placeholder)",
       "description": {
         "kind": "markdown",
-        "value": "Custom state of:\n\n- `<ui-placeholder>`:  Always set:  lets a placeholder find placeholder siblings, for the gap between consecutive ones."
+        "value": "Custom state of:\n\n- `<ui-placeholder>`:  Always set:  lets a placeholder find placeholder siblings, for the gap between consecutive ones.\n- `<ui-text>`:  Drawn faint, a stand-in:  `placeholder` bare, or its text standing in for an empty one."
       }
     },
     {
@@ -14584,6 +14598,27 @@
       "description": {
         "kind": "markdown",
         "value": "Custom state of:\n\n- `<ui-field>`:  In the warning state.\n- `<ui-fields>`:  In the warning state.\n- `<ui-form>`:  In the warning state.\n- `<ui-property>`:  In the warning state.\n- `<ui-property-editor>`:  In the warning state."
+      }
+    },
+    {
+      "name": ":state(wrap-anywhere)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-text>`:  `wrap=\"anywhere\"`:  lines break inside a long word too."
+      }
+    },
+    {
+      "name": ":state(wrap-none)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-text>`:  `wrap=\"none\"`:  one line."
+      }
+    },
+    {
+      "name": ":state(wrap-words)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-text>`:  `wrap=\"words\"`, or bare:  lines break between words."
       }
     }
   ]

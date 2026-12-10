@@ -371,6 +371,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -926,6 +933,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -1258,6 +1272,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -1696,6 +1717,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -2473,6 +2501,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -2849,6 +2884,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -3188,6 +3230,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -3545,6 +3594,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -3884,6 +3940,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -4279,6 +4342,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -4959,6 +5029,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -5583,6 +5660,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "min-width",
@@ -6230,6 +6314,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -6830,6 +6921,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -7476,6 +7574,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -7889,6 +7994,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -8441,6 +8553,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -8794,6 +8913,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -9197,6 +9323,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -9589,6 +9722,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -10419,6 +10559,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "min-width",
           "description": {
             "kind": "markdown",
@@ -10758,6 +10905,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -11167,6 +11321,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -11513,6 +11674,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -12079,6 +12247,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "min-width",
           "description": {
             "kind": "markdown",
@@ -12466,6 +12641,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -12814,6 +12996,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -13155,6 +13344,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -13494,6 +13690,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -13916,6 +14119,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -14278,6 +14488,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -14631,6 +14848,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -15137,6 +15361,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -15497,6 +15728,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -15937,6 +16175,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -16463,6 +16708,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -17234,6 +17486,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -17653,6 +17912,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -18053,6 +18319,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -18482,6 +18755,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -18865,6 +19145,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -19211,6 +19498,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -19685,6 +19979,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -20176,6 +20477,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "min-width",
           "description": {
             "kind": "markdown",
@@ -20595,6 +20903,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -20968,6 +21283,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -21454,6 +21776,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "min-width",
@@ -21965,6 +22294,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -22347,6 +22683,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -22971,6 +23314,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -23549,6 +23899,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -24094,6 +24451,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -24472,6 +24836,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -24897,6 +25268,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -25310,6 +25688,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -25931,6 +26316,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "min-width",
           "description": {
             "kind": "markdown",
@@ -26360,6 +26752,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -26738,6 +27137,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -27490,6 +27896,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -28024,6 +28437,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -28454,6 +28874,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -28848,6 +29275,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -29233,6 +29667,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -29874,6 +30315,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -30378,6 +30826,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -30817,6 +31272,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -31333,6 +31795,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -31836,6 +32305,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -32273,6 +32749,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -33071,6 +33554,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -33565,6 +34055,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -34108,6 +34605,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -34447,6 +34951,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -34922,6 +35433,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -35506,6 +36024,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -35852,6 +36377,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -36340,6 +36872,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "min-width",
           "description": {
             "kind": "markdown",
@@ -36737,6 +37276,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -37470,6 +38016,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -37818,6 +38371,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -38164,6 +38724,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -38519,6 +39086,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -38889,6 +39463,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -39228,6 +39809,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -39815,6 +40403,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -40415,6 +41010,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -40923,6 +41525,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "min-width",
@@ -41781,6 +42390,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -42538,6 +43154,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -42870,6 +43493,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -43211,6 +43841,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -43566,6 +44203,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -44104,6 +44748,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -44522,6 +45173,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -45014,6 +45672,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -45360,6 +46025,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -45818,6 +46490,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -46311,6 +46990,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "min-width",
@@ -46914,6 +47600,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -47549,6 +48242,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -48258,6 +48958,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -48597,6 +49304,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -49183,6 +49897,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -49659,6 +50380,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -50129,6 +50857,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -50540,6 +51275,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -50879,6 +51621,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -51366,6 +52115,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "min-width",
           "description": {
             "kind": "markdown",
@@ -51768,6 +52524,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -52123,6 +52886,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -52469,6 +53239,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -52880,6 +53657,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -53434,6 +54218,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -53792,6 +54583,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -54375,6 +55173,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -54450,7 +55255,7 @@
           "name": "width",
           "description": {
             "kind": "markdown",
-            "value": "How wide:  a number of pixels (`20`), a space step (`xs`, `sm`, `md`, `lg`, `xl`, or `none`) or any CSS length (`2em`, `50%`).\n\nTakes:  text"
+            "value": "How wide:  a space step (`none`, `3xs`, `2xs`, `xs`, `sm`, `md`, `lg`, `xl`), a number of pixels (`20`) or any CSS length (`2em`, `50%`).  Use a step:  a length only where no step gives the size, as a step grows with the text and a pixel length doesn't.\n\nTakes:  text"
           }
         },
         {
@@ -54756,6 +55561,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "min-width",
@@ -55127,6 +55939,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -55210,28 +56029,8 @@
           "name": "spacing",
           "description": {
             "kind": "markdown",
-            "value": "The space between children:  `none` to `xl`;  `md` (1em) by default.\n\nTakes:  `none` · `xs` · `sm` · `md` · `lg` · `xl`\nDefault:  `md`"
-          },
-          "values": [
-            {
-              "name": "none"
-            },
-            {
-              "name": "xs"
-            },
-            {
-              "name": "sm"
-            },
-            {
-              "name": "md"
-            },
-            {
-              "name": "lg"
-            },
-            {
-              "name": "xl"
-            }
-          ]
+            "value": "Space between children:  a step of the theme's scale, `none`, `3xs` (2px at 16px text), `2xs` (4px), `xs`, `sm`, `md` (1em, the default), `lg` to `xl`.  Use a step.  A length (`20px`, `1.25em`, or a bare number of pixels) only when a design needs a size no step gives:  a step grows with the text, a pixel length doesn't.\n\nTakes:  text\nDefault:  `md`"
+          }
         },
         {
           "name": "align",
@@ -55570,6 +56369,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -56072,6 +56878,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -56588,6 +57401,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -57041,6 +57861,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -57620,6 +58447,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -57980,6 +58814,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -58365,6 +59206,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -58697,6 +59545,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -59124,6 +59979,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -59912,6 +60774,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -60521,6 +61390,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -60874,6 +61750,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -61243,6 +62126,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -61548,6 +62438,38 @@
           }
         },
         {
+          "name": "placeholder",
+          "description": {
+            "kind": "markdown",
+            "value": "A stand-in, not data (None, Not known):  drawn faint, at the theme's `--ui-text-placeholder-opacity`.  With a text, `placeholder=\"Not known\"`, that text stands in, faint, while its own is empty.  Not the loading skeleton, which is `<ui-placeholder>`.\n\nTakes:  text"
+          }
+        },
+        {
+          "name": "wrap",
+          "description": {
+            "kind": "markdown",
+            "value": "How a line that doesn't fit breaks:  `words`, between words (bare `wrap` too);  `anywhere`, inside a long word rather than run out of its column;  `none`, one line, which may run past its box.\n\nTakes:  `words` · `anywhere` · `none`"
+          },
+          "values": [
+            {
+              "name": "words"
+            },
+            {
+              "name": "anywhere"
+            },
+            {
+              "name": "none"
+            }
+          ]
+        },
+        {
+          "name": "ellipsis",
+          "description": {
+            "kind": "markdown",
+            "value": "One line, cut off with `…` where it doesn't fit, as `<ui-button ellipsis>`.  It cuts at its parent's width;  in a row it shrinks to the room left.\n\nTakes:  flag (present / absent)"
+          }
+        },
+        {
           "name": "disabled",
           "description": {
             "kind": "markdown",
@@ -61822,6 +62744,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -62336,6 +63265,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -62682,6 +63618,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -63107,6 +64050,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -63448,6 +64398,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -63787,6 +64744,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -64326,6 +65290,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -64726,6 +65697,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -65562,6 +66540,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -65949,6 +66934,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -66330,6 +67322,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -66780,6 +67779,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -67252,6 +68258,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -67634,6 +68647,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -68063,6 +69083,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -68501,6 +69528,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -68926,6 +69960,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -69272,6 +70313,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -69671,6 +70719,13 @@
           ]
         },
         {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
+        },
+        {
           "name": "width",
           "description": {
             "kind": "markdown",
@@ -70050,6 +71105,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
@@ -70433,6 +71495,13 @@
               "name": "negative"
             }
           ]
+        },
+        {
+          "name": "opacity",
+          "description": {
+            "kind": "markdown",
+            "value": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.\n\nTakes:  text"
+          }
         },
         {
           "name": "width",
