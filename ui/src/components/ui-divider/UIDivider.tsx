@@ -26,6 +26,12 @@ export class UIDivider extends E.UIComponent<typeof dividerVocabulary> {
   @E.proto static vocabulary = dividerVocabulary
   @E.protoMerged static elementSetup = { styleSheets: { divider: dividerCSS } } satisfies Partial<E.ElementSetup>
 
+  /** A vertical divider:  `:state(vertical)`, which keeps no box of its own (it's placed against its owner). */
+  @E.cssState("vertical")
+  get isVertical(): boolean {
+    return this.direction === VERTICAL
+  }
+
   /** The glyph of the `icon` shorthand. */
   readonly iconGlyph = new E.IconGlyph({ owner: this, name: () => this.icon })
 

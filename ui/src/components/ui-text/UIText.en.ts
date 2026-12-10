@@ -145,6 +145,32 @@ export const textVocabulary = {
       kind: "boolean",
       description: "Inline code (`<code>`):  the theme's code font, on the tinted box `<code>` draws in prose."
     },
+    {
+      name: "placeholder",
+      group: "appearance",
+      kind: "string",
+      description:
+        "A stand-in, not data (None, Not known):  drawn faint, at the theme's `--ui-text-placeholder-opacity`.  " +
+        'With a text, `placeholder="Not known"`, that text stands in, faint, while its own is empty.  ' +
+        "Not the loading skeleton, which is `<ui-placeholder>`."
+    },
+    {
+      name: "wrap",
+      group: "appearance",
+      kind: "enum",
+      values: ["words", "anywhere", "none"],
+      description:
+        "How a line that doesn't fit breaks:  `words`, between words (bare `wrap` too);  `anywhere`, inside a long " +
+        "word rather than run out of its column;  `none`, one line, which may run past its box."
+    },
+    {
+      name: "ellipsis",
+      group: "appearance",
+      kind: "boolean",
+      description:
+        "One line, cut off with `…` where it doesn't fit, as `<ui-button ellipsis>`.  It cuts at its parent's " +
+        "width;  in a row it shrinks to the room left."
+    },
     { name: "disabled", group: "states", kind: "keyOnly", description: "Faded:  shown as unavailable." }
   ],
   events: [],
@@ -152,7 +178,15 @@ export const textVocabulary = {
   parts: [{ name: "text", description: "The inline text box." }],
   states: [
     { name: "disabled", description: "Faded:  shown as unavailable." },
-    { name: "paragraph", description: "Set while it's a paragraph (`paragraph`)." }
+    { name: "paragraph", description: "Set while it's a paragraph (`paragraph`)." },
+    {
+      name: "placeholder",
+      description: "Drawn faint, a stand-in:  `placeholder` bare, or its text standing in for an empty one."
+    },
+    { name: "wrap-words", description: '`wrap="words"`, or bare:  lines break between words.' },
+    { name: "wrap-anywhere", description: '`wrap="anywhere"`:  lines break inside a long word too.' },
+    { name: "wrap-none", description: '`wrap="none"`:  one line.' },
+    { name: "ellipsis", description: '`ellipsis`:  one line, cut off with "…".' }
   ],
   texts: []
 } as const satisfies E.ComponentVocabulary

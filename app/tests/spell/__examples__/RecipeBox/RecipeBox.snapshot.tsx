@@ -223,9 +223,9 @@ export class RecipeBox extends App {
 
   /** Newest first, by when each was saved */
   static { this.declareProp("matches", { declaredAt: { path: "/RecipeBox.spell", start: 3300, end: 3468 }, readsFrom: ["@spell/examples/RecipeBox#family_cookbook"] }) }
-  get matches() { return core.waitedValue(this, "matches", async () => {
-    return core.sortedBy(core.filter(await core.savedThings(Recipe, {}, "looks through"), (recipe: Recipe) => core.includes(recipe.title, this.search)), (item: Recipe) => core.descending(item.created))
-  }, () => [this.search]) }
+  get matches() { return core.waitedValue(this, "matches", () => core.waitedSteps(this, function* () {
+    return core.sortedBy(core.filter((yield* core.waitFor(core.savedThings(Recipe, {}, "looks through"))), (recipe: Recipe) => core.includes(recipe.title, this.search)), (item: Recipe) => core.descending(item.created))
+  }), () => [this.search]) }
 
   addTheNewRecipe() {
     core.saveThing(this.newRecipe)

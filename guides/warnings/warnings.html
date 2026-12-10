@@ -2509,9 +2509,37 @@
           </p>
         </ui-section>
 
+        <ui-section
+          id="s134"
+          label="S134 · A space written as a length that equals a step"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >spacing="16px" is the step md: write spacing="md", which grows with the text as a length doesn't</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> A stack's <code>spacing</code>, or a space's <code>width</code> or <code>height</code>, takes a
+            step of the theme's space scale (<code>none</code>, <code>3xs</code>, <code>2xs</code>, <code>xs</code>,
+            <code>sm</code>, <code>md</code>, <code>lg</code>, <code>xl</code>) or any length. This length is exactly a
+            step: <code>2px</code> is <code>3xs</code>, <code>4px</code> <code>2xs</code>, <code>16px</code>
+            <code>md</code>, at 16px text, and <code>1em</code> is <code>md</code> at any size. A step grows with the
+            text around it; a pixel length doesn't, and the theme can't tune it.
+          </p>
+          <p>
+            <b>Write instead:</b> The step's name, <code>&lt;stack spacing="md"&gt;</code>. Keep a length only where no
+            step gives the size (<code>spacing="20px"</code>), with a comment saying why.
+          </p>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Updated 2026-12-04.</p>
+          <p class="meta">Updated 2026-12-10.</p>
         </footer>
       </main>
     </div>

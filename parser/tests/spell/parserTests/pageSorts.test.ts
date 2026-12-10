@@ -82,10 +82,10 @@ describe("a read sorted by it", () => {
     )
     expect(errors).toEqual([])
     expect(oneLine(code)).toContain(
-      `return await core.savedThingsSortedBy(this.order, Measurement, { page: { size: 50 } }, how)`
+      `return yield core.savedThingsSortedBy(this.order, Measurement, { page: { size: 50 } }, how)`
     )
     // asked again whenever the sort changes
-    expect(code).toContain(`}, () => [this.order]) }`)
+    expect(code).toContain(`}), () => [this.order]) }`)
   })
 
   test("declared further down:  the same", () => {

@@ -78,7 +78,7 @@ describe("a `where`, sent in parts", () => {
     } = compiled(PLACE(`every job where its status is "open" and its name includes "x" and its kind is "big"`))
     expect(errors).toEqual([])
     expect(code).toContain(
-      `core.filter(await core.savedThings(Job, { filter: { status: "open", kind: "big" }, search: { name: "x" } }, "looks through"), (job) => job.status === "open" && core.includes(job.name, "x") && job.kind === "big")`
+      `core.filter(yield core.savedThings(Job, { filter: { status: "open", kind: "big" }, search: { name: "x" } }, "looks through"), (job) => job.status === "open" && core.includes(job.name, "x") && job.kind === "big")`
     )
     // the search narrows the read:  nothing to warn of
     expect(warnings.join("\n")).not.toContain("doesn't support")
@@ -96,7 +96,7 @@ describe("a `where`, sent in parts", () => {
 
   test("`its id is not nothing` is dropped:  every row a place holds has its id", () => {
     const { compiled: code, warnings } = compiled(PLACE(`every job where its id is not nothing`))
-    expect(code).toContain("return await core.savedThings(Job, {}, how)")
+    expect(code).toContain("return yield core.savedThings(Job, {}, how)")
     expect(warnings.join("\n")).not.toContain("doesn't support")
   })
 
@@ -133,7 +133,7 @@ describe("a `where`, sent in parts", () => {
   })
 
   test("`, filtered here` before a sort or after it:  the sort's key knows the items, and both sort here", () => {
-    const sorted = `core.sortedBy(core.filter(await core.savedThings(Job, {}, "looks through"), (job) => job.kind !== "small"), (item) => item.sessionId)`
+    const sorted = `core.sortedBy(core.filter(yield core.savedThings(Job, {}, "looks through"), (job) => job.kind !== "small"), (item) => item.sessionId)`
     for (const read of [
       `every job where its kind is not "small", filtered here, sorted by its session id`,
       `every job where its kind is not "small", sorted by its session id, filtered here`
@@ -180,7 +180,7 @@ describe("a `where`, sent in parts", () => {
 
 describe("`, filtered here` beside a sort, after `there are`, and `the first X where`'s fields", () => {
   test("before a sort or after it:  the sort's key knows the items, both sort here, and nothing's warned of", () => {
-    const sorted = `core.sortedBy(core.filter(await core.savedThings(Job, {}, "looks through"), (job) => job.kind !== "small"), (item) => item.sessionId)`
+    const sorted = `core.sortedBy(core.filter(yield core.savedThings(Job, {}, "looks through"), (job) => job.kind !== "small"), (item) => item.sessionId)`
     for (const read of [
       `every job where its kind is not "small", filtered here, sorted by its session id`,
       `every job where its kind is not "small", sorted by its session id, filtered here`
@@ -230,7 +230,7 @@ describe("a field of two words its list filters by (epic `data` I65)", () => {
     expect(warnings.join("\n")).not.toContain("doesn't support")
     expect(code).toContain(`core.savedThings(Job, { filter: { sessionId: "s1" } }, how)`)
     expect(code).toContain(
-      `core.savedThings(Job, { filter: { status: "open", sessionId: (await core.answerOf(this, "picked"))?.id } }, how)`
+      `core.savedThings(Job, { filter: { status: "open", sessionId: (yield core.answerOf(this, "picked"))?.id } }, how)`
     )
     expect(code).toContain(`core.savedThings(Job, { filter: { status: "open", sessionId: this.wantedSession } }, how)`)
     expect(code).toContain(`core.savedThings(Job, { filter: { sessionId: wanted } })`)
@@ -279,8 +279,10 @@ describe("the number of, waited for (epic `data` I64)", () => {
   test("in a property:  a value that waits", () => {
     const { errors, compiled: code } = SHELF(`its "held" is the number of jobs`)
     expect(errors).toEqual([])
-    expect(code).toContain(`get held() { return core.waitedValue(this, "held", async () => {`)
-    expect(code).toContain("return await core.savedCount(Job)")
+    expect(code).toContain(
+      `get held() { return core.waitedValue(this, "held", () => core.waitedSteps(this, function* () {`
+    )
+    expect(code).toContain("return yield core.savedCount(Job)")
   })
 
   test("in a method's body:  the method waits for it", () => {
@@ -304,9 +306,11 @@ describe("the number of, waited for (epic `data` I64)", () => {
       `its "listed" is the job sessions`
     )
     expect(errors).toEqual([])
-    expect(code).toContain(`get sessions() { return core.waitedValue(this, "sessions", async () => {`)
-    expect(code.match(/return await core\.savedCount\(JobSession\)/g)).toHaveLength(2)
-    expect(code).toContain("return await core.savedThings(JobSession, {}, how)")
+    expect(code).toContain(
+      `get sessions() { return core.waitedValue(this, "sessions", () => core.waitedSteps(this, function* () {`
+    )
+    expect(code.match(/return yield core\.savedCount\(JobSession\)/g)).toHaveLength(2)
+    expect(code).toContain("return yield core.savedThings(JobSession, {}, how)")
   })
 })
 
@@ -314,7 +318,7 @@ describe("the first few", () => {
   test("`the first 8 jobs` parses, and asks for one page of 8", () => {
     const { errors, compiled: code } = compiled(PLACE(`the first 8 jobs`))
     expect(errors).toEqual([])
-    expect(code).toContain("return await core.savedThings(Job, { page: { size: 8 } }, how)")
+    expect(code).toContain("return yield core.savedThings(Job, { page: { size: 8 } }, how)")
   })
 
   test("all of the `where` handed over:  one page of 8, with it", () => {
@@ -358,7 +362,7 @@ describe("`, filtered here`", () => {
     } = compiled(PLACE(`every job where its status is "open" and its kind is not "small", filtered here`))
     expect(errors).toEqual([])
     expect(code).toContain(
-      `core.filter(await core.savedThings(Job, {}, "looks through"), (job) => job.status === "open" && job.kind !== "small")`
+      `core.filter(yield core.savedThings(Job, {}, "looks through"), (job) => job.status === "open" && job.kind !== "small")`
     )
     expect(warnings.join("\n")).not.toContain("doesn't support")
   })
@@ -514,7 +518,7 @@ describe("a sort whose key waits", () => {
     ])
     expect(errors).toEqual([])
     expect(code).toContain(
-      `await core.sortedByInTurn(await core.answerOf(this, "parts"), async (item) => await core.answerOf(item, "name"))`
+      `yield core.sortedByInTurn(yield core.answerOf(this, "parts"), async (item) => await core.answerOf(item, "name"))`
     )
     expect(code).not.toMatch(/core\.sortedBy\([^\n]*async \(item\)/)
   })

@@ -30,6 +30,12 @@ export class UIFields extends E.UIComponent<typeof fieldsVocabulary> {
     return FormStateFlags.of(this.state)
   }
 
+  /** Always `:state(fields)`:  its DOM element's box, a whole row of a grid (`UIForm.css`). */
+  @E.cssState("fields")
+  get isFields(): boolean {
+    return true
+  }
+
   render(): JSX.Element {
     return (
       <div class={this.rootClass} part={this.partForName("fields")} inert={this.disabled}>

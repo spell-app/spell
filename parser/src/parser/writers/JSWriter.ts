@@ -98,6 +98,11 @@ export class JSWriter extends ProgramWriter {
    * each wait is `(yield x)`, not `await x` -- see `waited()`.
    */
   protected inSteps = false
+  /**
+   * While writing a getter that waits (`waitedGetter()`):  its own waits are steps (`core.waitedSteps()`), but a
+   * function inside it that waits is plain `async`, never an action's `core.steps()`, which would hold the page.
+   */
+  protected inWaitedValue = false
   /** While writing a person's press, `core.pressed(...)`:  its own function, if it waits, is steps too. */
   protected inPressed = false
   /**
@@ -1109,7 +1114,7 @@ export class JSWriter extends ProgramWriter {
       const statements = (method.body.statements ?? []).filter((it) => !(it instanceof P.ASTBlankLine))
       const payload = this.payloadType(method, statements)
       // inside steps, or a person's press:  steps too.  Anywhere else (a drawing's read) as the core asks:  `async`
-      const asSteps = this.writesAsSteps(method) && (this.inSteps || this.inPressed)
+      const asSteps = this.writesAsSteps(method) && ((this.inSteps && !this.inWaitedValue) || this.inPressed)
       this.inPressed = false
       const body = this.inBlock(() => {
         this.noteParams(method)
@@ -1201,18 +1206,28 @@ export class JSWriter extends ProgramWriter {
 
   /**
    * `method`, a getter that waits, as `name`:
-   * `get total() { return core.waitedValue(this, "total", async () => {...}, () => [this.score]) }`
+   * `get total() { return core.waitedValue(this, "total", () => core.waitedSteps(this, function* () {...}), () => [this.score]) }`
+   * - Its work written as steps, each wait a `yield` (`core.waitedSteps()`):  after a wait it goes on under its value's
+   *   computation, so a read of a place it starts then is held by its value, its later pages read as they're drawn.
+   *   Not an action's steps:  a function inside it that waits is plain `async` (`inWaitedValue`).
    * - One that's a read of a place, alone, `its "rows" is every recipe`, is told how it's read (epic `data-explorer`
-   *   I18):  `async (how) => { return await core.savedThings(Recipe, {}, how) }`.  Read whole, as ever;  a drawing
-   *   reads it a page at a time (`drawnRead()`, `core.drawnValue()`).
+   *   I18):  `(how) => core.waitedSteps(this, function* () { return (yield core.savedThings(Recipe, {}, how)) })`.
+   *   Read whole, as ever;  a drawing reads it a page at a time (`drawnRead()`, `core.drawnValue()`).
    */
   waitedGetter(method: P.ASTMethodDefinition, name: string, thisType?: string): string {
     const key = this.nameOf(this.project.waitedGetters.get(method)!)
     const reads = this.project.ownReadsOf(method).map((read) => this.write(read))
     const follows = reads.length ? `, () => [${reads.join(", ")}]` : ""
-    const compute = `async (${this.toldHow(method) ? HOW : ""}) => ${this.inFunction(false, () => this.write(this.toldHow(method) ?? method.body))}`
-    const value = `core.waitedValue(this, ${this.quoted(key)}, ${compute}${follows})`
-    return `${name}${this.params(method, thisType)} ${jsText.Block({ children: `return ${value}` })}`
+    const outer = this.inWaitedValue
+    this.inWaitedValue = true
+    try {
+      const body = this.inFunction(true, () => this.write(this.toldHow(method) ?? method.body))
+      const compute = `(${this.toldHow(method) ? HOW : ""}) => core.waitedSteps(this, function* ${this.stepsParams()} ${body})`
+      const value = `core.waitedValue(this, ${this.quoted(key)}, ${compute}${follows})`
+      return `${name}${this.params(method, thisType)} ${jsText.Block({ children: `return ${value}` })}`
+    } finally {
+      this.inWaitedValue = outer
+    }
   }
 
   /**

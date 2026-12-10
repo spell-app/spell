@@ -228,14 +228,14 @@ describe("UIImage.css tokens", () => {
 ////////////////
 
 describe("UIImage.css in shadow roots", () => {
-  it("renders the host as contents and the root as the image box", () => {
+  it("renders the host as a box of its own and the root as the image box", () => {
     Sheets.adopt(foundationCSS)
     const host = Sheets.host(
       `<img class="ui small rounded image" part="image" src="${SQUARE}" alt="" width="200" height="200">`,
       sheets()
     )
     const inner = Sheets.inner(host)
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("inline") // a box of its own (epic spell-main T4)
     expect(getComputedStyle(inner).display).toBe("block")
     expect(inner.clientWidth).toBe(150)
     expect(parseFloat(getComputedStyle(inner).borderTopLeftRadius)).toBeGreaterThan(0)

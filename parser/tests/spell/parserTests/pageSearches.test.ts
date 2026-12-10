@@ -66,7 +66,7 @@ describe("a read matching it", () => {
     )
     expect(errors).toEqual([])
     expect(code).toContain(
-      `await core.savedThingsMatching(this.searches, this.order, core.collectionType(this.collection), { page: { size: 50 } }, how)`
+      `yield core.savedThingsMatching(this.searches, this.order, core.collectionType(this.collection), { page: { size: 50 } }, how)`
     )
     expect(code).toMatch(
       /\(\) => \[this\.(collection|order|searches), this\.(collection|order|searches), this\.(collection|order|searches)\]\)/
@@ -79,14 +79,14 @@ describe("a read matching it", () => {
     )
     expect(errors).toEqual([])
     expect(code).toContain(
-      `await core.savedThingsMatching(this.searches, this.order, core.collectionType(this.collection), { page: { size: 50 } }, how)`
+      `yield core.savedThingsMatching(this.searches, this.order, core.collectionType(this.collection), { page: { size: 50 } }, how)`
     )
   })
 
   test("a read of a type, with no sort", () => {
     const { errors, compiled: code } = compiled(PAGE(`\tits "rows" is every recipe, matching its searches`))
     expect(errors).toEqual([])
-    expect(code).toContain(`await core.savedThingsMatching(this.searches, undefined, Recipe, {}, how)`)
+    expect(code).toContain(`yield core.savedThingsMatching(this.searches, undefined, Recipe, {}, how)`)
   })
 
   test("a list kept here:  matched here", () => {

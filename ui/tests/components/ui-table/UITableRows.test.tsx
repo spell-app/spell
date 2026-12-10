@@ -526,7 +526,8 @@ describe("<ui-table fixed> rows and cells", () => {
     expect(third!.scrollWidth).toBeGreaterThan(third!.clientWidth)
     const button = second!.querySelector("ui-button")!
     expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(second!.getBoundingClientRect().right + 0.5)
-    const link = second!.querySelector("ui-link")!.shadowRoot!.querySelector("[part~=text]")!
+    // the link's element is the row's item, a box of its own (epic spell-main T4):  it cuts its letters
+    const link = second!.querySelector("ui-link")!
     expect(getComputedStyle(link).textOverflow).toBe("ellipsis")
     expect(link.scrollWidth).toBeGreaterThan(link.clientWidth)
   })

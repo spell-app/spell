@@ -175,11 +175,13 @@ describe("UIBreadcrumbs.css in shadow roots", () => {
       return section
     })
     const divider = (index: number) => sections[index]!.shadowRoot!.querySelector(".divider")!
-    expect(getComputedStyle(breadcrumb).display).toBe("contents")
-    expect(getComputedStyle(sections[0]!).display).toBe("contents")
+    // boxes of their own (epic spell-main T4):  the breadcrumb inline (a `<ui-breadcrumbs>` tag
+    // `inline-flex`;  this host is no such tag), a section the list's flex item (`block`)
+    expect(getComputedStyle(breadcrumb).display).toBe("inline")
+    expect(getComputedStyle(sections[0]!).display).toBe("block")
     expect(getComputedStyle(divider(0)).display).toBe("none")
-    // shown:  a flex item of the list's row (`block`), so the white space between sections draws nothing
-    expect(getComputedStyle(divider(1)).display).toBe("block")
+    // shown:  inline in its section's element, the list's flex item, so the white space between sections draws nothing
+    expect(getComputedStyle(divider(1)).display).toBe("inline-block")
     expect(getComputedStyle(divider(1), "::before").content).toBe('"/"')
     const link = Sheets.render(`<span style="color: var(--ui-link)"></span>`)
     expect(getComputedStyle(sections[0]!.shadowRoot!.querySelector("a")!).color).toBe(getComputedStyle(link).color)

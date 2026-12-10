@@ -95,15 +95,35 @@ describe("BuiltFilesMerge.keepCurrent()", () => {
     rmSync(join(WORKTREE, "tests"), { recursive: true })
   })
 
-  test("someone's uncommitted work in the worktree:  checked in a scratch copy of the branch;  stale stops it", () => {
+  test("someone's uncommitted work in the worktree:  checked in place, no scratch copy;  stale:  rebuilt, NOT committed, and it stops", () => {
+    const head = git("rev-parse", "tool")
     writeFileSync(join(WORKTREE, "src/a.ts"), "another agent, mid-change")
-    const { check, calls } = stubCheck([result("epics pack", "stale", ["pack/epics.catalog.ts"])])
-    expect(() => new BuiltFilesMerge(check).keepCurrent("tool", REPO)).toThrow(
-      /built files out of date in the branch:  epics pack \(pack\/epics\.catalog\.ts\):  in its worktree .*spell built check --fix, commit them, then epic merge again;  nothing merged/
+    const { check, calls } = stubCheck([result("epics pack", "stale", ["pack/epics.catalog.ts"])], () =>
+      writeFileSync(join(WORKTREE, "pack/epics.catalog.ts"), "// rebuilt\n")
     )
-    expect(calls).toEqual([{ args: ["--at", "tool", "--since", "main"], cwd: WORKTREE }])
+    expect(() => new BuiltFilesMerge(check).keepCurrent("tool", REPO)).toThrow(
+      /built files out of date in the branch:  epics pack \(pack\/epics\.catalog\.ts\):  rebuilt in its worktree .*NOT committed, as it holds other uncommitted work:  commit them with it .*then epic merge again;  nothing merged/
+    )
+    expect(calls).toEqual([{ args: ["--fix", "--since", "main"], cwd: WORKTREE }])
+    expect(git("rev-parse", "tool")).toBe(head)
+    expect(readFileSync(join(WORKTREE, "src/a.ts"), "utf8")).toBe("another agent, mid-change")
+    expect(readFileSync(join(WORKTREE, "pack/epics.catalog.ts"), "utf8")).toBe("// rebuilt\n")
+    git("-C", WORKTREE, "checkout", "--", "src/a.ts", "pack/epics.catalog.ts")
+  })
+
+  test("someone's uncommitted work, nothing stale:  the merge goes on, their work untouched", () => {
+    writeFileSync(join(WORKTREE, "src/a.ts"), "another agent, mid-change")
+    const { check } = stubCheck([result("epics pack", "current")])
+    expect(new BuiltFilesMerge(check).keepCurrent("tool", REPO)).toEqual([])
     expect(readFileSync(join(WORKTREE, "src/a.ts"), "utf8")).toBe("another agent, mid-change")
     git("-C", WORKTREE, "checkout", "--", "src/a.ts")
+  })
+
+  test("a branch with no worktree:  checked in a scratch copy of it, from the main checkout, which never changes", () => {
+    git("branch", "loose", "tool")
+    const { check, calls } = stubCheck([result("epics pack", "current")])
+    expect(new BuiltFilesMerge(check).keepCurrent("loose", REPO)).toEqual([])
+    expect(calls).toEqual([{ args: ["--at", "loose", "--since", "main"], cwd: REPO }])
   })
 
   test("a build that failed:  stops, with its lines", () => {

@@ -103,12 +103,14 @@ export type DepsOptions = GlobalOptions & {
 /**
  * `spell built check`'s flags (epic `spell-main` P4).
  * - `fix`:  rebuild the stale ones in place
- * - `at`:  the revision to check (default `HEAD`);  `since`:  a kind with sources is rebuilt only when one changed since it
+ * - `at`:  the revision to check (default `HEAD`);  `since`:  only the kinds whose sources changed since it;
+ *   `cache`:  false (`--no-cache`), the kinds that passed before are checked anyway
  */
 export type BuiltOptions = GlobalOptions & {
   fix?: boolean
   at?: string
   since?: string
+  cache?: boolean
   json?: boolean
 }
 

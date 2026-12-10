@@ -4478,6 +4478,21 @@
     },
     {
       "kind": "method",
+      "name": "waitedSteps",
+      "of": "core",
+      "module": "waiting",
+      "params": [
+        {
+          "name": "self"
+        },
+        {
+          "name": "run"
+        }
+      ],
+      "description": "The work of a getter that waits, `run`, on `self`:  each wait a `yield`, as an action's steps' are.  What a getter that waits compiles to, inside `waitedValue()`: `core.waitedValue(this, \"rows\", (how) => core.waitedSteps(this, function* () {...}))`."
+    },
+    {
+      "kind": "method",
       "name": "drawnValue",
       "of": "core",
       "module": "waiting",

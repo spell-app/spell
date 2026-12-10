@@ -448,7 +448,9 @@ ${lines}
   test("it's a value that waits, following what it reads, in javascript and TypeScript", () => {
     for (const target of ["js/solid", "ts/solid"]) {
       const code = compiled(GAME(""), target)
-      expect(code).toContain('get total() { return core.waitedValue(this, "total", async () => {')
+      expect(code).toContain(
+        'get total() { return core.waitedValue(this, "total", () => core.waitedSteps(this, function* () {'
+      )
       expect(code).toContain("() => [this.score]")
       expect(code).not.toContain("async get")
     }

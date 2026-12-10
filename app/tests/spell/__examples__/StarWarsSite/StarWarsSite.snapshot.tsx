@@ -345,10 +345,10 @@ export class FilmPage extends Page {
 
   /** What's been said of it, on this device */
   static { this.declareProp("reviews", { declaredAt: { path: "/StarWarsSite.spell", start: 2722, end: 2903 }, readsFrom: ["@spell/examples/StarWarsSite#galaxy_reviews"] }) }
-  get reviews() { return core.waitedValue(this, "reviews", async () => {
-    const title = (await core.answerOf(this, "film"))?.title
-    return await core.savedThings(Review, { filter: { filmTitle: title }, sort: [{ field: "created", descending: true }] })
-  }) }
+  get reviews() { return core.waitedValue(this, "reviews", () => core.waitedSteps(this, function* () {
+    const title = (yield* core.waitFor(core.answerOf(this, "film")))?.title
+    return yield* core.waitFor(core.savedThings(Review, { filter: { filmTitle: title }, sort: [{ field: "created", descending: true }] }))
+  })) }
 
   static drawsWaiting = true
   @drawn draw() {

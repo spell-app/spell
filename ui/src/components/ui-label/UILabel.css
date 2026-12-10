@@ -17,7 +17,8 @@
  *   `<ui-detail link>` draws its `<a class="detail">` in its OWN shadow root, which this sheet can't reach
  *   through a `.ui.label` ancestor:  so the link rule keys on `.detail` and `.detail ::slotted(a)` alone.
  *
- * - The DOM elements are `display: contents` (`:host`):  the inner box IS the label.
+ * - The DOM elements are an inline box round the label (`:host`;  epic `spell-main` T4), so `style="opacity"`
+ *   draws;  a statistic's caption keeps no box of its own (`:state(in-statistic)`).
  *   So `corner`, `ribbon`, `attached` and `floating` position against the owner (a segment, card or image),
  *   exactly as in Fomantic's markup.
  *
@@ -77,9 +78,17 @@
 *******************************/
 
 @layer ui.components.label.types {
-  /* The DOM elements:  no box of their own;  the inner box is the label. */
   :host {
+    /* A box of its own (epic `spell-main` T4):  an inline box round the inner one, so `style="opacity"` on the tag
+       draws.  No line of its own (its inner box sets its line height):  a row's item, or a line, is as tall as
+       before. */
+    display: inline;
+    line-height: 0;
+  }
+  /* A statistic's caption (`:state(in-statistic)`):  a part its owner lays out, with no box of its own. */
+  :host(:state(in-statistic)) {
     display: contents;
+    line-height: inherit;
   }
   /*
    * Colour, as in Fomantic:  a plain `.ui.label` inside `.ui.red.segment` (or any coloured owner) stays grey;

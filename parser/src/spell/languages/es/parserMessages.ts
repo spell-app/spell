@@ -451,6 +451,8 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     "Un bloque <markdown> va en el esquema de un tipo, como su descripción, o en un dibujo:  devolver <markdown>...</markdown>",
   "retired-word": 'Esta línea usa la palabra vieja "{words}".  Ahora Encanto dice "{replacement}".',
   "retired-word-gone": 'Esta línea usa "{words}", que Encanto ya no necesita:  espera por sí solo.',
+  "space-is-a-step":
+    '{attribute}="{value}" es el paso {step}:  escribe {attribute}="{step}", que crece con el texto y una longitud no',
   "old-form-bracketed-things":
     'Una lista de cosas va una por línea:  termina esta línea con "{list}", y pon cada una debajo, "- {item}".',
   "new-list-of": "una nueva lista de {items}:",

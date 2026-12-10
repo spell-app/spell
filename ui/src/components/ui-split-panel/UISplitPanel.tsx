@@ -15,8 +15,9 @@ import splitPanelCSS from "./UISplitPanel.css?inline"
  *     <div part="bar" role="separator"></div>  (one less than the panes)
  *
  * - Each child is a pane, written anywhere:  `<ui-panel parent="its id">` joins it, as a section joins a section.
- *   - A child that draws no box of its own (`display: contents`:  `<ui-segment>`, `<ui-card>`, a view's `<slot>`) is
- *     given one, marked `data-split-box` (`giveBoxes()`):  else its size lands on nothing,
+ *   - A child that draws no box of its own (`display: contents`:  a view's `<slot>`), or whose box only wraps its
+ *     shadow root's top box (`<ui-segment>`, `<ui-card>`:  `--_ui-wraps-root: 1`), is given one, a cell its top box
+ *     fills, marked `data-split-box` (`giveBoxes()`):  else its size lands on nothing,
  *     and what's in it sits in the row as wide as its words.  One whose family loads after the panel is looked at
  *     again once it's set up.
  *   - A child with `hidden` isn't a pane:  the others share its room, and nothing in it is redrawn.
@@ -161,10 +162,20 @@ export class UISplitPanel extends E.UIComponent<typeof splitPanelVocabulary> {
    *   sizes its panes (each family loads on first use), and until then it's no `display: contents`:  a `<ui-segment>`
    *   pane kept no box, as wide as its words, the bar after the last pane.
    */
+  /**
+   * Does `pane` need the box a pane is given:  it draws none of its own (`display: contents`), or its box only wraps
+   * its shadow root's top box, the box that should fill the pane (a segment's, a card's:  `--_ui-wraps-root: 1`;
+   * epic `spell-main` T4)?
+   */
+  static needsBox(pane: Element): boolean {
+    const style = getComputedStyle(pane)
+    return style.display === "contents" || style.getPropertyValue(WRAPS_ROOT).trim() === "1"
+  }
+
   private giveBoxes() {
     for (const pane of this.panes) {
       if (pane.hasAttribute(BOX_ATTRIBUTE)) continue
-      if (getComputedStyle(pane).display === "contents") pane.setAttribute(BOX_ATTRIBUTE, "")
+      if (UISplitPanel.needsBox(pane)) pane.setAttribute(BOX_ATTRIBUTE, "")
       else if (!LOOKED_AT_WHEN_READY.has(pane)) {
         const { ready } = pane as Partial<E.DOMElement>
         if (!ready) continue
@@ -492,6 +503,9 @@ const LOOKED_AT_WHEN_READY = new WeakSet<HTMLElement>()
 
 /** Marks a pane that draws no box of its own, given one (`giveBoxes()`). */
 const BOX_ATTRIBUTE = "data-split-box"
+
+/** The token a family whose box only wraps its shadow root's top box sets on its element (`needsBox()`). */
+const WRAPS_ROOT = "--_ui-wraps-root"
 /** A bar's place before the panes are measured. */
 const MIDDLE = 50
 /** One size in a spec:  a number with optional units. */

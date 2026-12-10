@@ -204,9 +204,9 @@ export class Weather extends App {
   static { core.rememberGetter(this.prototype, "city") }
 
   static { this.declareProp("forecasts", { readsFrom: ["@spell/examples/Weather#open_meteo"] }) }
-  get forecasts() { return core.waitedValue(this, "forecasts", async (how) => {
-    return await core.savedThings(Forecast, { filter: { latitude: this.city.latitude, longitude: this.city.longitude } }, how)
-  }, () => [this.city]) }
+  get forecasts() { return core.waitedValue(this, "forecasts", (how) => core.waitedSteps(this, function* () {
+    return yield core.savedThings(Forecast, { filter: { latitude: this.city.latitude, longitude: this.city.longitude } }, how)
+  }), () => [this.city]) }
 
   draw() {
     return h("ui-container", { text: true },

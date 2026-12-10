@@ -66,9 +66,9 @@ export class RecipeBox extends App {
   set draft(value) { this.setProp("draft", value) }
 
   static { this.declareProp("matches", { declaredAt: { path: "/RecipeBox.spell", start: 662, end: 763 }, readsFrom: ["@spell/test/recipe-box#family_cookbook"] }) }
-  get matches() { return core.waitedValue(this, "matches", async () => {
-    return core.sortedBy(core.filter(await core.savedThings(Recipe, {}, "looks through"), (recipe) => core.includes(recipe.title, this.search)), (item) => item.title)
-  }, () => [this.search]) }
+  get matches() { return core.waitedValue(this, "matches", () => core.waitedSteps(this, function* () {
+    return core.sortedBy(core.filter(yield core.savedThings(Recipe, {}, "looks through"), (recipe) => core.includes(recipe.title, this.search)), (item) => item.title)
+  }), () => [this.search]) }
 
   addTheDraft() {
     if (this.draft === "") return

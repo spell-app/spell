@@ -132,7 +132,7 @@ describe("UIText.css examples", () => {
 ////////////////
 
 describe("UIText.css in shadow roots", () => {
-  it("renders the host as contents and the root as the coloured, sized text", () => {
+  it("renders the host as an inline box and the root as the coloured, sized text", () => {
     Sheets.adopt(foundationCSS)
     const wrapper = Sheets.render(`<div style="font-size: 20px"><span></span></div>`)
     const host = wrapper.firstElementChild!
@@ -140,7 +140,7 @@ describe("UIText.css in shadow roots", () => {
     host.textContent = "Oops"
     const inner = Sheets.inner(host)
     const probe = Sheets.render(`<span style="color: var(--ui-error-text)"></span>`)
-    expect(getComputedStyle(host).display).toBe("contents")
+    expect(getComputedStyle(host).display).toBe("inline")
     expect(getComputedStyle(inner).color).toBe(getComputedStyle(probe).color)
     expect(getComputedStyle(inner).fontSize).toBe("30px")
   })

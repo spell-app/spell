@@ -28,16 +28,16 @@
     gap: var(--ui-space-xs) round(1.25em, var(--ui-grid, 4px));
   }
 
-  /* ## On the editor's grid */
-  .field {
+  /* ## On the editor's grid:  its DOM element is the grid's item (epic `spell-main` T4), the field filling it */
+  :host {
     grid-column: 1 / -1;
-    width: var(--_property-editor-field-width, var(--_field-width, var(--_ui-fields-child-width, auto)));
+    width: var(--_property-editor-field-width, var(--_field-share, var(--_ui-fields-child-width, auto)));
   }
-  :host(:state(half)) .field {
+  :host(:state(half)) {
     grid-column: span 1;
   }
   /* a layout's row (`<ui-fields>`):  its properties side by side, each the same share of it */
-  :host(:state(in-row)) .field {
+  :host(:state(in-row)) {
     flex: 1 1 0;
     min-width: 0;
   }
@@ -46,7 +46,7 @@
     white-space: pre-line;
   }
   @container ui-form (width < 18em) {
-    :host(:state(half)) .field {
+    :host(:state(half)) {
       grid-column: 1 / -1;
     }
   }

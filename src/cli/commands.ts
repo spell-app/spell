@@ -291,7 +291,8 @@ export default function kitCommands(spell: Command): void {
     .argument("[kinds...]", "only these kinds, by name;  none:  every one")
     .option("--fix", "rebuild the stale ones in place (a review kind, the content snapshots:  left for you to commit)")
     .option("--at <revision>", "check this revision (default HEAD, what's committed), in a scratch copy")
-    .option("--since <revision>", "a kind with sources:  rebuilt only when one changed since this revision")
+    .option("--since <revision>", "only the kinds whose sources changed since this revision")
+    .option("--no-cache", "check even the kinds that passed before, their sources unchanged")
     .option("--json", "print the report as JSON")
     .action((verb: string, kinds: string[], options: CLI.BuiltOptions) =>
       CLI.runCommand(async () => (await import("spell/cli/commands/builtCommand")).builtCommand(verb, kinds, options))

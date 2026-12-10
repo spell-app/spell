@@ -4,7 +4,7 @@
  * ```js
  * export const familyCookbook = core.place(new FamilyCookbook(), { name: "@owen/cookbook#family_cookbook", kind: "web server", at: "..." })
  * Recipe.savedIn = { place: "@owen/cookbook#family_cookbook", collection: "recipes" }
- * get matches() { return core.waitedValue(this, "matches", async () => core.filter(await core.savedThings(Recipe), ...)) }
+ * get matches() { return core.waitedValue(this, "matches", () => core.waitedSteps(this, function* () { return core.filter(yield core.savedThings(Recipe), ...) })) }
  * ```
  *
  * - Each run of a program has ONE `ProgramPlaces`, made when it first names a place:  no place named, nothing here runs.

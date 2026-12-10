@@ -169,6 +169,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -682,6 +690,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -1008,6 +1024,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -1490,6 +1514,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -1811,6 +1843,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -2060,6 +2100,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -2517,6 +2565,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -3107,6 +3163,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "min-width",
               "description": "The narrowest its box gets, any CSS length:  `min-width=\"16em\"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.",
               "type": {
@@ -3320,6 +3384,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -3804,6 +3876,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -4383,6 +4463,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -4911,6 +4999,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -5292,6 +5388,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -5837,6 +5941,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -6126,6 +6238,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -6423,6 +6543,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -6810,6 +6938,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -7122,6 +7258,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -7395,6 +7539,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -7724,6 +7876,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "min-width",
@@ -8074,6 +8234,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -8421,6 +8589,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -8703,6 +8879,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -9053,6 +9237,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -9421,6 +9613,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -9714,6 +9914,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -10123,6 +10331,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -10708,6 +10924,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -11325,6 +11549,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -11689,6 +11921,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -12001,6 +12241,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -12427,6 +12675,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -12704,6 +12960,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -13028,6 +13292,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -13378,6 +13650,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "min-width",
@@ -13872,6 +14152,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "min-width",
               "description": "The narrowest its box gets, any CSS length:  `min-width=\"16em\"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.",
               "type": {
@@ -14220,6 +14508,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -14544,6 +14840,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -14951,6 +15255,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -15263,6 +15575,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -15787,6 +16107,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "min-width",
               "description": "The narrowest its box gets, any CSS length:  `min-width=\"16em\"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.",
               "type": {
@@ -16116,6 +16444,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -16550,6 +16886,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -16933,6 +17277,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -17285,6 +17637,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -17567,6 +17927,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -17914,6 +18282,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -18505,6 +18881,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "min-width",
               "description": "The narrowest its box gets, any CSS length:  `min-width=\"16em\"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.",
               "type": {
@@ -18867,6 +19251,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -19151,6 +19543,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -19415,6 +19815,14 @@
                 "text": "boolean"
               },
               "fieldName": "fluid"
+            },
+            {
+              "name": "compact",
+              "description": "Less room above and below the text, as a button's `compact` has:  as tall as a compact button, the text its usual size.",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "compact"
             },
             {
               "name": "loading",
@@ -19696,6 +20104,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -20291,6 +20707,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -20693,6 +21117,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -21061,6 +21493,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -21412,6 +21852,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -21837,6 +22285,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -22250,6 +22706,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -22810,6 +23274,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -23179,6 +23651,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -23788,6 +24268,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -24164,6 +24652,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -24863,6 +25359,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -25658,6 +26162,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -26013,6 +26525,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -26419,6 +26939,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -26906,6 +27434,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -27463,6 +27999,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -27899,6 +28443,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "min-width",
               "description": "The narrowest its box gets, any CSS length:  `min-width=\"16em\"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.",
               "type": {
@@ -28295,6 +28847,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -28545,10 +29105,6 @@
           ],
           "cssProperties": [
             {
-              "name": "--ui-page-layout-gap",
-              "default": "var(--_page-layout-room)"
-            },
-            {
               "name": "--ui-page-layout-shadow",
               "default": "0 0 0.75em color-mix(in oklch, var(--ui-shadow-ink, CanvasText) 14%, transparent), 0 0 1px color-mix(in oklch, var(--ui-shadow-ink, CanvasText) 22%, transparent)"
             },
@@ -28565,6 +29121,10 @@
             {
               "name": "--ui-page-layout-sidebar-width",
               "default": "16em"
+            },
+            {
+              "name": "--ui-page-layout-gap",
+              "default": "round(var(--ui-font-size, 16px), var(--ui-grid, 4px))"
             },
             {
               "name": "--ui-page-layout-drawer-width",
@@ -28909,6 +29469,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -29469,6 +30037,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -29694,6 +30270,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -29929,6 +30513,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -30188,6 +30780,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -30469,6 +31069,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -30682,6 +31290,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -30927,6 +31543,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -31148,6 +31772,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -31467,6 +32099,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -31897,6 +32537,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -32124,6 +32772,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -32337,6 +32993,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -32568,6 +33232,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -33021,6 +33693,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -33337,6 +34017,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -33564,6 +34252,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -33778,6 +34474,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -33982,6 +34686,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -34406,6 +35118,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -34929,6 +35649,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -35431,6 +36159,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "min-width",
@@ -36150,6 +36886,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -37041,6 +37785,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -37564,6 +38316,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -37858,6 +38618,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -38200,6 +38968,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -38551,6 +39327,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -38933,6 +39717,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "min-width",
@@ -39452,6 +40244,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -40160,6 +40960,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -40819,6 +41627,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -41156,6 +41972,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -41639,6 +42463,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -42012,6 +42844,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -42499,6 +43339,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -42750,6 +43598,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -43027,6 +43883,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -43240,6 +44104,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -43513,6 +44385,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "min-width",
@@ -43885,6 +44765,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -44177,6 +45065,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -44431,6 +45327,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -44739,6 +45643,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -45192,6 +46104,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -45501,6 +46421,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -45921,6 +46849,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -46241,7 +47177,7 @@
             },
             {
               "name": "width",
-              "description": "How wide:  a number of pixels (`20`), a space step (`xs`, `sm`, `md`, `lg`, `xl`, or `none`) or any CSS length (`2em`, `50%`).",
+              "description": "How wide:  a space step (`none`, `3xs`, `2xs`, `xs`, `sm`, `md`, `lg`, `xl`), a number of pixels (`20`) or any CSS length (`2em`, `50%`).  Use a step:  a length only where no step gives the size, as a step grows with the text and a pixel length doesn't.",
               "type": {
                 "text": "string"
               },
@@ -46350,6 +47286,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "min-width",
@@ -46609,6 +47553,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -46819,9 +47771,9 @@
             },
             {
               "name": "spacing",
-              "description": "The space between children:  `none` to `xl`;  `md` (1em) by default.",
+              "description": "Space between children:  a step of the theme's scale, `none`, `3xs` (2px at 16px text), `2xs` (4px), `xs`, `sm`, `md` (1em, the default), `lg` to `xl`.  Use a step.  A length (`20px`, `1.25em`, or a bare number of pixels) only when a design needs a size no step gives:  a step grows with the text, a pixel length doesn't.",
               "type": {
-                "text": "\"none\" | \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\""
+                "text": "string"
               },
               "default": "\"md\"",
               "fieldName": "spacing"
@@ -46929,6 +47881,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -47257,6 +48217,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -47567,6 +48535,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -47890,6 +48866,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -48387,6 +49371,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -48674,6 +49666,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -49021,6 +50021,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -49403,6 +50411,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -49766,6 +50782,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -50208,6 +51232,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -50840,6 +51872,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -51075,6 +52115,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -51366,6 +52414,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -51679,6 +52735,30 @@
               "fieldName": "code"
             },
             {
+              "name": "placeholder",
+              "description": "A stand-in, not data (None, Not known):  drawn faint, at the theme's `--ui-text-placeholder-opacity`.  With a text, `placeholder=\"Not known\"`, that text stands in, faint, while its own is empty.  Not the loading skeleton, which is `<ui-placeholder>`.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "placeholder"
+            },
+            {
+              "name": "wrap",
+              "description": "How a line that doesn't fit breaks:  `words`, between words (bare `wrap` too);  `anywhere`, inside a long word rather than run out of its column;  `none`, one line, which may run past its box.",
+              "type": {
+                "text": "\"words\" | \"anywhere\" | \"none\""
+              },
+              "fieldName": "wrap"
+            },
+            {
+              "name": "ellipsis",
+              "description": "One line, cut off with `…` where it doesn't fit, as `<ui-button ellipsis>`.  It cuts at its parent's width;  in a row it shrinks to the room left.",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "ellipsis"
+            },
+            {
               "name": "disabled",
               "description": "Faded:  shown as unavailable.",
               "type": {
@@ -51749,6 +52829,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -51839,6 +52927,26 @@
               "description": "Set while it's a paragraph (`paragraph`)."
             },
             {
+              "name": "placeholder",
+              "description": "Drawn faint, a stand-in:  `placeholder` bare, or its text standing in for an empty one."
+            },
+            {
+              "name": "wrap-words",
+              "description": "`wrap=\"words\"`, or bare:  lines break between words."
+            },
+            {
+              "name": "wrap-anywhere",
+              "description": "`wrap=\"anywhere\"`:  lines break inside a long word too."
+            },
+            {
+              "name": "wrap-none",
+              "description": "`wrap=\"none\"`:  one line."
+            },
+            {
+              "name": "ellipsis",
+              "description": "`ellipsis`:  one line, cut off with \"…\"."
+            },
+            {
               "name": "loading",
               "description": "`loading` is set."
             },
@@ -51885,12 +52993,18 @@
           ],
           "cssProperties": [
             {
-              "name": "--ui-text-line-height",
-              "default": "1"
+              "name": "--ui-text-disabled-opacity",
+              "default": "var(--ui-disabled-opacity)",
+              "description": "Disabled: how faded."
             },
             {
-              "name": "--ui-text-disabled-opacity",
-              "default": "var(--ui-disabled-opacity)"
+              "name": "--ui-text-placeholder-opacity",
+              "default": "0.33",
+              "description": "A stand-in, not data (`placeholder`: None, Not known): how faded."
+            },
+            {
+              "name": "--ui-text-line-height",
+              "default": "1"
             },
             {
               "name": "--ui-text-link-color",
@@ -52084,6 +53198,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -52290,6 +53412,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -52580,6 +53710,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -52927,6 +54065,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -53376,6 +54522,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -53846,6 +55000,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -54488,6 +55650,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -54918,6 +56088,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -55228,6 +56406,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -55536,6 +56722,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -55922,6 +57116,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -56467,6 +57669,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -56816,6 +58026,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -57186,6 +58404,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -57516,6 +58742,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -58016,6 +59250,14 @@
               "fieldName": "shadow"
             },
             {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
+            },
+            {
               "name": "width",
               "description": "Its box's own width where it sits, any CSS length:  `width=\"10em\"`, `\"50%\"`.  In a row it keeps that width, never squeezed.  A family with a width of its own keeps it:  a container's centres its box, an image's is its size in pixels, a column's counts columns.",
               "type": {
@@ -58311,6 +59553,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -58627,6 +59877,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",
@@ -58972,6 +60230,14 @@
                 "text": "\"primary\" | \"secondary\" | \"red\" | \"orange\" | \"yellow\" | \"olive\" | \"green\" | \"teal\" | \"blue\" | \"violet\" | \"purple\" | \"pink\" | \"brown\" | \"grey\" | \"black\" | \"positive\" | \"negative\""
               },
               "fieldName": "shadow"
+            },
+            {
+              "name": "opacity",
+              "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.",
+              "type": {
+                "text": "string"
+              },
+              "fieldName": "opacity"
             },
             {
               "name": "width",

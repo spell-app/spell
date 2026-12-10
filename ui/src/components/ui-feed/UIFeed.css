@@ -44,9 +44,11 @@
 *******************************/
 
 @layer ui.components.feed.types {
-  /* DOM elements:  no box of their own;  the roots are the feed and its events. */
+  /* DOM elements:  the roots are the feed and its events. */
   :host {
-    display: contents;
+    /* A box of its own (epic `spell-main` T4):  a block round the root, so `style="opacity"` on the tag draws;  the
+       root's margins collapse through it. */
+    display: block;
   }
 
   /* Tokens:  one private alias per `feed.variables` entry that still matters, from the global tokens.

@@ -652,7 +652,9 @@ describe("<ui-toolbar> bar slots", () => {
       const dropped: CustomEvent[] = []
       host.addEventListener("ui-item-dropped", (event) => dropped.push(event as CustomEvent))
       const press = (box: HTMLElement, key: string, altKey = true) =>
-        box.dispatchEvent(new KeyboardEvent("keydown", { key, altKey, bubbles: true, composed: true, cancelable: true }))
+        box.dispatchEvent(
+          new KeyboardEvent("keydown", { key, altKey, bubbles: true, composed: true, cancelable: true })
+        )
       press(one!, "ArrowRight")
       press(three!, "ArrowLeft")
       press(three!, "ArrowRight")

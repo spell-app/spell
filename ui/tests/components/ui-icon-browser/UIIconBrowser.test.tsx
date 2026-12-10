@@ -163,7 +163,9 @@ describe("<ui-icon-browser>", () => {
       )
       .toBeTruthy()
     await userEvent.click(parts(dialogBrowser()!).tiles()[0])
-    await expect.poll(() => document.querySelector("ui-toast")?.getAttribute("message")).toBe("Copied the name “bell”.  You can paste it now.")
+    await expect
+      .poll(() => document.querySelector("ui-toast")?.getAttribute("message"))
+      .toBe("Copied the name “bell”.  You can paste it now.")
     expect(document.querySelector("ui-modal")).not.toBeNull()
     UI.overlays.closeAll("toast")
     ;(document.querySelector("ui-modal") as HTMLElement & { visible: boolean }).visible = false

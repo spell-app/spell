@@ -43,6 +43,25 @@ import { SpellJSXExpression } from "./SpellJSXExpression"
 
 /** The table's tag:  `sort="the order"` shows and sets a sort a page holds. */
 const TABLE_TAG = "ui-table"
+/** The attributes that take a space, step or length, by tag (`warnIfSpaceIsAStep()`). */
+const SPACE_ATTRIBUTES: Readonly<Record<string, readonly string[]>> = {
+  "ui-stack": ["spacing"],
+  "ui-space": ["width", "height"]
+}
+/**
+ * The theme's space steps that a stack's `spacing` and a space's `width` name, and their size in em
+ * (`--ui-space-3xs` ... `--ui-space-xl`, Spell UI's `SpaceSteps`);  `0` is `none`.
+ */
+const SPACE_STEPS_EM: ReadonlyArray<readonly [step: string, em: number]> = [
+  ["none", 0],
+  ["3xs", 0.125],
+  ["2xs", 0.25],
+  ["xs", 0.5],
+  ["sm", 0.75],
+  ["md", 1],
+  ["lg", 1.5],
+  ["xl", 2]
+]
 /** The table's attribute naming the sort a page holds that it shows:  `sort`, in every language. */
 const PAGE_SORT_ATTRIBUTE = "sort"
 /** The table's attribute naming the search a page holds that it shows:  `search`, in every language. */
@@ -148,7 +167,8 @@ const NAMED_TAGS: Readonly<Record<string, { title?: string }>> = {
  *   - The tokenizer reads the chain (`P.Tokenizer.chainTags`):  each branch a `JSXElementToken` with its `chain`
  *     and `phrase`, its siblings the next branches, ONE closer, `</>` or `</if>`, ending the last.
  *   - At a drawing's top level an `<if>` picks what to return, rebuilt as it changes:  a page.s own tag line, or
- *     code spell's `if` lines.  A chain branch standing alone, in no element, is an error saying so.
+ *     code spell's `if` lines.  A chain branch standing alone, in no element, is an error saying so;  still drawn as
+ *     a chain of its own, only while its phrase holds (a drawing that's one `<if>` once drew its children always).
  * - NOTE: rule name is `jsxElement`, kept distinct from class name `SpellJSX` (pre-existing convention).
  */
 export class SpellJSX extends P.TokenType<never, JSXMatchData> {
@@ -296,6 +316,7 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
       }
     }
     SpellJSX.reuseNamedMenu(scope, match, element)
+    SpellJSX.warnIfSpaceIsAStep(scope, match, element)
     match.data.looking = SpellJSX.lookingOf(scope, match, element, match.data.tagName)
     match.data.attributes = SpellJSX.attributesOf(match, element)?.map((attr) =>
       scope.parser?.parse(attr, "jsxAttribute", scope)
@@ -813,7 +834,11 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
       })
       return new P.ASTJSXExpression(match, { expression: read }) as unknown as P.ASTJSXElement
     }
-    // a chain branch alone, in no element (an error), or an `<html>` block:  its children, drawn as they are
+    // a chain branch alone, in no element (an error, `aloneError`):  still drawn only while its phrase holds, a chain of
+    // its own, never its children whatever it says (a drawing that's one `<if>` showed them always:  `ifChain()`)
+    if (match.data.chain && !match.data.inMarkup)
+      return new P.ASTJSXFragment(match, { children: [this.ifChain([match])] })
+    // an `<html>` block:  its children, drawn as they are
     if (match.data.chain || match.data.htmlBlock)
       return new P.ASTJSXFragment(match, { children: this.childASTs(match) })
     const view = SpellJSX.viewOf(match)
@@ -1427,6 +1452,39 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     const menu = attribute.value.innerText.trim()
     const message = SP.Language.of(scope).parserMessage("unknown-menu-attribute", { attribute: attribute.name, menu })
     SP.SpellWarnings.refuseIf(match, message, () => !hasMenuNamed(scope, menu))
+  }
+
+  /**
+   * A stack's `spacing`, or a space's `width` or `height`, written as a length that equals a step of the theme's space
+   * scale:  `spacing="16px"` is the step `md` (epic `spell-main` T4;  Owen, 2026-12-10:  "a warning too").
+   * - Said as a warning (`space-is-a-step`):  a step grows with the text, a pixel length doesn't.
+   * - Only an exact match, in pixels at 16px text (a bare number is pixels) or in em:  `15px` is no step, and is left.
+   * - Its name in the program's language (`<es-pila separacion>`);  a value worked out (`{...}`) is left unchecked.
+   */
+  private static warnIfSpaceIsAStep(scope: P.Scope, match: P.MatchFor<SpellJSX>, element: P.JSXElementToken) {
+    const tag = SpellJSX.canonicalTagOf(scope, match.data.tagName)
+    const names = tag ? SPACE_ATTRIBUTES[tag] : undefined
+    if (!tag || !names || !element.attributes?.length) return
+    const language = SP.Language.of(scope)
+    const packs = SpellJSX.packsFor(scope)
+    for (const name of names) {
+      const written = SP.ComponentPacks.attributeNameFor(tag, name, language.lang, packs) ?? name
+      const attribute = element.attributes.find((it) => it.name === written || it.name === name)
+      if (!(attribute?.value instanceof P.TextToken)) continue
+      const value = attribute.value.innerText.trim()
+      const step = SpellJSX.spaceStepOf(value)
+      if (!step) continue
+      const message = language.parserMessage("space-is-a-step", { attribute: attribute.name, value, step })
+      SP.SpellWarnings.note(match, message)
+    }
+  }
+
+  /** The space step a length equals exactly:  `"16px"`, `"16"`, `"1em"` => `"md"`;  `undefined` for any other text. */
+  static spaceStepOf(value: string): string | undefined {
+    const found = /^(\d+(?:\.\d+)?|\.\d+)(px|em)?$/.exec(value)
+    if (!found) return undefined
+    const em = Number(found[1]) / (found[2] === "em" ? 1 : 16)
+    return SPACE_STEPS_EM.find(([, size]) => size === em)?.[0]
   }
 
   /** The pack's own (English) tag `tag` stands for in `scope`'s language:  `es-modal` => `ui-modal`;  itself if none. */

@@ -265,9 +265,9 @@ export class SignUpPage extends App {
   set newTicket(value) { this.setProp("newTicket", value) }
 
   static { this.declareProp("counts", { readsFrom: ["@spell/examples/SignUpSheet#my_inbox"] }) }
-  get counts() { return core.waitedValue(this, "counts", async (how) => {
-    return await core.savedThings(Message, { filter: { thread: "invitations" } }, how)
-  }) }
+  get counts() { return core.waitedValue(this, "counts", (how) => core.waitedSteps(this, function* () {
+    return yield core.savedThings(Message, { filter: { thread: "invitations" } }, how)
+  })) }
 
   static { this.declareProp("newLetter", { init: () => new Message(), early: true }) }
   get newLetter() { return this.getProp("newLetter") }

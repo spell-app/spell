@@ -724,6 +724,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "state",
       "appearance",
       "fluid",
+      "compact",
       "loading",
       "disabled",
       "inverted",
@@ -1669,6 +1670,9 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "sans-serif",
       "typewriter",
       "code",
+      "placeholder",
+      "wrap",
+      "ellipsis",
       "disabled"
     ]
   },

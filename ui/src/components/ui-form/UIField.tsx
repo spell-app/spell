@@ -240,6 +240,33 @@ export class UIField extends E.UIComponent<typeof fieldVocabulary> {
   }
 
   ////////////////
+  // ## Its share of a row
+  ////////////////
+
+  /**
+   * Its share of a row of fields (`width`, in columns of 16) as a percentage:  `"25%"` for `4`;  `undefined` without
+   * one.  The width its class word (`four wide`) gives its root, snapped as the class word is.
+   */
+  get rowShare(): string | undefined {
+    const columns = this.width === undefined ? undefined : E.ValueSets.columns(String(this.width))
+    const rounded = columns === undefined ? 0 : Math.round(columns)
+    return E.ValueSets.isColumnCount(rounded) ? `${(rounded / COLUMNS) * 100}%` : undefined
+  }
+
+  /**
+   * Its share of a row changed:  `--_field-share` on the DOM element, which is the row's item (epic `spell-main` T4;
+   * `UIForm.css`), so its element is as wide as its root was.
+   * - SIDE EFFECT:  writes it in the element's `style`;  takes it off again.
+   */
+  @E.onChange("rowShare", { writesDOMElement: true })
+  protected onRowShareChanged(share: string | undefined) {
+    if (share === undefined) return
+    const { style } = this.domElement
+    style.setProperty(ROW_SHARE, share)
+    return () => style.removeProperty(ROW_SHARE)
+  }
+
+  ////////////////
   // ## Rendering
   ////////////////
 
@@ -417,6 +444,12 @@ export interface UIField extends E.AttributeValues<typeof fieldVocabulary> {}
 
 /** Icon of the tip. */
 const INFO_ICON = "circle info"
+
+/** Columns in a row of fields, as Fomantic's grid. */
+const COLUMNS = 16
+
+/** The custom property of its share of a row, on its DOM element (`UIForm.css`). */
+const ROW_SHARE = "--_field-share"
 
 /** The not-saved icon:  a flask, "just trying it out" (epic `editor` Q36). */
 const UNSAVED_ICON = "fa7-free:flask"
