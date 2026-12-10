@@ -292,7 +292,11 @@ export const treeVocabulary = {
     { name: "filtering", description: "It has a `filter`." },
     { name: "no-matches", description: "Its `filter` matches no row." },
     { name: "columns", description: "Its `appearance` is `columns`:  a column per level, side by side." },
-    { name: "resizing", description: '`appearance="columns"`:  the line after a column is being dragged.' }
+    { name: "resizing", description: '`appearance="columns"`:  the line after a column is being dragged.' },
+    {
+      name: "fitting",
+      description: '`appearance="columns"`:  its `size="auto"` columns are taking the widths their rows were just measured at, for a frame.'
+    }
   ],
   texts: [
     {

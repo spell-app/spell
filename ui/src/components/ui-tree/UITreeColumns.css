@@ -16,7 +16,7 @@
  *   its icon by its name.  What's slotted as its `label` wraps rather than being cut, as it can't take an ellipsis.
  * - Narrow columns (`UITree.narrowColumns`):  a column the tree draws narrow is a strip showing only its pick, the
  *   pick's icon and name sideways, in a pill under an empty title cell;  its width eases, but not while a line is
- *   dragged, nor with reduced motion.
+ *   dragged, as `size="auto"` columns take their measured widths, nor with reduced motion.
  *   - The pill is at least the same height in every strip, and as tall as its name needs, up to the column's height
  *     (`UITree.narrowPillMostCSS()`), the rest cut with an ellipsis;  as wide as the strip, its icon and name centred.
  *   - A row from markup with a `label` shows that, as plain words, in place of what's slotted as its label:  a view
@@ -561,11 +561,13 @@
   }
 
   /* ## Narrow columns:  a strip with only the pick, its name sideways */
-  /* how long a column takes to narrow or widen:  inherited by the rows' own columns;  none while a line is dragged */
+  /* how long a column takes to narrow or widen:  inherited by the rows' own columns;  none while a line is dragged, nor
+     as `size="auto"` columns take the widths their rows were just measured at */
   :host(:state(columns)) {
     --_ui-tree-narrow-duration: var(--ui-duration-normal);
   }
-  :host(:state(columns):state(resizing)) {
+  :host(:state(columns):state(resizing)),
+  :host(:state(columns):state(fitting)) {
     --_ui-tree-narrow-duration: 0s;
   }
   /* a strip's pill:  at least one height in every strip, taller for a longer name, up to the column's height */
