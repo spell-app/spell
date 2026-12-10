@@ -875,6 +875,38 @@ describe("a search drawn as it's typed", () => {
     dispose()
   })
 
+  test("a filter by what's typed in a text field waits as a search does;  one not typed asks at once", async () => {
+    const { document, window } = parseHTML("<!doctype html><html><body><input type=text></body></html>")
+    Object.assign(globalThis, {
+      document,
+      window,
+      HTMLElement: window.HTMLElement,
+      HTMLInputElement: window.HTMLInputElement,
+      HTMLTextAreaElement: window.HTMLTextAreaElement
+    })
+    const place = filled(new CountingPlace({ capabilities: WITH_IDS }))
+    const { Recipe } = program(place)
+    const [text, setText] = createSignal("Soup")
+    const field = document.querySelector("input")!
+    const dispose = createRoot((dispose) => {
+      createMemo(() => core.savedThings(Recipe, { filter: { title: text() } }))
+      return dispose
+    })
+    flush()
+    await settled()
+    expect(place.requests.map(([ask]) => ask!.query)).toEqual([{ filter: { title: "Soup" } }])
+    for (const typed of ["S", "St", "Stew"]) {
+      field.dispatchEvent(new window.Event("input", { bubbles: true }))
+      setText(typed)
+      flush()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+    expect(place.requests).toHaveLength(1)
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(place.requests.map(([ask]) => ask!.query)).toEqual([{ filter: { title: "Soup" } }, { filter: { title: "Stew" } }])
+    dispose()
+  })
+
   test("an action's search asks at once", async () => {
     const place = filled(new CountingPlace({ capabilities: { ...WITH_IDS, search: "every field" as const } }))
     const { Recipe } = program(place)
