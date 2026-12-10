@@ -550,4 +550,20 @@ describe("<ui-table fixed> rows and cells", () => {
     const host = wrapper.querySelector("ui-table")!
     expect(host.shadowRoot!.querySelector<HTMLElement>(".scroller")!.style.getPropertyValue("--_table-tracks")).toBe("")
   })
+
+  it("not fixed, too wide for its box:  each cell's text inside its column, the table scrolling sideways", async () => {
+    const wrapper = await ElementFixture.render<HTMLElement>(
+      `<div style="width: 240px"><ui-table>${LONG}</ui-table></div>`
+    )
+    await ElementFixture.settle()
+    await ElementFixture.tick()
+    const host = wrapper.querySelector("ui-table")!
+    // the row of long words (the 60 r's, the part's name):  every cell at least as wide as what it holds
+    for (const cell of host.querySelectorAll<HTMLElement>("ui-row:nth-child(2) > ui-cell")) {
+      expect(cell.scrollWidth).toBeLessThanOrEqual(cell.clientWidth + 1)
+    }
+    const scroller = host.shadowRoot!.querySelector<HTMLElement>(".scroller")!
+    expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth)
+    expect(scroller.classList.contains("sideways")).toBe(true)
+  })
 })
