@@ -31,7 +31,12 @@ export const Precedence = {
   /** `* /` */
   product: 14,
   /** `in feet`:  converts the measure right before it, so `its height in feet + 1` adds to the feet (epic `language` P23) */
-  measure: 15
+  measure: 15,
+  /**
+   * `before "@"`, `after the last "/"`:  cuts the text right before it, so `its owner before "@" + " until 6:15"` cuts,
+   * then joins, and `as upper case` after it changes what's cut (epic `spell-main` P5)
+   */
+  cut: 16
 }
 
 /** Operands passed to `compileASTExpression()`/`compileAST()` while running the shunting-yard algorithm. */

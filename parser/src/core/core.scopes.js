@@ -450,6 +450,13 @@
       ]
     },
     {
+      path: "type:Text/method:(a text) before (a text)",
+      description: "The part before a mark in it, e.g. `its owner before \"@\"` is `ada` for `ada@example.com`.\n- `after` for the part after it:  `its owner after \"@\"` is `example.com`.\n- Which time the mark comes, with an ordinal:  `the path after the last \"/\"`, `the path before the second \"/\"`.\n  The first, unless it says.\n- The whole text when the mark isn't there, or is there fewer times than the ordinal asks.\n- Capitals don't count when finding the mark, unless it says `exactly`:  `before exactly \"X\"`.\n- Cuts before `+` joins:  `its owner before \"@\" + \" until 6:15\"`.",
+      rules: [
+        { name: "text_before_or_after", syntax: "{operator:before_or_after} (exactly:exactly)? ({expression:operand}|the {ordinal} {expression:operand})" }
+      ]
+    },
+    {
       path: "type:Date",
       description: "A day and a time of day, e.g. a property declared `as date`:  `a todo has a due date as date`.\n- Its parts are numbers, with no leading zero:  `the year of the due date of the todo`, `the minute of now`;\n  `the minute of now as two digits` is `05`.\n- Its names are in the program's language:  `the month of now` is `November`, `the weekday of now` `Tuesday`.\n- Said as HyperTalk says it:  `the short date of it`, `long date`, `abbreviated date`, `short time`, `long time`, `timestamp`;  or `its due date as a short date`.\n  - The person's region says the order:  `11/17` in the US, `17/11` in Spain;  a short date has its year when it isn't this year.\n  - Times show on the person's clock, 12- or 24-hour;  `the hour of` is always 0 to 23.\n- Joined to text with `+`, it says itself as a drawing does:  `\"due \" + its due date` is `due November 7, 2026`.\n- `now + 2 days`, `its due - 1 hour`;  `its due - now` is a duration.\n- `its due as a duration`:  `in 2 days`, `3 hours ago`, `tomorrow`;  `as a short duration`, `as a long duration`."
     },

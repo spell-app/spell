@@ -62,3 +62,25 @@ describe("article agreement, in Spanish", () => {
     expect(describeWarnings(parse(lines, "agreement-es-no-type"))).toEqual([])
   })
 })
+
+/**
+ * Cortar texto, `text_before_or_after` (epic `spell-main` P5):  los extremos de una pila no son de un texto.
+ * - Sus formas y lo que compilan:  las pruebas de su regla, en `expressions.es.ts`.
+ */
+describe("cutting text, in Spanish:  `arriba` and `abajo` are refused", () => {
+  /** The parse errors of `lines`, in a fresh Spanish scope. */
+  const errorsIn = (lines: string[], scopeName: string) =>
+    describeParseErrors(SP.Language.for("es").parser.getScope(scopeName).parse(lines.join("\n"), "block"))
+
+  test("`después del último` cuts;  `después del arriba` and `antes del abajo` don't", () => {
+    expect(errorsIn(['poner ruta a "a/b"', 'poner corte a ruta después del último "/"'], "text-cut-es-last")).toEqual(
+      []
+    )
+    expect(
+      errorsIn(['poner ruta a "a/b"', 'poner corte a ruta después del arriba "/"'], "text-cut-es-top")
+    ).not.toEqual([])
+    expect(
+      errorsIn(['poner ruta a "a/b"', 'poner corte a ruta antes del abajo "/"'], "text-cut-es-bottom")
+    ).not.toEqual([])
+  })
+})
