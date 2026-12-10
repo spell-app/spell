@@ -23,7 +23,8 @@ import { core } from "spell/parser/core"
 import { SP } from "spell/parser/spell"
 import { parseSpellProject, runSpellFiles } from "spell/parser/spell/test"
 import "spell/app/spaces"
-import { ProjectPlaces } from "spell/app/spaces/server/node/places/ProjectPlaces"
+import { ProjectPlaces, type ProjectPlacesProps } from "spell/app/spaces/server/node/places/ProjectPlaces"
+import { withGroupDefaults } from "spell/parser/spell/node/projectFile"
 import { buildFolderFor, spacesBuildDir } from "spell/app/spaces/server/node/projects/project-utils"
 import environment from "spell/app/spaces/server/node/environment"
 
@@ -79,13 +80,15 @@ async function standIn(): Promise<{ url: string; sent: string[] }> {
 /**
  * The page server:  the project compiled, its declarations where `ProjectPlaces` reads them, and `from` its environment.
  * - `places`:  its project file's deployments;  default none.
+ * - `project`:  how its settings and its folder are read;  default `places`, and the build folder.
  * - SIDE EFFECT:  this test's page has the page server's token, and its requests to `/api/...` go there;
  *   every answer it got is in `seen`.
  */
 async function pageServer(
   lines: string[],
   from: Record<string, string | undefined>,
-  places?: SP.ProjectManifestJSON5["places"]
+  places?: SP.ProjectManifestJSON5["places"],
+  project: Pick<ProjectPlacesProps, "projectFileOf" | "projectFolderOf"> = {}
 ) {
   const { files } = parseSpellProject([{ path: "/Jobs.spell", contents: `${lines.join("\n")}\n` }], {
     projectPath: PROJECT
@@ -105,9 +108,9 @@ async function pageServer(
 
   const router = new SRV.Router()
   const guard = new SRV.Guard({ token: TOKEN })
-  const projectFileOf = async () => ({ ...(places && { places }) })
+  const projectFileOf = project.projectFileOf ?? (async () => ({ ...(places && { places }) }))
   // the project's own folder:  the build folder will do, as a test's project has none
-  const projectFolderOf = () => buildDir
+  const projectFolderOf = project.projectFolderOf ?? (() => buildDir)
   const kept = { kept: () => undefined, keep: () => undefined }
   const served = AuthenticatedPlaces.for({ router, guard }, { from, kept }).addSource(
     new ProjectPlaces({ from, buildDir, projectFileOf, projectFolderOf })
@@ -277,6 +280,32 @@ describe("an authenticated place, read by a page through the page server", () =>
     writeFileSync(join(buildDir, "saved/dev/jobs.json"), JSON.stringify([{ id: "j-9", title: "Saved plumber" }]))
     const jobs = await jobsRead(lines)
     expect(jobs.map(({ title }) => title)).toEqual(["Saved plumber"])
+  })
+
+  test("a place only its group file gives:  its deployment and saved answers, from the group's folder", async () => {
+    const closed = createServer()
+    const port = await SRV.listenPreferred(closed)
+    await new Promise<void>((done) => closed.close(() => done()))
+    const at = `http://127.0.0.1:${port}`
+    const lines = program(at)
+    // a made-up org and group:  the group file names the saved answers from its own folder
+    const spaces = mkdtempSync(join(tmpdir(), "group-places-"))
+    closing.push(() => rmSync(spaces, { recursive: true, force: true }))
+    const group = join(spaces, "@acme", "tools")
+    const folder = join(group, "jobs-board")
+    mkdirSync(join(folder, "saved/dev"), { recursive: true })
+    writeFileSync(join(folder, SP.PROJECT_FILE), "{ imports: [] }")
+    writeFileSync(join(folder, "saved/dev/jobs.json"), JSON.stringify([{ id: "j-7", title: "Group's plumber" }]))
+    writeFileSync(
+      join(group, SP.GROUP_FILE),
+      JSON.stringify({ places: { board: { dev: { at, fixtures: "jobs-board/saved/dev" } } } })
+    )
+    await pageServer(lines, { JOBS_TOKEN: SECRET, SPELL_DEPLOYMENT: "dev" }, undefined, {
+      projectFileOf: () => withGroupDefaults({}, folder),
+      projectFolderOf: () => folder
+    })
+    const jobs = await jobsRead(lines)
+    expect(jobs.map(({ title }) => title)).toEqual(["Group's plumber"])
   })
 
   test("no SPELL_DEPLOYMENT:  production's, when the project file lists one;  else each place as its line says", () => {

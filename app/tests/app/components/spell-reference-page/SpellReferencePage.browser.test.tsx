@@ -4,6 +4,7 @@ import { memoryHistory } from "@solidjs/router"
 
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
 import type { PlaceDescriptionOnDisk } from "spell/parser/spell/ingest/ingest.types"
+import { SpellUrls } from "spell/parser/spell/SpellUrls"
 import { uiReady } from "spell/app/app/solid"
 import { appTexts } from "spell/app/app/ui/AppTexts"
 import {
@@ -18,7 +19,7 @@ import { Routes, createAppRouter } from "spell/app/app/pages/routes"
  * `<spell-reference-page>`, a reference page (epic `data` P52, P53), in the browser, on a small place:
  * two tags, a list verified on a deployment, one failed, one with no field types, a write and an action route;
  * and its Spell file, with a person's words as `--` lines and one of the ingest's marks.
- * - The page server is a stand-in `fetch`:  the description, its Spell file and its project's file.
+ * - The page server is a stand-in `fetch`:  the description, its Spell file and its project's index.
  */
 
 const PATH = "@acme/examples/Acme/Acme.api.json5"
@@ -99,7 +100,8 @@ const SPELL = [
   ""
 ].join("\n")
 
-const PROJECT_FILE = {
+/** Its project's index:  its places, its project file's over its group file's, as the page server reads them. */
+const INDEX = {
   places: {
     acme: {
       dev: { at: "https://dev.acme.test/api", key: "ACME_DEV_KEY" },
@@ -116,13 +118,13 @@ afterEach(async () => {
   await appTexts.useLanguage("en")
 })
 
-/** The page server, standing in:  the description, its Spell file and its project's file;  nothing else is there. */
+/** The page server, standing in:  the description, its Spell file and its project's index;  nothing else is there. */
 function serve() {
   vi.stubGlobal("fetch", async (url: string | URL | Request) => {
     const address = decodeURIComponent(`${url instanceof Request ? url.url : url}`)
     if (address.endsWith("/Acme.api.json5")) return new Response(JSON.stringify(DESCRIPTION))
     if (address.endsWith("/Acme.api.spell")) return new Response(SPELL)
-    if (address.endsWith("/__project.json5")) return new Response(JSON.stringify(PROJECT_FILE))
+    if (address.startsWith(SpellUrls.INDEX)) return new Response(JSON.stringify(INDEX))
     return new Response("nope", { status: 404 })
   })
 }
@@ -269,7 +271,7 @@ describe("<spell-reference-page>", () => {
     expect(items[0]!.querySelector(".words")).toBeNull()
   })
 
-  test("where it runs:  the deployments its project's file lists", async () => {
+  test("where it runs:  the deployments its project's index lists, its group file's among them (data-explorer P12)", async () => {
     serve()
     const root = await mount()
     const where = await opened(root, "Where it runs")
@@ -299,7 +301,7 @@ describe("<spell-reference-page>", () => {
     expect(refused.getAttribute("title")).toMatch(/^Failed, tried on dev, .*2026.*\n/)
   })
 
-  test("only its reference page reads where it runs:  the Data tab's places read no project file (epic `data` I126)", async () => {
+  test("only its reference page reads where it runs:  the Data tab's places read no project index (epic `data` I126)", async () => {
     const asked: string[] = []
     serve()
     const answer = globalThis.fetch
@@ -310,7 +312,7 @@ describe("<spell-reference-page>", () => {
     const place = await PlaceReferenceSource.placeAt(PATH)
     expect(place?.name).toBe("acme")
     expect(place?.deployments).toBeUndefined()
-    expect(asked.filter((each) => each.endsWith("/__project.json5"))).toEqual([])
+    expect(asked.filter((each) => each.startsWith(SpellUrls.INDEX))).toEqual([])
     const withDeployments = await PlaceReferenceSource.placeAt(PATH, { withDeployments: true })
     expect(Object.keys(withDeployments?.deployments ?? {})).toEqual(["dev", "production"])
   })

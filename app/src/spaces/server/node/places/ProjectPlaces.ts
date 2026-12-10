@@ -8,7 +8,7 @@ import { SP } from "spell/parser/spell"
 import environment from "spell/app/spaces/server/node/environment"
 import {
   buildFolderFor,
-  loadProjectFile,
+  loadProjectSettings,
   SPACES_BUILD,
   spacesBuildDir
 } from "spell/app/spaces/server/node/projects/project-utils"
@@ -22,7 +22,8 @@ const NOT_A_PROJECTS_BUILD = /(^|\/)__draft(\/|$)/
  * a source of the kit's `AuthenticatedPlaces`.
  * - Read from what each project compiled to, its declarations (`SP.DeclaredPlace.served`):  the place's address,
  *   kind, and the NAME of its secret.  The page server parses nothing, and a page can say none of it.
- * - Each place's deployment, picked as `spell run` picks it (`SP.SpellProject.deploymentsIn()`), by
+ * - Each place's deployment, from the project's settings, its file's over its group's defaults
+ *   (`loadProjectSettings()`), picked as `spell run` picks it (`SP.SpellProject.deploymentsIn()`), by
  *   `SPELL_DEPLOYMENT`, else production's:  its address, its secret's name, read only or not;  its saved answers' folder (`fixtures`,
  *   under the project's folder unless it starts `/` or `~`) and whether it's `offline`.
  *   - A deployment its project file doesn't list:  every place of that project is REFUSED, in
@@ -37,7 +38,7 @@ export class ProjectPlaces implements AuthenticatedPlaceSource {
   private readonly from: Readonly<Record<string, string | undefined>>
   /** The build folder its declarations are read from. */
   private readonly buildDir: string
-  /** Reads a project's file, by its address. */
+  /** Reads a project's settings, its file's over its group's defaults, by its address. */
   private readonly projectFileOf: (projectId: string) => Promise<Pick<SP.ProjectManifestJSON5, "places">>
   /** Projects whose file couldn't be read:  said once each. */
   private readonly saidUnreadable = new Set<string>()
@@ -47,7 +48,7 @@ export class ProjectPlaces implements AuthenticatedPlaceSource {
   constructor({
     from = process.env,
     buildDir = environment.buildDir,
-    projectFileOf = loadProjectFile,
+    projectFileOf = loadProjectSettings,
     projectFolderOf = (projectId) => SP.SpellLocation.getProjectLocation(projectId).serverPath
   }: ProjectPlacesProps = {}) {
     this.from = from
@@ -192,7 +193,10 @@ export type ProjectPlacesProps = {
   from?: Readonly<Record<string, string | undefined>>
   /** The build folder;  default the checkout's. */
   buildDir?: string
-  /** Reads a project's file, by its address;  default from disk (`loadProjectFile()`). */
+  /**
+   * Reads a project's settings, by its address;  default from disk, its file's over its group's defaults
+   * (`loadProjectSettings()`).
+   */
   projectFileOf?: (projectId: string) => Promise<Pick<SP.ProjectManifestJSON5, "places">>
   /** A project's folder on disk, by its address:  where its saved answers' folder is found. */
   projectFolderOf?: (projectId: string) => string

@@ -12,6 +12,7 @@ export const SPACE_NAMES = [
   "__me.json5",
   "__org.json5",
   "__project.json5", // a project's file:  spell's `SP.PROJECT_FILE`
+  "__group.json5", // a group folder's defaults for its projects:  spell's `SP.GROUP_FILE`
   "__members",
   "__settings",
   "__sessions",
