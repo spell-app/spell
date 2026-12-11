@@ -115,6 +115,9 @@ const CAN_NEVER_MOVE =
 /** A type head's abilities, after its kind, a comma before each optional:  `una lista visible, soltable de cartas`. */
 const ABILITIES = "(,? [ability:{draggable_or_droppable} ,?])?"
 
+/** A json document's most:  `un "archivo de datos" es un documento json, hasta 1 MB`;  units as `size_unit`'s. */
+const HASTA = "(, hasta {size:number} {unit:size_unit})?"
+
 /** `a`:  either gender. */
 const A = "(un|una)"
 
@@ -158,6 +161,11 @@ function viewClass(type: string, superType: string, members: string[] = []): str
 ////////////////
 // ## Word rules:  Spanish's words for each thing, and what each form means (`Wording`)
 ////////////////
+
+// A json document, for `create_type`'s `, hasta 1 MB`:  only it takes a size (epic `system-page` T62)
+classesEs.addRule(Wording.specialize({ ruleName: "json_document", meanings: ["json_document"] }), {
+  syntax: "((json_document:documento json|documento-json))"
+})
 
 // Which way a list's item moves, for `list_guard`:  `una pila puede soltar una carta si: ...` means `give_up`
 classesEs.addRule(Wording.specialize({ ruleName: "take_or_give_up", meanings: ["take", "give_up"] }), {
@@ -250,7 +258,7 @@ classesEs.addRule(WithNestedStatements, {
 })
 
 classesEs.addRule(CreateType, {
-  syntax: `${A} {type:type_words} (alias {aka:singular_type})? es ${A} {superType:type} ${ABILITIES} (con {defaults:object_literal_properties})? (, alias {aka:quoted_type})? {with_nested_statements}?`,
+  syntax: `${A} {type:type_words} (alias {aka:singular_type})? es ${A} {superType:type} ${ABILITIES} (con {defaults:object_literal_properties})? ${HASTA} (, alias {aka:quoted_type})? {with_nested_statements}?`,
   tests: [
     {
       compileAs: "statement",
@@ -313,10 +321,25 @@ classesEs.addRule(CreateType, {
 })
 
 classesEs.addRule(CreateType, {
-  syntax: `${A} {type:quoted_type} es ${A} {superType:type} ${ABILITIES} (con {defaults:object_literal_properties})? (, alias {aka:quoted_type})? {with_nested_statements}?`,
+  syntax: `${A} {type:quoted_type} es ${A} {superType:type} ${ABILITIES} (con {defaults:object_literal_properties})? ${HASTA} (, alias {aka:quoted_type})? {with_nested_statements}?`,
   tests: [
     { compileAs: "statement", tests: [['una "card" es una cosa', "export class Card extends Thing {}"]] },
     { compileAs: "block", tests: [['una "card" es una cosa donde:', "export class Card extends Thing {}"]] },
+    {
+      // a json document's most:  its own, or 1 MB (epic `system-page` T62)
+      compileAs: "statement",
+      tests: [
+        [
+          'un "archivo de datos" es un documento json, hasta 2 KB',
+          [
+            "export class ArchivoDeDatos extends Thing {",
+            "  static keepsEveryKey = true",
+            "  static mostBytes = 2000",
+            "}"
+          ]
+        ]
+      ]
+    },
     {
       // several abilities, a comma before each optional (epic `language` I112)
       compileAs: "block",

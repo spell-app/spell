@@ -13,7 +13,6 @@ import type {
 import { PlaceNerd, type ErdField } from "spell/parser/spell/ingest/PlaceNerd"
 import { descriptionFromDisk } from "spell/parser/spell/ingest/PlaceOnDisk"
 import { PlaceWords, type ThingWords, type WordsTarget } from "spell/parser/spell/ingest/PlaceWords"
-import { PROJECT_FILE } from "spell/parser/spell/spell.types"
 import { SpellUrls } from "spell/parser/spell/SpellUrls"
 import type { spellReferencePageVocabulary } from "./SpellReferencePage.en"
 import type {
@@ -33,7 +32,7 @@ import type {
  * - What it FOUND, from its description, `<Name>.api.json5`, read whole through `descriptionFromDisk()`, the ONE
  *   reading of a description (J261):
  *   - its line:  what and where it is, its version, when it was looked at, how many of its lists are in each state
- *   - where it runs:  the deployments its project's file lists
+ *   - where it runs:  the deployments its project's settings list, its file's over its group's defaults
  *   - a section per tag (NetBox's `dcim`, `ipam` ...;  one, "Lists", for a place with none), a section per list in
  *     it:  its address, how trying it went, what it can change, its fields
  *   - the agent's notes about it, and the last look's
@@ -85,8 +84,8 @@ export class PlaceReferenceSource implements ReferenceSource {
    * The place whose description is at `path`, read over the page server:  its name, its description, and, asked
    * `withDeployments`, where it runs.
    * - Its project is the folder it's in.
-   * - Where it runs is in the project's file:  one more request, so only the reference page asks for it,
-   *   never the Data tab, for each place it lists (epic `data` I126).
+   * - Where it runs is in the project's index, its settings over its group's:  one more request, so only the reference
+   *   page asks for it, never the Data tab, for each place it lists (epic `data` I126).
    * - `undefined` when it won't load or parse, said in the console.
    * - NEVER throws.
    */
@@ -460,16 +459,17 @@ async function textAt(path: string): Promise<string | undefined> {
 }
 
 /**
- * Where place `place` runs, as project `projectId`'s file lists it (epic `data` P49):
- * `"places": { "netbox": { "dev": { "at": "..." } } }`.
- * - `undefined`:  none listed, or the file won't load (said in the console).
+ * Where place `place` runs, as project `projectId`'s index lists it (epic `data` P49):
+ * `"places": { "netbox": { "dev": { "at": "..." } } }`, its project file's over its group file's
+ * (spaces' `loadProjectSettings()`).
+ * - `undefined`:  none listed, or the index won't load (said in the console).
  */
 async function deploymentsOf(projectId: string, place: string): Promise<Record<string, Deployment> | undefined> {
   try {
-    const text = await textAt(`${projectId}/${PROJECT_FILE}`)
-    if (text === undefined) return undefined
-    const project = JSON5.parse(text) as { places?: Record<string, Record<string, Deployment>> }
-    return project.places?.[place]
+    const response = await fetch(SpellUrls.indexUrl(projectId))
+    if (!response.ok) return undefined
+    const index = (await response.json()) as { places?: Record<string, Record<string, Deployment>> }
+    return index.places?.[place]
   } catch (error) {
     console.error(`PlaceReferenceSource:  couldn't read ${projectId}'s places`, error)
     return undefined

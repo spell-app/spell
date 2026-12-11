@@ -308,24 +308,6 @@ export const HELP_TABLE: Readonly<
         "Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`; its box always fills the row."
     }
   },
-  "ui-chart": {
-    description:
-      "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON.",
-    empty: true,
-    attributes: {
-      engine: "Which chart language the description is in.",
-      source:
-        "A file on this site the rows come from: CSV (its first line names the columns) or JSON (a list of objects).",
-      data: "PROPERTY: the rows, a list of objects (or any iterable of them), set by a script.",
-      spec: 'PROPERTY: the description as an object, instead of the `<script type="application/json">` inside.',
-      width: "The width it's drawn at, in pixels; the drawing then scales down to fit its box.",
-      height: "The height it's drawn at, in pixels.",
-      scheme: "Light or dark for this chart alone: `auto` follows the page; `light` and `dark` hold it there.",
-      table: 'Offer "Show the data" in its menu: the rows as a table under the chart.',
-      label: "The chart's name, read out by screen readers, and the name of its CSV download.",
-      description: "A sentence or two on what the chart shows, for a reader who can't see it."
-    }
-  },
   "ui-checkbox": {
     description: "A checkbox lets people choose a value from a small set of options, often on or off.",
     attributes: {
@@ -966,6 +948,8 @@ export const HELP_TABLE: Readonly<
       state: "Form state, tinting the box, text and placeholder.",
       appearance: "`transparent`: no box, text only, e.g.",
       fluid: "Takes the full width of its container.",
+      compact:
+        "Less room above and below the text, as a button's `compact` has: as tall as a compact button, the text its usual size.",
       loading: "Busy: the icon becomes a spinner (with or without `icon`).",
       disabled: "Can't be used; dimmed, left out of the form.",
       inverted: "For dark backgrounds.",
@@ -1050,6 +1034,8 @@ export const HELP_TABLE: Readonly<
     attributes: {
       source: "URL of the file to show, relative to the page; same origin only (another site's URL shows an error).",
       load: "When to fetch `source`: `eager` (at once), `visible` (once scrolled into view) or `idle` (when the browser has nothing else to do).",
+      value:
+        "What it shows, as a PROPERTY: any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), without Spell's own `$type`.",
       depth: "How many levels start open: `1`, the top object or array alone; `0`, everything closed.",
       quotes: 'Keys in quotes, as JSON writes them: `"type": "optical"`.',
       "no-header": "Hides the header: the Copy and quotes buttons.",
@@ -2065,7 +2051,7 @@ export const HELP_TABLE: Readonly<
     attributes: {
       inline: "A gap inside the line, not a line break: a space's width (0.25em) unless `width` says.",
       width:
-        "How wide: a number of pixels (`20`), a space step (`xs`, `sm`, `md`, `lg`, `xl`, or `none`) or any CSS length (`2em`, `50%`).",
+        "How wide: a space step (`none`, `3xs`, `2xs`, `xs`, `sm`, `md`, `lg`, `xl`), a number of pixels (`20`) or any CSS length (`2em`, `50%`).",
       height: 'How tall, in the same forms as `width`: a band of blank space between lines (`height="md"`, 1em).',
       fluid:
         'Grows into the room left in its row or column, and gives it back when there\'s none (`flex: 1 1`): `<ui-stack direction="horizontal">` with a `fluid` space between two buttons puts one left and one right.',
@@ -2089,7 +2075,8 @@ export const HELP_TABLE: Readonly<
     attributes: {
       direction: "`vertical`, a column (the default), or `horizontal`, a row.",
       wrap: "A row wraps onto the next line when its children don't fit (Web Awesome's cluster).",
-      spacing: "The space between children: `none` to `xl`; `md` (1em) by default.",
+      spacing:
+        "Space between children: a step of the theme's scale, `none`, `3xs` (2px at 16px text), `2xs` (4px), `xs`, `sm`, `md` (1em, the default), `lg` to `xl`.",
       align:
         "Lines children up ACROSS the stack: a column's left edges, centres or right edges; a row's tops, middles, bottoms or text baselines.",
       justify:
@@ -2321,6 +2308,10 @@ export const HELP_TABLE: Readonly<
       "sans-serif": "The theme's sans-serif family (`--ui-font-family-sans`).",
       typewriter: "The theme's typewriter family (`--ui-font-family-typewriter`): every letter the same width.",
       code: "Inline code (`<code>`): the theme's code font, on the tinted box `<code>` draws in prose.",
+      placeholder:
+        "A stand-in, not data (None, Not known): drawn faint, at the theme's `--ui-text-placeholder-opacity`.",
+      wrap: "How a line that doesn't fit breaks: `words`, between words (bare `wrap` too); `anywhere`, inside a long word rather than run out of its column; `none`, one line, which may run past its box.",
+      ellipsis: "One line, cut off with `…` where it doesn't fit, as `<ui-button ellipsis>`.",
       disabled: "Faded: shown as unavailable."
     }
   },
@@ -2678,6 +2669,7 @@ export const SHARED_HELP: Readonly<Record<string, string>> = {
   font: 'How its letters look, several words at once: `bold`, `heavy`, `italic`, `underline`, `strikethrough`, `code`, `highlight`, `subscript`, `superscript`, `all-caps`, `title-caps` (`font="bold italic"`); a family from the theme, `headline`, `subhead`, `serif`, `sans-serif` or `typewriter`; and a size in pixels, `14`, or with its line height, `10/20` (`font="bold serif 10/20"`).',
   shadow:
     'A hard shadow behind its letters, down and to the right, in a hue: `shadow="yellow"`, a sticker\'s look for a logo or a title.',
+  opacity: 'How see-through its box is, 0 (hidden) to 1, or a percentage: `opacity="0.5"`, `"50%"`.',
   width: 'Its box\'s own width where it sits, any CSS length: `width="10em"`, `"50%"`.',
   "min-width": 'The narrowest its box gets, any CSS length: `min-width="16em"`.',
   "max-width":

@@ -1603,6 +1603,32 @@
           "aliases": ["expression_suffix"]
         },
         {
+          "className": "TextBeforeOrAfter",
+          "ruleNames": ["text_before_or_after"],
+          "internal": false,
+          "file": "src/spell/rules/expressions/TextBeforeOrAfter.ts",
+          "line": 24,
+          "purpose": "The part of a text before or after a mark in it -- `its owner before \"@\"`, `the path after the last \"/\"`, `the path before the second \"/\"` (epic `spell-main` P5).",
+          "syntaxes": [
+            {
+              "syntax": "{operator:before_or_after} ((exactly:exactamente)? {expression:operand}|(exactly:exactamente) (el|la) {ordinal} {expression:operand}|la? {ordinal} {expression:operand})",
+              "example": "correo antes de \"@\"",
+              "outputs": {
+                "js": {
+                  "code": "core.textBefore(correo, \"@\")"
+                },
+                "ts": {
+                  "code": "core.textBefore(correo, \"@\")"
+                },
+                "py": {
+                  "code": "core.text_before(correo, \"@\")"
+                }
+              }
+            }
+          ],
+          "aliases": ["expression_suffix"]
+        },
+        {
           "className": "Joined",
           "ruleNames": ["joined"],
           "internal": false,
@@ -2139,11 +2165,7 @@
             "media_speed_word",
             "media_loop",
             "media_place",
-            "editor_mode",
-            "editor_panel",
-            "editor_anatomy_look",
-            "editor_new_kind",
-            "editor_step",
+            "json_document",
             "take_or_give_up",
             "drag_or_drop",
             "drag_moment",
@@ -2173,6 +2195,7 @@
             "site_top_bar",
             "site_main_layout",
             "site_page_state",
+            "page_titles_shown",
             "site_card_color",
             "site_not_found_page",
             "site_error_page",
@@ -2275,19 +2298,7 @@
               "syntax": "((window:en una ventana nueva|en una nueva ventana)|(full_screen:a pantalla completa|en pantalla completa))"
             },
             {
-              "syntax": "((edit:modo de (edición|edicion))|(run:modo de (ejecución|ejecucion))|(site:modo de sitio)|(design:(pestaña|pestana) de (diseño|diseno)))"
-            },
-            {
-              "syntax": "((inspector:el inspector del editor)|(code:el panel de (código|codigo) del editor)|(compiled:el panel compilado del editor)|(program:el panel del programa del editor)|(console:la consola del editor)|(viewTree:el (árbol|arbol) de vistas del editor)|(viewReference:la referencia de vistas del editor)|(properties:el panel de propiedades del editor)|(inspectorCode:el panel de (código|codigo) del inspector)|(views:el panel de vistas del editor)|(addPalette:la paleta de (añadir|anadir) del editor)|(lineNumbers:los (números|numeros) de (línea|linea) del editor)|(anatomy:la (anatomía|anatomia) del editor)|(keyboardShortcuts:los atajos de teclado del editor)|(help:la ayuda del editor)|(toursMenu:el (menú|menu) de recorridos del editor))"
-            },
-            {
-              "syntax": "((views:vistas)|(named:nombres)|(outlines:contornos))"
-            },
-            {
-              "syntax": "((file:un archivo nuevo)|(app:una (aplicación|aplicacion) nueva)|(project:un proyecto nuevo))"
-            },
-            {
-              "syntax": "((over:(pasa|pasar) por encima)|(into:(entra|entrar))|(out:(sal|salir)))"
+              "syntax": "((json_document:documento json|documento-json))"
             },
             {
               "syntax": "((take:agregar|añadir|anadir|tomar)|(give_up:soltar|quitar|eliminar|ceder))"
@@ -2375,6 +2386,9 @@
             },
             {
               "syntax": "((old:antigua|antiguo)|(new:nueva|nuevo)|(mocked:maquetada|maquetado)|(built:construida|construido))"
+            },
+            {
+              "syntax": "((breadcrumbs:migas de pan)|(page_name:el nombre de la (página|pagina)))"
             },
             {
               "syntax": "((red:rojo|roja)|(orange:naranja)|(yellow:amarillo|amarilla)|(olive:verde oliva|oliva)|(teal:verde azulado|turquesa)|(green:verde)|(blue:azul)|(violet:violeta)|(purple:morado|morada|púrpura|purpura)|(pink:rosa)|(brown:marrón|marron)|(grey:gris))"
@@ -4076,158 +4090,6 @@
           "aliases": ["statement"]
         },
         {
-          "className": "WhenEditor",
-          "ruleNames": ["when_editor"],
-          "internal": false,
-          "file": "src/spell/rules/events/WhenEditor.ts",
-          "line": 23,
-          "purpose": "Steps to run when the Spell editor does something, so a tour or an app can wait for it (epic `language` P71).",
-          "syntaxes": [
-            {
-              "syntax": "(al|después de|despues de) entrar en (el|la) {mode:editor_mode} (:|,)? {statement_body}?",
-              "example": "al entrar en el modo de edición\n\timprimir 1",
-              "outputs": {
-                "js": {
-                  "code": "core.whenEditor(\"entering\", () => core.console.log(1), \"edit\")"
-                },
-                "ts": {
-                  "code": "core.whenEditor(\"entering\", () => core.console.log(1), \"edit\")"
-                },
-                "py": {
-                  "code": "core.when_editor(\"entering\", lambda event: print(1), \"edit\")"
-                }
-              }
-            },
-            {
-              "syntax": "(al|después de|despues de) salir (del|de la) {mode:editor_mode} (:|,)? {statement_body}?",
-              "example": "después de salir de la pestaña de diseño\n\timprimir 1",
-              "outputs": {
-                "js": {
-                  "code": "core.whenEditor(\"exiting\", () => core.console.log(1), \"design\")"
-                },
-                "ts": {
-                  "code": "core.whenEditor(\"exiting\", () => core.console.log(1), \"design\")"
-                },
-                "py": {
-                  "code": "core.when_editor(\"exiting\", lambda event: print(1), \"design\")"
-                }
-              }
-            },
-            {
-              "syntax": "(cuando|después de que|despues de que) empieza la (inspección|inspeccion) (:|,)? {statement_body}?",
-              "example": "cuando empieza la inspección\n\timprimir 1",
-              "outputs": {
-                "js": {
-                  "code": "core.whenEditor(\"inspectingStarts\", () => core.console.log(1))"
-                },
-                "ts": {
-                  "code": "core.whenEditor(\"inspectingStarts\", () => core.console.log(1))"
-                },
-                "py": {
-                  "code": "core.when_editor(\"inspectingStarts\", lambda event: print(1))"
-                }
-              }
-            },
-            {
-              "syntax": "(cuando|después de que|despues de que) termina la (inspección|inspeccion) (:|,)? {statement_body}?",
-              "example": "cuando termina la inspección\n\timprimir 1",
-              "outputs": {
-                "js": {
-                  "code": "core.whenEditor(\"inspectingStops\", () => core.console.log(1))"
-                },
-                "ts": {
-                  "code": "core.whenEditor(\"inspectingStops\", () => core.console.log(1))"
-                },
-                "py": {
-                  "code": "core.when_editor(\"inspectingStops\", lambda event: print(1))"
-                }
-              }
-            },
-            {
-              "syntax": "(al|después de|despues de) mostrar {panel:editor_panel} (:|,)? {statement_body}?",
-              "example": "al mostrar el inspector del editor\n\timprimir 1",
-              "outputs": {
-                "js": {
-                  "code": "core.whenEditor(\"showing\", () => core.console.log(1), \"inspector\")"
-                },
-                "ts": {
-                  "code": "core.whenEditor(\"showing\", () => core.console.log(1), \"inspector\")"
-                },
-                "py": {
-                  "code": "core.when_editor(\"showing\", lambda event: print(1), \"inspector\")"
-                }
-              }
-            },
-            {
-              "syntax": "(al|después de|despues de) ocultar {panel:editor_panel} (:|,)? {statement_body}?",
-              "example": "después de ocultar los atajos de teclado del editor\n\timprimir 1",
-              "outputs": {
-                "js": {
-                  "code": "core.whenEditor(\"hiding\", () => core.console.log(1), \"keyboardShortcuts\")"
-                },
-                "ts": {
-                  "code": "core.whenEditor(\"hiding\", () => core.console.log(1), \"keyboardShortcuts\")"
-                },
-                "py": {
-                  "code": "core.when_editor(\"hiding\", lambda event: print(1), \"keyboardShortcuts\")"
-                }
-              }
-            },
-            {
-              "syntax": "(al|después de|despues de) abrir {file:text} (:|,)? {statement_body}?",
-              "example": "al abrir \"Carta.spell\"\n\timprimir 1",
-              "outputs": {
-                "js": {
-                  "code": "core.whenEditor(\"opening\", () => core.console.log(1), \"Carta.spell\")"
-                },
-                "ts": {
-                  "code": "core.whenEditor(\"opening\", () => core.console.log(1), \"Carta.spell\")"
-                },
-                "py": {
-                  "code": "core.when_editor(\"opening\", lambda event: print(1), \"Carta.spell\")"
-                }
-              }
-            },
-            {
-              "syntax": "(al|después de|despues de) compilar la (aplicación|aplicacion) (:|,)? {statement_body}?",
-              "example": "después de compilar la aplicación\n\timprimir 1",
-              "outputs": {
-                "js": {
-                  "code": "core.whenEditor(\"compiling\", () => core.console.log(1))"
-                },
-                "ts": {
-                  "code": "core.whenEditor(\"compiling\", () => core.console.log(1))"
-                },
-                "py": {
-                  "code": "core.when_editor(\"compiling\", lambda event: print(1))"
-                }
-              }
-            },
-            {
-              "syntax": "(al|después de|despues de) pausar en un punto de parada (:|,)? {statement_body}?",
-              "example": "al pausar en un punto de parada\n\timprimir 1",
-              "outputs": {
-                "js": {
-                  "code": "core.whenEditor(\"pausing\", () => core.console.log(1))"
-                },
-                "ts": {
-                  "code": "core.whenEditor(\"pausing\", () => core.console.log(1))"
-                },
-                "py": {
-                  "code": "core.when_editor(\"pausing\", lambda event: print(1))"
-                }
-              }
-            },
-            {
-              "syntax": "(al|después de|despues de) inspeccionar {thing:expression} (:|,)? {statement_body}?"
-            },
-            {
-              "syntax": "(al|después de|despues de) reiniciar la (aplicación|aplicacion) (:|,)? {statement_body}?"
-            }
-          ],
-          "aliases": ["statement"]
-        },
-        {
           "className": "BrowserAction",
           "ruleNames": ["browser_action"],
           "internal": false,
@@ -5916,7 +5778,7 @@
           "ruleNames": ["list_add_relative"],
           "internal": false,
           "file": "src/spell/rules/lists/ListAddRelative.ts",
-          "line": 19,
+          "line": 21,
           "purpose": "Add to list before/after some other item, e.g. `add thing to my-list before other-thing`.",
           "syntaxes": [
             {
@@ -7058,530 +6920,6 @@
           "aliases": ["statement"]
         },
         {
-          "className": "DriveEditor",
-          "ruleNames": ["drive_editor"],
-          "internal": false,
-          "file": "src/spell/rules/UI/DriveEditor.ts",
-          "line": 25,
-          "purpose": "Ask the Spell editor to do something, so a button, a help page or a tour can drive it (epic `language` P71).",
-          "syntaxes": [
-            {
-              "syntax": "(cambia|cambiar) el editor (al|a la) {mode:editor_mode}",
-              "example": "cambia el editor al modo de edición",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"switchTo\", \"edit\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"switchTo\", \"edit\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"switchTo\", \"edit\")"
-                }
-              }
-            },
-            {
-              "syntax": "(devuelve|devolver) el editor al modo anterior",
-              "example": "devuelve el editor al modo anterior",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"switchBack\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"switchBack\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"switchBack\")"
-                }
-              }
-            },
-            {
-              "syntax": "(empieza|empezar) a inspeccionar",
-              "example": "empieza a inspeccionar",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"startInspecting\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"startInspecting\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"startInspecting\")"
-                }
-              }
-            },
-            {
-              "syntax": "(deja|dejar) de inspeccionar",
-              "example": "deja de inspeccionar",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"stopInspecting\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"stopInspecting\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"stopInspecting\")"
-                }
-              }
-            },
-            {
-              "syntax": "(muestra|mostrar) la (anatomía|anatomia) del editor como {look:editor_anatomy_look}",
-              "example": "muestra la anatomía del editor como contornos",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"showAnatomyAs\", \"outlines\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"showAnatomyAs\", \"outlines\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"showAnatomyAs\", \"outlines\")"
-                }
-              }
-            },
-            {
-              "syntax": "(muestra|mostrar) {panel:editor_panel}",
-              "example": "muestra el inspector del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"show\", \"inspector\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"show\", \"inspector\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"show\", \"inspector\")"
-                }
-              }
-            },
-            {
-              "syntax": "(oculta|ocultar) {panel:editor_panel}",
-              "example": "oculta la ayuda del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"hide\", \"help\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"hide\", \"help\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"hide\", \"help\")"
-                }
-              }
-            },
-            {
-              "syntax": "(alterna|alternar) {panel:editor_panel}",
-              "example": "alterna la consola del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"toggle\", \"console\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"toggle\", \"console\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"toggle\", \"console\")"
-                }
-              }
-            },
-            {
-              "syntax": "(fija|fijar) la paleta de (añadir|anadir) del editor",
-              "example": "fija la paleta de añadir del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"pinAddPalette\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"pinAddPalette\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"pinAddPalette\")"
-                }
-              }
-            },
-            {
-              "syntax": "(suelta|soltar) la paleta de (añadir|anadir) del editor",
-              "example": "suelta la paleta de añadir del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"unpinAddPalette\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"unpinAddPalette\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"unpinAddPalette\")"
-                }
-              }
-            },
-            {
-              "syntax": "(activa|activar) el ajuste de (línea|linea) del editor",
-              "example": "activa el ajuste de línea del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"softWrap\", true)"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"softWrap\", true)"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"softWrap\", True)"
-                }
-              }
-            },
-            {
-              "syntax": "(desactiva|desactivar) el ajuste de (línea|linea) del editor",
-              "example": "desactiva el ajuste de línea del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"softWrap\", false)"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"softWrap\", false)"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"softWrap\", False)"
-                }
-              }
-            },
-            {
-              "syntax": "(abre|abrir) {file:text} (en la (línea|linea) {line:expression})?",
-              "example": "abre \"Carta.spell\"",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"open\", \"Carta.spell\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"open\", \"Carta.spell\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"open\", \"Carta.spell\")"
-                }
-              }
-            },
-            {
-              "syntax": "(busca|buscar) {words:text} en el (código|codigo)",
-              "example": "busca \"pila\" en el código",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"find\", \"pila\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"find\", \"pila\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"find\", \"pila\")"
-                }
-              }
-            },
-            {
-              "syntax": "(busca|buscar) {words:text} en el archivo {file:text}",
-              "example": "busca \"pila\" en el archivo \"Carta.spell\"",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"find\", \"pila\", \"Carta.spell\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"find\", \"pila\", \"Carta.spell\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"find\", \"pila\", \"Carta.spell\")"
-                }
-              }
-            },
-            {
-              "syntax": "(guarda|guardar) el borrador del editor",
-              "example": "guarda el borrador del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"saveDraft\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"saveDraft\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"saveDraft\")"
-                }
-              }
-            },
-            {
-              "syntax": "(descarta|descartar) el borrador del editor",
-              "example": "descarta el borrador del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"discardDraft\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"discardDraft\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"discardDraft\")"
-                }
-              }
-            },
-            {
-              "syntax": "(crea|crear) {kind:editor_new_kind}",
-              "example": "crea un archivo nuevo",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"makeNew\", \"file\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"makeNew\", \"file\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"makeNew\", \"file\")"
-                }
-              }
-            },
-            {
-              "syntax": "(reinicia|reiniciar) la (aplicación|aplicacion)",
-              "example": "reinicia la aplicación",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"restartApp\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"restartApp\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"restartApp\")"
-                }
-              }
-            },
-            {
-              "syntax": "(restablece|restablecer) la (aplicación|aplicacion)",
-              "example": "restablece la aplicación",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"resetApp\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"resetApp\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"resetApp\")"
-                }
-              }
-            },
-            {
-              "syntax": "(ejecuta|ejecutar) las pruebas del proyecto",
-              "example": "ejecuta las pruebas del proyecto",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"runTests\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"runTests\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"runTests\")"
-                }
-              }
-            },
-            {
-              "syntax": "(limpia|limpiar) la consola del editor",
-              "example": "limpia la consola del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"clearConsole\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"clearConsole\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"clearConsole\")"
-                }
-              }
-            },
-            {
-              "syntax": "(empieza|empezar) a depurar",
-              "example": "empieza a depurar",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"startDebugging\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"startDebugging\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"startDebugging\")"
-                }
-              }
-            },
-            {
-              "syntax": "(deja|dejar) de depurar",
-              "example": "deja de depurar",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"stopDebugging\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"stopDebugging\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"stopDebugging\")"
-                }
-              }
-            },
-            {
-              "syntax": "(añade|añadir|anade|anadir) un punto de parada en la (línea|linea) {line:expression} de {file:text}",
-              "example": "añade un punto de parada en la línea 12 de \"Carta.spell\"",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"addBreakpoint\", 12, \"Carta.spell\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"addBreakpoint\", 12, \"Carta.spell\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"addBreakpoint\", 12, \"Carta.spell\")"
-                }
-              }
-            },
-            {
-              "syntax": "{way:editor_step} en el depurador",
-              "example": "pasa por encima en el depurador",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"step\", \"over\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"step\", \"over\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"step\", \"over\")"
-                }
-              }
-            },
-            {
-              "syntax": "(continúa|continua|continuar) en el depurador",
-              "example": "continúa en el depurador",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"continueDebugging\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"continueDebugging\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"continueDebugging\")"
-                }
-              }
-            },
-            {
-              "syntax": "(explica|explicar) las (líneas|lineas) {from:expression} a {to:expression} de {file:text}",
-              "example": "explica las líneas 3 a 8 de \"Carta.spell\"",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\n  \"explainLines\",\n  3,\n  8,\n  \"Carta.spell\"\n)"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"explainLines\", 3, 8, \"Carta.spell\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"explainLines\", 3, 8, \"Carta.spell\")"
-                }
-              }
-            },
-            {
-              "syntax": "(ve|ir) al inicio del editor",
-              "example": "ve al inicio del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"goHome\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"goHome\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"goHome\")"
-                }
-              }
-            },
-            {
-              "syntax": "(muestra|mostrar) los ajustes del proyecto del editor",
-              "example": "muestra los ajustes del proyecto del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"showProjectSettings\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"showProjectSettings\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"showProjectSettings\")"
-                }
-              }
-            },
-            {
-              "syntax": "(muestra|mostrar) las versiones del proyecto del editor",
-              "example": "muestra las versiones del proyecto del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"showProjectVersions\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"showProjectVersions\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"showProjectVersions\")"
-                }
-              }
-            },
-            {
-              "syntax": "(habla|hablar|chatea|chatear) con el agente sobre {text:agent_chat_text}",
-              "example": "habla con el agente sobre cómo se puntúa",
-              "outputs": {
-                "js": {
-                  "code": "core.driveEditor(\"chatWithAgent\", \"cómo se puntúa\")"
-                },
-                "ts": {
-                  "code": "core.driveEditor(\"chatWithAgent\", \"cómo se puntúa\")"
-                },
-                "py": {
-                  "code": "core.drive_editor(\"chatWithAgent\", \"cómo se puntúa\")"
-                }
-              }
-            },
-            {
-              "syntax": "(empieza|empezar|inicia|iniciar) el recorrido {name:text} del editor",
-              "example": "empieza el recorrido \"diseño\" del editor",
-              "outputs": {
-                "js": {
-                  "code": "core.startTour(\"diseño\")"
-                },
-                "ts": {
-                  "code": "core.startTour(\"diseño\")"
-                },
-                "py": {
-                  "code": "core.start_tour(\"diseño\")"
-                }
-              }
-            },
-            {
-              "syntax": "(inspecciona|inspeccionar) [things:{thing:expression} (,|y)]"
-            },
-            {
-              "syntax": "(muestra|mostrar) {thing:expression} en el editor de (código|codigo)"
-            },
-            {
-              "syntax": "(muestra|mostrar) {thing:expression} en la (anatomía|anatomia) del editor"
-            },
-            {
-              "syntax": "(crea|crear) un editor de propiedades para {type:known_type}"
-            },
-            {
-              "syntax": "(crea|crear) un editor de propiedades para {thing:expression}"
-            },
-            {
-              "syntax": "(explica|explicar) {thing:expression}"
-            }
-          ],
-          "aliases": ["statement"]
-        },
-        {
           "className": "MediaCall",
           "ruleNames": ["media_call"],
           "internal": false,
@@ -7989,20 +7327,6 @@
           "syntaxes": [
             {
               "syntax": "(((a|al) {volume:measure_literal} de volumen)|(quiet:bajito|suavemente)|(muted:en silencio|silenciado))"
-            }
-          ],
-          "aliases": []
-        },
-        {
-          "className": "AgentChatText",
-          "ruleNames": ["agent_chat_text"],
-          "internal": false,
-          "file": "src/spell/rules/UI/AgentChatText.ts",
-          "line": 10,
-          "purpose": "The rest of the line, as text, unquoted: what `chat with the agent about ...` asks (epic `language` P71, Q85).",
-          "syntaxes": [
-            {
-              "syntax": "{identifier}"
             }
           ],
           "aliases": []
@@ -8530,11 +7854,11 @@
           "ruleNames": ["create_type"],
           "internal": false,
           "file": "src/spell/rules/classes/CreateType.ts",
-          "line": 31,
+          "line": 38,
           "purpose": "`a card is a thing` -- declares `type` as a new class extending `superType`.",
           "syntaxes": [
             {
-              "syntax": "(un|una) {type:type_words} (alias {aka:singular_type})? es (un|una) {superType:type} (,? [ability:{draggable_or_droppable} ,?])? (con {defaults:object_literal_properties})? (, alias {aka:quoted_type})? {with_nested_statements}?",
+              "syntax": "(un|una) {type:type_words} (alias {aka:singular_type})? es (un|una) {superType:type} (,? [ability:{draggable_or_droppable} ,?])? (con {defaults:object_literal_properties})? (, hasta {size:number} {unit:size_unit})? (, alias {aka:quoted_type})? {with_nested_statements}?",
               "example": "una card es una cosa",
               "outputs": {
                 "js": {
@@ -8549,7 +7873,7 @@
               }
             },
             {
-              "syntax": "(un|una) {type:quoted_type} es (un|una) {superType:type} (,? [ability:{draggable_or_droppable} ,?])? (con {defaults:object_literal_properties})? (, alias {aka:quoted_type})? {with_nested_statements}?",
+              "syntax": "(un|una) {type:quoted_type} es (un|una) {superType:type} (,? [ability:{draggable_or_droppable} ,?])? (con {defaults:object_literal_properties})? (, hasta {size:number} {unit:size_unit})? (, alias {aka:quoted_type})? {with_nested_statements}?",
               "example": "una \"card\" es una cosa",
               "outputs": {
                 "js": {
@@ -12062,7 +11386,7 @@
           "ruleNames": ["kept_on_device"],
           "internal": false,
           "file": "src/spell/rules/places/KeptOnDevice.ts",
-          "line": 23,
+          "line": 20,
           "purpose": "Keep a copy of what a place reads on each device that reads it (epic `data` P36).",
           "syntaxes": [
             {
@@ -13873,6 +13197,32 @@
           "aliases": ["statement"]
         },
         {
+          "className": "PageTitles",
+          "ruleNames": ["page_titles"],
+          "internal": false,
+          "file": "src/spell/rules/sites/PageTitles.ts",
+          "line": 19,
+          "purpose": "What a site's pages' browser tabs say, and what goes between its pieces (epic `system-page` J95).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_its} (títulos|titulos) de (página|pagina) muestran {show:page_titles_shown} (con separador {separator:text})?",
+              "example": "guía galáctica es un sitio en la nube:\n\tsus títulos de página muestran migas de pan con separador \" • \"",
+              "outputs": {
+                "js": {
+                  "code": "export class GuíaGaláctica extends Site {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n  static livesAt = \"cloud\"\n\n  static pageTitles = { show: \"breadcrumbs\", separator: \" • \" }\n}\nexport const guíaGaláctica = new GuíaGaláctica()"
+                },
+                "ts": {
+                  "code": "export class GuíaGaláctica extends Site {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n  static livesAt = \"cloud\"\n\n  static pageTitles = { show: \"breadcrumbs\", separator: \" • \" }\n}\n\nexport class GuíaGalácticaElement extends SpellElement<GuíaGaláctica> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-guia-galactica\", \"guía galáctica\", [])\n}\ncore.useElement(GuíaGaláctica, GuíaGalácticaElement)\nexport const guíaGaláctica = new GuíaGaláctica()"
+                },
+                "py": {
+                  "code": "class GuíaGaláctica(Site):\n    element_tag = \"syntax-block-guia-galactica\"\n    lives_at = \"cloud\"\n\n    page_titles = {\"show\": \"breadcrumbs\", \"separator\": \" • \"}\n\nguía_galáctica = GuíaGaláctica()"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "SitePage",
           "ruleNames": ["site_page"],
           "internal": false,
@@ -14050,7 +13400,7 @@
           "ruleNames": ["jsxElement"],
           "internal": false,
           "file": "src/spell/rules/JSX/SpellJSX.ts",
-          "line": 154,
+          "line": 174,
           "purpose": "Match a JSX element (`<tag attr=.../>` or `<tag>...</tag>`) as an `expression`/`jsxChild`.",
           "syntaxes": [
             {

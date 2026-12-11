@@ -506,7 +506,8 @@ export class RestPlace extends WebPlace implements Place {
     }
     const url = nextAddress ?? (query.under ? this.addressUnder(query.under) : this.listAddress(collection, handled))
     const response = await this.answerTo({ url, urlData: {}, data }, context)
-    const body = await jsonIn(response)
+    // a json document's, read no further than its `, up to 1 MB`
+    const body = await jsonIn(response, query.mostBytes)
     const { rowsAt, nextAt, askedBy } = this.mappingOf(collection)
     const held = valueAt(body, rowsAt)
     // nothing at all where its rows would be is no rows:  the Met's `objectIDs: null`, when a search finds nothing;
@@ -520,8 +521,7 @@ export class RestPlace extends WebPlace implements Place {
     const rows =
       held === null
         ? []
-        : (askedBy || isOne || (query.under && this.isFoundAtItsOwner(collection))) &&
-            isOneRow(held)
+        : (askedBy || isOne || (query.under && this.isFoundAtItsOwner(collection))) && isOneRow(held)
           ? [held]
           : !Array.isArray(held) &&
               (query.under ||
@@ -560,7 +560,7 @@ export class RestPlace extends WebPlace implements Place {
     // what it was asked for, sent as the query, each row holds
     const askedValues = handled.filter ? askedValuesIn(askedBy, query.filter) : undefined
     const read = (kept as unknown[]).map((row) =>
-      withAsked(this.noted(collection, this.rowOf(collection, row)), askedValues)
+      withAsked(this.noted(collection, this.rowOf(collection, row), undefined, query.asSent), askedValues)
     )
     if (query.under) this.noteReadUnder(collection, query.under, read)
     const total = isOne
@@ -576,7 +576,11 @@ export class RestPlace extends WebPlace implements Place {
         })
     // its next page is a row's place:  so is any other row's
     const startsAtAnyRow =
-      !isOne && page === "offset" && paging.firstPageNumber === undefined && !paging.pagesByLastId && !paging.sendsNoCount
+      !isOne &&
+      page === "offset" &&
+      paging.firstPageNumber === undefined &&
+      !paging.pagesByLastId &&
+      !paging.sendsNoCount
     return {
       rows: read,
       ...(nextPage !== undefined && { nextPage }),
@@ -1056,9 +1060,13 @@ export class RestPlace extends WebPlace implements Place {
     return names
   }
 
-  /** `row` from the server, named our way, its version noted.  `response`:  where an `ETag` may be. */
-  private noted(collection: string, wireRow: PlaceRow, response?: Response): PlaceRow {
-    const row = withPictures(this.namesOf(collection).fromServer(wireRow), this.mappingOf(collection).pictures)
+  /**
+   * `row` from the server, named our way, its version noted.  `response`:  where an `ETag` may be.
+   * - `asSent`:  each field no program named keeps the server's name (`ListQuery.asSent`).
+   */
+  private noted(collection: string, wireRow: PlaceRow, response?: Response, asSent = false): PlaceRow {
+    const names = this.namesOf(collection).fromServer(wireRow, asSent)
+    const row = withPictures(names, this.mappingOf(collection).pictures)
     const id = idOfRow(row, this.capabilities.idOf)
     if (id !== undefined) this.noteVersion(collection, id, row, response)
     return row

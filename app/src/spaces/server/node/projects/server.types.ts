@@ -122,6 +122,34 @@ export type ProjectFileJSON = {
 }
 
 /**
+ * On-disk shape of a GROUP FILE, `__group.json5` in a group folder (`SP.GROUP_FILE`):  defaults for every project under
+ * it, each project's own file winning (`loadProjectSettings()`).
+ * - Only these keys (`SP.GROUP_KEYS`);  any other is ignored, said once in the log.
+ * - A path in it (a place's `fixtures`, the startup screen's `logo`, `icon`) is from the group's folder.
+ */
+export type GroupFileJSON = Pick<ProjectFileJSON, "places" | "holdReadsFor"> & {
+  /** The startup screen, for every project in the group:  see `StartupScreenJSON`. */
+  startup?: StartupScreenJSON
+  /** The browser tab's picture, a file in the group's folder, e.g. `"favicon.png"`. */
+  icon?: string
+}
+
+/**
+ * A group's startup screen:  each key replaces Spell's own.
+ * - `name`:  the big word, in place of "Spell";  `line`:  the line under it (none:  the project's title);
+ *   `logo`:  a picture file, where the hat is;  `color`:  the sparkles' colour, one CSS colour, or one per scheme.
+ */
+export type StartupScreenJSON = {
+  name?: string
+  line?: string
+  logo?: string
+  color?: string | { light: string; dark: string }
+}
+
+/** A project's settings as read:  its project file's, over its group's defaults (`loadProjectSettings()`). */
+export type ProjectSettingsJSON = ProjectFileJSON & GroupFileJSON
+
+/**
  * A project file's `thumbnail`:  how the picture on its home page card is taken
  * (its `__thumbnail.png`, by the app folder's `yarn examples:readme --thumbnails`;  epic `mockup` I41).
  * - e.g. `{ steps: [{ click: "2" }, { click: "×" }, { click: "2" }] }`:  the Calculator showing `2 × 2 = 4`
@@ -198,8 +226,9 @@ export type ManifestJSON = Record<string, ManifestEntryJSON>
  * - And for other project-file routes that return the updated index.
  * - `manifest` -- current on-disk manifest:  NOT persisted, always freshly computed from file system.
  * - `imports` -- import list, synced with `manifest` and persisted back to the project file when it changes.
- * - `title` / `version` / `exports` / `targets` / `spellVersion` / `listsStartAt` / `holdReadsFor` / `development` /
- *   `places` / `componentPack` -- straight from the project file (`ProjectFileJSON`).
+ * - `title` / `version` / `exports` / `targets` / `spellVersion` / `listsStartAt` / `development` / `componentPack` --
+ *   straight from the project file (`ProjectFileJSON`).
+ * - `holdReadsFor` / `places` -- the project's settings, its file's over its group's defaults (`loadProjectSettings()`).
  * - `buildFolder` -- where its compiled output goes, inside the checkout's `build/`:  `project-utils.buildFolderInBuild()`.
  * - `namesLanguages` -- the languages it has a names dictionary in, beside its project file (`Solitaire.es.names.json5`);
  *   left out when none:  see `SP.ProjectManifestJSON5`.

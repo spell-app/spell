@@ -397,6 +397,21 @@ a "recipe" is a thing
                       <code>a "provenance" is an object</code>, its named fields under it, typed.
                     </li>
                     <li>
+                      A whole file at a thing's own address, any keys, any depth, is a <b>json document</b>, an object
+                      type by another name: <code>a "data file" is a json document</code>, with
+                      <code>it lives in</code> its place, and <code>its "file" is a data file, loaded from
+                      "/measurements/{id}/file"</code>. It's read whole, each key as the server sent it
+                      (<code>channel_data</code>, never <code>channelData</code>), and
+                      <code>&lt;json value={its file} /&gt;</code> shows it. Spanish: <code>un documento json</code>.
+                    </li>
+                    <li>
+                      A json document is read up to a size: <code>a "data file" is a json document, up to 1 MB</code>
+                      (Spanish <code>, hasta 1 MB</code>; KB, MB or GB, as <code>keep a copy</code>'s), 1 MB when it
+                      doesn't say. A file whose answer says it's bigger is never read; one that doesn't say is read as
+                      it comes, and dropped once it's past. Either fails as <code>the error is "limit"</code>, so a
+                      <code>&lt;failed&gt;</code> step can say the file is too large and link to it instead.
+                    </li>
+                    <li>
                       What's inside a row is saved under the server's own keys: a field read as
                       <code>checked_at</code> goes back as <code>checked_at</code>, never <code>checkedAt</code>; one
                       whose line says <code>stored as "note"</code>, as <code>note</code>.
@@ -485,6 +500,30 @@ a "recipe" is a thing
                   <code>spell run</code> and the page server read the one <code>SPELL_DEPLOYMENT</code> names; with
                   none, <code>prod</code> or <code>production</code> when the file lists it, saved answers and
                   <code>offline</code> paths too; else each place as its line says.
+                </li>
+                <li>
+                  Several projects in one group folder reading the same places: the group folder's
+                  <code>__group.json5</code> lists them once, as a project's file does, for every project under it
+                  (<code>@acme/tools/__group.json5</code>).
+                  <ul>
+                    <li>
+                      The nearest one walking up from the folder holding the project, never the org's folder; the
+                      nearest wins whole.
+                    </li>
+                    <li>
+                      It may give <code>places</code>, <code>holdReadsFor</code>, <code>startup</code> and
+                      <code>icon</code>. Any other key stays a project setting: Spell says so once in its log, and
+                      ignores it.
+                    </li>
+                    <li>
+                      A project setting wins, one level: a key both give, the project's; <code>places</code> merge by
+                      name, a project's place replacing the group's of that name whole, its other places added.
+                    </li>
+                    <li>
+                      A path in it (<code>fixtures</code>) is from the group's folder. A save never writes the group's
+                      settings into a project's file.
+                    </li>
+                  </ul>
                 </li>
                 <li>
                   A deployment's saved answers, for when its server can't be reached:

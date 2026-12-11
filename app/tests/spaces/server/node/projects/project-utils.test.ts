@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test"
+import { afterAll, beforeAll, describe, expect, onTestFinished, test } from "vite-plus/test"
 import {
   existsSync,
   mkdirSync,
@@ -644,6 +644,50 @@ describe("project-utils", () => {
     await projectUtils.saveProjectFile(projectId, { imports: [] })
     const after = (await projectUtils.getProjectList(projectId)).find((each) => each.path === projectId)
     expect(Object.keys(after!)).not.toContain("onHome")
+  })
+
+  describe("a group's defaults (`__group.json5`, epic `data-explorer` P12)", () => {
+    const STATUS = { prod: { at: "https://status.acme.test", readOnly: true } }
+    /** SIDE EFFECT:  the temp workspace's group file says `settings`, for the test it's in. */
+    function groupFile(settings: object): void {
+      const file = resolve(workspace, SP.GROUP_FILE)
+      writeFileSync(file, JSON.stringify(settings))
+      onTestFinished(() => rmSync(file, { force: true }))
+    }
+
+    test("a project's index has the places and holdReadsFor only its group gives;  its own added, and winning", async () => {
+      groupFile({ places: { status: STATUS }, holdReadsFor: 60 })
+      const projectId = project("Grouped")
+      expect(await projectUtils.getIndex(projectId)).toMatchObject({ places: { status: STATUS }, holdReadsFor: 60 })
+      const sensors = { prod: { at: "https://sensors.acme.test" } }
+      await projectUtils.saveProjectFile(projectId, {
+        ...(await projectUtils.loadProjectFile(projectId)),
+        places: { sensors },
+        holdReadsFor: 600
+      })
+      const index = await projectUtils.getIndex(projectId)
+      expect(index.places).toEqual({ status: STATUS, sensors })
+      expect(index.holdReadsFor).toBe(600)
+    })
+
+    test("a save never writes the group's defaults into the project's file:  Project Settings, and the index's", async () => {
+      groupFile({ places: { status: STATUS } })
+      const projectId = project("Unmixed")
+      expect((await projectUtils.loadProjectSettings(projectId)).places).toEqual({ status: STATUS })
+      await projectUtils.saveProjectSettings(projectId, { title: "Unmixed" })
+      writeFileSync(resolve(workspace, "Unmixed", "More.spell"), "set bar to 2\n")
+      await projectUtils.getIndex(projectId)
+      const saved = readFileSync(resolve(workspace, "Unmixed", SP.PROJECT_FILE), "utf8")
+      expect(saved).toContain("More.spell")
+      expect(saved).toContain('"title": "Unmixed"')
+      expect(saved).not.toContain("status")
+      expect((await projectUtils.loadProjectFile(projectId)).places).toBeUndefined()
+    })
+
+    test("no group file:  a project's settings are its file's", async () => {
+      const projectId = project("Alone")
+      expect(await projectUtils.loadProjectSettings(projectId)).toEqual(await projectUtils.loadProjectFile(projectId))
+    })
   })
 
   test("deleting a project deletes its build folder too", async () => {

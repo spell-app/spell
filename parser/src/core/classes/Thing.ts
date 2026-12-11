@@ -73,6 +73,15 @@ export class Thing extends Eventful(Observable) {
   static keepsEveryKey = false
 
   /**
+   * The most bytes a read of one of these takes, a json document's (epic `system-page` T62):  past it, the read stops,
+   * failing as "limit" (`ListQuery.mostBytes`).
+   * - Compiled from `a "data file" is a json document, up to 1 MB`, as `static mostBytes = 1000000`;
+   *   a json document that doesn't say gets 1 MB.
+   * - Every other thing:  none of its own;  only the place's ceiling.
+   */
+  static mostBytes: number | undefined = undefined
+
+  /**
    * Make our method `name` an action:  ONE undo step, or one that can't be undone (epic `prefs-and-undo` P6).
    * - In a static block after the method:  `static { this.declareAction("turnOver", { undoneAs: "Turn Card" }) }`.
    * - Or `{ cantBeUndone: "clears history" }`, e.g. a new game -- see `ActionInfo`, `undoing.ts`.
@@ -217,9 +226,12 @@ export class Thing extends Eventful(Observable) {
    * - So it reads back as what it was:  `core.fromJSON()` (`json.ts`).
    * - `"$type"` is our CLASS's name, even if this instance overrides `type`:  the class is what's rebuilt.
    * - Tracked:  a reader re-runs when a prop comes, goes or changes, e.g. `<ui-form debug>`.
+   * - An object type's other keys too, as they came (`keptKeysOf()`):  a json document's whole file.
    */
   toJSON(): Record<string, unknown> {
-    return typedJSON(this)
+    const json = typedJSON(this)
+    for (const [key, value] of keptKeysOf(this)) if (!(key in json)) json[key] = value
+    return json
   }
 
   /**
@@ -245,4 +257,19 @@ export interface Thing {
    * - Its getter / setter go on the prototype as the class is made (`defineDefaultType()`).
    */
   type: unknown
+}
+
+/**
+ * Does `thing` keep `key` as it came, on itself:  its class keeps every key (`Thing.keepsEveryKey`) and declares no
+ * field `key`.
+ */
+export function keepsKeyAsItCame(thing: object, key: string): boolean {
+  const Class = thing.constructor as { keepsEveryKey?: boolean }
+  return Class.keepsEveryKey === true && !schemaOf(Class as never).info(key)
+}
+
+/** The keys a thing of an object type keeps as they came, and their values (`Thing.keepsEveryKey`):  none for any other. */
+export function keptKeysOf(thing: object): Array<[string, unknown]> {
+  if ((thing.constructor as { keepsEveryKey?: boolean }).keepsEveryKey !== true) return []
+  return Object.entries(thing).filter(([key]) => keepsKeyAsItCame(thing, key))
 }

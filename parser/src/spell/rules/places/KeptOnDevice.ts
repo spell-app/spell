@@ -1,10 +1,7 @@
 import { PlaceDetail, type PlaceDetailValue } from "./PlaceDetail"
-import { Wording } from "spell/parser/spell/rules/expressions"
+import { bytesOfSize } from "./places.shared"
 import { SpellType } from "spell/parser/spell/rules/types"
 import type { P } from "spell/parser/parser"
-
-/** How many bytes each of a size's units is:  as a disk says, a megabyte is a million. */
-export const SIZE_UNIT_BYTES: Readonly<Record<string, number>> = { kb: 1e3, mb: 1e6, gb: 1e9 }
 
 /**
  * `kept_on_device` rule:  keep a copy of what a place reads on each device that reads it (epic `data` P36).
@@ -30,6 +27,6 @@ export class KeptOnDevice extends PlaceDetail<"size?|unit?"> {
   detailOf(match: P.MatchFor<this>): PlaceDetailValue {
     const { size, unit } = match.groups
     if (!size) return { keptOnDevice: true }
-    return { keptOnDevice: Number(size.raw) * (SIZE_UNIT_BYTES[Wording.meaningOf(unit) ?? "mb"] ?? 1) }
+    return { keptOnDevice: bytesOfSize(size, unit) }
   }
 }

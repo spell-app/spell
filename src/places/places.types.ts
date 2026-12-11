@@ -600,6 +600,21 @@ export type ListQuery = {
    * - Only with `under`.
    */
   oneThing?: boolean
+  /**
+   * Each field a program didn't name keeps the name the place sent it under, `"channel_data"`, not ours, `channelData`:
+   * an object type's own read, which keeps every key as it came (`Thing.keepsEveryKey`), a json document's file.
+   * - A field it named (`stored as`, or in words) is still ours;  the core matches a declared one by its words.
+   * - A web server's:  every other kind reads its rows as it always does.
+   */
+  asSent?: boolean
+  /**
+   * The most bytes its answer may be:  a json document's `, up to 1 MB` (`Thing.mostBytes`, epic `system-page` T62).
+   * - Its stated size first (`Content-Length`):  over it, nothing is read;  else counted as it arrives, and dropped once
+   *   it's past.
+   * - Past it, a `PlaceError` `"over the ceiling"`:  a failure step's `the error is "limit"`.
+   * - A web server's:  every other kind reads its rows as it always does, up to its ceiling.
+   */
+  mostBytes?: number
   /** Only rows whose field holds this value, for every field named. */
   filter?: Record<string, unknown>
   /**

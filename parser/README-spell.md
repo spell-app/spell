@@ -1447,6 +1447,14 @@ Here's Solitaire's project file, its files in the order they run:
 - Other keys:  `"targets"` (the people library's is `["ts/lib"]`), `"listsStartAt"`, `"title"`, and `"packs"`:
   the component packs a `.spell` drawing names components from by their bare names, Spell UI's (`["spell-ui"]`)
   unless it says more.
+- A group folder's `__group.json5` gives every project under it its defaults (`SP.GROUP_FILE`):  `places`,
+  `holdReadsFor`, `startup` and `icon` (`SP.GROUP_KEYS`), any other key ignored and said once in the log.
+  - The nearest one walking up from the folder holding the project, never its org's folder;  never chained.
+  - A project setting wins, one level:  two objects (`places`) merge by name, the project's entry winning whole.
+  - A path in it (a place's `fixtures`) is from the group's folder.
+  - Read with the project's file by `withGroupDefaults()` ([projectFile.ts](src/spell/node/projectFile.ts)):  the
+    index's `places` and `holdReadsFor`, the page server's places, `spell place ingest`.  A save writes the project's
+    file alone.
 - A file's human language is in its name, not the project file:  `Carta.es.spell` is Spanish, `Card.spell` English.
 - A project file can start as `{}`, as the card's did:  the first compile lists the folder's files in it,
   and spell-app's spaces keeps that list in step with the folder, adding a new file and dropping a deleted one.

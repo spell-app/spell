@@ -242,11 +242,6 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
     folder: "ui-table",
     attributes: ["header", "sort", "search", "columns", "rows", "align", "vertical-align"]
   },
-  "ui-chart": {
-    folder: "ui-chart",
-    skeleton: { height: "25em" },
-    attributes: ["engine", "source", "data", "spec", "width", "height", "scheme", "table", "label", "description"]
-  },
   "ui-checkbox": {
     folder: "ui-checkbox",
     skeleton: { display: "inline", width: "6em", height: "1.25em" },
@@ -729,6 +724,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "state",
       "appearance",
       "fluid",
+      "compact",
       "loading",
       "disabled",
       "inverted",
@@ -796,7 +792,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
   "ui-json": {
     folder: "ui-json",
     skeleton: { parts: [{ shape: "paragraph", lines: 4 }] },
-    attributes: ["source", "load", "depth", "quotes", "no-header", "editable", "editors"]
+    attributes: ["source", "load", "value", "depth", "quotes", "no-header", "editable", "editors"]
   },
   "ui-keys": { folder: "ui-keys", attributes: ["shortcut", "platform"] },
   "ui-label": {
@@ -1674,6 +1670,9 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "sans-serif",
       "typewriter",
       "code",
+      "placeholder",
+      "wrap",
+      "ellipsis",
       "disabled"
     ]
   },

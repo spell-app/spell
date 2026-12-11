@@ -113,7 +113,7 @@ import type { PlaceDeployment } from "./runtime"
 import { readNumbersAs } from "./saving"
 import { showSignIn, signInMenu } from "./signInBar"
 import { failsAsMissing, holdNotice } from "./undoing"
-import { lookSaid } from "./looks"
+import { failureWords, lookSaid } from "./looks"
 import {
   elementWaitingLoader,
   failedHere,
@@ -993,7 +993,8 @@ class ProgramPlaces {
    */
   private selectionFor(Class: SavedClass, behind: PlaceBehind): readonly string[] | undefined {
     const { select } = savedInOf(Class)
-    if (!select || this.askedWhole.has(Class)) return undefined
+    // an object type keeps every key, so it's always read whole:  a json document reads none of its fields by name
+    if (!select || this.askedWhole.has(Class) || (Class as { keepsEveryKey?: boolean }).keepsEveryKey) return undefined
     const { select: canSelect, idOf = ID_FIELD } = behind.describe()
     // its id too:  it's what makes it one thing
     const selection = select.includes(idOf) ? select : [...select, idOf]
@@ -3131,13 +3132,18 @@ export const savedMethods = defineCoreModule({
     if (under !== undefined) {
       program.notePaceUnder(owner, name, saved, under)
       const info = schemaOf(owner.constructor as SavedClass).info(name)
+      // an object type's, a json document's:  every key as the place sent it (`ListQuery.asSent`);
+      // a json document's, as far as its `, up to 1 MB` (`ListQuery.mostBytes`)
+      const { keepsEveryKey, mostBytes } = saved as { keepsEveryKey?: boolean; mostBytes?: number }
+      const asSent = keepsEveryKey === true
+      const query = { under, ...(asSent && { asSent }), ...(mostBytes !== undefined && { mostBytes }) }
       if (info && info.itemType === undefined)
         return core.waitedValue(
           owner,
           name,
-          async () => (await savedMethods.savedThings(saved, { under, oneThing: true })).items[0]
+          async () => (await savedMethods.savedThings(saved, { ...query, oneThing: true })).items[0]
         )
-      return core.waitedValue(owner, name, () => savedMethods.savedThings(saved, { under }))
+      return core.waitedValue(owner, name, () => savedMethods.savedThings(saved, query))
     }
     if (held instanceof List) {
       const said = addresses()!
@@ -3589,7 +3595,7 @@ export const savedMethods = defineCoreModule({
         // Solid hands the error as an accessor:  read as it was, it said "function () { [native code] }"
         fallback: (error: () => unknown) =>
           riders.failed
-            ? riders.failed(whyOf(error()))
+            ? riders.failed(failureWords(error(), whyOf(error())))
             : listFailed(error(), riders.failedSay ? `${riders.failedSay()}` : undefined),
         get children() {
           return drawn()

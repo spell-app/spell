@@ -6,7 +6,7 @@
  * - The source pieces (`source`, `load`, `ui-loaded` ... `ui-error`, the loader and error parts, the states and texts)
  *   are shared with `<ui-code>` and `<ui-markdown>`:  `UIT.Source*`, which `LoadableComponent` reads.
  *   - Its `ui-changed` is its own, with the parsed `value`.
- * - `value` is the DOM element's property (any JSON value):  not an attribute.
+ * - `value` is the DOM element's property (any JSON value, or a thing, shown as its data):  never reflected.
  *   Set, it holds the very object given, with no JSON round trip:  not `dirty`, no `ui-changed`.
  *   `item`, also a property, sets it from a thing's `data` (a tree's `detail` pane hands it the pick).
  */
@@ -48,6 +48,18 @@ export const jsonVocabulary = {
     "an element it sits inside may read it.",
   attributes: [
     ...UIT.SourceAttributes,
+    {
+      name: "value",
+      group: "behaviour",
+      kind: "json",
+      reflect: false,
+      // the DOM element's own `value` is the data shown, and a script's way to set it:  compiled spell sets this
+      property: "valueGiven",
+      description:
+        "What it shows, as a PROPERTY:  any value, or a thing as its data, every field it holds (a json document's " +
+        "whole file, every key as it was sent), without Spell's own `$type`.  Shown over its text and `source`, as it " +
+        "is, with no JSON round trip;  `value={its measurement's file}`."
+    },
     {
       name: "depth",
       group: "behaviour",

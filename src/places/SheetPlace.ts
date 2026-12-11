@@ -13,7 +13,7 @@ import {
   type PlaceRow
 } from "./places.types"
 import { numberOrText, SheetTable } from "./SheetTable"
-import { WebPlace, type WebPlaceProps } from "./WebPlace"
+import { bytesUpTo, WebPlace, type WebPlaceProps } from "./WebPlace"
 import { Workbook } from "./Workbook"
 
 /** How many lines of a CSV file a page holds, when the reader doesn't say. */
@@ -225,31 +225,10 @@ export class SheetPlace extends WebPlace implements Place {
     return row
   }
 
-  /** The file's bytes, stopping as soon as it's more than the ceiling's.  - throws `PlaceError` once it is */
-  private async bytesUnderCeiling(response: Response): Promise<Uint8Array> {
+  /** The file's bytes, stopping as soon as it's more than the ceiling's (`bytesUpTo()`).  - throws `PlaceError` once it is */
+  private bytesUnderCeiling(response: Response): Promise<Uint8Array> {
     const { bytes } = this.ceiling
-    if (Number(response.headers.get("Content-Length")) > bytes) this.overCeiling(`${bytes} bytes`)
-    if (!response.body) return new Uint8Array(await response.arrayBuffer())
-    const reader = response.body.getReader()
-    const chunks: Uint8Array[] = []
-    let read = 0
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      read += value.length
-      if (read > bytes) {
-        void reader.cancel().catch(() => {})
-        this.overCeiling(`${bytes} bytes`)
-      }
-      chunks.push(value)
-    }
-    const all = new Uint8Array(read)
-    let at = 0
-    for (const chunk of chunks) {
-      all.set(chunk, at)
-      at += chunk.length
-    }
-    return all
+    return bytesUpTo(response, bytes, () => this.overCeiling(`${bytes} bytes`))
   }
 
   /** - throws `PlaceError` `"over the ceiling"` */

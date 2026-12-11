@@ -43,7 +43,7 @@ import { defineCoreModule } from "./core.types"
 import type { Drawing } from "./drawing"
 import { SKELETON_TAGS, SkeletonShapes, type SkeletonShape } from "spell/element/SkeletonShapes"
 import type { SkeletonSpec } from "spell/element/vocabulary.types"
-import { lookSaid, type WaitingLook } from "./looks"
+import { failureWords, lookSaid, type WaitingLook } from "./looks"
 import { repliesReadWhile, stillArrivingWhile } from "./asItComes"
 
 /** One getter's value on one thing. */
@@ -503,6 +503,8 @@ export function failedHere(error: unknown, why: string): Drawing | undefined {
   if ((error as Error | undefined)?.name === "AbortError") return undefined
   const here = lookHere()
   const failed = here.riders?.failed as ((error: string) => Drawing) | undefined
+  // `the error` is its words, and `the error is "limit"` still tells its kind
+  failureWords(error, why)
   if (here.own) {
     here.own.fail(why, failed && (() => failed(why)))
     // in its error slot, or its own error look:  nothing here

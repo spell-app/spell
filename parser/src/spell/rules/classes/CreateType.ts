@@ -4,6 +4,8 @@ import { SP } from "spell/parser/spell"
 import { SpellConstant } from "spell/parser/spell/rules/constants"
 // Import directly to avoid circular import
 import { SpellStatement } from "spell/parser/spell/rules/Statement"
+import { Wording } from "spell/parser/spell/rules/expressions"
+import { bytesOfSize } from "spell/parser/spell/rules/places/places.shared"
 import { isViewType } from "./classes.shared"
 import { TypeDeclaration } from "./TypeDeclaration"
 
@@ -27,9 +29,14 @@ import { TypeDeclaration } from "./TypeDeclaration"
  *     so the words file, hover, the Inspector and the scope explorer list it.
  *   - Spanish:  `una "columna" es una pila con disposición "vertical"`.
  *   - A property its super-type hasn't is refused, naming it:  "A pile has no size" -- see `checkDefaults()`.
+ * - A json document, the most of its file that's read (epic `system-page` T62):
+ *   `a "data file" is a json document, up to 1 MB` (Spanish `, hasta 1 MB`), units as `keep a copy`'s.
+ *   - Compiles to `static mostBytes = 1000000`;  one that doesn't say gets `JSON_DOCUMENT_MOST_BYTES`, 1 MB.
+ *   - Its read stops there, failing as "limit" (`ListQuery.mostBytes`).
+ *   - Only a json document takes it:  `a card is a thing, up to 1 MB` doesn't read.
  */
 export class CreateType extends TypeDeclaration<
-  "type|aka?|superType|defaults?|with_nested_statements?|body?",
+  "type|aka?|superType|defaults?|size?|unit?|with_nested_statements?|body?",
   { elementProject?: string; elementName?: string; defaults?: TypeDefault[]; uiElement?: string }
 > {
   @proto static declares: P.DeclaresSpec = { kind: "type", name: "type", detail: "superType" }
@@ -50,6 +57,8 @@ export class CreateType extends TypeDeclaration<
       // built on a Spell UI element, `a "netlist column" is a ui tree view`:  its element is that one
       if (SP.UIViews.isUIView(scopeType)) match.data.uiElement = SP.UIViews.baseOf(scopeType)?.tag
     }
+    // only a json document has a size:  `a card is a thing, up to 1 MB` doesn't read
+    if (match.groups.size && !CreateType.isJsonDocument(match.groups.superType)) return undefined
     const refused = CreateType.checkDefaults(match, scopeType)
     return refused ?? this.refuseTakenNames(match)
   }
@@ -137,6 +146,7 @@ export class CreateType extends TypeDeclaration<
     const members = [
       ...(uiElement ? [CreateType.uiElementMember(match, typeAST, uiElement)] : []),
       ...(isObjectType ? [CreateType.keepsEveryKeyMember(match, typeAST)] : []),
+      ...(CreateType.isJsonDocument(superType) ? [CreateType.mostBytesMember(match, typeAST)] : []),
       ...(element ? [element] : []),
       ...CreateType.defaultGetters(match, typeAST)
     ]
@@ -175,6 +185,27 @@ export class CreateType extends TypeDeclaration<
       name: "keepsEveryKey",
       value: new P.ASTBooleanLiteral(match, true)
     })
+  }
+
+  /**
+   * Is `superType` a json document, `a "data file" is a json document`:  an object type read whole from its own
+   * address, as far as its `, up to 1 MB` (epic `system-page` T62)?
+   */
+  private static isJsonDocument(superType: P.Match): boolean {
+    return (
+      CreateType.isObjectType(superType) &&
+      Wording.reads(superType.scope, "json_document", `${superType.raw}`, "json_document")
+    )
+  }
+
+  /**
+   * `static mostBytes = 1000000`:  the most of a json document's file that's read, its `, up to 1 MB`;
+   * `JSON_DOCUMENT_MOST_BYTES` when it doesn't say.
+   */
+  private static mostBytesMember(match: P.MatchFor<CreateType>, type: P.ASTTypeExpression): P.ASTClassMember {
+    const { size, unit } = match.groups
+    const bytes = size ? bytesOfSize(size, unit) : JSON_DOCUMENT_MOST_BYTES
+    return new P.ASTStaticDefinition(match, { type, name: "mostBytes", value: new P.ASTNumericLiteral(match, bytes) })
   }
 
   /**
@@ -229,6 +260,9 @@ const APP_TYPE = "app"
 
 /** The word an app's element is named by, after its project's:  `<solitaire-app>`. */
 const APP_ELEMENT_NAME = "App"
+
+/** The most of a json document's file that's read when it doesn't say, `, up to 1 MB`:  1 MB, as a disk counts it. */
+const JSON_DOCUMENT_MOST_BYTES = 1_000_000
 
 /** Spell's `object`, as compiled code names it. */
 const OBJECT_CLASS = "Object"

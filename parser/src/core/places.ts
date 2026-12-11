@@ -105,12 +105,12 @@ import { BrowserCopy } from "spell/places/SaveQueue"
 
 import type { CoreMessageKey } from "./core.types"
 import { core, onPlaceWrite, whileReading, type PlaceWriteListener } from "./core"
-import { keepsKeyAsItCame, valueAsDeclared, valueAsWritten, Loader, REF_KEY, Saver, type LoaderOptions } from "./saving"
+import { valueAsDeclared, valueAsWritten, Loader, REF_KEY, Saver, type LoaderOptions } from "./saving"
 import { fieldsOf, hasSetter, isPlainObject, setField } from "./state"
 import { arrivingAnswerHolding } from "./asItComes"
 // Import directly to avoid circular import
 import { List } from "./classes/List"
-import { Thing } from "./classes/Thing"
+import { keepsKeyAsItCame, Thing } from "./classes/Thing"
 
 /** A thing or a list:  what a row becomes. */
 type SpellObject = Thing | List

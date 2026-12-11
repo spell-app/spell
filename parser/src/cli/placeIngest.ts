@@ -21,6 +21,7 @@ import { CLI } from "spell/cli"
 import type { KeyGoes } from "spell/places/keyGoes"
 import { descriptionPathFor, PlaceIngest } from "spell/parser/spell/ingest/PlaceIngest"
 import { descriptionFromDisk } from "spell/parser/spell/ingest/PlaceOnDisk"
+import { withGroupDefaults } from "spell/parser/spell/node/projectFile"
 import { CHECK_ME, PlaceForm } from "spell/parser/spell/ingest/PlaceForm"
 import {
   IngestStopped,
@@ -404,13 +405,14 @@ export const diskFiles: IngestFiles = {
     project.development = { ...project.development, apis: [...apis, named] }
     writeFileSync(projectFile, json5Edited(text, project))
   },
+  // the project's settings, its file's over its group's defaults:  a place only its group file lists is found too
   deploymentsOf: async (file, place) => {
     const projectFile = join(dirname(file), PROJECT_FILE)
     if (!existsSync(projectFile)) return undefined
     const project = JSON5.parse(readFileSync(projectFile, "utf8")) as {
       places?: Record<string, Record<string, Deployment>>
     }
-    return project.places?.[place]
+    return (await withGroupDefaults(project, dirname(file))).places?.[place]
   },
   otherDescriptionsBeside: async (path) =>
     filesBeside(path)

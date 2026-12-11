@@ -102,9 +102,12 @@ export class FieldNames {
     if (this.namedInWords.size) for (const field of fields) this.namedInWords.delete(field)
   }
 
-  /** Our name for the server's field `their`;  its spelling remembered, for writing. */
-  ourName(their: string): string {
-    const our = this.ours.get(their) ?? this.namedByItsWords(their) ?? ourNameFor(their)
+  /**
+   * Our name for the server's field `their`;  its spelling remembered, for writing.
+   * - `asSent`:  one no program named is the server's own (`ListQuery.asSent`).
+   */
+  ourName(their: string, asSent = false): string {
+    const our = this.ours.get(their) ?? this.namedByItsWords(their) ?? (asSent ? their : ourNameFor(their))
     if (!this.theirs.has(our)) this.pair(our, their)
     return our
   }
@@ -124,12 +127,15 @@ export class FieldNames {
     return our
   }
 
-  /** `row` from the server, each field by our name;  each spelling remembered, for writing. */
-  fromServer(row: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  /**
+   * `row` from the server, each field by our name;  each spelling remembered, for writing.
+   * - `asSent`:  each field no program named by the server's name (`ListQuery.asSent`).
+   */
+  fromServer(row: Readonly<Record<string, unknown>>, asSent = false): Record<string, unknown> {
     this.keepNamesFoundExactlyIn(Object.keys(row))
     const read: Record<string, unknown> = {}
     for (const [their, value] of Object.entries(row)) {
-      const our = this.ourName(their)
+      const our = this.ourName(their, asSent)
       // two of the server's spellings for one of ours:  the one named, else the first, wins
       if (our in read && this.theirs.get(our) !== their) continue
       read[our] = value

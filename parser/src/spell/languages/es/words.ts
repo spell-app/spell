@@ -548,6 +548,9 @@ export const spanishTypeWords: P.TypeWords = {
   "diseño-de-página": "page layout",
   "diseno de pagina": "page layout",
   "diseno-de-pagina": "page layout",
+  // un tipo objeto, su archivo guardado entero, cada clave tal como llegó:  `un "archivo de datos" es un documento json`
+  "documento json": "Object",
+  "documento-json": "Object",
   // un tipo de medida:  `la longitud es una dimensión:` (épica `language` P23)
   dimensión: "dimension",
   dimension: "dimension",

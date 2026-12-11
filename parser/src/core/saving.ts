@@ -51,7 +51,7 @@ import { programThings, core } from "./core"
 import { fieldsOf, hasSetter, isPlainObject, isSpellObject } from "./state"
 // Import directly to avoid circular import
 import { List } from "./classes/List"
-import { Thing } from "./classes/Thing"
+import { keepsKeyAsItCame, keptKeysOf, Thing } from "./classes/Thing"
 
 export { parseRef, refText, type SavedRef }
 
@@ -531,21 +531,6 @@ function isSavedInFile(thing: SpellObject): boolean {
 /** A thing kept inside an entry's key, `"Card#ace"`:  always its type and id, whatever an entry's key says. */
 function insideRefOf(thing: SpellObject): string {
   return refText({ type: thing.constructor.name, id: thing.id })
-}
-
-/**
- * Does `thing` keep `key` as it came, on itself:  its class keeps every key (`Thing.keepsEveryKey`) and declares no
- * field `key`.
- */
-export function keepsKeyAsItCame(thing: object, key: string): boolean {
-  const Class = thing.constructor as { keepsEveryKey?: boolean }
-  return Class.keepsEveryKey === true && !schemaOf(Class as never).info(key)
-}
-
-/** The keys a thing of an object type keeps as they came, and their values (`Thing.keepsEveryKey`):  none for any other. */
-export function keptKeysOf(thing: object): Array<[string, unknown]> {
-  if ((thing.constructor as { keepsEveryKey?: boolean }).keepsEveryKey !== true) return []
-  return Object.entries(thing).filter(([key]) => keepsKeyAsItCame(thing, key))
 }
 
 /** Is `value` text, a number, yes or no, or nothing:  a value to make a thing with, before its references? */
