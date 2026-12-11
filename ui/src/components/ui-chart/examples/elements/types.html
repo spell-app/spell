@@ -1,0 +1,48 @@
+<!-- `<ui-chart>`'s examples, as element markup. -->
+<div class="ui-stack">
+  <section>
+    <h4>Bar chart</h4>
+    <ui-chart label="Sales by fruit" description="Apples sold most.">
+      <script type="application/json">
+        {
+          "data": [
+            { "fruit": "Apples", "sold": 42 },
+            { "fruit": "Pears", "sold": 18 },
+            { "fruit": "Plums", "sold": 27 }
+          ],
+          "marks": [
+            { "type": "barY", "x": "fruit", "y": "sold" },
+            { "type": "ruleY", "data": [0] }
+          ],
+          "y": { "grid": true }
+        }
+      </script>
+    </ui-chart>
+  </section>
+
+  <section>
+    <h4>Line chart, from a file</h4>
+    <ui-chart label="Sales by month" source="/src/components/ui-chart/examples/sources/sales.csv" height="300">
+      <script type="application/json">
+        {
+          "marks": [{ "type": "lineY", "x": "month", "y": "sales", "stroke": "region" }],
+          "y": { "grid": true },
+          "color": { "legend": true }
+        }
+      </script>
+    </ui-chart>
+  </section>
+
+  <section>
+    <h4>Dot chart</h4>
+    <ui-chart label="Sales against month" source="/src/components/ui-chart/examples/sources/sales.csv" height="300">
+      <script type="application/json">
+        {
+          "marks": [{ "type": "dot", "x": "month", "y": "sales", "fill": "region" }],
+          "y": { "grid": true },
+          "color": { "legend": true }
+        }
+      </script>
+    </ui-chart>
+  </section>
+</div>

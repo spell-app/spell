@@ -279,6 +279,18 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "align", kind: "textAlign", group: "layout", values: "alignments" },
     { name: "vertical-align", kind: "verticalAlign", group: "layout", values: "verticalAlignments" }
   ],
+  "ui-chart": [
+    { name: "engine", kind: "string", group: "content" },
+    { name: "source", kind: "string", group: "content" },
+    { name: "data", kind: "json", group: "content" },
+    { name: "spec", kind: "json", group: "content" },
+    { name: "width", kind: "number", group: "layout" },
+    { name: "height", kind: "number", group: "layout" },
+    { name: "scheme", kind: "enum", group: "appearance", values: ["auto", "light", "dark"] },
+    { name: "table", kind: "boolean", group: "behaviour" },
+    { name: "label", kind: "string", group: "name" },
+    { name: "description", kind: "string", group: "name" }
+  ],
   "ui-checkbox": [
     { name: "size", kind: "size" },
     { name: "color", kind: "color" },
@@ -753,7 +765,6 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "state", kind: "valueOnly", group: "form", values: ["error", "info", "success", "warning"] },
     { name: "appearance", kind: "multiple", group: "appearance", values: ["transparent"] },
     { name: "fluid", kind: "keyOnly", group: "layout" },
-    { name: "compact", kind: "keyOnly", group: "layout" },
     { name: "loading", kind: "keyOnly", group: "states" },
     { name: "disabled", kind: "keyOnly", group: "states" },
     { name: "inverted", kind: "keyOnly", group: "appearance" },
@@ -1690,7 +1701,7 @@ export const DEFAULTS_TABLE: Readonly<
   "ui-stack": [
     { name: "direction", kind: "enum", group: "layout", values: ["vertical", "horizontal"] },
     { name: "wrap", kind: "boolean", group: "layout" },
-    { name: "spacing", kind: "string", group: "layout" },
+    { name: "spacing", kind: "enum", group: "layout", values: ["none", "xs", "sm", "md", "lg", "xl"] },
     { name: "align", kind: "enum", group: "layout", values: ["start", "center", "end", "stretch", "baseline"] },
     { name: "justify", kind: "enum", group: "layout", values: ["start", "center", "end", "between", "around"] },
     { name: "fluid", kind: "boolean", group: "layout" },
@@ -1873,9 +1884,6 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "sans-serif", kind: "boolean", group: "appearance" },
     { name: "typewriter", kind: "boolean", group: "appearance" },
     { name: "code", kind: "boolean", group: "appearance" },
-    { name: "placeholder", kind: "string", group: "appearance" },
-    { name: "wrap", kind: "enum", group: "appearance", values: ["words", "anywhere", "none"] },
-    { name: "ellipsis", kind: "boolean", group: "appearance" },
     { name: "disabled", kind: "keyOnly", group: "states" }
   ],
   "ui-textarea": [

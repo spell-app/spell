@@ -1068,6 +1068,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@observablehq/plot@npm:^0.6.19":
+  version: 0.6.19
+  resolution: "@observablehq/plot@npm:0.6.19"
+  dependencies:
+    d3: "npm:^7.9.2"
+    interval-tree-1d: "npm:^1.0.4"
+    isoformat: "npm:^0.2.1"
+  checksum: 10c0/d37a6f2f34efd2a24ff276cbd74f5a9a73b7e357eadca8f1f3eaa72915923e98717072d53500ffa926fce042e9829f4cceb8147c104639d709e24d4182b796dc
+  languageName: node
+  linkType: hard
+
 "@oxc-project/runtime@npm:=0.157.0":
   version: 0.157.0
   resolution: "@oxc-project/runtime@npm:0.157.0"
@@ -2891,6 +2902,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"binary-search-bounds@npm:^2.0.0":
+  version: 2.0.5
+  resolution: "binary-search-bounds@npm:2.0.5"
+  checksum: 10c0/d433db5fba086d1585e268c0b0b7ae6ec359df60b9135112d1fd4dcf2f8a8820caab7e2523bbbca0a9cae0725486f67a6663a87b5637f0e58f4201985e6e5b0b
+  languageName: node
+  linkType: hard
+
 "boolbase@npm:^2.0.0":
   version: 2.0.0
   resolution: "boolbase@npm:2.0.0"
@@ -3566,7 +3584,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"d3@npm:^7.9.0":
+"d3@npm:^7.9.0, d3@npm:^7.9.2":
   version: 7.9.2
   resolution: "d3@npm:7.9.2"
   dependencies:
@@ -4331,6 +4349,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"interval-tree-1d@npm:^1.0.4":
+  version: 1.0.4
+  resolution: "interval-tree-1d@npm:1.0.4"
+  dependencies:
+    binary-search-bounds: "npm:^2.0.0"
+  checksum: 10c0/914c1a08c6fb99edf5292c47350d18200b61c549b02cb9d6ab4790d099f10c1044fb6df5cfb99cb4086410f412c078b236b747b3420aafd035c3fe5f00893ebf
+  languageName: node
+  linkType: hard
+
 "ipaddr.js@npm:^2.1.0":
   version: 2.5.0
   resolution: "ipaddr.js@npm:2.5.0"
@@ -4427,6 +4454,13 @@ __metadata:
   version: 2.2.2
   resolution: "iso-datestring-validator@npm:2.2.2"
   checksum: 10c0/34f05a6ac62f311feda19328c033d94a2a52789d07b9863fec304ed11f69f8bba7922dc6fef5b88a53bd722ddfd9446a2433cb29459885549f69af16672b6f74
+  languageName: node
+  linkType: hard
+
+"isoformat@npm:^0.2.1":
+  version: 0.2.1
+  resolution: "isoformat@npm:0.2.1"
+  checksum: 10c0/ee54060f464ae9e69574e23010e3b0725dd646337ca75ac1234bf9a2b7f4f4618028884ce872ab2cd7beea2739addbfbaed1ebd294225cc7aafb31eb84bf6163
   languageName: node
   linkType: hard
 
@@ -5793,6 +5827,7 @@ __metadata:
   resolution: "spell-ui@workspace:ui"
   dependencies:
     "@custom-elements-manifest/analyzer": "npm:^0.11.0"
+    "@observablehq/plot": "npm:^0.6.19"
     "@playwright/test": "npm:1.63.0"
     "@solidjs/h": "npm:2.0.3"
     "@solidjs/vite-plugin": "npm:3.0.1"
@@ -5848,6 +5883,7 @@ __metadata:
     "@custom-elements-manifest/analyzer": "npm:^0.11.0"
     "@inkjs/ui": "npm:^2"
     "@lezer/highlight": "npm:^1.2.5"
+    "@observablehq/plot": "npm:^0.6.19"
     "@playwright/test": "npm:1.63.0"
     "@solidjs/compiler": "npm:2.0.3"
     "@solidjs/diagnostics": "npm:2.0.4"

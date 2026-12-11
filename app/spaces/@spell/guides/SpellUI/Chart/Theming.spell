@@ -1,0 +1,23 @@
+"chart theming" is a notebook page
+	<header level="1">
+		Chart
+		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON. Its rows come from the description, a CSV or JSON file, or a script.</>
+	</>
+
+	<!-- THEMING:  the family's tokens, live, plus how to set them and which themes touch it. -->
+	<section label="Tokens">
+		<markdown>
+			Set a public `--ui-*` token on the element, any ancestor or `:root`; it inherits into the shadow
+			root. Edit a value below to try it.
+		</>
+		<html>
+			<ui-docs-tokens family="ui-chart" playground></>
+		</>
+	</>
+
+	<section label="Themes">
+		<markdown>
+			The theme menu above picks the theme for every page of the site: Spell, Glass, Fruity or Merlot,
+			each restyling this component through its tokens.
+		</>
+	</>

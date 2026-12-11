@@ -37,10 +37,10 @@ describe("SpellDeclarations, inline", () => {
     expect(lines[rankLine + 1]).toMatch(/^ {2}static Ranks = \[/)
     expect(lines[rankLine + 2]).toMatch(/^ {2}static \{ this\.declareProp\("rank", /)
     const card = declarations.statements.findIndex(({ type }) => type === "Card")
-    // a type's code starts with its class:  its description, the first comment inside it, is the class's docstring above
+    // a type's code starts with its class:  its description, the first paragraph of comments inside it,
+    // is the class's docstring above
     const cardLine = declarations.codeLines![card]!
     expect(lines[cardLine]).toBe("export class Card extends TwoSidedView {")
-    // its whole first paragraph of comments (8e8df4962):  the description's two lines
     expect(lines.slice(cardLine - 4, cardLine)).toEqual([
       "/**",
       " * A standard playing card with rank, suit and color.",

@@ -10,7 +10,8 @@ import { tableVocabulary } from "./UITable.en"
  *   - Not `resizable`:  the shared one, its state (`:state(resizable-height)`).
  *   Same grammar as the table, so `UITable.css` keys the scroller on the same phrases (`[class*="very short"]`):
  *   Fomantic's class string, without the phrases' joined words (`ClassBuilder.withoutPhrases()`).
- * - Cell:  a `TableColumn`'s `textAlign` / `width` as Fomantic's cell classes (`right aligned four wide`).
+ * - Cell:  a `TableColumn`'s `textAlign` / `width` as Fomantic's cell classes (`right aligned four wide`);
+ *   a number column's also `numeric` (tabular figures), and `right aligned` unless it names its own `textAlign`.
  * - Plain functions of their input, no DOM.
  * - STATIC and instance-free on purpose:  nothing to hold but the one cached builder.
  ****************/
@@ -29,12 +30,17 @@ export class TableGrammar {
 
   /**
    * Fomantic cell classes for a data-mode `column`, e.g. `right aligned four wide`;  `""` for none.
+   * - `type`:  what its cells hold (`TableEditing.typeOf()`);  a `number` column lines its figures up on the right
+   *   (`right aligned numeric`)
    * - An unusable width is dropped silently (no class), like `ClassBuilder`'s.
    */
-  static cell(column: UIT.TableColumn): string {
+  static cell(column: UIT.TableColumn, type?: UIT.TableCellType): string {
     const { grammar } = E.ClassBuilder
     const words: string[] = []
-    if (column.textAlign) words.push(`${column.textAlign} ${grammar.aligned}`)
+    const isNumber = type === "number"
+    const textAlign = column.textAlign ?? (isNumber ? "right" : undefined)
+    if (textAlign) words.push(`${textAlign} ${grammar.aligned}`)
+    if (isNumber) words.push(NUMERIC)
     // `!= null`:  `columnDefs` is JSON, where an unset width may be `null`
     if (column.width != null) {
       const columns = E.ValueSets.columns(String(column.width))
@@ -72,3 +78,6 @@ const SCROLLER_ATTRIBUTES: readonly string[] = [ATTACH, SCROLLING, OVERFLOWING]
 
 /** The scroller's noun:  its last class word. */
 const SCROLLER_NOUN = "scroller"
+
+/** A number column's cells:  tabular figures, so digits line up (`UITable.css`). */
+const NUMERIC = "numeric"

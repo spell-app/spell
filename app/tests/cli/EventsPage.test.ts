@@ -12,7 +12,8 @@ import {
   WhenThingChanges,
   WhenUploading,
   LiveEvent,
-  WhenIdle
+  WhenIdle,
+  WhenEditor
 } from "spell/parser/spell/rules/events"
 import { parseSpellProject } from "spell/parser/spell/test"
 import { EventsPage, SPELL_LINES } from "spell/app/cli/EventsPage"
@@ -68,7 +69,9 @@ describe("EventsPage", () => {
       [WhenSomeoneElseChanges, []],
       // the browser's own, the core sends from its events (`browser-tab-hidden`, `comes-on-screen`):  no element does
       [LiveEvent, []],
-      [WhenIdle, []]
+      [WhenIdle, []],
+      // the Spell editor's own, its driver sends (epic `language` P71):  no element does
+      [WhenEditor, []]
     ])
     // a new hearing rule fails here until it says which events it hears
     expect(

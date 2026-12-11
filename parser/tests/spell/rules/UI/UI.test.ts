@@ -330,4 +330,190 @@ describe("testing spell module UI", () => {
       expect(compiled).not.toContain("TourStep")
     })
   })
+
+  describe("the words that drive the Spell editor (epic `language` P71)", () => {
+    /** `contents`, parsed whole as `path`:  what it compiled to, and its errors. */
+    function parsed(contents: string, path = "/Test.spell") {
+      const { compiled, errors } = parseSpellProject([{ path, contents }]).files[0]!
+      return { compiled, errors }
+    }
+
+    test("a thing, or several, is inspected, shown in the code, explained", () => {
+      const { compiled, errors } = parsed(`a game is an app:
+	- it has a stock as a number
+	- it has a discards as a number
+	- to try it:
+		inspect its stock
+		inspect its stock and its discards
+		show its stock in the code editor
+		show its stock in the editor anatomy
+		explain its stock
+`)
+      expect(errors).toEqual([])
+      expect(compiled).toContain('core.driveEditor("inspect", this.stock)')
+      expect(compiled).toContain('core.driveEditor("inspect", [this.stock, this.discards])')
+      expect(compiled).toContain('core.driveEditor("showInCode", this.stock)')
+      expect(compiled).toContain('core.driveEditor("showInAnatomy", this.stock)')
+      expect(compiled).toContain('core.driveEditor("explainThing", this.stock)')
+    })
+
+    test("a property editor for a type, by its class", () => {
+      const { compiled, errors } = parsed("a card is a thing\nto try it\n\tmake a property editor for Card\n")
+      expect(errors).toEqual([])
+      expect(compiled).toContain('core.driveEditor("makePropertyEditor", Card)')
+    })
+
+    test("in a button's click too, as every word is", () => {
+      const { compiled, errors } = parsed(`a game is an app:
+	- to draw it:
+		<button onClick={show the editor inspector}>Inspector</button>
+`)
+      expect(errors).toEqual([])
+      expect(compiled).toContain('core.pressed(this, () => core.driveEditor("show", "inspector"))')
+    })
+
+    test("`when inspecting the stock` asks for the stock each time;  at a file's top only", () => {
+      const { compiled, errors } = parsed(`stock is 1
+when inspecting stock
+	print 1
+`)
+      expect(errors).toEqual([])
+      expect(compiled).toContain('core.whenEditor("inspecting", () => core.console.log(1), () => stock)')
+    })
+
+    test("Spanish:  `al inspeccionar`, `inspecciona ... y ...`", () => {
+      const { compiled, errors } = parsed(
+        `un juego es una aplicación:
+	- tiene un montón como número
+	- tiene un descarte como número
+	- para probarlo:
+		inspecciona su montón y su descarte
+		muestra su montón en el editor de código
+`,
+        "/Juego.es.spell"
+      )
+      expect(errors).toEqual([])
+      expect(compiled).toContain('core.driveEditor("inspect", [this.montón, this.descarte])')
+      expect(compiled).toContain('core.driveEditor("showInCode", this.montón)')
+    })
+
+    describe("an app's own reading of the same words wins, as before (the choice page's clashes)", () => {
+      test("`start solitaire` starts the app;  `start inspecting` starts one called that", () => {
+        expect(parsed("solitaire is an app\nto try it\n\tstart solitaire\n").compiled).not.toContain("driveEditor")
+        const { compiled } = parsed("inspecting is an app\nto try it\n\tstart inspecting\n")
+        expect(compiled).not.toContain("driveEditor")
+      })
+
+      test("an action of its own called `stop inspecting`, `start debugging`, `restart the app` is its own", () => {
+        const { compiled, errors } = parsed(`to stop inspecting
+	print 1
+to start debugging
+	print 2
+to restart the app
+	print 3
+to try it
+	stop inspecting
+	start debugging
+	restart the app
+`)
+        expect(errors).toEqual([])
+        expect(compiled).toContain("stopInspecting()")
+        expect(compiled).toContain("startDebugging()")
+        expect(compiled).toContain("restartTheApp()")
+        expect(compiled).not.toContain("driveEditor")
+      })
+
+      test('`stop "polling"`, `stop the deal`, `save the recipe`, `clear the discards` read as before', () => {
+        const { compiled, errors } = parsed(`a recipe is a thing
+a pile is a list of numbers
+a game is an app:
+	- it has a recipe
+	- it has a discards as a pile
+	- to deal:
+		pause for 1 second
+	- to try it:
+		stop "polling"
+		stop the deal
+		save its recipe
+		clear its discards
+`)
+        // `save` is a draft's, as before:  refused for a thing that isn't one, never the editor's
+        expect(errors).toHaveLength(1)
+        expect(`${errors[0]}`).toContain("isn't a draft")
+        expect(compiled).toContain('core.stop("polling")')
+        expect(compiled).not.toContain("driveEditor")
+      })
+
+      test('`show "Are you sure?"`, `go back a step`, `start test "moves"`, `start the "x" tour` read as before', () => {
+        const { compiled, errors } = parsed(`to try it
+	show "Are you sure?"
+	go back a step
+	start the "first game" tour
+	start the editor "design" tour
+`)
+        expect(errors).toEqual([])
+        expect(compiled).toContain('core.showDrawn("Are you sure?")')
+        expect(compiled).toContain("core.previousTourStep()")
+        expect(compiled).toContain('core.startTour("first game")')
+        expect(compiled).toContain('core.driveEditor("startEditorTour", "design")')
+      })
+
+      test("a site's own part called `editor help` or `editor home` is the site's", () => {
+        const { compiled, errors } = parsed(
+          [
+            'a "help page" is a page',
+            'an "editor help" is a page',
+            'an "editor home" is a page',
+            'galaxy guide is a site at "owen@spell/galaxy":',
+            '\t- it has a help page at "/help", named "Help"',
+            '\t- it has an editor help at "/editor-help", named "Editor Help"',
+            '\t- it has an editor home at "/editor-home", named "Editor Home"',
+            'a "help button" is a view where:',
+            "\t- to try it:",
+            "\t\tshow the editor help",
+            "\t\tgo to the editor home",
+            "\t\tshow the editor inspector",
+            "\t\tgo to the help page"
+          ].join("\n"),
+          "/Galaxy.spell"
+        )
+        expect(errors).toEqual([])
+        expect(compiled).toContain('core.showSitePart("editor help")')
+        expect(compiled).toContain('core.showSitePart("editor home")')
+        expect(compiled).toContain('core.driveEditor("show", "inspector")')
+        expect(compiled).toContain('core.showSitePart("help page")')
+      })
+
+      test("`after moving a card to a pile` is the action's hook, as before", () => {
+        const { compiled, errors } = parsed(`a card is a thing
+a pile is a list of cards
+to move a card to a pile
+	add the card to the pile
+after moving a card to a pile
+	print 1
+`)
+        expect(errors).toEqual([])
+        expect(compiled).toContain('core.addAfterHook(Card, "moveToPile"')
+        expect(compiled).not.toContain("whenEditor")
+      })
+
+      test("an action of a type's own called `compile` takes `after compiling ...`, as its hook", () => {
+        const { compiled, errors } = parsed(`a game is a thing
+to compile a game
+	print 2
+after compiling a game
+	print 3
+`)
+        expect(errors).toEqual([])
+        expect(compiled).toContain('core.addAfterHook(Game, "compile"')
+        expect(compiled).not.toContain("whenEditor")
+      })
+
+      test("with no action of its own, `after compiling the app` is the editor's", () => {
+        const { compiled, errors } = parsed("after compiling the app\n\tprint 3\n")
+        expect(errors).toEqual([])
+        expect(compiled).toContain('core.whenEditor("compiling", () => core.console.log(3))')
+      })
+    })
+  })
 })

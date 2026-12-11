@@ -72,6 +72,7 @@
     "manifest": "custom-elements-manifest analyze --globs 'src/**/*.ts' 'src/**/*.tsx'"
   },
   "dependencies": {
+    "@observablehq/plot": "^0.6.19",
     "dompurify": "^3.5.0",
     "elkjs": "^0.12.1",
     "highlight.js": "^11.12.0",

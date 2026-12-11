@@ -160,6 +160,8 @@ export type CodeEditorHandle = {
   undo(action: "undo" | "redo"): void
   /** Run `command` in it, focusing it first. */
   run(command: CodeEditorCommand): void
+  /** Open its Find bar on `words`, the first match after the caret selected:  `find "pile" in the code`. */
+  find(words: string): void
 }
 
 /**

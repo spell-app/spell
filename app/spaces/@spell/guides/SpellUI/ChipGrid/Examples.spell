@@ -69,11 +69,11 @@
 				<chip-grid parts="text detail">
 					<grid columns="2">
 						<column>
-							<label detail="0.8.16">spell</label><br/>
+							<label detail="0.8.16">spell</label><space/>
 							<label detail="2.0.0">solid-js</label>
 						</column>
 						<column>
-							<label detail="0.10.0">elkjs</label><br/>
+							<label detail="0.10.0">elkjs</label><space/>
 							<label detail="5.4.0">typescript</label>
 						</column>
 					</grid>
@@ -85,11 +85,11 @@
 			<example "Groups" description="`chip-group`:  the chips in each group line up among themselves, with widths of their own.">
 				<chip-grid parts="text detail">
 					<segment chip-group="libraries">
-						<label detail="2.0.0">solid-js</label><br/>
+						<label detail="2.0.0">solid-js</label><space/>
 						<label detail="0.10.0">elkjs</label>
 					</segment>
 					<segment chip-group="tools">
-						<label detail="5.4.0">typescript-compiler</label><br/>
+						<label detail="5.4.0">typescript-compiler</label><space/>
 						<label detail="1.0">oxlint</label>
 					</segment>
 				</chip-grid>

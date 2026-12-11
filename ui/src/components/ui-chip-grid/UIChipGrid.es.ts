@@ -10,6 +10,8 @@ export const chipGridEs = {
   lang: "es",
   tag: "ui-chip-grid",
   name: "cuadricula-fichas",
+  snippet:
+    '<es-cuadricula-fichas partes="text detail">\n  <es-etiqueta detalle="0.8.16">spell</es-etiqueta><br>\n  <es-etiqueta detalle="2.0.0">solid-js</es-etiqueta>\n</es-cuadricula-fichas>',
   aka: ["fichas alineadas", "etiquetas alineadas", "columnas de fichas", "cuadrícula de fichas"],
   attributes: { parts: "partes", texts: "textos", max: "maximos", narrow: "estrecho" }
 } as const satisfies E.TagDictionary

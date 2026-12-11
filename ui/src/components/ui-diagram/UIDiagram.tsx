@@ -465,24 +465,13 @@ export class UIDiagram extends E.UIComponent<typeof diagramVocabulary> {
   /** Download it as an SVG file:  `<name>.svg`. */
   saveSVG(name = this.remember || DEFAULT_FILE_NAME) {
     const text = this.toSVG()
-    if (text) UIDiagram.download(text, "image/svg+xml", `${name}.svg`)
+    if (text) E.downloadText(text, `${name}.svg`, { type: "image/svg+xml" })
   }
 
   /** Download the spec it draws as a JSON file:  `<name>.json`, in the NERD skill's spec format. */
   saveJSON(name = this.remember || DEFAULT_FILE_NAME) {
     const spec = this.drawnSpec
-    if (spec) UIDiagram.download(`${JSON.stringify(spec, null, 2)}\n`, "application/json", `${name}.json`)
-  }
-
-  /** Hand the browser `text` as a download, named `fileName`. */
-  private static download(text: string, type: string, fileName: string) {
-    const link = document.createElement("a")
-    link.href = URL.createObjectURL(new Blob([text], { type }))
-    link.download = fileName
-    link.click()
-    void E.after(REVOKE_AFTER_SECONDS, () => URL.revokeObjectURL(link.href)).catch((error: unknown) =>
-      console.error(error)
-    )
+    if (spec) E.downloadText(`${JSON.stringify(spec, null, 2)}\n`, `${name}.json`, { type: "application/json" })
   }
 
   ////////////////
@@ -668,5 +657,3 @@ const ARROW_STEPS: Readonly<Record<string, readonly [number, number]>> = {
 const PREF_STORE = "ui-diagram"
 /** A saved file's name, without `remember`. */
 const DEFAULT_FILE_NAME = "diagram"
-/** How long a saved file's address lives:  long enough for the download to start. */
-const REVOKE_AFTER_SECONDS = 10

@@ -25,6 +25,7 @@ import { InputState } from "./InputState"
 import { LiveValue } from "./LiveValue"
 import { LiveEvent } from "./LiveEvent"
 import { WhenIdle } from "./WhenIdle"
+import { WhenEditor } from "./WhenEditor"
 import { BrowserAction } from "./BrowserAction"
 import { RecordFromMicrophone } from "./RecordFromMicrophone"
 import { WhileHandler } from "./WhileHandler"
@@ -404,6 +405,140 @@ eventsEs.addRule(WhenIdle, {
         {
           input: ["cuando la aplicación está inactiva durante 5 minutos", "\timprimir 1"],
           js: ["core.whenIdle(300, () => core.console.log(1))"]
+        }
+      ]
+    }
+  ]
+})
+
+// the Spell editor's events (epic `language` P71):  `al` or `después de`, and the command's infinitive
+eventsEs.addRule(WhenEditor.specialize({ event: "entering", about: "mode" }), {
+  syntax: "(al|después de|despues de) entrar en (el|la) {mode:editor_mode} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["al entrar en el modo de edición", "\timprimir 1"],
+          js: 'core.whenEditor("entering", () => core.console.log(1), "edit")'
+        }
+      ]
+    }
+  ]
+})
+eventsEs.addRule(WhenEditor.specialize({ event: "exiting", about: "mode" }), {
+  syntax: "(al|después de|despues de) salir (del|de la) {mode:editor_mode} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["después de salir de la pestaña de diseño", "\timprimir 1"],
+          js: 'core.whenEditor("exiting", () => core.console.log(1), "design")'
+        }
+      ]
+    }
+  ]
+})
+eventsEs.addRule(WhenEditor.specialize({ event: "inspectingStarts" }), {
+  syntax: "(cuando|después de que|despues de que) empieza la (inspección|inspeccion) (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["cuando empieza la inspección", "\timprimir 1"],
+          js: 'core.whenEditor("inspectingStarts", () => core.console.log(1))'
+        }
+      ]
+    }
+  ]
+})
+eventsEs.addRule(WhenEditor.specialize({ event: "inspectingStops" }), {
+  syntax: "(cuando|después de que|despues de que) termina la (inspección|inspeccion) (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["cuando termina la inspección", "\timprimir 1"],
+          js: 'core.whenEditor("inspectingStops", () => core.console.log(1))'
+        }
+      ]
+    }
+  ]
+})
+eventsEs.addRule(WhenEditor.specialize({ event: "inspecting", about: "thing" }), {
+  syntax: "(al|después de|despues de) inspeccionar {thing:expression} (:|,)? {statement_body}?"
+})
+eventsEs.addRule(WhenEditor.specialize({ event: "showing", about: "panel" }), {
+  syntax: "(al|después de|despues de) mostrar {panel:editor_panel} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["al mostrar el inspector del editor", "\timprimir 1"],
+          js: 'core.whenEditor("showing", () => core.console.log(1), "inspector")'
+        }
+      ]
+    }
+  ]
+})
+eventsEs.addRule(WhenEditor.specialize({ event: "hiding", about: "panel" }), {
+  syntax: "(al|después de|despues de) ocultar {panel:editor_panel} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["después de ocultar los atajos de teclado del editor", "\timprimir 1"],
+          js: 'core.whenEditor("hiding", () => core.console.log(1), "keyboardShortcuts")'
+        }
+      ]
+    }
+  ]
+})
+eventsEs.addRule(WhenEditor.specialize({ event: "opening", about: "file" }), {
+  syntax: "(al|después de|despues de) abrir {file:text} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ['al abrir "Carta.spell"', "\timprimir 1"],
+          js: 'core.whenEditor("opening", () => core.console.log(1), "Carta.spell")'
+        }
+      ]
+    }
+  ]
+})
+eventsEs.addRule(WhenEditor.specialize({ event: "compiling" }), {
+  syntax: "(al|después de|despues de) compilar la (aplicación|aplicacion) (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["después de compilar la aplicación", "\timprimir 1"],
+          js: 'core.whenEditor("compiling", () => core.console.log(1))'
+        }
+      ]
+    }
+  ]
+})
+eventsEs.addRule(WhenEditor.specialize({ event: "restarting" }), {
+  syntax: "(al|después de|despues de) reiniciar la (aplicación|aplicacion) (:|,)? {statement_body}?"
+})
+eventsEs.addRule(WhenEditor.specialize({ event: "pausing" }), {
+  syntax: "(al|después de|despues de) pausar en un punto de parada (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["al pausar en un punto de parada", "\timprimir 1"],
+          js: 'core.whenEditor("pausing", () => core.console.log(1))'
         }
       ]
     }
