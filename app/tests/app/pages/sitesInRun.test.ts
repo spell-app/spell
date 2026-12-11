@@ -5,7 +5,7 @@ import { EDITOR, SERVING } from "./runningEditor"
 
 /**
  * A SITE in the editor's Run (epic `mockup` P2):  the page its address names, a button going to another page, the
- * browser's back button, and making a page an address had none for, which the running site takes as it runs (P4).
+ * browser's back button, and an address with no page, which offers nothing to make it (epic `spell-main` I21).
  * - The Star Wars site's file is answered here with a small site of its own:  nothing reaches the disk.
  * - Needs this checkout's editor running:  `spell server start all`.
  *   Skips itself when it isn't, as in CI, where nothing serves the editor.
@@ -34,21 +34,6 @@ galaxy guide is a site
 \tit has an error page
 `
 
-/**
- * The running site's thing, found from what it draws, up through the elements around it:  `mark` marks it,
- * `read` says whether it's still marked, i.e. still the same thing, so the run went on.
- */
-function siteThing(action: string): boolean {
-  let element: Node | null = document.querySelector(".spell-site")
-  while (element && !(element as { thing?: object }).thing) {
-    element = element.parentNode instanceof ShadowRoot ? element.parentNode.host : element.parentNode
-  }
-  const thing = (element as { thing?: Record<string, unknown> } | null)?.thing
-  if (!thing) return false
-  if (action === "mark") thing.keptAcrossTheEdit = true
-  return thing.keptAcrossTheEdit === true
-}
-
 /** What a compile and redraw takes, at most. */
 const SETTLE_MS = 3000
 
@@ -56,13 +41,6 @@ describe.skipIf(!SERVING)("a site in Run", { timeout: 180_000 }, () => {
   let browser: Browser
   let context: BrowserContext
   let page: Page
-
-  /** The site's text, as the editor holds it. */
-  const text = () =>
-    page.evaluate((file) => {
-      const { project } = window as unknown as { project: { spellFiles: { path: string; contents: string }[] } }
-      return project.spellFiles.find((each) => each.path.endsWith(`/${file}`))!.contents
-    }, FILE)
 
   /** What the site draws now. */
   const shown = () =>
@@ -122,18 +100,10 @@ describe.skipIf(!SERVING)("a site in Run", { timeout: 180_000 }, () => {
     expect(await shown()).toContain("Home")
   })
 
-  test("an address with no page offers to make one, which the site then shows", async () => {
+  test("an address with no page says so, and offers nothing to make it", async () => {
     await open("/tatooine")
-    expect(await shown()).toContain("No such page")
-    // the run goes on:  the program's app is the same element after, not a fresh one (epic `mockup` P4, J15 A)
-    await page.evaluate(siteThing, "mark")
-    await page.locator(".spell-site-missing ui-button").click()
-    await page.waitForTimeout(SETTLE_MS * 2)
-    const after = await text()
-    expect(after).toContain('a "tatooine page" is a page')
-    expect(after).toContain('it has a tatooine page at "/tatooine"')
-    expect(await shown()).not.toContain("No such page")
+    expect(await shown()).toBe("No such page")
+    expect(await page.locator(".spell-site-missing ui-button").count()).toBe(0)
     expect(address()).toBe("/tatooine")
-    expect(await page.evaluate(siteThing, "read")).toBe(true)
   })
 })

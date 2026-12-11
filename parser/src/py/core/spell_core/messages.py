@@ -68,7 +68,7 @@ core.message("cant-draw", type="Carta")  # "⚠ Carta no se puede dibujar"
 | `sign-in-bluesky`, `sign-in-link-bluesky` | a Spell account's Bluesky buttons:  the JavaScript core's | |
 | `sign-in-linked` | a Spell account linked to Bluesky:  the JavaScript core's | `handle` |
 | `sign-in-not-linked`, `sign-in-taken-down`, `sign-in-linked-elsewhere` | why Bluesky didn't sign in:  JS core's | |
-| `site-no-such-page`, `site-create-page`, `site-create-it` | a site's not found page:  JS core's | |
+| `site-no-such-page` | a site's not found page:  JS core's | |
 | `site-page-waiting` | a page a site lists that isn't made yet:  JS core's | |
 | `camera-missing`, `microphone-missing` | a camera or microphone named that the device lacks:  JS core's | `name` |
 | `site-page-failed`, `site-page-failed-why` | a site's error page:  JS core's | `page`, `why` |
@@ -207,8 +207,6 @@ MESSAGES: dict[str, str] = {
     "page-size": "Rows per page",
     "site-no-such-page": "No such page",
     "site-page-waiting": "This page hasn't been made yet.",
-    "site-create-page": "Would you like to create one?",
-    "site-create-it": "Create it",
     "site-page-failed": "Sorry, this page couldn't be shown.",
     "site-page-failed-why": "{page} failed:  {why}",
     "table-edit": "Edit Table",

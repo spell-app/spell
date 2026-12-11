@@ -25,8 +25,8 @@ import { SiteWrites } from "./SiteWrites"
  *   and Back and Forward to one, open it (`openHash()`).
  * - The running app's icon on the browser tab, while it runs, the editor's hat again when it stops (`showIcon()`,
  *   epic `editor` P50):  a site's or any app's, as every run's host is this one.
- * - While designing, a site's not found page offers to make the page:
- *   `createPage()`, one step of the editor's history.
+ * - The editor's run is the program being designed (`designing`):  a site's error page says what went wrong.
+ *   Its not found page offers nothing (epic `spell-main` I21):  a page is added in Edit or the site editor.
  * - The core's `SiteHost`, handed to each run (`editor.executeCompiledApp()`):  no Solid, as `editor.ts` uses it.
  * - ONE for the page, `runSite`.
  ****************/
@@ -217,20 +217,8 @@ export class RunSite implements SiteHost {
     this.showAddress?.(next)
   }
 
-  /**
-   * Make a page at `address`, which the site has none for:  declared beside the site and listed in it, as one step
-   * of the editor's history (`SiteWrites.addPage()`).
-   * - The running site takes the new page as it runs (epic `mockup` J15, A), and shows it, at the same address.
-   * - A run that can't take it (`editor.restartNeededBecause`, e.g. an import changed too) starts afresh instead.
-   * - NEVER throws:  a project with no site file, or one whose site can't be written to, is said in a notice.
-   */
-  createPage = (address: string): void => {
-    SiteWrites.addPage(address, undefined, () => {
-      if (editor.restartNeededBecause)
-        return void editor.restartApp().catch((error: unknown) => editor.showError(error))
-      this.showAddress?.(this.here)
-    })
-  }
+  /** The editor's run is the program being designed:  a site's error page says why it failed. */
+  readonly designing = true
 
   /**
    * Theme `name`'s look for the running site alone (epic `mockup` P8):  its tokens as one block of declarations, worn

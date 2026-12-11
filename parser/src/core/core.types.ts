@@ -395,8 +395,6 @@ export const CORE_MESSAGES = {
   "sign-in-linked-elsewhere": "That Bluesky account is linked to another Spell account already.",
   "site-no-such-page": "No such page",
   "site-page-waiting": "This page hasn't been made yet.",
-  "site-create-page": "Would you like to create one?",
-  "site-create-it": "Create it",
   "site-page-failed": "Sorry, this page couldn't be shown.",
   "site-page-failed-why": "{page} failed:  {why}",
   "table-edit": "Edit Table",
@@ -656,10 +654,10 @@ export type SiteHost = {
    */
   listen(showAddress: (address: string) => Promise<void> | void): void
   /**
-   * Make a page at `address`, which the site has none for:  only while the program is being designed.
-   * - So its not found page offers it, and shows what went wrong on its error page;  a visitor sees neither.
+   * The program is being designed (the editor's run):  its error page says what went wrong;  a visitor never sees why.
+   * - Its not found page never offers to make the page (epic `spell-main` I21).
    */
-  createPage?(address: string): void
+  readonly designing?: boolean
   /**
    * Theme `name`'s look, for the site alone, not the page around it:  CSS declarations its frame wears inline
    * (`--ui-*` tokens:  colours, fonts, line widths, corners), so every page, dialog and sidebar inside inherits them.

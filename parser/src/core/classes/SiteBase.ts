@@ -340,7 +340,7 @@ export class SiteBase extends App {
    *   (Back from `/settings/team` to `/settings/api-keys`):  its properties set, the page not drawn again
    *   (`sameDrawing()`).  One that differs in another (`/racks/b16` after `/racks/d16`) is drawn afresh, as before.
    * - The same address again does nothing, unless it showed no page:  a page made for it since shows
-   *   (the editor's "Create it", epic `mockup` P4).
+   *   (e.g. added in the editor, epic `mockup` P4).
    * - NEVER throws:  what goes wrong is shown on the page.
    */
   showAddress(address: string, known: Record<string, unknown> = {}): Promise<void> {
@@ -1474,7 +1474,7 @@ export class SiteBase extends App {
     if (!showing) return null
     // a page with nothing to draw yet (a new one, a mockup still to lay out) is an empty page, not a broken one
     if (showing.kind === "page") return showing.page.draw === Thing.prototype.draw ? null : core.drawThing(showing.page)
-    if (showing.kind === "missing") return this.drawMissing(showing.address)
+    if (showing.kind === "missing") return this.drawMissing()
     if (showing.kind === "waiting") return this.drawWaiting(showing.entry)
     if (showing.kind === "loading") return pageWaitingLoader()
     return this.drawFailed(showing.name, showing.error)
@@ -1490,27 +1490,18 @@ export class SiteBase extends App {
     )
   }
 
-  /** The not found page:  the program's own, else a plain one;  while designing, one that offers to make the page. */
-  private drawMissing(address: string): unknown {
+  /**
+   * The not found page:  the program's own, else a plain one.
+   * - It never offers to make the page, even while designing (epic `spell-main` I21):  a page is added in Edit or the
+   *   site editor.
+   */
+  private drawMissing(): unknown {
     const own = this.ownPage(this.siteClass.notFoundPage)
     if (own) return core.drawThing(own)
-    const host = core.siteHost
     return h(
       "div",
       { class: "spell-site-missing", role: "alert" },
-      h("h1", null, core.message("site-no-such-page")),
-      host?.createPage &&
-        h(
-          "p",
-          null,
-          core.message("site-create-page"),
-          " ",
-          h(
-            "ui-button",
-            { onClick: (_event: MouseEvent) => host.createPage?.(address) },
-            core.message("site-create-it")
-          )
-        )
+      h("h1", null, core.message("site-no-such-page"))
     )
   }
 
@@ -1523,7 +1514,7 @@ export class SiteBase extends App {
       "div",
       { class: "spell-site-failed", role: "alert" },
       h("h1", null, core.message("site-page-failed")),
-      core.siteHost?.createPage && h("p", null, core.message("site-page-failed-why", { page: name, why }))
+      core.siteHost?.designing && h("p", null, core.message("site-page-failed-why", { page: name, why }))
     )
   }
 
