@@ -62,7 +62,7 @@ describe("SpellKeywords", () => {
   })
 
   describe("the VS Code grammar", () => {
-    test("its keywords are the packs' -- else run `yarn tsx scripts/vscode-grammar.ts`", () => {
+    test("its keywords are the packs' -- else run `yarn tsx --import spell/toolchain/tsx scripts/vscode-grammar.ts`", () => {
       const grammar = JSON.parse(readFileSync(GRAMMAR, "utf8"))
       expect(grammar.repository.keyword).toEqual(LSP.SpellKeywords.grammarKeywords([...SP.Language.all.values()]))
     })

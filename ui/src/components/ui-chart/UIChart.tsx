@@ -1,0 +1,827 @@
+import { For, Show } from "solid-js"
+import { isServer, type JSX } from "@solidjs/web"
+
+import { csvCellFor, parseCsv } from "spell/places/csv"
+import { ChartStandIns, ChartColorTokens } from "spell/util/diagram/MermaidThemes"
+import { E, UI, UIT } from "spell/ui/core"
+import { JSON_CHANGED, JsonChild } from "spell/ui/components/ui-json/JsonChild"
+import { chartVocabulary } from "./UIChart.en"
+import type { ChartAction, ChartEngine, ChartHit, ChartMarkColumns, ChartRow } from "./UIChart.types"
+
+import tableCSS from "spell/ui/components/ui-table/UITable.css?inline"
+import chartCSS from "./UIChart.css?inline"
+
+/****************
+ * ### `DOMChartElement`
+ * The DOM element of `<ui-chart>`:  its read-only script API (`svg`, `error`, `rows`), and its menu's
+ * (`addAction()`, `downloadCSV()`, `redraw()`).
+ * - Above the component:  its `elementSetup` reads this class while the component is defined.
+ ****************/
+export class DOMChartElement extends E.DOMElement<UIChart> {
+  /** The drawing as SVG text, for copying or saving;  `""` before the first drawing.  Untracked:  it's for scripts. */
+  @E.untracked
+  get svg(): string {
+    return this.component?.drawing?.outerHTML ?? ""
+  }
+
+  /** What went wrong, as the message says it;  `undefined` while it draws. */
+  @E.untracked
+  get error(): string | undefined {
+    return this.component?.errorText
+  }
+
+  /** The rows it draws now, from `data`, `source` or the description. */
+  @E.untracked
+  get rows(): ChartRow[] {
+    return this.component?.rows ?? []
+  }
+
+  /** Add `action` to the `...` menu, after its own;  returns how to take it out again. */
+  addAction(action: ChartAction): () => void {
+    return this.component?.addAction(action) ?? (() => undefined)
+  }
+
+  /** Download the rows as a CSV file, named after `label`. */
+  downloadCSV() {
+    this.component?.downloadCSV()
+  }
+
+  /** Draw again, with the rows as they are now:  for a `data` list changed in place. */
+  redraw() {
+    this.component?.redraw()
+  }
+}
+
+/****************
+ * ### `UIChart`
+ * The component behind `<ui-chart>`:  a chart drawn from a description and rows, by a chart ENGINE.
+ *
+ * - Its shadow DOM:  `<div class="ui chart" part="chart">` holding the drawing (`part="drawing"`, `role="figure"`),
+ *   the `...` menu in its upper-right corner (`part="controls"`), a message when there's nothing to draw or it
+ *   couldn't (`part="message"`), and, after "Show the data", the rows as a table (`part="table"`).
+ * - The description:  `spec`, else the `<script type="application/json">` inside (`JsonChild`), followed as the page
+ *   changes it.
+ * - The rows, first match wins:  `data` (a script's), `source` (a CSV or JSON file, through `UI.sources`), the
+ *   description's own `data`.
+ *   - Unlike the Mermaid element, a chart has BOTH a script and a file:  so it reads the two itself, rather than
+ *     on `LoadableComponent`, which takes one or the other.
+ * - The engine:  `engine`, an open list by name (`UIChart.engines`);  each in its own lazy chunk, loaded on the first
+ *   draw, so a page with no chart pays nothing.  The seam every engine meets:  `UIChart.types.ts`.
+ * - Its colours:  the engine draws with stand-ins (`ChartStandIns`), each then swapped for its token
+ *   (`ChartColorTokens`), so ONE drawing follows light, dark and an edited theme with no redraw.
+ *   - `scheme`:  `light` or `dark` hold its box in that scheme (`color-scheme`), and the tokens follow;  `auto`
+ *     follows the page with nothing of its own.
+ * - THE HOVER LAYER, the same for every engine:  the marks carry their rows (`data-row`);  the chart only finds the
+ *   mark under the pointer, or the one the arrow keys reach (`UI.focus.roving()`), and shows its tip in the page's
+ *   shared tooltip ("March:  1,240").  `ui-hovered` as one is reached;  a click, Enter or Space:  `ui-selecting`,
+ *   then `ui-changed`.
+ * - Draws are numbered:  one finishing after a newer one started is thrown away.
+ * - A bad description:  the message over the last good drawing, dimmed;  fixing it brings the drawing back.
+ ****************/
+export class UIChart extends E.UIComponent<typeof chartVocabulary> {
+  @E.proto static vocabulary = chartVocabulary
+  @E.protoMerged static elementSetup = {
+    // `<ui-table>` styles its light-DOM `<table>` with a PAGE sheet, which never reaches one inside this shadow root
+    styleSheets: { table: tableCSS, chart: chartCSS },
+    DOMElement: DOMChartElement,
+    delegatesFocus: false
+  } satisfies Partial<E.ElementSetup>
+
+  /**
+   * The chart engines, by name:  each a loader of its lazy chunk.
+   * - An open list:  Plotly and d3 join it in epic `ui-chart` P3;  a page may add its own.
+   */
+  static engines: Record<string, () => Promise<ChartEngine>> = {
+    plot: () => import("./PlotEngine").then((module) => module.PlotEngine.instance)
+  }
+
+  ////////////////
+  // ## The description
+  ////////////////
+
+  /**
+   * Text of the JSON child, `<script type="application/json">` (or a `<ui-json>`);  `undefined` without one.
+   * - Follows it as the page changes it.
+   */
+  @E.watches({ childList: true, characterData: true, subtree: true })
+  get childText(): string | undefined {
+    return isServer ? undefined : JsonChild.textOf(this.domElement)
+  }
+
+  /** Bumped when a `<ui-json>` child's data changes with no change in the page:  its `source` loaded. */
+  @E.state accessor childDataVersion = 0
+
+  /** A `<ui-json>` child says its data changed. */
+  @E.on(JSON_CHANGED)
+  protected onChildDataChanged() {
+    this.childDataVersion++
+  }
+
+  /**
+   * The JSON child read:  its `value`, or the `problem` it has when it isn't JSON;  `{}` without one.
+   * - `@derived`:  parses JSON.
+   */
+  @E.derived
+  get childSpec(): { value?: unknown; problem?: string } {
+    const text = this.childText
+    void this.childDataVersion
+    if (text === undefined || isServer) return {}
+    try {
+      return { value: JsonChild.valueOf(this.domElement) }
+    } catch (error) {
+      return { problem: (error as Error).message }
+    }
+  }
+
+  /** The description drawn:  `spec` when it's an object, else the JSON child's;  `undefined`:  none. */
+  get drawnSpec(): Record<string, unknown> | undefined {
+    const own = this.spec ?? this.childSpec.value
+    return own && typeof own === "object" ? (own as Record<string, unknown>) : undefined
+  }
+
+  /** Why the JSON child isn't JSON;  `undefined` while it is, or `spec` is set. */
+  get specProblem(): string | undefined {
+    return this.spec ? undefined : this.childSpec.problem
+  }
+
+  ////////////////
+  // ## The rows
+  ////////////////
+
+  /** The rows read from `source`;  `undefined` before they load, or with no `source`. */
+  @E.state accessor sourceRows: ChartRow[] | undefined = undefined
+
+  /** `source` is loading:  `:state(loading)`. */
+  @E.cssState("loading")
+  @E.state
+  accessor isLoading = false
+
+  /**
+   * The rows drawn, first match wins:  `data`, `source`'s, the description's own `data`;  none:  `[]`.
+   * - `@derived`:  an iterable `data` is made a list.
+   */
+  @E.derived
+  get rows(): ChartRow[] {
+    const data = this.data
+    if (data && typeof data === "object" && Symbol.iterator in data) return [...(data as Iterable<ChartRow>)]
+    if (this.source) return this.sourceRows ?? []
+    const own = this.drawnSpec?.data
+    return Array.isArray(own) ? (own as ChartRow[]) : []
+  }
+
+  /** `source` changed, or the element came onto the page:  load it.  Returns how to stop. */
+  @E.onChange("source", "isConnected")
+  protected onSourceChanged(source: string | undefined, isConnected: boolean) {
+    if (!source || !isConnected || isServer) {
+      this.sourceRows = undefined
+      return
+    }
+    const controller = new AbortController()
+    void this.loadRows(source, controller.signal)
+    return () => controller.abort()
+  }
+
+  /** Load `source`'s rows into `sourceRows`:  CSV, or JSON's list of objects;  a failure is the error message. */
+  private async loadRows(source: string, signal: AbortSignal) {
+    this.isLoading = true
+    try {
+      const ui = await UI.load()
+      const { text } = await ui.sources.load(source, { signal })
+      if (signal.aborted) return
+      this.sourceRows = UIChart.rowsOf(text, source)
+      if (this.problem?.kind === "load") this.problem = undefined
+    } catch (error) {
+      if (signal.aborted) return
+      this.problem = { kind: "load", detail: (error as Error)?.message ?? "" }
+      this.send("ui-error", { kind: "load", source, error })
+    } finally {
+      if (!signal.aborted) this.isLoading = false
+    }
+  }
+
+  /**
+   * The rows in `text`:  a JSON list of objects, else CSV, its first line naming the columns.
+   * - A CSV's numbers become numbers, its ISO dates dates, an empty cell `null`:  what a chart needs to draw them.
+   * - throws `SyntaxError` for JSON that isn't a list, and for a CSV quote that never closes
+   */
+  static rowsOf(text: string, source = ""): ChartRow[] {
+    const trimmed = text.trimStart()
+    if (JSON_SOURCE.test(source) || trimmed.startsWith("[")) {
+      const value: unknown = JSON.parse(text)
+      if (!Array.isArray(value)) throw new SyntaxError(`UIChart.rowsOf():  ${source} holds no list of rows`)
+      return value as ChartRow[]
+    }
+    const [header = [], ...lines] = parseCsv(text)
+    return lines.map((cells) => Object.fromEntries(header.map((column, at) => [column, UIChart.typed(cells[at])])))
+  }
+
+  /** A CSV cell as a chart reads it:  a number, an ISO date, `null` for nothing, else its text. */
+  private static typed(cell: string | undefined): unknown {
+    if (cell === undefined || cell === "") return null
+    if (NUMBER.test(cell)) return Number(cell)
+    if (ISO_DATE.test(cell)) return new Date(cell)
+    return cell
+  }
+
+  ////////////////
+  // ## The drawing
+  ////////////////
+
+  /** The last good drawing;  kept while a newer description doesn't draw. */
+  @E.state accessor drawing: Element | undefined = undefined
+
+  /** A drawing is on its way:  `:state(drawing)`. */
+  @E.cssState("drawing")
+  @E.state
+  accessor isDrawing = false
+
+  /** What's wrong, when it can't draw;  `undefined` while it draws. */
+  @E.state accessor problem: ChartProblem | undefined = undefined
+
+  /** Draws started;  only the latest one's drawing is shown. */
+  private ticket = 0
+
+  /** The rows the shown drawing was drawn from:  what a mark's `data-row` indexes. */
+  private drawnRows: ChartRow[] = []
+
+  /** Bumped by `redraw()`:  draws again with the same rows. */
+  @E.state accessor drawCount = 0
+
+  /** There are no rows to draw yet:  `:state(empty)`. */
+  @E.cssState("empty")
+  get isEmpty(): boolean {
+    if (this.isLoading || this.problem) return false
+    const marks = this.drawnSpec?.marks
+    const hasOwnData =
+      Array.isArray(marks) && marks.some((mark) => !!mark && typeof mark === "object" && "data" in mark)
+    return !this.rows.length && !hasOwnData
+  }
+
+  /** Is there something to say instead of, or over, the drawing?  `:state(error)`. */
+  @E.cssState("error")
+  get hasError(): boolean {
+    return !!this.problem || !!this.specProblem
+  }
+
+  /** Draw when the description, the rows, the size or the engine change;  not while `source` loads. */
+  @E.onChange("drawnSpec", "rows", "drawnSize", "engine", "drawCount", "isLoading", "isConnected")
+  protected onChartChanged() {
+    if (isServer || !this.domElement.isConnected || !this.drawnSpec || this.isLoading || this.isEmpty) return
+    void this.draw()
+  }
+
+  /** The drawing box's width on the page, in whole pixels;  0 until it's measured. */
+  @E.state accessor boxWidth = 0
+
+  /**
+   * The size drawn:  `width` and `height`, both shrunk to fit a narrower box.
+   * - Drawn to fit rather than scaled down, so the axes' text stays its size on a phone.
+   */
+  @E.derived({ equals: (a, b) => a.width === b.width && a.height === b.height })
+  get drawnSize(): { width: number; height: number } {
+    const width = this.width ?? DEFAULT_WIDTH
+    const height = this.height ?? DEFAULT_HEIGHT
+    const fit = this.boxWidth > 0 && this.boxWidth < width ? this.boxWidth / width : 1
+    return { width: Math.round(width * fit), height: Math.round(height * fit) }
+  }
+
+  /** Measure the drawing box while on the page. */
+  @E.whileConnected
+  protected watchWidth(): (() => void) | undefined {
+    if (!this.drawingBox || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(([entry]) => (this.boxWidth = Math.round(entry!.contentRect.width)))
+    observer.observe(this.drawingBox)
+    return () => observer.disconnect()
+  }
+
+  /** Draw again, with the rows as they are now. */
+  @E.untracked
+  redraw() {
+    this.drawCount++
+  }
+
+  /** Draw the chart;  `ui-drawn` when done, the error message when the engine can't. */
+  @E.untracked
+  private async draw() {
+    const ticket = ++this.ticket
+    const engineName = this.engine || DEFAULT_ENGINE
+    const spec = this.drawnSpec!
+    const rows = this.rows
+    this.isDrawing = true
+    try {
+      const ui = await UI.load()
+      const load = Object.hasOwn(UIChart.engines, engineName) ? UIChart.engines[engineName] : undefined
+      if (!load) {
+        this.problem = { kind: "engine", detail: engineName }
+        return
+      }
+      const engine = await load()
+      if (ticket !== this.ticket) return
+      const { drawing } = await engine.draw({
+        spec,
+        rows,
+        ...this.drawnSize,
+        document: this.domElement.ownerDocument,
+        colors: ChartStandIns
+      })
+      if (ticket !== this.ticket) return
+      UIChart.swapColors(drawing)
+      this.drawnRows = rows
+      this.markUp(drawing, ui)
+      this.drawing = drawing
+      this.problem = undefined
+      E.afterSolidUpdate(() => this.roving?.refresh())
+      this.send("ui-drawn", { engine: engineName })
+    } catch (error) {
+      if (ticket !== this.ticket) return
+      this.problem = { kind: "render", detail: (error as Error)?.message ?? String(error) }
+      this.send("ui-error", { kind: "render", error })
+    } finally {
+      if (ticket === this.ticket) this.isDrawing = false
+    }
+  }
+
+  /**
+   * `drawing`'s stand-in colours swapped for their tokens:  each `fill`, `stroke` and `color` attribute moved into
+   * its style as `var(--_ui-chart-...)`, and each style (inline, or the drawing's `<style>`) rewritten.
+   * - Static:  plain DOM, so the page server's drawer can do the same (epic `ui-chart` P5).
+   */
+  static swapColors(drawing: Element) {
+    const tokenFor = (value: string | null) => (value ? ChartColorTokens[UIChart.hexOf(value)] : undefined)
+    const swapText = (text: string) => text.replace(STAND_IN, (standIn) => `var(${tokenFor(standIn) ?? standIn})`)
+    for (const element of [drawing, ...drawing.querySelectorAll("*")]) {
+      for (const name of COLOR_ATTRIBUTES) {
+        const token = tokenFor(element.getAttribute(name))
+        if (!token) continue
+        element.removeAttribute(name)
+        ;(element as SVGElement).style.setProperty(name, `var(${token})`)
+      }
+      const style = element.getAttribute("style")
+      if (style && STAND_IN.test(style)) element.setAttribute("style", swapText(style))
+      STAND_IN.lastIndex = 0
+      if (element.localName === "style" && element.textContent) element.textContent = swapText(element.textContent)
+    }
+  }
+
+  /** `color` as lowercase `#rrggbb`, when it's `rgb()`;  else as it is, lowercased. */
+  private static hexOf(color: string): string {
+    const parts = RGB.exec(color.trim())
+    if (!parts) return color.trim().toLowerCase()
+    return `#${parts
+      .slice(1)
+      .map((part) => Number(part).toString(16).padStart(2, "0"))
+      .join("")}`
+  }
+
+  ////////////////
+  // ## The hover layer
+  ////////////////
+
+  /** The marks a person can point at or step to, in the shown drawing. */
+  get marks(): HTMLElement[] {
+    return this.drawing ? [...this.drawing.querySelectorAll<HTMLElement>(MARK_SELECTOR)] : []
+  }
+
+  /**
+   * Make each mark of `drawing` a stop for the arrow keys, read out and tipped as its row says;
+   * and each group an engine named, a group.
+   */
+  private markUp(drawing: Element, ui: { dataTooltips: { set: TipSetter } }) {
+    // an engine's named groups (Plot's `<g aria-label="bar">`) are groups to a screen reader
+    for (const named of drawing.querySelectorAll("g[aria-label]:not([role])")) named.setAttribute("role", "group")
+    for (const mark of drawing.querySelectorAll<HTMLElement>(MARK_SELECTOR)) {
+      const tip = this.tipFor(mark)
+      mark.setAttribute("tabindex", "-1")
+      mark.setAttribute("role", "img")
+      mark.setAttribute("aria-label", tip)
+      ui.dataTooltips.set(mark, () => tip, { position: TIP_POSITION })
+    }
+  }
+
+  /**
+   * What a mark says:  its series, then its column across and its value ("March:  1,240");
+   * with no columns named, each of its row's.
+   */
+  tipFor(mark: Element): string {
+    const hit = this.hitFor(mark)
+    if (!hit) return ""
+    const { x, y, series } = this.columnsOf(hit.mark, hit.row)
+    const value = (column: string) => UIChart.textOf(hit.row[column])
+    const said =
+      x && y
+        ? `${value(x)}:  ${value(y)}`
+        : x || y
+          ? value((x ?? y)!)
+          : Object.keys(hit.row)
+              .map((column) => `${column}:  ${value(column)}`)
+              .join(", ")
+    return series ? `${value(series)} -- ${said}` : said
+  }
+
+  /** The columns mark `markIndex` of the description names, that `row` has. */
+  private columnsOf(markIndex: number, row: ChartRow): ChartMarkColumns {
+    const marks = this.drawnSpec?.marks
+    const mark = (Array.isArray(marks) ? marks[markIndex] : undefined) as Record<string, unknown> | undefined
+    const column = (name: unknown) => (typeof name === "string" && name in row ? name : undefined)
+    return { x: column(mark?.x), y: column(mark?.y), series: column(mark?.fill) ?? column(mark?.stroke) }
+  }
+
+  /** A mark's row and mark;  `undefined` for an element that's no mark. */
+  private hitFor(mark: Element | null | undefined): ChartHit | undefined {
+    const index = Number(mark?.getAttribute(ROW_ATTRIBUTE))
+    const row = Number.isInteger(index) ? this.drawnRows[index] : undefined
+    return row ? { index, row, mark: Number(mark!.getAttribute(MARK_ATTRIBUTE)) || 0 } : undefined
+  }
+
+  /** A value as a tip says it:  a number with the page's separators, a date as a day, else its text. */
+  private static textOf(value: unknown): string {
+    if (typeof value === "number") return value.toLocaleString()
+    if (value instanceof Date) return value.toLocaleDateString(undefined, { timeZone: "UTC" })
+    return UIChart.plainText(value)
+  }
+
+  /** A cell's value as plain text:  nothing for none, JSON for a list or object. */
+  private static plainText(value: unknown): string {
+    if (value === null || value === undefined) return ""
+    return typeof value === "object" ? JSON.stringify(value) : String(value as string | number | boolean)
+  }
+
+  /** The mark last reached, by the pointer or the keys:  `ui-hovered` only as it changes. */
+  private reached: Element | undefined
+
+  /** Reach `mark`:  `ui-hovered`, once per mark. */
+  @E.untracked
+  private reach(mark: Element | undefined, originalEvent?: Event) {
+    if (mark === this.reached) return
+    this.reached = mark
+    const hit = this.hitFor(mark)
+    if (hit) this.send("ui-hovered", { ...hit, originalEvent })
+  }
+
+  /** Choose `mark`:  `ui-selecting` (a page may cancel it), then `ui-changed`. */
+  @E.untracked
+  private choose(mark: Element, originalEvent: Event) {
+    const hit = this.hitFor(mark)
+    if (!hit || !this.send("ui-selecting", { ...hit, originalEvent })) return
+    this.send("ui-changed", { value: hit, originalEvent })
+  }
+
+  /** The mark under an event, or `undefined`. */
+  private static markOf(event: Event): Element | undefined {
+    return (event.target as Element | null)?.closest?.(MARK_SELECTOR) ?? undefined
+  }
+
+  /** The pointer moved onto something in the drawing. */
+  @E.untracked
+  private readonly onPointerOver = (event: PointerEvent) => {
+    const mark = UIChart.markOf(event)
+    if (mark) this.reach(mark, event)
+  }
+
+  /** A click on a mark chooses it. */
+  @E.untracked
+  private readonly onClick = (event: MouseEvent) => {
+    const mark = UIChart.markOf(event)
+    if (mark) this.choose(mark, event)
+  }
+
+  /** Enter or Space on a mark chooses it;  the arrows are `UI.focus.roving()`'s. */
+  @E.untracked
+  private readonly onKeyDown = (event: KeyboardEvent) => {
+    const mark = UIChart.markOf(event)
+    if (!mark || (event.key !== "Enter" && event.key !== " ")) return
+    event.preventDefault()
+    this.choose(mark, event)
+  }
+
+  /** The box holding the drawing:  the arrow keys' group. */
+  private drawingBox: HTMLElement | undefined
+
+  /** The arrow keys over the marks, while connected. */
+  private roving: { refresh(): void; detach(): void } | undefined
+
+  /** Step from mark to mark with the arrow keys while on the page:  one tab stop, the reached mark tipped. */
+  @E.whileConnected
+  protected watchKeys(): () => void {
+    let isStopped = false
+    void UI.load().then((ui) => {
+      if (isStopped || !this.drawingBox) return
+      this.roving = ui.focus.roving({
+        container: this.drawingBox,
+        items: () => this.marks,
+        orientation: "both",
+        onChange: (item) => this.reach(item)
+      })
+    })
+    return () => {
+      isStopped = true
+      this.roving?.detach()
+      this.roving = undefined
+    }
+  }
+
+  ////////////////
+  // ## The menu, the table, the CSV
+  ////////////////
+
+  /** The rows show as a table under the chart. */
+  @E.state accessor isTableShown = false
+
+  /** Actions a script added (`addAction()`). */
+  @E.state accessor addedActions: ChartAction[] = []
+
+  /** The page's own menu items:  `<ui-item slot="actions">` children, in any language. */
+  @E.watches({ childList: true, subtree: true, characterData: true, attributes: true })
+  get pageItems(): Element[] {
+    if (isServer) return []
+    return [...this.domElement.children].filter(
+      (child) => child.getAttribute("slot") === ACTIONS_SLOT && ITEM_TAG.test(child.localName)
+    )
+  }
+
+  /** Add `action` to the menu;  returns how to take it out. */
+  @E.untracked
+  addAction(action: ChartAction): () => void {
+    this.addedActions = [...this.addedActions, action]
+    return () => {
+      this.addedActions = this.addedActions.filter((added) => added !== action)
+    }
+  }
+
+  /** Every column of the rows, in the order they first come. */
+  get columnNames(): string[] {
+    return [...new Set(this.rows.flatMap((row) => Object.keys(row)))]
+  }
+
+  /** The rows as CSV text:  a header line of every column, in the order they first come. */
+  get csvText(): string {
+    const rows = this.rows
+    const columns = this.columnNames
+    const cell = (value: unknown) => csvCellFor(value instanceof Date ? value.toISOString() : UIChart.plainText(value))
+    return [columns.map((column) => cell(column)), ...rows.map((row) => columns.map((column) => cell(row[column])))]
+      .map((cells) => cells.join(","))
+      .join("\n")
+  }
+
+  /** Download the rows as a CSV file, named after `label`. */
+  @E.untracked
+  downloadCSV() {
+    const name = (this.label || this.translationForKey("chartLabel")).replace(UNSAFE_IN_FILE_NAME, "-")
+    E.downloadText(`${this.csvText}\n`, `${name}.csv`, { type: "text/csv", excelMark: true })
+  }
+
+  /** The rows as the table shows them:  each value as a tip says it. */
+  get tableRows(): Record<string, string>[] {
+    return this.rows.map((row) =>
+      Object.fromEntries(Object.entries(row).map(([column, value]) => [column, UIChart.textOf(value)]))
+    )
+  }
+
+  /**
+   * The table's columns:  each one whose values are all numbers is a `number` column, so `<ui-table>` lines its
+   * figures up on the right (its cells are the tips' text, `"1,240"`, which it can't tell are numbers).
+   */
+  get tableColumns(): UIT.TableColumn[] {
+    const rows = this.rows
+    return this.columnNames.map((key) => {
+      const values = rows.map((row) => row[key]).filter((value) => value !== undefined && value !== null)
+      const isNumber = values.length > 0 && values.every((value) => typeof value === "number")
+      return isNumber ? { key, type: "number" } : { key }
+    })
+  }
+
+  /** A pick from the menu:  stop its `ui-changed` (it's the menu's, not the chart's), and act on it. */
+  private onMenuPick(event: Event) {
+    event.stopPropagation()
+    const dropdown = event.currentTarget as HTMLElement & { value: string }
+    const { value } = (event as CustomEvent<{ value: string }>).detail
+    dropdown.value = ""
+    if (value === TABLE_PICK) this.isTableShown = !this.isTableShown
+    else if (value === CSV_PICK) this.downloadCSV()
+    else if (value.startsWith(PAGE_PICK))
+      (this.pageItems[Number(value.slice(PAGE_PICK.length))] as HTMLElement)?.click()
+    else if (value.startsWith(ADDED_PICK))
+      this.addedActions[Number(value.slice(ADDED_PICK.length))]?.run(this.domElement)
+  }
+
+  ////////////////
+  // ## Errors and names
+  ////////////////
+
+  /** The message:  that it couldn't draw, why, and how to bring it back;  or that there's no data yet. */
+  get errorText(): string | undefined {
+    const problem =
+      this.problem ?? (this.specProblem ? { kind: "render" as const, detail: this.specProblem } : undefined)
+    if (!problem) return undefined
+    if (problem.kind === "load") return this.translationForKey("chartLoadError", { source: this.source ?? "" })
+    const lines = [this.translationForKey("chartCantDraw")]
+    if (problem.kind === "engine") lines.push(this.translationForKey("chartUnknownEngine", { engine: problem.detail }))
+    else {
+      if (problem.detail) lines.push(problem.detail)
+      lines.push(this.translationForKey("chartFixIt"))
+    }
+    return lines.join("\n")
+  }
+
+  /** What a screen reader says for the chart:  `label`, else "Chart". */
+  get accessibleName(): string {
+    return this.label || this.translationForKey("chartLabel")
+  }
+
+  /** A chart with no `label`:  a warning, once. */
+  @E.onChange("label", "isConnected", { defer: true })
+  protected onLabelChanged(label: string | undefined, isConnected: boolean) {
+    if (isConnected && !label) E.Warnings.warn(WARNING_SOURCE, "a chart with no label:  screen readers can't name it")
+  }
+
+  ////////////////
+  // ## Rendering
+  ////////////////
+
+  render(): JSX.Element {
+    const width = () => this.width ?? DEFAULT_WIDTH
+    const height = () => this.height ?? DEFAULT_HEIGHT
+    const scheme = () => (this.scheme === "light" || this.scheme === "dark" ? this.scheme : undefined)
+    return (
+      <div
+        class={CHART_CLASS}
+        part={this.partForName("chart")}
+        style={{ "color-scheme": scheme(), "--_chart-width": `${width()}px` }}
+      >
+        <div class={FRAME_CLASS}>
+          <div
+            ref={(box: HTMLElement) => (this.drawingBox = box)}
+            class={[DRAWING_CLASS, { [STALE_CLASS]: this.hasError }]}
+            part={this.partForName("drawing")}
+            role="figure"
+            aria-label={this.accessibleName}
+            aria-description={this.description || undefined}
+            style={{ "aspect-ratio": `${width()} / ${height()}` }}
+            onPointerOver={this.onPointerOver}
+            onClick={this.onClick}
+            onKeyDown={this.onKeyDown}
+          >
+            {this.drawing}
+          </div>
+          <Show when={this.isEmpty || this.hasError}>
+            <div
+              class={[MESSAGE_CLASS, { [EMPTY_CLASS]: !this.hasError }]}
+              part={this.partForName("message")}
+              role="status"
+            >
+              {this.hasError ? this.errorText : this.translationForKey("chartEmpty")}
+            </div>
+          </Show>
+          {this.menu()}
+        </div>
+        <Show when={this.isTableShown && this.table !== false}>
+          <ui-section
+            class={TABLE_CLASS}
+            part={this.partForName("table")}
+            label={this.translationForKey("chartData")}
+            level="4"
+            collapsible=""
+            open=""
+          >
+            <ui-table
+              rows={this.tableRows}
+              columnDefs={this.tableColumns}
+              celled=""
+              padding="compact"
+              unstackable=""
+            ></ui-table>
+          </ui-section>
+        </Show>
+      </div>
+    )
+  }
+
+  /**
+   * The `...` menu in the upper-right corner:  "Show the data", "Download as CSV", then the page's own actions.
+   * - A `<ui-dropdown>` with an icon for its button, shown on hover after `--ui-hover-delay`, at once by keyboard
+   *   (`UIChart.css`).
+   * - Each pick is a value (`table`, `csv`, `page:0`, `added:0`);  the dropdown holds none, so any pick sends.
+   */
+  private menu(): JSX.Element {
+    const label = this.translationForKey("chartMenu")
+    return (
+      <ui-dropdown
+        part={this.partForName("controls")}
+        class={CONTROLS_CLASS}
+        floating=""
+        direction="left"
+        aria-label={label}
+        title={label}
+        ref={(dropdown: HTMLElement) => dropdown.addEventListener("ui-changed", (event) => this.onMenuPick(event))}
+      >
+        <span slot="trigger">
+          <ui-icon name={MENU_ICON} aria-hidden="true" padding="none"></ui-icon>
+        </span>
+        {/* no caret:  the icon alone is the button */}
+        <span slot="icon"></span>
+        <Show when={this.table !== false}>
+          <ui-item value={TABLE_PICK} icon={TABLE_ICON}>
+            {this.translationForKey(this.isTableShown ? "chartHideData" : "chartShowData")}
+          </ui-item>
+        </Show>
+        <ui-item value={CSV_PICK} icon={DOWNLOAD_ICON}>
+          {this.translationForKey("chartDownloadCsv")}
+        </ui-item>
+        <Show when={this.pageItems.length || this.addedActions.length}>
+          <ui-item kind="divider"></ui-item>
+        </Show>
+        <For each={this.pageItems}>
+          {(item, at) => (
+            <ui-item value={`${PAGE_PICK}${at()}`} icon={item.getAttribute("icon") ?? undefined}>
+              {item.textContent?.trim()}
+            </ui-item>
+          )}
+        </For>
+        <For each={this.addedActions}>
+          {(action, at) => (
+            <ui-item value={`${ADDED_PICK}${at()}`} icon={action.icon}>
+              {action.label}
+            </ui-item>
+          )}
+        </For>
+      </ui-dropdown>
+    )
+  }
+}
+
+/** The vocabulary getters, typed (`UIComponent`'s doc). */
+export interface UIChart extends E.AttributeValues<typeof chartVocabulary> {}
+
+/** What's wrong:  the engine unknown, the rows unloaded, or the description undrawable;  `detail` says more. */
+type ChartProblem = { kind: "engine" | "load" | "render"; detail: string }
+
+/** `UI.dataTooltips.set()`, as the hover layer calls it. */
+type TipSetter = (element: Element, content: () => string, options: { position: typeof TIP_POSITION }) => void
+
+/** `engine` when none is given. */
+const DEFAULT_ENGINE = "plot"
+
+/** `width` and `height` when none is given. */
+const DEFAULT_WIDTH = 640
+const DEFAULT_HEIGHT = 400
+
+/** A `source` that's JSON, by its name. */
+const JSON_SOURCE = /\.json5?(\?|#|$)/i
+
+/** A CSV cell that's a number. */
+const NUMBER = /^[-+]?(\d+(\.\d*)?|\.\d+)(e[-+]?\d+)?$/i
+
+/** A CSV cell that's an ISO date, with or without a time. */
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/
+
+/** A stand-in colour, anywhere in a style:  as written, or as the browser writes an inline style back (`rgb()`). */
+const STAND_IN = /#fe00[0-9a-f]{2}|rgb\(254,\s*0,\s*\d+\)/gi
+
+/** A colour written `rgb(r, g, b)`:  its parts. */
+const RGB = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/i
+
+/** The attributes an engine colours a shape with. */
+const COLOR_ATTRIBUTES = ["fill", "stroke", "color"]
+
+/** The attributes naming a mark's row and mark, which every engine writes (`UIChart.types.ts`). */
+const ROW_ATTRIBUTE = "data-row"
+const MARK_ATTRIBUTE = "data-mark"
+
+/** A mark a person can point at. */
+const MARK_SELECTOR = `[${ROW_ATTRIBUTE}]`
+
+/** Where a mark's tip shows:  by the pointer, as the graph's. */
+const TIP_POSITION = "pointer"
+
+/** The slot of the page's own menu items. */
+const ACTIONS_SLOT = "actions"
+
+/** A menu item's tag, in any language:  `ui-item`, `es-elemento`. */
+const ITEM_TAG = /^[a-z]+-(item|elemento)$/
+
+/** Characters a file name can't hold. */
+const UNSAFE_IN_FILE_NAME = /[\\/:*?"<>|]+/g
+
+/** The menu's picks. */
+const TABLE_PICK = "table"
+const CSV_PICK = "csv"
+const PAGE_PICK = "page:"
+const ADDED_PICK = "added:"
+
+/** The menu's icons. */
+const MENU_ICON = "ellipsis horizontal"
+const TABLE_ICON = "table"
+const DOWNLOAD_ICON = "download"
+
+/** Classes of the shadow DOM's boxes. */
+const CHART_CLASS = "ui chart"
+const FRAME_CLASS = "frame"
+const DRAWING_CLASS = "drawing"
+const STALE_CLASS = "stale"
+const MESSAGE_CLASS = "message"
+const EMPTY_CLASS = "empty"
+const CONTROLS_CLASS = "controls"
+const TABLE_CLASS = "data"
+
+/** `Warnings` source of this class's warnings. */
+const WARNING_SOURCE = "<ui-chart>"

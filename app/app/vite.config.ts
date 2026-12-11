@@ -12,6 +12,7 @@ import { startupScreenFor, withStartupScreen } from "spell/app/spaces/server/nod
 import { moreSpacesFrom, orgGroupFolders } from "spell/app/spaces/server/node/spellSpacesDir"
 import { hotElements } from "spell/element-tools/HotElements"
 import { PACK_MODULES } from "spell/element-tools/packModules"
+import { DiagramEngines } from "spell/ui/tools/DiagramEngines"
 import { AppIcons } from "spell/app/app/tools/AppIcons"
 import { appConfig, pageServerProxy } from "./vite.shared.ts"
 
@@ -52,6 +53,8 @@ export default defineConfig({
     runtimeCopyInDev(),
     runtimeOwnCoreInBuild(),
     appIconsInBuild(),
+    // Mermaid and ELK from Spell UI's one build of them, `/_ui/engines/`, which the docs pages load too:  a build only
+    DiagramEngines.external(),
     ...projectPacksInDev()
   ],
   server: {

@@ -7196,6 +7196,443 @@ export interface UICellAttributes {
 export interface UICellJSXAttributes
   extends Omit<UIGlobalJSXAttributes<HTMLElement>, keyof UICellAttributes>, UICellAttributes {}
 
+/** `<ui-chart>`'s events, from its vocabulary:  each one's `CustomEvent`, by name. */
+export interface UIChartEventMap {
+  /**
+   * `ui-drawn`:  Drawn;  `engine` is the chart language it was drawn with.
+   * - `event.detail`:  `{ engine: string }`
+   */
+  "ui-drawn": CustomEvent<{ engine: string }>
+  /**
+   * `ui-error`:  It couldn't load `source` (`load`), or couldn't draw the description (`render`):  the message says why.
+   * - `event.detail`:  `{ kind: 'load' | 'render', source?: string, error: unknown }`
+   */
+  "ui-error": CustomEvent<{ kind: "load" | "render"; source?: string; error: unknown }>
+  /**
+   * `ui-hovered`:  The pointer, or the arrow keys, reached a mark:  `row` is its row, `index` the row's place in the rows, `mark` the mark's place in the description.
+   * - `event.detail`:  `{ index: number, row: object, mark: number, originalEvent?: Event }`
+   */
+  "ui-hovered": CustomEvent<{ index: number; row: object; mark: number; originalEvent?: Event }>
+  /**
+   * `ui-selecting`:  A mark is about to be chosen, by a click, Enter or Space:  cancel it to ignore the choice.
+   * - `event.detail`:  `{ index: number, row: object, mark: number, originalEvent?: Event }`
+   * - cancelable:  `preventDefault()` vetoes it
+   */
+  "ui-selecting": CustomEvent<{ index: number; row: object; mark: number; originalEvent?: Event }>
+  /**
+   * `ui-changed`:  A mark was chosen:  `value` says which, and its row.
+   * - `event.detail`:  `{ value: { index: number, row: object, mark: number }, originalEvent?: Event }`
+   */
+  "ui-changed": CustomEvent<{ value: { index: number; row: object; mark: number }; originalEvent?: Event }>
+}
+
+/** `<ui-chart>`'s own attributes, from its vocabulary. */
+export interface UIChartAttributes {
+  /**
+   * Which chart language the description is in.  `plot`, the default:  Observable Plot's, as JSON (`{ "marks": [{ "type": "barY", "x": "month", "y": "sales" }] }`).  An open list:  more come later.
+   * - takes:  text
+   * - default:  `plot`
+   */
+  engine?: string
+  /**
+   * `engine`, as the DOM element's property.
+   * @deprecated write `engine` -- `prop:` stays only for compiled spell
+   */
+  "prop:engine"?: string
+  /**
+   * A file on this site the rows come from:  CSV (its first line names the columns) or JSON (a list of objects).  The `data` property wins over it;  it wins over the description's own `data`.
+   * - takes:  text
+   */
+  source?: string
+  /**
+   * `source`, as the DOM element's property.
+   * @deprecated write `source` -- `prop:` stays only for compiled spell
+   */
+  "prop:source"?: string
+  /**
+   * PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   */
+  data?: unknown
+  /**
+   * PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   * @deprecated write `data` -- `prop:` stays only for compiled spell
+   */
+  "prop:data"?: unknown
+  /**
+   * PROPERTY:  the description as an object, instead of the `<script type="application/json">` inside.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   */
+  spec?: unknown
+  /**
+   * PROPERTY:  the description as an object, instead of the `<script type="application/json">` inside.
+   * - a JS property (rich data):  an object, array or function, given as it is
+   * @deprecated write `spec` -- `prop:` stays only for compiled spell
+   */
+  "prop:spec"?: unknown
+  /**
+   * The width it's drawn at, in pixels;  the drawing then scales down to fit its box.
+   * - takes:  number
+   * - default:  `640`
+   */
+  width?: number | `${number}`
+  /**
+   * `width`, as the DOM element's property.
+   * @deprecated write `width` -- `prop:` stays only for compiled spell
+   */
+  "prop:width"?: number | `${number}`
+  /**
+   * The height it's drawn at, in pixels.  Its box keeps this shape while it loads.
+   * - takes:  number
+   * - default:  `400`
+   */
+  height?: number | `${number}`
+  /**
+   * `height`, as the DOM element's property.
+   * @deprecated write `height` -- `prop:` stays only for compiled spell
+   */
+  "prop:height"?: number | `${number}`
+  /**
+   * Light or dark for this chart alone:  `auto` follows the page;  `light` and `dark` hold it there.  Its colours are Spell UI's tokens, so it follows an edited theme too.
+   * - takes:  `auto` · `light` · `dark`
+   * - default:  `auto`
+   */
+  scheme?: "auto" | "light" | "dark"
+  /**
+   * `scheme`, as the DOM element's property.
+   * @deprecated write `scheme` -- `prop:` stays only for compiled spell
+   */
+  "prop:scheme"?: "auto" | "light" | "dark"
+  /**
+   * Offer "Show the data" in its menu:  the rows as a table under the chart.  `table="false"` leaves it out.
+   * - takes:  flag (present / absent)
+   * - default:  `true`
+   */
+  table?: boolean | "" | "false"
+  /**
+   * `table`, as the DOM element's property.
+   * @deprecated write `table` -- `prop:` stays only for compiled spell
+   */
+  "prop:table"?: boolean | "" | "false"
+  /**
+   * The chart's name, read out by screen readers, and the name of its CSV download.  None:  a warning in the console.
+   * - takes:  text
+   */
+  label?: string
+  /**
+   * `label`, as the DOM element's property.
+   * @deprecated write `label` -- `prop:` stays only for compiled spell
+   */
+  "prop:label"?: string
+  /**
+   * A sentence or two on what the chart shows, for a reader who can't see it.
+   * - takes:  text
+   */
+  description?: string
+  /**
+   * `description`, as the DOM element's property.
+   * @deprecated write `description` -- `prop:` stays only for compiled spell
+   */
+  "prop:description"?: string
+  /**
+   * Can't be used:  dimmed, out of the tab order, and everything inside it inert;  `aria-disabled`.  Shared by every element;  a family may give it a meaning of its own (`elementSetup.disabled`).
+   * - takes:  flag (present / absent)
+   */
+  disabled?: boolean | ""
+  /**
+   * `disabled`, as the DOM element's property.
+   * @deprecated write `disabled` -- `prop:` stays only for compiled spell
+   */
+  "prop:disabled"?: boolean | ""
+  /**
+   * Busy:  dimmed under a loader, and inert;  `aria-busy`.  Shared by every element;  a family may draw its own loader (`elementSetup.loading`).
+   * - takes:  flag (present / absent)
+   */
+  loading?: boolean | ""
+  /**
+   * `loading`, as the DOM element's property.
+   * @deprecated write `loading` -- `prop:` stays only for compiled spell
+   */
+  "prop:loading"?: boolean | ""
+  /**
+   * Failed, with what went wrong if it says:  `error="The server didn't answer"`.  By default the error look (an outline in the error colour), its words its tooltip, `aria-invalid` on a form control;  a pane (segment, segments, card, section, tab, form, popup) shows its error message and a Try again button in place of its content, or its `slot="error"`.  Shared by every element;  a family may show it its own way (`elementSetup.error`).
+   * - takes:  text
+   */
+  error?: string
+  /**
+   * `error`, as the DOM element's property.
+   * @deprecated write `error` -- `prop:` stays only for compiled spell
+   */
+  "prop:sharedError"?: string
+  /**
+   * Shown:  the platform's `hidden`, turned round (`el.visible === !el.hidden`).  Writing either one shows or hides the element with its `animation`;  `visible="false"` writes `hidden`.  Neither written:  the family decides (a modal starts hidden, a message shown).  Both written in markup and disagreeing:  `hidden` wins.
+   * - takes:  flag (present / absent)
+   */
+  visible?: boolean | ""
+  /**
+   * `visible`, as the DOM element's property.
+   * @deprecated write `visible` -- `prop:` stays only for compiled spell
+   */
+  "prop:visible"?: boolean | ""
+  /**
+   * How it shows and hides (Fomantic's names:  `fade up`, `scale`, `fly down` ...);  default its family's, else `fade`.  `none` turns motion off for it and everything inside it, as the person's reduced-motion setting does;  an element inside can't turn it back on.
+   * - takes:  `fade` · `fade up` · `fade down` · `fade left` · `fade right` · `scale` · `zoom` · `drop` · `browse` · `browse right` · `fly` · `fly up` · `fly down` · `fly left` · `fly right` · `slide` · `slide up` · `slide down` · `slide left` · `slide right` · `swing` · `swing up` · `swing down` · `swing left` · `swing right` · `horizontal flip` · `vertical flip` · `flash` · `shake` · `bounce` · `tada` · `pulse` · `jiggle` · `glow` · `coin` · `none`
+   */
+  animation?:
+    | "fade"
+    | "fade up"
+    | "fade down"
+    | "fade left"
+    | "fade right"
+    | "scale"
+    | "zoom"
+    | "drop"
+    | "browse"
+    | "browse right"
+    | "fly"
+    | "fly up"
+    | "fly down"
+    | "fly left"
+    | "fly right"
+    | "slide"
+    | "slide up"
+    | "slide down"
+    | "slide left"
+    | "slide right"
+    | "swing"
+    | "swing up"
+    | "swing down"
+    | "swing left"
+    | "swing right"
+    | "horizontal flip"
+    | "vertical flip"
+    | "flash"
+    | "shake"
+    | "bounce"
+    | "tada"
+    | "pulse"
+    | "jiggle"
+    | "glow"
+    | "coin"
+    | "none"
+  /**
+   * `animation`, as the DOM element's property.
+   * @deprecated write `animation` -- `prop:` stays only for compiled spell
+   */
+  "prop:animation"?:
+    | "fade"
+    | "fade up"
+    | "fade down"
+    | "fade left"
+    | "fade right"
+    | "scale"
+    | "zoom"
+    | "drop"
+    | "browse"
+    | "browse right"
+    | "fly"
+    | "fly up"
+    | "fly down"
+    | "fly left"
+    | "fly right"
+    | "slide"
+    | "slide up"
+    | "slide down"
+    | "slide left"
+    | "slide right"
+    | "swing"
+    | "swing up"
+    | "swing down"
+    | "swing left"
+    | "swing right"
+    | "horizontal flip"
+    | "vertical flip"
+    | "flash"
+    | "shake"
+    | "bounce"
+    | "tada"
+    | "pulse"
+    | "jiggle"
+    | "glow"
+    | "coin"
+    | "none"
+  /**
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
+   * - takes:  text
+   */
+  link?: string
+  /**
+   * `link`, as the DOM element's property.
+   * @deprecated write `link` -- `prop:` stays only for compiled spell
+   */
+  "prop:link"?: string
+  /**
+   * Where `link` opens:  `_blank` for a new tab, or a window's name;  as a link's `target`.
+   * - takes:  text
+   */
+  target?: string
+  /**
+   * `target`, as the DOM element's property.
+   * @deprecated write `target` -- `prop:` stays only for compiled spell
+   */
+  "prop:target"?: string
+  /**
+   * How its letters look, several words at once:  `bold`, `heavy`, `italic`, `underline`, `strikethrough`, `code`, `highlight`, `subscript`, `superscript`, `all-caps`, `title-caps` (`font="bold italic"`);  a family from the theme, `headline`, `subhead`, `serif`, `sans-serif` or `typewriter`;  and a size in pixels, `14`, or with its line height, `10/20` (`font="bold serif 10/20"`).  `<ui-text>` draws each face as its HTML element (`<strong>`, `<em>` ...), so screen readers hear it, and takes each word as a bare attribute too (`<ui-text bold serif>`);  every other element shows the look alone.
+   * - takes:  space-separated:  `bold` · `heavy` · `italic` · `underline` · `strikethrough` · `code` · `highlight` · `subscript` · `superscript` · `all-caps` · `title-caps` · `headline` · `subhead` · `serif` · `sans-serif` · `typewriter`
+   */
+  font?: string
+  /**
+   * `font`, as the DOM element's property.
+   * @deprecated write `font` -- `prop:` stays only for compiled spell
+   */
+  "prop:font"?: string
+  /**
+   * A hard shadow behind its letters, down and to the right, in a hue:  `shadow="yellow"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em).
+   * - takes:  `primary` · `secondary` · `red` · `orange` · `yellow` · `olive` · `green` · `teal` · `blue` · `violet` · `purple` · `pink` · `brown` · `grey` · `black` · `positive` · `negative`
+   */
+  shadow?:
+    | "primary"
+    | "secondary"
+    | "red"
+    | "orange"
+    | "yellow"
+    | "olive"
+    | "green"
+    | "teal"
+    | "blue"
+    | "violet"
+    | "purple"
+    | "pink"
+    | "brown"
+    | "grey"
+    | "black"
+    | "positive"
+    | "negative"
+  /**
+   * `shadow`, as the DOM element's property.
+   * @deprecated write `shadow` -- `prop:` stays only for compiled spell
+   */
+  "prop:shadow"?:
+    | "primary"
+    | "secondary"
+    | "red"
+    | "orange"
+    | "yellow"
+    | "olive"
+    | "green"
+    | "teal"
+    | "blue"
+    | "violet"
+    | "purple"
+    | "pink"
+    | "brown"
+    | "grey"
+    | "black"
+    | "positive"
+    | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
+   * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
+   * - takes:  text
+   */
+  "min-width"?: string
+  /**
+   * `min-width`, as the DOM element's property.
+   * @deprecated write `min-width` -- `prop:` stays only for compiled spell
+   */
+  "prop:minWidth"?: string
+  /**
+   * The widest its box gets, any CSS length:  `max-width="36em"`, so a bar or a field stops growing on a wide screen.  A family with a `max-width` of its own (`<ui-zoom>`) keeps it.
+   * - takes:  text
+   */
+  "max-width"?: string
+  /**
+   * `max-width`, as the DOM element's property.
+   * @deprecated write `max-width` -- `prop:` stays only for compiled spell
+   */
+  "prop:maxWidth"?: string
+  /**
+   * Its tooltip:  the browser's own, written as the element's `title`.
+   * - takes:  text
+   */
+  tooltip?: string
+  /**
+   * `tooltip`, as the DOM element's property.
+   * @deprecated write `tooltip` -- `prop:` stays only for compiled spell
+   */
+  "prop:tooltip"?: string
+  /**
+   * People can drag it to a new place inside its container:  bare or `both`, `horizontally` or `vertically` for one way only.  A press on a control of its own inside (a button, a field) stays that control's.  With an `id`, where each person put it is remembered.
+   * - takes:  text
+   */
+  movable?: string
+  /**
+   * `movable`, as the DOM element's property.
+   * @deprecated write `movable` -- `prop:` stays only for compiled spell
+   */
+  "prop:movable"?: string
+  /**
+   * People can drag its corner to resize it, the sizes it names:  `resizable="width, height"`, `"height"` or `"width"`.  Bare, its family's own:  both, but a segment's or a table's height.  Limit it with `min-height` and `max-height`, `min-width` and `max-width`.  With an `id`, the size each person gave it is remembered.  A family with a `resizable` of its own keeps it (`<ui-split-panel>`).  (`both`, `horizontally` and `vertically` still work.)
+   * - takes:  text
+   */
+  resizable?: string
+  /**
+   * `resizable`, as the DOM element's property.
+   * @deprecated write `resizable` -- `prop:` stays only for compiled spell
+   */
+  "prop:resizable"?: string
+  /**
+   * Shown only on these devices, a comma list:  `on-platform="desktop, tablet"` hides it on phones.  `phone`:  a touch screen, small on at least one side (under 600px), either way up;  `tablet`:  a touch screen, big both ways;  `desktop`:  a mouse or a trackpad.  Follows a resize or a turn of the device at once.  For what a device can't do (a phone has no screen capture), or has no room for.
+   * - takes:  text
+   */
+  "on-platform"?: string
+  /**
+   * `on-platform`, as the DOM element's property.
+   * @deprecated write `on-platform` -- `prop:` stays only for compiled spell
+   */
+  "prop:onPlatform"?: string
+  /**
+   * `ui-drawn`:  Drawn;  `engine` is the chart language it was drawn with.
+   * - `event.detail`:  `{ engine: string }`
+   */
+  "on-ui-drawn"?: (event: UIChartEventMap["ui-drawn"]) => void
+  /**
+   * `ui-error`:  It couldn't load `source` (`load`), or couldn't draw the description (`render`):  the message says why.
+   * - `event.detail`:  `{ kind: 'load' | 'render', source?: string, error: unknown }`
+   */
+  "on-ui-error"?: (event: UIChartEventMap["ui-error"]) => void
+  /**
+   * `ui-hovered`:  The pointer, or the arrow keys, reached a mark:  `row` is its row, `index` the row's place in the rows, `mark` the mark's place in the description.
+   * - `event.detail`:  `{ index: number, row: object, mark: number, originalEvent?: Event }`
+   */
+  "on-ui-hovered"?: (event: UIChartEventMap["ui-hovered"]) => void
+  /**
+   * `ui-selecting`:  A mark is about to be chosen, by a click, Enter or Space:  cancel it to ignore the choice.
+   * - `event.detail`:  `{ index: number, row: object, mark: number, originalEvent?: Event }`
+   * - cancelable:  `preventDefault()` vetoes it
+   */
+  "on-ui-selecting"?: (event: UIChartEventMap["ui-selecting"]) => void
+  /**
+   * `ui-changed`:  A mark was chosen:  `value` says which, and its row.
+   * - `event.detail`:  `{ value: { index: number, row: object, mark: number }, originalEvent?: Event }`
+   */
+  "on-ui-changed"?: (event: UIChartEventMap["ui-changed"]) => void
+}
+
+/** `<ui-chart>` in JSX:  its own attributes, and HTML's global ones. */
+export interface UIChartJSXAttributes
+  extends Omit<UIGlobalJSXAttributes<UIHTMLElement<UIChartEventMap>>, keyof UIChartAttributes>, UIChartAttributes {}
+
 /** `<ui-checkbox>`'s events, from its vocabulary:  each one's `CustomEvent`, by name. */
 export interface UICheckboxEventMap {
   /**
@@ -65165,6 +65602,14 @@ declare module "@solidjs/web/types/jsx.js" {
        */
       "ui-cell": UICellJSXAttributes
       /**
+       * `<ui-chart>`:  A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script.
+       * - also known as:  chart, graph, plot, bar chart, line chart, scatter plot, area chart, data visualization, dataviz, observable plot
+       * - slots:
+       *   - `actions`:  `<ui-item>`s added to the chart's menu, after its own:  a click on one in the menu clicks it.  Or add one from a script, `chart.addAction({ label, icon, run })`.
+       * - events:  `ui-drawn`, `ui-error`, `ui-hovered`, `ui-selecting`, `ui-changed`
+       */
+      "ui-chart": UIChartJSXAttributes
+      /**
        * `<ui-checkbox>`:  A checkbox lets people choose a value from a small set of options, often on or off.
        * - also known as:  check box, toggle, switch, tick box
        * - slots:
@@ -66251,6 +66696,9 @@ export interface UIEventMap {
   "ui-deselected": CustomEvent<unknown>
   "ui-changing": CustomEvent<unknown>
   "ui-retry": CustomEvent<unknown>
+  "ui-drawn": CustomEvent<unknown>
+  "ui-hovered": CustomEvent<unknown>
+  "ui-selecting": CustomEvent<unknown>
   "ui-saving": CustomEvent<unknown>
   "ui-saved": CustomEvent<unknown>
   "ui-coloured": CustomEvent<unknown>
@@ -66273,7 +66721,6 @@ export interface UIEventMap {
   "ui-applied": CustomEvent<unknown>
   "ui-cancelling": CustomEvent<unknown>
   "ui-cancelled": CustomEvent<unknown>
-  "ui-selecting": CustomEvent<unknown>
   "ui-node-toggled": CustomEvent<unknown>
   "ui-chosen": CustomEvent<unknown>
   "ui-drawing": CustomEvent<unknown>
@@ -66281,7 +66728,6 @@ export interface UIEventMap {
   "ui-navigating": CustomEvent<unknown>
   "ui-removing": CustomEvent<unknown>
   "ui-item-dropped": CustomEvent<unknown>
-  "ui-drawn": CustomEvent<unknown>
   "ui-ready": CustomEvent<unknown>
   "ui-toggle": CustomEvent<unknown>
   "ui-dismissed": CustomEvent<unknown>
@@ -66342,6 +66788,7 @@ declare global {
     "ui-card": UIHTMLElement<UICardEventMap>
     "ui-cards": HTMLElement
     "ui-cell": HTMLElement
+    "ui-chart": UIHTMLElement<UIChartEventMap>
     "ui-checkbox": UIHTMLElement<UICheckboxEventMap>
     "ui-chip-grid": HTMLElement
     "ui-code": UIHTMLElement<UICodeEventMap>

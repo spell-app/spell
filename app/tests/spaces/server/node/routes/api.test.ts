@@ -166,7 +166,7 @@ beforeAll(async () => {
 
   const port = await freePort()
   baseUrl = `http://localhost:${port}`
-  server = spawn(process.execPath, ["--import", "tsx", "src/spaces/server/node/routes/cli.ts"], {
+  server = spawn(process.execPath, ["--import", "spell/toolchain/tsx", "src/spaces/server/node/routes/cli.ts"], {
     cwd: repoDir,
     // a save to a built-in writes its file, as in a checkout (epic `mockup` P20)
     env: { ...process.env, PORT: String(port), ...folders, SPELL_EDITS_BUILTINS: "1" },

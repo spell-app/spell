@@ -2,8 +2,7 @@ import { execFileSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { createRequire } from "node:module"
-import { fileURLToPath, pathToFileURL } from "node:url"
+import { fileURLToPath } from "node:url"
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test"
 
 import { LOADED_CODE_VARIABLE, LoadedCode } from "spell/server/LoadedCode"
@@ -12,8 +11,8 @@ import { SRV } from "spell/server"
 /** The hook a background page server loads first, by its path, as `PageServer.ensure()` passes it. */
 const HOOK = fileURLToPath(new URL("../../src/server/loadedCodeHook.ts", import.meta.url))
 
-/** `tsx`'s loader, by its address:  the test's folder is a temporary one, where `--import tsx` finds nothing. */
-const TSX = pathToFileURL(createRequire(import.meta.url).resolve("tsx/esm")).href
+/** The kit's `tsx` loader, by its address:  the test's folder is a temporary one, where its name finds nothing. */
+const TSX = import.meta.resolve("spell/toolchain/tsx")
 
 describe("LoadedCode:  the code files a running page server loaded (epic `epic-engine` I309)", () => {
   let root: string

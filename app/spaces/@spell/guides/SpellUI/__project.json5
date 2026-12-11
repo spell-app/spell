@@ -220,6 +220,22 @@
       "active": true
     },
     {
+      "path": "/Chart/Usage.spell",
+      "active": true
+    },
+    {
+      "path": "/Chart/Examples.spell",
+      "active": true
+    },
+    {
+      "path": "/Chart/API.spell",
+      "active": true
+    },
+    {
+      "path": "/Chart/Theming.spell",
+      "active": true
+    },
+    {
       "path": "/Checkbox/Usage.spell",
       "active": true
     },

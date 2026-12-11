@@ -9,7 +9,7 @@
 
 import type { E } from "spell/ui/core"
 import * as UIT from "spell/ui/components/components.types"
-import { MermaidLayouts, MermaidLooks, MermaidSchemes, MermaidThemeNames } from "spell/util/diagram/MermaidThemes"
+import { MermaidLayouts, MermaidLooks, DrawingSchemes, MermaidThemeNames } from "spell/util/diagram/MermaidThemes"
 
 /****************
  * ### `mermaidDiagramVocabulary`
@@ -58,7 +58,7 @@ export const mermaidDiagramVocabulary = {
       name: "scheme",
       group: "appearance",
       kind: "enum",
-      values: MermaidSchemes,
+      values: DrawingSchemes,
       default: "auto",
       description:
         "Light or dark for this drawing alone:  `auto` follows the page;  `light` and `dark` hold it there, " +

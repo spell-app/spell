@@ -30,7 +30,7 @@ checkKitVersion({ folder: here, kit: resolve(here, "../..") })
 
 // Every Spell theme as a VS Code theme, `themes/` and `contributes.themes`, current with the theme sheets (epic `debut`
 // P22):  written where they changed, so they're in the package below
-execSync("yarn tsx scripts/vscode-themes.ts", { cwd: resolve(here, ".."), stdio: "inherit" })
+execSync("yarn tsx --import spell/toolchain/tsx scripts/vscode-themes.ts", { cwd: resolve(here, ".."), stdio: "inherit" })
 
 // "Run Project"'s webview code lives in `app` -- see `RunnerPanel.ts`.
 execSync("yarn build:runner", { cwd: resolve(here, "../app"), stdio: "inherit" })

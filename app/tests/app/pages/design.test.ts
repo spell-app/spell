@@ -14,7 +14,8 @@ import { CodeEditor, EDITOR, SERVING, openAddPanel, ADD_PANEL } from "./runningE
  * - Its gallery (P38):  the card's samples side by side, made from its choices;  Add Sample, there alone, writes one,
  *   Undo takes it back (T192);  and the sizes, in a menu:  a phone, rotated, a width typed.
  * - A single card's rank takes a number, as it takes a word (I392).
- * - All Cards on a card in Edit opens Design on it (T193).
+ * - All Cards on a card in Edit opens Design on it (T193);  its fields read with no error, though Design's card is in
+ *   no pile (I394).
  * - NOTHING reaches the disk:  every save is answered here, and what it sent is what the next load reads,
  *   so the example can't change.
  * - Needs this checkout's editor running:  `spell server start all`.  Skips itself when it isn't, as in CI.
@@ -313,13 +314,33 @@ describe.skipIf(!SERVING)("Design mode", { timeout: 180_000 }, () => {
       return {
         address: location.pathname,
         drawn: { rank: card?.getAttribute("rank"), suit: card?.getAttribute("suit") },
-        scope: document.querySelector(".InspectorScope[selected]")?.textContent?.trim()
+        scope: document.querySelector(".InspectorScope[selected]")?.textContent?.trim(),
+        // Design's card is a new one, in no pile:  `is on top` reads no, not a throw (I394)
+        failed: (() => {
+          // every text, attribute and field value, shadow roots too:  the Inspector's fields show theirs inside
+          const texts: string[] = []
+          const walk = (root: Node) => {
+            for (const node of root.childNodes) {
+              if (node.nodeType === Node.TEXT_NODE) texts.push(node.textContent ?? "")
+              if (node instanceof Element) {
+                for (const attribute of node.attributes) texts.push(attribute.value)
+                const { value } = node as unknown as { value?: unknown }
+                if (typeof value === "string") texts.push(value)
+              }
+              walk(node)
+              if (node instanceof Element && node.shadowRoot) walk(node.shadowRoot)
+            }
+          }
+          walk(document.body)
+          return texts.filter((text) => /Cannot read properties/.test(text))
+        })()
       }
     })
     expect(now).toEqual({
       address: "/design/@spell/examples/Solitaire/Card.spell",
       drawn: selected,
-      scope: "All Cards"
+      scope: "All Cards",
+      failed: []
     })
     // This card again, as it was
     await page.locator(".InspectorScope").first().click()

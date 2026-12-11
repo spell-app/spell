@@ -120,7 +120,32 @@ export class ProgramPanelShown {
   static toggle(): void {
     ProgramPanelShown.set(!isShowing())
   }
+
+  /** The tab it shows (reactive). */
+  static get tab(): ProgramTabId {
+    return tab()
+  }
+
+  /**
+   * Show tab `id`, and remember it.
+   * - Its own tabs' clicks, and the words that drive the editor (`show the editor view tree`, epic `language` P71).
+   */
+  static showTab(id: ProgramTabId): void {
+    setTab(id)
+    editorPrefs.set(TAB_PREF, id)
+  }
 }
+
+/** The Program panel's tabs, in order. */
+export const PROGRAM_TABS = ["output", "tree", "reference"] as const
+/** One of the Program panel's tabs. */
+export type ProgramTabId = (typeof PROGRAM_TABS)[number]
+/** The preference that remembers which tab the Program panel shows. */
+const TAB_PREF = "programTab"
+// TODO:  drop the rename once every browser has opened the editor since epic `prefs-and-undo` P1
+editorPrefs.declare(TAB_PREF, { oneOf: PROGRAM_TABS }).rename("spellEditor.programTab", TAB_PREF)
+const rememberedTab = editorPrefs.get(TAB_PREF) as ProgramTabId
+const [tab, setTab] = createSignal<ProgramTabId>(PROGRAM_TABS.includes(rememberedTab) ? rememberedTab : "output")
 
 /** The preference that remembers whether the Program panel shows. */
 const PANEL_PREF = "programPanel"

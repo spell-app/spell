@@ -478,7 +478,7 @@ async function useThisEngine(page) {
     process.execPath,
     [
       "--import",
-      "tsx",
+      "spell/toolchain/tsx",
       "-e",
       "import('spell/server/liveClient').then((m) => process.stdout.write(m.liveClientScript()))"
     ],

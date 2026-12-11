@@ -129,6 +129,7 @@ export const COMPONENTS = [
   "ui-toc",
   "ui-markdown",
   "ui-mermaid-diagram",
+  "ui-chart",
   "ui-tree-diagram",
   "ui-diagram",
   "ui-graph",
@@ -263,7 +264,7 @@ const LINT_IGNORE = [
 ]
 
 /** What `vp fmt` skips besides the toolchain's list:  the hand-laid-out docs pages and the site's built bundle. */
-const FMT_IGNORE = ["docs/**", "site/_assets/**"]
+const FMT_IGNORE = ["docs/**", "site/_assets/**", "engines/**"]
 
 /**
  * Chunk file names:  an emoji data chunk (`src/components/ui-emoji/data/<set>/<letter>.json`)

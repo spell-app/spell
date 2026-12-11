@@ -1,7 +1,7 @@
 /**
  * Child process of `spell speedtest`:  times the parser's rule tests once (`SP.spellParser.speedTest()`),
  * and prints the results as JSON, the last line on stdout.
- * - Started by `speedtestCommand.ts` as `node --import tsx/esm speedTest.mts <spell src URL> [module] [--by-test]`.
+ * - Started by `speedtestCommand.ts` as `node --import spell/toolchain/tsx speedTest.mts <spell src URL> [module] [--by-test]`.
  *   One process per run, so each run starts cold.
  * - `<spell src URL>`:  spell's source folder to time (a `file:` URL, ending `/`):  ours, or `--against`'s temp
  *   checkout of spell-parser;  its imports are its own package names, found through that checkout's `package.json`.

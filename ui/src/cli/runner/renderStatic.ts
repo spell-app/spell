@@ -1,6 +1,6 @@
 /**
  * Child process of `spell ssr`:  renders pages through `ui`'s static server render, on an SSR-only Vite server.
- * - Started by `ssrCommand.ts` as `node --import tsx renderStatic.ts`, with an IPC channel.
+ * - Started by `ssrCommand.ts` as `node --import spell/toolchain/tsx renderStatic.ts`, with an IPC channel.
  * - Why a child, and Vite:  `ui`'s components are Solid JSX, which must compile for the server (`generate: "ssr"`)
  *   against `@solidjs/web`'s server build;  `tsx` can't, so the render runs in Vite's SSR module loader
  *   (`StaticRenderer`, the same setup as `yarn test:visual --static`).  A separate process keeps Vite, the server

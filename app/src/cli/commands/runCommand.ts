@@ -380,7 +380,7 @@ function runChild(spec: CLI.RunSpec, capture: boolean): Promise<ChildResult> {
   const runner = resolve(CLI_SRC_DIR, "runner")
   const args = [
     "--import",
-    import.meta.resolve("tsx/esm"),
+    import.meta.resolve("spell/toolchain/tsx"),
     "--import",
     pathToFileURL(resolve(runner, "hooks.mjs")).href,
     sourceOrBuilt(resolve(runner, "runProject.ts"))

@@ -2150,6 +2150,11 @@
             "media_speed_word",
             "media_loop",
             "media_place",
+            "editor_mode",
+            "editor_panel",
+            "editor_anatomy_look",
+            "editor_new_kind",
+            "editor_step",
             "json_document",
             "take_or_give_up",
             "drag_or_drop",
@@ -2281,6 +2286,21 @@
             },
             {
               "syntax": "((window:in a new window)|(full_screen:full screen|in full screen))"
+            },
+            {
+              "syntax": "((edit:edit mode)|(run:run mode)|(site:site mode)|(design:the design tab))"
+            },
+            {
+              "syntax": "((inspector:editor inspector)|(code:editor code panel)|(compiled:editor compiled panel)|(program:editor program panel)|(console:editor console)|(viewTree:editor view tree)|(viewReference:editor view reference)|(properties:editor properties panel)|(inspectorCode:inspector code panel)|(views:editor views panel)|(addPalette:editor add palette)|(lineNumbers:editor line numbers)|(anatomy:editor anatomy)|(keyboardShortcuts:editor keyboard shortcuts)|(help:editor help)|(toursMenu:editor tours menu))"
+            },
+            {
+              "syntax": "((views:views)|(named:named)|(outlines:outlines))"
+            },
+            {
+              "syntax": "((file:file)|(app:app)|(project:project))"
+            },
+            {
+              "syntax": "((over:over)|(into:into)|(out:out))"
             },
             {
               "syntax": "((json_document:json document|json-document))"
@@ -4105,6 +4125,158 @@
                   "code": "core.when_idle(300, lambda event: print(1))"
                 }
               }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "WhenEditor",
+          "ruleNames": ["when_editor"],
+          "internal": false,
+          "file": "src/spell/rules/events/WhenEditor.ts",
+          "line": 23,
+          "purpose": "Steps to run when the Spell editor does something, so a tour or an app can wait for it (epic `language` P71).",
+          "syntaxes": [
+            {
+              "syntax": "(when|after) entering {mode:editor_mode} (:|,)? {statement_body}?",
+              "example": "when entering edit mode\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenEditor(\"entering\", () => core.console.log(1), \"edit\")"
+                },
+                "ts": {
+                  "code": "core.whenEditor(\"entering\", () => core.console.log(1), \"edit\")"
+                },
+                "py": {
+                  "code": "core.when_editor(\"entering\", lambda event: print(1), \"edit\")"
+                }
+              }
+            },
+            {
+              "syntax": "(when|after) exiting {mode:editor_mode} (:|,)? {statement_body}?",
+              "example": "after exiting the design tab\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenEditor(\"exiting\", () => core.console.log(1), \"design\")"
+                },
+                "ts": {
+                  "code": "core.whenEditor(\"exiting\", () => core.console.log(1), \"design\")"
+                },
+                "py": {
+                  "code": "core.when_editor(\"exiting\", lambda event: print(1), \"design\")"
+                }
+              }
+            },
+            {
+              "syntax": "(when|after) inspecting starts (:|,)? {statement_body}?",
+              "example": "when inspecting starts\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenEditor(\"inspectingStarts\", () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "core.whenEditor(\"inspectingStarts\", () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "core.when_editor(\"inspectingStarts\", lambda event: print(1))"
+                }
+              }
+            },
+            {
+              "syntax": "(when|after) inspecting stops (:|,)? {statement_body}?",
+              "example": "when inspecting stops\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenEditor(\"inspectingStops\", () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "core.whenEditor(\"inspectingStops\", () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "core.when_editor(\"inspectingStops\", lambda event: print(1))"
+                }
+              }
+            },
+            {
+              "syntax": "(when|after) showing the? {panel:editor_panel} (:|,)? {statement_body}?",
+              "example": "when showing the editor inspector\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenEditor(\"showing\", () => core.console.log(1), \"inspector\")"
+                },
+                "ts": {
+                  "code": "core.whenEditor(\"showing\", () => core.console.log(1), \"inspector\")"
+                },
+                "py": {
+                  "code": "core.when_editor(\"showing\", lambda event: print(1), \"inspector\")"
+                }
+              }
+            },
+            {
+              "syntax": "(when|after) hiding the? {panel:editor_panel} (:|,)? {statement_body}?",
+              "example": "after hiding the editor keyboard shortcuts\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenEditor(\"hiding\", () => core.console.log(1), \"keyboardShortcuts\")"
+                },
+                "ts": {
+                  "code": "core.whenEditor(\"hiding\", () => core.console.log(1), \"keyboardShortcuts\")"
+                },
+                "py": {
+                  "code": "core.when_editor(\"hiding\", lambda event: print(1), \"keyboardShortcuts\")"
+                }
+              }
+            },
+            {
+              "syntax": "(when|after) opening {file:text} (:|,)? {statement_body}?",
+              "example": "when opening \"Card.spell\"\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenEditor(\"opening\", () => core.console.log(1), \"Card.spell\")"
+                },
+                "ts": {
+                  "code": "core.whenEditor(\"opening\", () => core.console.log(1), \"Card.spell\")"
+                },
+                "py": {
+                  "code": "core.when_editor(\"opening\", lambda event: print(1), \"Card.spell\")"
+                }
+              }
+            },
+            {
+              "syntax": "(when|after) compiling the app (:|,)? {statement_body}?",
+              "example": "after compiling the app\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenEditor(\"compiling\", () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "core.whenEditor(\"compiling\", () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "core.when_editor(\"compiling\", lambda event: print(1))"
+                }
+              }
+            },
+            {
+              "syntax": "(when|after) pausing at a breakpoint (:|,)? {statement_body}?",
+              "example": "when pausing at a breakpoint\n\tprint 1",
+              "outputs": {
+                "js": {
+                  "code": "core.whenEditor(\"pausing\", () => core.console.log(1))"
+                },
+                "ts": {
+                  "code": "core.whenEditor(\"pausing\", () => core.console.log(1))"
+                },
+                "py": {
+                  "code": "core.when_editor(\"pausing\", lambda event: print(1))"
+                }
+              }
+            },
+            {
+              "syntax": "(when|after) inspecting {thing:expression} (:|,)? {statement_body}?"
+            },
+            {
+              "syntax": "(when|after) restarting the app (:|,)? {statement_body}?"
             }
           ],
           "aliases": ["statement"]
@@ -6932,6 +7104,530 @@
           "aliases": ["statement"]
         },
         {
+          "className": "DriveEditor",
+          "ruleNames": ["drive_editor"],
+          "internal": false,
+          "file": "src/spell/rules/UI/DriveEditor.ts",
+          "line": 25,
+          "purpose": "Ask the Spell editor to do something, so a button, a help page or a tour can drive it (epic `language` P71).",
+          "syntaxes": [
+            {
+              "syntax": "switch the? editor to {mode:editor_mode}",
+              "example": "switch the editor to edit mode",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"switchTo\", \"edit\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"switchTo\", \"edit\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"switchTo\", \"edit\")"
+                }
+              }
+            },
+            {
+              "syntax": "switch the? editor back",
+              "example": "switch the editor back",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"switchBack\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"switchBack\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"switchBack\")"
+                }
+              }
+            },
+            {
+              "syntax": "start inspecting",
+              "example": "start inspecting",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"startInspecting\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"startInspecting\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"startInspecting\")"
+                }
+              }
+            },
+            {
+              "syntax": "stop inspecting",
+              "example": "stop inspecting",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"stopInspecting\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"stopInspecting\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"stopInspecting\")"
+                }
+              }
+            },
+            {
+              "syntax": "show the? editor anatomy as {look:editor_anatomy_look}",
+              "example": "show the editor anatomy as outlines",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"showAnatomyAs\", \"outlines\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"showAnatomyAs\", \"outlines\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"showAnatomyAs\", \"outlines\")"
+                }
+              }
+            },
+            {
+              "syntax": "show the? {panel:editor_panel}",
+              "example": "show the editor inspector",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"show\", \"inspector\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"show\", \"inspector\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"show\", \"inspector\")"
+                }
+              }
+            },
+            {
+              "syntax": "hide the? {panel:editor_panel}",
+              "example": "hide the editor code panel",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"hide\", \"code\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"hide\", \"code\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"hide\", \"code\")"
+                }
+              }
+            },
+            {
+              "syntax": "toggle the? {panel:editor_panel}",
+              "example": "toggle the editor console",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"toggle\", \"console\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"toggle\", \"console\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"toggle\", \"console\")"
+                }
+              }
+            },
+            {
+              "syntax": "pin the? editor add palette",
+              "example": "pin the editor add palette",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"pinAddPalette\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"pinAddPalette\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"pinAddPalette\")"
+                }
+              }
+            },
+            {
+              "syntax": "unpin the? editor add palette",
+              "example": "unpin the editor add palette",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"unpinAddPalette\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"unpinAddPalette\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"unpinAddPalette\")"
+                }
+              }
+            },
+            {
+              "syntax": "turn on the? editor soft wrap",
+              "example": "turn on the editor soft wrap",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"softWrap\", true)"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"softWrap\", true)"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"softWrap\", True)"
+                }
+              }
+            },
+            {
+              "syntax": "turn off the? editor soft wrap",
+              "example": "turn off the editor soft wrap",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"softWrap\", false)"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"softWrap\", false)"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"softWrap\", False)"
+                }
+              }
+            },
+            {
+              "syntax": "open {file:text} ((at|to) line {line:expression})?",
+              "example": "open \"Card.spell\"",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"open\", \"Card.spell\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"open\", \"Card.spell\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"open\", \"Card.spell\")"
+                }
+              }
+            },
+            {
+              "syntax": "find {words:text} in the code",
+              "example": "find \"pile\" in the code",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"find\", \"pile\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"find\", \"pile\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"find\", \"pile\")"
+                }
+              }
+            },
+            {
+              "syntax": "find {words:text} in file {file:text}",
+              "example": "find \"pile\" in file \"Card.spell\"",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"find\", \"pile\", \"Card.spell\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"find\", \"pile\", \"Card.spell\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"find\", \"pile\", \"Card.spell\")"
+                }
+              }
+            },
+            {
+              "syntax": "save the? editor draft",
+              "example": "save the editor draft",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"saveDraft\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"saveDraft\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"saveDraft\")"
+                }
+              }
+            },
+            {
+              "syntax": "discard the? editor draft",
+              "example": "discard the editor draft",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"discardDraft\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"discardDraft\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"discardDraft\")"
+                }
+              }
+            },
+            {
+              "syntax": "make a new {kind:editor_new_kind}",
+              "example": "make a new file",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"makeNew\", \"file\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"makeNew\", \"file\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"makeNew\", \"file\")"
+                }
+              }
+            },
+            {
+              "syntax": "restart the app",
+              "example": "restart the app",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"restartApp\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"restartApp\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"restartApp\")"
+                }
+              }
+            },
+            {
+              "syntax": "reset the app",
+              "example": "reset the app",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"resetApp\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"resetApp\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"resetApp\")"
+                }
+              }
+            },
+            {
+              "syntax": "run the project tests",
+              "example": "run the project tests",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"runTests\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"runTests\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"runTests\")"
+                }
+              }
+            },
+            {
+              "syntax": "clear the? editor console",
+              "example": "clear the editor console",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"clearConsole\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"clearConsole\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"clearConsole\")"
+                }
+              }
+            },
+            {
+              "syntax": "start debugging",
+              "example": "start debugging",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"startDebugging\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"startDebugging\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"startDebugging\")"
+                }
+              }
+            },
+            {
+              "syntax": "stop debugging",
+              "example": "stop debugging",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"stopDebugging\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"stopDebugging\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"stopDebugging\")"
+                }
+              }
+            },
+            {
+              "syntax": "add a breakpoint at line {line:expression} of {file:text}",
+              "example": "add a breakpoint at line 12 of \"Card.spell\"",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"addBreakpoint\", 12, \"Card.spell\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"addBreakpoint\", 12, \"Card.spell\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"addBreakpoint\", 12, \"Card.spell\")"
+                }
+              }
+            },
+            {
+              "syntax": "step {way:editor_step} in the debugger",
+              "example": "step over in the debugger",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"step\", \"over\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"step\", \"over\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"step\", \"over\")"
+                }
+              }
+            },
+            {
+              "syntax": "continue in the debugger",
+              "example": "continue in the debugger",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"continueDebugging\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"continueDebugging\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"continueDebugging\")"
+                }
+              }
+            },
+            {
+              "syntax": "explain lines {from:expression} to {to:expression} of {file:text}",
+              "example": "explain lines 3 to 8 of \"Card.spell\"",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\n  \"explainLines\",\n  3,\n  8,\n  \"Card.spell\"\n)"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"explainLines\", 3, 8, \"Card.spell\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"explainLines\", 3, 8, \"Card.spell\")"
+                }
+              }
+            },
+            {
+              "syntax": "go to the? editor home",
+              "example": "go to the editor home",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"goHome\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"goHome\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"goHome\")"
+                }
+              }
+            },
+            {
+              "syntax": "show the? editor project settings",
+              "example": "show the editor project settings",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"showProjectSettings\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"showProjectSettings\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"showProjectSettings\")"
+                }
+              }
+            },
+            {
+              "syntax": "show the? editor project versions",
+              "example": "show the editor project versions",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"showProjectVersions\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"showProjectVersions\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"showProjectVersions\")"
+                }
+              }
+            },
+            {
+              "syntax": "chat with the? agent about {text:agent_chat_text}",
+              "example": "chat with the agent about how scoring works",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"chatWithAgent\", \"how scoring works\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"chatWithAgent\", \"how scoring works\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"chatWithAgent\", \"how scoring works\")"
+                }
+              }
+            },
+            {
+              "syntax": "start the? editor {name:text} tour",
+              "example": "start the editor \"design\" tour",
+              "outputs": {
+                "js": {
+                  "code": "core.driveEditor(\"startEditorTour\", \"design\")"
+                },
+                "ts": {
+                  "code": "core.driveEditor(\"startEditorTour\", \"design\")"
+                },
+                "py": {
+                  "code": "core.drive_editor(\"startEditorTour\", \"design\")"
+                }
+              }
+            },
+            {
+              "syntax": "inspect [things:{thing:expression} (,|and)]"
+            },
+            {
+              "syntax": "show {thing:expression} in the code editor"
+            },
+            {
+              "syntax": "show {thing:expression} in the editor anatomy"
+            },
+            {
+              "syntax": "make a property editor for {type:known_type}"
+            },
+            {
+              "syntax": "make a property editor for {thing:expression}"
+            },
+            {
+              "syntax": "explain {thing:expression}"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
           "className": "MediaCall",
           "ruleNames": ["media_call"],
           "internal": false,
@@ -7339,6 +8035,20 @@
           "syntaxes": [
             {
               "syntax": "((at {volume:measure_literal} volume)|(quiet:quietly)|(muted:muted))"
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "className": "AgentChatText",
+          "ruleNames": ["agent_chat_text"],
+          "internal": false,
+          "file": "src/spell/rules/UI/AgentChatText.ts",
+          "line": 10,
+          "purpose": "The rest of the line, as text, unquoted: what `chat with the agent about ...` asks (epic `language` P71, Q85).",
+          "syntaxes": [
+            {
+              "syntax": "{identifier}"
             }
           ],
           "aliases": []

@@ -1,0 +1,226 @@
+import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test"
+
+import { UI } from "spell/ui/runtime"
+import { expectAccessible } from "spell/test-helpers/A11y"
+import { ElementFixture } from "spell/test-helpers/ElementFixture"
+import { UIChart, type DOMChartElement as ChartDOMElement } from "spell/ui/components/ui-chart"
+
+import "spell/ui/components/ui-chart"
+
+/** Element-markup rewrites of every example, by path. */
+const EXAMPLES = import.meta.glob<string>("/src/components/ui-chart/examples/elements/*.html", {
+  query: "?raw",
+  import: "default",
+  eager: true
+})
+
+/** The chart's DOM element, with its rich properties (made by its vocabulary). */
+type DOMChartElement = ChartDOMElement & { data?: unknown; spec?: unknown }
+
+/** A bar chart's description, its rows its own. */
+const BARS = {
+  data: [
+    { fruit: "Apples", sold: 42 },
+    { fruit: "Pears", sold: 18 },
+    { fruit: "Plums", sold: 1240 }
+  ],
+  marks: [{ type: "barY", x: "fruit", y: "sold" }]
+}
+
+/** The small CSV the examples draw. */
+const SALES = "/src/components/ui-chart/examples/sources/sales.csv"
+
+beforeAll(async () => {
+  await UI.load()
+  await UIChart.engines.plot()
+})
+
+afterEach(() => {
+  UI.sources.forget()
+  vi.restoreAllMocks()
+})
+
+/** `<ui-chart>` holding `spec` in a script child, with `attributes`. */
+function markup(spec: object, attributes = ' label="Fruit"'): string {
+  return `<ui-chart${attributes}><script type="application/json">${JSON.stringify(spec)}</script></ui-chart>`
+}
+
+/** Render `html` and wait for its first `ui-drawn` or `ui-error`;  returns the element. */
+async function drawn(html: string): Promise<DOMChartElement> {
+  const done = nextDraw(document)
+  const host = await ElementFixture.render<DOMChartElement>(html)
+  await done
+  await ElementFixture.tick()
+  return host
+}
+
+/** Resolves with the next `ui-drawn` or `ui-error` to reach `target`;  listen BEFORE the change that draws. */
+function nextDraw(target: EventTarget): Promise<CustomEvent> {
+  return new Promise((resolve) => {
+    const seen = (event: Event) => {
+      target.removeEventListener("ui-drawn", seen)
+      target.removeEventListener("ui-error", seen)
+      resolve(event as CustomEvent)
+    }
+    target.addEventListener("ui-drawn", seen)
+    target.addEventListener("ui-error", seen)
+  })
+}
+
+/** `host`'s marks a person can point at. */
+function marksOf(host: DOMChartElement): SVGElement[] {
+  return [...host.shadowRoot!.querySelectorAll<SVGElement>(".drawing [data-row]")]
+}
+
+/** `host`'s message, or `undefined`. */
+function messageOf(host: DOMChartElement): string | undefined {
+  return host.shadowRoot!.querySelector(".message")?.textContent ?? undefined
+}
+
+describe("<ui-chart>", () => {
+  it("draws its description's own rows, a mark each, in the stand-ins' tokens", async () => {
+    const host = await drawn(markup(BARS))
+    expect(host.svg).toMatch(/^<(svg|figure)/)
+    expect(marksOf(host)).toHaveLength(3)
+    expect(host.rows).toHaveLength(3)
+    expect(host.svg).not.toMatch(/#fe00|rgb\(254, 0,/i)
+    expect(host.svg).toContain("fill: var(--_ui-chart-series-1)")
+    expect(host.shadowRoot!.querySelector(".drawing")!.getAttribute("aria-label")).toBe("Fruit")
+  })
+
+  it("draws the data property's rows, over the description's, and again when it's set again", async () => {
+    const host = await drawn(markup(BARS))
+    let next = nextDraw(host)
+    host.data = [{ fruit: "Figs", sold: 3 }]
+    await next
+    expect(marksOf(host)).toHaveLength(1)
+    next = nextDraw(host)
+    host.data = [
+      { fruit: "Figs", sold: 3 },
+      { fruit: "Kiwis", sold: 5 }
+    ]
+    await next
+    expect(marksOf(host)).toHaveLength(2)
+  })
+
+  it("draws a CSV file named by source, its numbers and dates read as such", async () => {
+    const host = await drawn(
+      markup({ marks: [{ type: "dot", x: "month", y: "sales", fill: "region" }] }, ` label="Sales" source="${SALES}"`)
+    )
+    expect(host.error).toBeUndefined()
+    expect(host.rows).toHaveLength(12)
+    expect(host.rows[0].sales).toBe(1120)
+    expect(host.rows[0].month).toBeInstanceOf(Date)
+    expect(marksOf(host)).toHaveLength(12)
+  })
+
+  it("says there's no data yet when there are no rows", async () => {
+    const host = await ElementFixture.render<DOMChartElement>(markup({ marks: [{ type: "barY", x: "a", y: "b" }] }))
+    await ElementFixture.tick()
+    expect(messageOf(host)).toMatch(/^No data to show yet\./)
+  })
+
+  it("keeps the last drawing dimmed under the message for a bad description, and comes back once fixed", async () => {
+    const host = await drawn(markup(BARS))
+    const script = host.querySelector("script")!
+    script.textContent = "{ not json"
+    await vi.waitFor(() => expect(messageOf(host)).toMatch(/couldn't be drawn/))
+    expect(host.shadowRoot!.querySelector(".drawing.stale svg, .drawing.stale figure")).not.toBeNull()
+    const next = nextDraw(host)
+    script.textContent = JSON.stringify(BARS)
+    await next
+    await ElementFixture.tick()
+    expect(messageOf(host)).toBeUndefined()
+  })
+
+  it("names an engine it doesn't know", async () => {
+    const host = await ElementFixture.render<DOMChartElement>(markup(BARS, ' label="Fruit" engine="nope"'))
+    await vi.waitFor(() => expect(host.error).toMatch(/drawn by nope/))
+  })
+
+  it("names a mark Plot hasn't", async () => {
+    const host = await drawn(markup({ ...BARS, marks: [{ type: "pie" }] }))
+    expect(host.error).toMatch(/asks for a "pie" shape/)
+  })
+
+  it("tips each mark with its row, and says so as it's pointed at", async () => {
+    const host = await drawn(markup(BARS))
+    const [, , plums] = marksOf(host)
+    expect(plums.getAttribute("aria-label")).toBe(`Plums:  ${(1240).toLocaleString()}`)
+    const hovered = vi.fn()
+    host.addEventListener("ui-hovered", (event) => hovered((event as CustomEvent).detail))
+    plums.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, composed: true }))
+    expect(hovered).toHaveBeenCalledWith(expect.objectContaining({ index: 2, row: BARS.data[2], mark: 0 }))
+  })
+
+  it("steps from mark to mark with the arrow keys, and chooses one with Enter", async () => {
+    const host = await drawn(markup(BARS))
+    const [apples, pears] = marksOf(host)
+    await vi.waitFor(() => expect(apples.getAttribute("tabindex")).toBe("0"))
+    apples.focus()
+    apples.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, composed: true }))
+    expect(host.shadowRoot!.activeElement).toBe(pears)
+    const chosen = vi.fn()
+    host.addEventListener("ui-changed", (event) => chosen((event as CustomEvent).detail.value))
+    pears.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true }))
+    expect(chosen).toHaveBeenCalledWith({ index: 1, row: BARS.data[1], mark: 0 })
+  })
+
+  it("lets a page cancel a choice", async () => {
+    const host = await drawn(markup(BARS))
+    host.addEventListener("ui-selecting", (event) => event.preventDefault())
+    const chosen = vi.fn()
+    host.addEventListener("ui-changed", chosen)
+    marksOf(host)[0].dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }))
+    expect(chosen).not.toHaveBeenCalled()
+  })
+
+  it("writes its rows as CSV, quoting what needs it", async () => {
+    const host = await drawn(markup({ ...BARS, data: [...BARS.data, { fruit: "Figs, dried", sold: 3 }] }))
+    expect((host.component as UIChart).csvText).toBe('fruit,sold\nApples,42\nPears,18\nPlums,1240\n"Figs, dried",3')
+  })
+
+  it("runs a page's own menu actions:  a child item, and one a script added", async () => {
+    const host = await drawn(
+      `<ui-chart label="Fruit"><script type="application/json">${JSON.stringify(BARS)}</script>` +
+        `<ui-item slot="actions" icon="star">Star it</ui-item></ui-chart>`
+    )
+    const clicked = vi.fn()
+    host.querySelector("ui-item")!.addEventListener("click", clicked)
+    const run = vi.fn()
+    host.addAction({ label: "Share", run })
+    await ElementFixture.tick()
+    const dropdown = host.shadowRoot!.querySelector("ui-dropdown")!
+    const labels = [...dropdown.querySelectorAll("ui-item")].map((item) => item.textContent?.trim())
+    expect(labels).toEqual(["Show the data", "Download as CSV", "", "Star it", "Share"])
+    const pick = (value: string) =>
+      dropdown.dispatchEvent(new CustomEvent("ui-changed", { detail: { value }, bubbles: true, composed: true }))
+    pick("page:0")
+    pick("added:0")
+    expect(clicked).toHaveBeenCalledOnce()
+    expect(run).toHaveBeenCalledWith(host)
+  })
+
+  it("shows the data as a table from its menu, its number columns lined up on the right", async () => {
+    const host = await drawn(markup(BARS))
+    host
+      .shadowRoot!.querySelector("ui-dropdown")!
+      .dispatchEvent(new CustomEvent("ui-changed", { detail: { value: "table" } }))
+    await ElementFixture.settle(host.shadowRoot as unknown as Element)
+    await vi.waitFor(() => expect(host.shadowRoot!.querySelectorAll("ui-table tbody tr")).toHaveLength(3))
+    const [fruit, sold] = host.shadowRoot!.querySelectorAll("ui-table tbody tr:first-child td")
+    expect(fruit!.className).not.toContain("numeric")
+    expect(sold!.className).toContain("right aligned numeric")
+    expect(getComputedStyle(sold!).textAlign).toBe("right")
+    expect(getComputedStyle(sold!).fontVariantNumeric).toBe("tabular-nums")
+  })
+
+  it("passes axe on every example", async () => {
+    for (const html of Object.values(EXAMPLES)) {
+      const host = await ElementFixture.render(html)
+      const charts = [...host.querySelectorAll<DOMChartElement>("ui-chart")]
+      await vi.waitFor(() => expect(charts.every((chart) => chart.svg)).toBe(true), { timeout: 10_000 })
+      await expectAccessible(host)
+    }
+  })
+})

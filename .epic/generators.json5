@@ -87,8 +87,8 @@
         "ui/src/styles/themes/theme.schema.json"
       ],
       "cwd": "ui",
-      "run": ["yarn", "tsx", "scripts/gen-styles.ts"],
-      "check": ["yarn", "tsx", "scripts/gen-styles.ts", "--check"],
+      "run": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/gen-styles.ts"],
+      "check": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/gen-styles.ts", "--check"],
       "sources": ["ui/scripts/**", "ui/src/styles/**", "ui/package.json"],
       "inPlace": true
     },
@@ -98,8 +98,8 @@
       "name": "Spell UI root catalog",
       "outputs": ["ui/src/components/ui-root/UIRoot.{catalog,sheets}.ts"],
       "cwd": "ui",
-      "run": ["yarn", "tsx", "scripts/gen-root.ts"],
-      "check": ["yarn", "tsx", "scripts/gen-root.ts", "--check"],
+      "run": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/gen-root.ts"],
+      "check": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/gen-root.ts", "--check"],
       "sources": ["ui/scripts/**", "ui/src/**", "ui/package.json"],
       "inPlace": true
     },
@@ -112,8 +112,8 @@
         "ui/src/vocabulary/*.generated.ts"
       ],
       "cwd": "ui",
-      "run": ["yarn", "tsx", "scripts/site-data.ts"],
-      "check": ["yarn", "tsx", "scripts/site-data.ts", "--check"],
+      "run": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/site-data.ts"],
+      "check": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/site-data.ts", "--check"],
       "sources": ["ui/scripts/**", "ui/src/**", "ui/docs/**", "ui/package.json"],
       "inPlace": true
     },
@@ -122,8 +122,8 @@
       "name": "VS Code themes",
       "outputs": ["app/vscode/themes/*.json", "app/vscode/package.json"],
       "cwd": "app",
-      "run": ["yarn", "tsx", "scripts/vscode-themes.ts"],
-      "check": ["yarn", "tsx", "scripts/vscode-themes.ts", "--check"],
+      "run": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/vscode-themes.ts"],
+      "check": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/vscode-themes.ts", "--check"],
       "sources": [
         "app/scripts/vscode-themes.ts",
         "app/src/cli/VscodeThemes.ts",
@@ -137,8 +137,8 @@
       "name": "bubbly values",
       "outputs": ["app/src/app/components/spell-code/bubbly.values.json"],
       "cwd": "app",
-      "run": ["yarn", "tsx", "scripts/bubbly-values.ts"],
-      "check": ["yarn", "tsx", "scripts/bubbly-values.ts", "--check"],
+      "run": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/bubbly-values.ts"],
+      "check": ["yarn", "tsx", "--import", "spell/toolchain/tsx", "scripts/bubbly-values.ts", "--check"],
       "sources": ["app/scripts/bubbly-values.ts", "app/src/app/components/spell-code/**", "ui/src/styles/**"],
       "inPlace": true
     },

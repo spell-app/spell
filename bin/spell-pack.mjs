@@ -7,7 +7,7 @@
  *   spell-app's `spell pack build` calls the same tool.
  * - Spell UI's `spell-ui-pack` until epic `repo-split` P10:  Spell UI's published bin ran files its package doesn't ship
  *   (C10);  the kit ships its source.
- * - Runs the tool's source through `tsx`, no build step, with the PACK's own `tsconfig.json` when it has one
+ * - Runs the tool's source through `tsx` (the kit's loader, `registerTsx()`), no build step, with the PACK's own `tsconfig.json` when it has one
  *   (else the kit's node settings, `tsconfig.node.json`):  the catalog imports the pack's vocabularies, by its
  *   package name, as the pack's own build resolves them.
  * - Exits 0 built or current, 1 stale or failed, 2 bad arguments.
@@ -17,7 +17,8 @@
 import { existsSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { register } from "tsx/esm/api"
+
+import { registerTsx } from "spell/toolchain/tsxLoader"
 
 /** The kit's root:  this file is in its `bin/`. */
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -27,5 +28,5 @@ const TOOLS = join(KIT, "src", "element-tools")
 
 const args = process.argv.slice(2)
 const ownConfig = join(resolve(args[1] ?? "."), "tsconfig.json")
-register({ tsconfig: existsSync(ownConfig) ? ownConfig : join(KIT, "tsconfig.node.json") })
+await registerTsx({ tsconfig: existsSync(ownConfig) ? ownConfig : join(KIT, "tsconfig.node.json") })
 await import(pathToFileURL(join(TOOLS, "packMain.ts")).href)

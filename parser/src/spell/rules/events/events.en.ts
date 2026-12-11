@@ -26,6 +26,7 @@ import { WhileHandler } from "./WhileHandler"
 import { LiveValue } from "./LiveValue"
 import { LiveEvent } from "./LiveEvent"
 import { WhenIdle } from "./WhenIdle"
+import { WhenEditor } from "./WhenEditor"
 import { BrowserAction } from "./BrowserAction"
 import { RecordFromMicrophone } from "./RecordFromMicrophone"
 import { FileUploadHandler, UPLOAD_MOMENTS, WhenUploading } from "./Uploading"
@@ -391,6 +392,140 @@ events.addRule(WhenIdle, {
         {
           input: ["when the app is idle for 5 minutes", "\tprint 1"],
           js: ["core.whenIdle(300, () => core.console.log(1))"]
+        }
+      ]
+    }
+  ]
+})
+
+// the Spell editor's events, for a tour or an app (epic `language` P71):  the command's words as "-ing"
+events.addRule(WhenEditor.specialize({ event: "entering", about: "mode" }), {
+  syntax: "(when|after) entering {mode:editor_mode} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["when entering edit mode", "\tprint 1"],
+          js: 'core.whenEditor("entering", () => core.console.log(1), "edit")'
+        }
+      ]
+    }
+  ]
+})
+events.addRule(WhenEditor.specialize({ event: "exiting", about: "mode" }), {
+  syntax: "(when|after) exiting {mode:editor_mode} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["after exiting the design tab", "\tprint 1"],
+          js: 'core.whenEditor("exiting", () => core.console.log(1), "design")'
+        }
+      ]
+    }
+  ]
+})
+events.addRule(WhenEditor.specialize({ event: "inspectingStarts" }), {
+  syntax: "(when|after) inspecting starts (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["when inspecting starts", "\tprint 1"],
+          js: 'core.whenEditor("inspectingStarts", () => core.console.log(1))'
+        }
+      ]
+    }
+  ]
+})
+events.addRule(WhenEditor.specialize({ event: "inspectingStops" }), {
+  syntax: "(when|after) inspecting stops (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["when inspecting stops", "\tprint 1"],
+          js: 'core.whenEditor("inspectingStops", () => core.console.log(1))'
+        }
+      ]
+    }
+  ]
+})
+events.addRule(WhenEditor.specialize({ event: "inspecting", about: "thing" }), {
+  syntax: "(when|after) inspecting {thing:expression} (:|,)? {statement_body}?"
+})
+events.addRule(WhenEditor.specialize({ event: "showing", about: "panel" }), {
+  syntax: "(when|after) showing the? {panel:editor_panel} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["when showing the editor inspector", "\tprint 1"],
+          js: 'core.whenEditor("showing", () => core.console.log(1), "inspector")'
+        }
+      ]
+    }
+  ]
+})
+events.addRule(WhenEditor.specialize({ event: "hiding", about: "panel" }), {
+  syntax: "(when|after) hiding the? {panel:editor_panel} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["after hiding the editor keyboard shortcuts", "\tprint 1"],
+          js: 'core.whenEditor("hiding", () => core.console.log(1), "keyboardShortcuts")'
+        }
+      ]
+    }
+  ]
+})
+events.addRule(WhenEditor.specialize({ event: "opening", about: "file" }), {
+  syntax: "(when|after) opening {file:text} (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ['when opening "Card.spell"', "\tprint 1"],
+          js: 'core.whenEditor("opening", () => core.console.log(1), "Card.spell")'
+        }
+      ]
+    }
+  ]
+})
+events.addRule(WhenEditor.specialize({ event: "compiling" }), {
+  syntax: "(when|after) compiling the app (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["after compiling the app", "\tprint 1"],
+          js: 'core.whenEditor("compiling", () => core.console.log(1))'
+        }
+      ]
+    }
+  ]
+})
+events.addRule(WhenEditor.specialize({ event: "restarting" }), {
+  syntax: "(when|after) restarting the app (:|,)? {statement_body}?"
+})
+events.addRule(WhenEditor.specialize({ event: "pausing" }), {
+  syntax: "(when|after) pausing at a breakpoint (:|,)? {statement_body}?",
+  tests: [
+    {
+      compileAs: "block",
+      tests: [
+        {
+          input: ["when pausing at a breakpoint", "\tprint 1"],
+          js: 'core.whenEditor("pausing", () => core.console.log(1))'
         }
       ]
     }

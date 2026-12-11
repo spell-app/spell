@@ -88,7 +88,7 @@ describe("SpellProject imports", () => {
     )
     const tsx = tsxBinary()
     // from spell-parser's root:  `tsx` reads its `tsconfig.json` (standard decorators lowered)
-    return spawnSync(tsx, ["--import", hooks, runner], {
+    return spawnSync(tsx, ["--import", "spell/toolchain/tsx", "--import", hooks, runner], {
       cwd: environment.packageFolder("spell-parser"),
       encoding: "utf8",
       env: {

@@ -31,7 +31,7 @@ const KIT = resolve(ROOT, "..")
 if (!process.env.CHECK_AWAY_UNDER_TSX) {
   const run = spawnSync(
     process.execPath,
-    ["--import", "tsx", fileURLToPath(import.meta.url), ...process.argv.slice(2)],
+    ["--import", "spell/toolchain/tsx", fileURLToPath(import.meta.url), ...process.argv.slice(2)],
     {
       stdio: "inherit",
       cwd: ROOT,

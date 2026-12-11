@@ -70,11 +70,14 @@ export const MermaidLookNames: Record<MermaidLook, "classic" | "handDrawn" | "ne
   neo: "neo"
 }
 
-/** Every value of `scheme`:  follow the page, or hold the drawing light or dark. */
-export const MermaidSchemes = ["auto", "light", "dark"] as const
+/**
+ * Every value of a drawing's `scheme`:  follow the page, or hold the drawing light or dark.
+ * - Every drawing element's:  `<ui-mermaid-diagram>` and `<ui-chart>` take the same values.
+ */
+export const DrawingSchemes = ["auto", "light", "dark"] as const
 
 /** One value of `scheme`. */
-export type MermaidScheme = (typeof MermaidSchemes)[number]
+export type DrawingScheme = (typeof DrawingSchemes)[number]
 
 /**
  * Every value of `layout`:  `auto` lets Mermaid pick per kind of diagram (ELK for flowcharts, state, class and ER),
@@ -135,6 +138,44 @@ export const SpellThemeTokens: Record<string, string> = {
   activationBkgColor: "--ui-surface-strong",
   activationBorderColor: "--ui-primary",
   sequenceNumberColor: "--ui-primary-on"
+}
+
+////////////////
+// ## Charts' colours
+////////////////
+
+/**
+ * The STAND-IN colours a chart is drawn with, and the token each is swapped for (`<ui-chart>`;  epic `ui-chart`).
+ * - A chart engine draws with these, colours no chart would pick, so they're easy to find in its drawing;
+ *   then each is swapped for its token, so ONE drawing follows light, dark and an edited theme with no redraw.
+ * - The tokens are `<ui-chart>`'s private aliases (`UIChart.css`), each over its public token
+ *   (`--ui-chart-series-1` ...) and Spell UI's palette.
+ * - Plain data:  the page server's drawer reads it too, to draw a chart ahead with the same swap.
+ */
+export const ChartStandIns = {
+  series: [
+    "#fe0001",
+    "#fe0002",
+    "#fe0003",
+    "#fe0004",
+    "#fe0005",
+    "#fe0006",
+    "#fe0007",
+    "#fe0008",
+    "#fe0009",
+    "#fe000a"
+  ],
+  ink: "#fe00a1",
+  grid: "#fe00a2",
+  background: "#fe00a3"
+} as const
+
+/** The token each stand-in colour is swapped for, by its stand-in (`ChartStandIns`). */
+export const ChartColorTokens: Record<string, string> = {
+  ...Object.fromEntries(ChartStandIns.series.map((standIn, index) => [standIn, `--_ui-chart-series-${index + 1}`])),
+  [ChartStandIns.ink]: "--_ui-chart-ink",
+  [ChartStandIns.grid]: "--_ui-chart-grid",
+  [ChartStandIns.background]: "--_ui-chart-background"
 }
 
 /** Spell Purple, the brand's seed, and its ink:  the README pictures' colours. */

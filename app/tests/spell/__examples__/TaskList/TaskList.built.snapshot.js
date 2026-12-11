@@ -26,7 +26,7 @@ export class Task extends View {
   }
 
   delete() {
-    this.checklist.remove(this)
+    this.checklist?.remove(this)
     core.removeSaved(this)
   }
 

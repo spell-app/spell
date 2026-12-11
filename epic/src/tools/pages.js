@@ -548,11 +548,15 @@ export function ensurePageServer() {
   const kit = settingsParts(ROOT).length > 0 && firstPackageDir(KIT_PACKAGES, ROOT)
   const cli = kit && join(kit, PAGE_SERVER_CLI)
   if (!cli || !existsSync(cli)) return ensureEpicServer()
-  const run = spawnSync(process.execPath, ["--import", "tsx", cli, "start", "--root", pageServerRoot(ROOT)], {
-    cwd: ROOT,
-    encoding: "utf8",
-    env: { ...process.env, TSX_TSCONFIG_PATH: join(kit, "tsconfig.node.json") }
-  })
+  const run = spawnSync(
+    process.execPath,
+    ["--import", "spell/toolchain/tsx", cli, "start", "--root", pageServerRoot(ROOT)],
+    {
+      cwd: ROOT,
+      encoding: "utf8",
+      env: { ...process.env, TSX_TSCONFIG_PATH: join(kit, "tsconfig.node.json") }
+    }
+  )
   if (run.status !== 0) {
     console.error(`page server didn't start (${(run.stderr ?? String(run.error)).trim().split("\n").at(-1)})`)
     return undefined
