@@ -1,0 +1,72 @@
+/*
+ * The sheet of a JSON viewer's Copy and quotes buttons:  `<ui-json>`'s header draws them, and so does
+ * `<ui-json-buttons>` wherever it's written (`UIJson.buttons()`;  both tags take this sheet).
+ * - `<div class="... tools">`:  their row, two `<ui-button class="tool">`s.
+ * - Colours:  the viewer's tokens (`--ui-json-color`, `--ui-json-muted-color`), read here too, as `<ui-json-buttons>`
+ *   isn't inside the viewer.
+ * - `<ui-json-buttons>`'s host:  `:state(json-buttons)`;  shown only once it found its viewer (`:state(bound)`).
+ */
+
+@layer ui.components.json.types;
+
+@layer ui.components.json.types {
+  :host(:state(json-buttons)) {
+    display: none;
+  }
+  :host(:state(json-buttons):state(bound)) {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+  :host(:state(json-buttons)[hidden]) {
+    display: none;
+  }
+
+  .tools {
+    /* an example's code button's size */
+    --_json-tool-size: 28px;
+    --_json-tool-color: var(--ui-json-muted-color, var(--ui-text-muted));
+    --_json-tool-hover-color: var(--ui-json-color, var(--ui-code-color, var(--ui-text-color)));
+
+    display: flex;
+    justify-content: flex-start;
+    gap: 0.25em;
+    font-family: var(--ui-font-family, system-ui);
+  }
+
+  /*
+   * Copy and quotes:  mini basic buttons with no ring, an example's code button's size;
+   * a background on hover, a fill while the quotes toggle is pressed (not the toggle's positive colour).
+   */
+  .tool {
+    margin: 0;
+  }
+  /* through the inner button's part, never ui-button's public tokens:  this sheet sets none of another tag's */
+  .tool::part(button) {
+    box-sizing: border-box;
+    width: var(--_json-tool-size);
+    min-width: 0;
+    min-height: var(--_json-tool-size);
+    padding: 0;
+    margin: 0;
+    justify-content: center;
+    border-radius: var(--ui-radius-s, 4px);
+    color: var(--_json-tool-color);
+    background: transparent;
+    box-shadow: none;
+  }
+  .tool::part(button):hover {
+    color: var(--_json-tool-hover-color);
+    background: oklch(from var(--ui-ink) l c h / 0.08);
+  }
+  .tool::part(button):active {
+    background: oklch(from var(--ui-ink) l c h / 0.14);
+  }
+  /* the quotes toggle while on:  a neutral fill, not the toggle's positive colour */
+  .tool:state(active)::part(button) {
+    color: var(--_json-tool-hover-color);
+    background: oklch(from var(--ui-ink) l c h / 0.14);
+  }
+  .tool:state(active)::part(button):hover {
+    background: oklch(from var(--ui-ink) l c h / 0.18);
+  }
+}

@@ -145,7 +145,9 @@ describe("<ui-json> value", () => {
     element.setAttribute("depth", "0")
     await ElementFixture.settle()
     // a thing as its JSON says it:  its `$type` too
-    expect(element.shadowRoot!.querySelector("[part~=preview]")!.textContent).toMatch(/^\{ "\$type": "Record", "jobId": "j1", /)
+    expect(element.shadowRoot!.querySelector("[part~=preview]")!.textContent).toMatch(
+      /^\{ "\$type": "Record", "jobId": "j1", /
+    )
   })
 
   test("the `value` attribute shows a thing as its JSON says it, every key as it was sent and its `$type`;  any other value as it is;  over its text", async () => {

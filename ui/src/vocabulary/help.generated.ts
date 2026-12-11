@@ -1062,6 +1062,12 @@ export const HELP_TABLE: Readonly<
       editors: 'With `editable`, the control for each key, as a PROPERTY: `{ direction: ["in", "out"], when: "date" }`.'
     }
   },
+  "ui-json-buttons": {
+    description:
+      "JSON buttons are a JSON viewer's Copy and quotes buttons, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.",
+    empty: true,
+    attributes: { for: "Id of the `<ui-json>` whose buttons these are, in its own tree." }
+  },
   "ui-keys": {
     description: "Keys show a keyboard shortcut as key caps, the way the reader's own keyboard writes it.",
     empty: true,

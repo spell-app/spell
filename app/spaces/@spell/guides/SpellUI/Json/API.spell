@@ -5,6 +5,12 @@
 	</>
 
 	<!-- API:  generated from the vocabularies (`site/_data/components.json5`);  nothing to write. -->
+	<section label="Tags">
+		<html>
+			<ui-docs-api family="ui-json" only="tags"></>
+		</>
+	</>
+
 	<section label="Attributes">
 		<html>
 			<ui-docs-api family="ui-json" only="attributes"></>

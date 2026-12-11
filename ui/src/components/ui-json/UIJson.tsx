@@ -6,6 +6,7 @@ import { JSON_CHANGED } from "./JsonChild"
 import { jsonVocabulary } from "./UIJson.en"
 
 import jsonCSS from "./UIJson.css?inline"
+import buttonsCSS from "./UIJsonButtons.css?inline"
 import heightsCSS from "spell/ui/elements/SharedHeights.css?inline"
 
 /****************
@@ -109,6 +110,7 @@ export class DOMJsonElement extends E.DOMLoadableElement<UIJson> {
  * - Two spaces per level, monospace, coloured by the theme's code tokens (`--ui-code-attr`, `--ui-code-string` ...).
  * - A header (part `header`;  `no-header` hides it), of mini `<ui-button>`s with no ring:
  *   Copy, and a toggle for the quotes round keys (`quotes`).
+ *   - A `<ui-json-buttons for>` draws the same two somewhere else, such as a panel's actions (`buttons()`).
  * - Each object and array has a toggle in the gutter just before its own indent:
  *   a real `<button aria-expanded>` (part `toggle`) holding a chevron;  Alt-click opens or closes its branch.
  *   - Closed, it's one line:  `[ 1, 2, 3, ... ]`, `{ "a": 1, ... }`, cut to the characters that fit (`columns`).
@@ -127,7 +129,7 @@ export class DOMJsonElement extends E.DOMLoadableElement<UIJson> {
 export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
   @E.proto static vocabulary = jsonVocabulary
   @E.protoMerged static elementSetup = {
-    styleSheets: { heights: heightsCSS, json: jsonCSS },
+    styleSheets: { heights: heightsCSS, jsonButtons: buttonsCSS, json: jsonCSS },
     DOMElement: DOMJsonElement,
     delegatesFocus: false
   } satisfies Partial<E.ElementSetup>
@@ -354,17 +356,28 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
     return () => observer.disconnect()
   }
 
+  /** The header:  its two buttons, above the data. */
+  private header(): JSX.Element {
+    return (
+      <div class="header tools" part={this.partForName("header")}>
+        {this.buttons(`button: ${this.partForName("header-button")}`)}
+      </div>
+    )
+  }
+
   /**
    * Copy and the quotes toggle:  mini basic `<ui-button>`s, as big as an example's code button.
+   * - Drawn by its header, and by a `<ui-json-buttons>` that names it, in its own place:  the same two, live
+   *   (the Copied tick, the quotes toggle lit while on), in this viewer's language.
+   *   `UIJsonButtons.css` styles them, in either.
    * - The sheet takes their ring off:  a background only on hover, a fill while the quotes toggle is pressed.
    * - The quotes toggle is a `toggle`, so its inner button says `aria-pressed`;  `selected` follows `quotes`.
-   * - Each one's inner button is the `header-button` part, so a page can size them.
+   * - `exportParts`:  each one's inner button as the drawer's part (`header-button` here), so a page can size them.
    */
-  private header(): JSX.Element {
+  buttons(exportParts: string): JSX.Element {
     const copyLabel = () => this.translationForKey(this.clipboard.isCopied ? "jsonCopied" : "jsonCopy")
-    const exportParts = `button: ${this.partForName("header-button")}`
     return (
-      <div class="header" part={this.partForName("header")}>
+      <>
         <ui-button
           class="tool copy"
           exportparts={exportParts}
@@ -387,7 +400,7 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
           title={this.translationForKey(this.quotes ? "jsonQuotesOff" : "jsonQuotesOn")}
           onClick={() => this.setQuotes(!this.quotes)}
         />
-      </div>
+      </>
     )
   }
 

@@ -1,7 +1,8 @@
 /*
  * The style sheet of `<ui-json>`:  ours, not Fomantic's.
  * - It styles the component's shadow DOM:  `<div class="ui json" part="viewer">`, holding
- *   - its `<div class="header">`:  two `<ui-button class="tool">`s, their inner buttons part `header-button`
+ *   - its `<div class="header tools">`:  two `<ui-button class="tool">`s, their inner buttons part `header-button`
+ *     (styled by `UIJsonButtons.css`, which `<ui-json-buttons>` draws the same two with)
  *   - its `<div class="body">`:  a `<div class="row" style="--level: n">` per line
  *   - An object's or array's line is also `.container`,
  *     with a `<button class="toggle">` (a chevron `<ui-icon>`) in the gutter and, closed, `<span class="preview">`.
@@ -48,8 +49,6 @@
     --_ui-json-muted-color: var(--ui-json-muted-color, var(--ui-text-muted));
     --_ui-json-hover-background: var(--ui-json-hover-background, var(--ui-surface-muted, transparent));
     --_ui-json-focus-color: var(--ui-json-focus-color, var(--ui-focus-color, var(--ui-primary)));
-    /* an example's code button's size */
-    --_json-tool-size: 28px;
     --_json-gutter: 1.5em;
     --_json-found-background: color-mix(in srgb, var(--_ui-json-focus-color) 16%, transparent);
 
@@ -94,52 +93,12 @@
     background: var(--_ui-json-hover-background);
   }
 
-  /* at the start:  a box's top end is where a host's own buttons sit (an example's code button) */
+  /* at the start:  a box's top end is where a host's own buttons sit (an example's code button);
+     its two buttons, and their row, are `UIJsonButtons.css`'s */
   .header {
-    display: flex;
-    justify-content: flex-start;
-    gap: 0.25em;
     padding-block-end: 0.25em;
     margin-block-end: 0.25em;
     border-block-end: 1px solid var(--ui-border-color, transparent);
-    font-family: var(--ui-font-family, system-ui);
-  }
-
-  /*
-   * Copy and quotes:  mini basic buttons with no ring, an example's code button's size;
-   * a background on hover, a fill while the quotes toggle is pressed (not the toggle's positive colour).
-   */
-  .tool {
-    margin: 0;
-  }
-  /* through the inner button's part, never ui-button's public tokens:  this sheet sets none of another tag's */
-  .tool::part(button) {
-    box-sizing: border-box;
-    width: var(--_json-tool-size);
-    min-width: 0;
-    min-height: var(--_json-tool-size);
-    padding: 0;
-    margin: 0;
-    justify-content: center;
-    border-radius: var(--ui-radius-s, 4px);
-    color: var(--_ui-json-muted-color);
-    background: transparent;
-    box-shadow: none;
-  }
-  .tool::part(button):hover {
-    color: var(--_ui-json-color);
-    background: oklch(from var(--ui-ink) l c h / 0.08);
-  }
-  .tool::part(button):active {
-    background: oklch(from var(--ui-ink) l c h / 0.14);
-  }
-  /* the quotes toggle while on:  a neutral fill, not the toggle's positive colour */
-  .tool:state(active)::part(button) {
-    color: var(--_ui-json-color);
-    background: oklch(from var(--ui-ink) l c h / 0.14);
-  }
-  .tool:state(active)::part(button):hover {
-    background: oklch(from var(--ui-ink) l c h / 0.18);
   }
 
   /* the gutter:  each toggle just before its own row's indent */

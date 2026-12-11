@@ -861,6 +861,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "editable", kind: "boolean", group: "behaviour" },
     { name: "editors", kind: "json", group: "behaviour" }
   ],
+  "ui-json-buttons": [{ name: "for", kind: "string", group: "behaviour" }],
   "ui-keys": [
     { name: "shortcut", kind: "string", group: "content" },
     { name: "platform", kind: "enum", group: "advanced", values: ["auto", "apple", "other"] }

@@ -13,6 +13,8 @@
 			- `load` says when:  `eager` (at once), `visible` or `idle`.
 			- `depth` says how many levels start open, `quotes="no"` drops the quotes round keys,
 			  and `no-header` hides the Copy and quotes buttons.
+			- `<ui-json-buttons for="id">` draws a viewer's Copy and quotes buttons somewhere else,
+			  such as a panel's top right:  give the viewer an `id` and `no-header`.
 			- `hidden` holds the data without showing it.
 			- An element that takes JSON reads a `<ui-json>` child by itself, and keeps it out of sight.
 			  `<ui-tree-diagram>` does, and follows it as it changes.
@@ -25,6 +27,28 @@
 
 			In Spell it's `<json>`, and its text is kept as written:
 			its `{` and `[` are JSON's, not Spell's.
+		</>
+	</>
+
+	<section label="Buttons elsewhere">
+		<markdown>
+			A viewer's Copy and quotes buttons sit above its data, in its header.
+			To put them in a panel's top right instead, beside its title,
+			write a `<json-buttons>` in the panel's actions, and `no-header` on the viewer:
+
+			```spell
+			<section label="Board">
+				<json-buttons for="board" in="actions" />
+				<json id="board" no-header>{ "name": "demo", "ports": 4 }</json>
+			</section>
+			```
+
+			- `for` names the viewer, by its `id`, in the same page;  without it, the viewer just after it.
+			- The buttons are the viewer's own:  Copy shows its tick once it has copied,
+			  and the quotes button is lit while the keys have quotes.
+			- No viewer there:  no buttons, and a warning in the console.
+			- Without `no-header`, the buttons show twice:  above the data too.
+			- In Spanish it's `<botones-json para="...">`.
 		</>
 	</>
 

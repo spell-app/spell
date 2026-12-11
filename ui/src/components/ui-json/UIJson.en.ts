@@ -83,7 +83,9 @@ export const jsonVocabulary = {
       group: "appearance",
       kind: "boolean",
       default: false,
-      description: "Hides the header:  the Copy and quotes buttons."
+      description:
+        "Hides the header:  the Copy and quotes buttons.  A `<ui-json-buttons>` that names it draws them somewhere " +
+        "else, such as a panel's top right."
     },
     {
       name: "editable",
@@ -137,7 +139,11 @@ export const jsonVocabulary = {
   parts: [
     ...UIT.SourceParts,
     { name: "viewer", description: "The box round it all." },
-    { name: "header", description: "The bar above the data:  Copy, then the quotes button." },
+    {
+      name: "header",
+      description:
+        "The bar above the data:  Copy, then the quotes button.  `<ui-json-buttons>` draws the same two elsewhere."
+    },
     {
       name: "header-button",
       description:
