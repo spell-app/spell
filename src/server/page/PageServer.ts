@@ -562,7 +562,7 @@ export class PageServer {
       command: [
         process.execPath,
         "--import",
-        "tsx",
+        "spell/toolchain/tsx",
         // notes the code it loads, so only a change to THAT restarts it (epic `epic-engine` I309)
         ...(code.hook ? ["--import", code.hook] : []),
         code.cli,

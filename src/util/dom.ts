@@ -116,6 +116,26 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/**
+ * Hand the browser `text` as a download, a file named `fileName` of type `type`.
+ * - `excelMark`:  starts the file with the byte order mark Excel needs to read a CSV's accents as UTF-8
+ * - The file's address lives long enough for the download to start, then goes.
+ * - The one download every repo's pages share:  `<ui-chart>`'s CSV, `<ui-diagram>`'s SVG and JSON.
+ */
+export function downloadText(text: string, fileName: string, { type = "text/plain", excelMark = false } = {}): void {
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(new Blob([excelMark ? `${BYTE_ORDER_MARK}${text}` : text], { type }))
+  link.download = fileName
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), DOWNLOAD_ADDRESS_MS)
+}
+
+/** What starts a UTF-8 file Excel should read as UTF-8. */
+const BYTE_ORDER_MARK = "\uFEFF"
+
+/** How long a download's address lives:  long enough for the download to start. */
+const DOWNLOAD_ADDRESS_MS = 10_000
+
 ////////////////
 // ## Custom elements
 ////////////////

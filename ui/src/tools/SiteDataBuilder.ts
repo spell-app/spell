@@ -216,6 +216,7 @@ export class SiteDataBuilder {
    *   the editors list the column words
    * - `boolean` => none:  its kind already says it all;  listing `booleans` would add `yes` / `no` ... to 70+ rows
    */
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- the linter's checker reads `ValueSetName` from declarations, without Spell UI's `ValueSets` augmentation;  TypeScript sees it whole
   private static valueSetFor(spec: AttributeSpec): ValueSetName | readonly string[] | undefined {
     if (spec.values) return spec.values
     if (spec.kind === "width") return "widths"

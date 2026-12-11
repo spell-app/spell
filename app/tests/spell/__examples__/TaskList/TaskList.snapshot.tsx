@@ -39,7 +39,7 @@ export class Task extends View {
 
   /** Gone from its checklist, and from this device */
   delete() {
-    this.checklist.remove(this)
+    this.checklist?.remove(this)
     core.removeSaved(this)
   }
 

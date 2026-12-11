@@ -25,20 +25,20 @@
     "start": "yarn && spell server stop && cd app && spell app serve --headless",
     "stop": "cd app && node scripts/stop.mjs",
     "start:dev": "cd app && vp dev --strictPort",
-    "start:server": "tsx watch src/spaces/server/node/routes/cli.ts",
-    "start:server:prod": "tsx src/spaces/server/node/routes/cli.ts",
+    "start:server": "tsx watch --import spell/toolchain/tsx src/spaces/server/node/routes/cli.ts",
+    "start:server:prod": "tsx --import spell/toolchain/tsx src/spaces/server/node/routes/cli.ts",
     "build": "tsc -p tsconfig.json && cd app && vp build",
     "build:runner": "cd app && vp build -c vite.solid.config.ts --outDir dist-runner && vp build -c vite.runner.config.ts",
     "build:element": "cd app && vp build -c vite.solid.config.ts && vp build -c vite.element.config.ts && vp build -c vite.code.config.ts",
     "build:page": "cd app && vp build -c vite.solid.config.ts --outDir dist-page && vp build -c vite.page.config.ts",
     "preview": "cd app && vp preview",
-    "site:data": "tsx app/scripts/site-data.ts",
-    "site:pictures": "tsx app/scripts/site-pictures.ts",
+    "site:data": "tsx --import spell/toolchain/tsx app/scripts/site-data.ts",
+    "site:pictures": "tsx --import spell/toolchain/tsx app/scripts/site-pictures.ts",
     "clean": "cd app && rm -rf ./.cache; rm -rf ./build",
-    "examples:readme": "tsx scripts/examples-readme.ts",
+    "examples:readme": "tsx --import spell/toolchain/tsx scripts/examples-readme.ts",
     "/////// THE LANGUAGE SERVER (src/lsp/)": "",
-    "lsp:start": "tsx src/lsp/server.ts --stdio",
-    "lsp:scopes": "tsx src/lsp/scopes.ts",
+    "lsp:start": "tsx --import spell/toolchain/tsx src/lsp/server.ts --stdio",
+    "lsp:scopes": "tsx --import spell/toolchain/tsx src/lsp/scopes.ts",
     "/////// THE spell COMMAND (the kit's bin;  this repo's own commands:  src/cli/commands.ts)": "",
     "spell": "spell",
     "/////// REPO TOOLS (the spell command's)": "",
@@ -82,7 +82,7 @@
     "node-filter-async": "^3.0.0",
     "react": "^18.2.0",
     "solid-js": "2.0.4",
-    "tsx": "4.20.3",
+    "tsx": "4.23.15",
     "vscode-css-languageservice": "^6.3.10",
     "vscode-languageserver": "^10.1.2",
     "vscode-languageserver-textdocument": "^1.0.15",
@@ -152,6 +152,11 @@
     "files": [
       "spaces",
       "app/dist"
+    ],
+    "filesExclude": [
+      "app/dist/assets/icon-packs/**",
+      "app/dist/assets/sound-library/**",
+      "spaces/@spell/test/**"
     ],
     "build": "build"
   }

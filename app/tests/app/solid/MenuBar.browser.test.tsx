@@ -150,7 +150,7 @@ describe("<AppBarMenus>", () => {
     expect(popup.visible).toBe(false)
   })
 
-  test("View:  Run, Edit, Site ─ Inspector, Code, Compiled Code, Anatomy, Add Bar ─ Add a View… ─ Program Panel ─ Line Numbers, Soft Wrap;  Soft Wrap turns long lines' wrapping on and off, ticked while on, remembered", async () => {
+  test("View:  Switch to Run, Edit and Site Mode (the words that drive the editor, short;  epic `language` P71) ─ Inspector, Code, Compiled Code, Anatomy, Add Bar ─ Add a View… ─ Program Panel ─ Line Numbers, Soft Wrap;  Soft Wrap turns long lines' wrapping on and off, ticked while on, remembered", async () => {
     const wrappedBefore = CodeSettings.choices.wrapLines
     cleanups.push(() => CodeSettings.choose("wrapLines", wrappedBefore))
     CodeSettings.choose("wrapLines", false)
@@ -166,9 +166,9 @@ describe("<AppBarMenus>", () => {
     // spell app bar"), then Add a View…, the add panel, on its own (T167);  Preview in Run (T191);
     // Soft Wrap under Line Numbers (T100)
     expect(rows).toEqual([
-      "Run",
-      "Edit",
-      "Site",
+      "Switch to Run Mode",
+      "Switch to Edit Mode",
+      "Switch to Site Mode",
       "─",
       "Inspector",
       "Code",

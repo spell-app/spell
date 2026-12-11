@@ -2,7 +2,7 @@ import { redo, redoDepth, undo, undoDepth } from "@codemirror/commands"
 import { javascript } from "@codemirror/lang-javascript"
 import { python } from "@codemirror/lang-python"
 import { syntaxHighlighting } from "@codemirror/language"
-import { openSearchPanel } from "@codemirror/search"
+import { SearchQuery, findNext, openSearchPanel, setSearchQuery } from "@codemirror/search"
 import type { Extension } from "@codemirror/state"
 import { EditorView, type KeyBinding, keymap, type ViewUpdate } from "@codemirror/view"
 import type { WorkspaceEdit } from "vscode-languageserver"
@@ -210,6 +210,15 @@ export class SpellCodeMirror implements CodeEditorHandle {
     void Promise.resolve(commands[command]()).catch((error: unknown) =>
       console.error(`SpellCodeMirror.run():  ${command} failed`, error)
     )
+  }
+
+  /** Open the Find bar on `words`, the first match after the caret selected (`UIT.CodeEditorHandle`). */
+  find(words: string): void {
+    const { view } = this
+    view.focus()
+    openSearchPanel(view)
+    view.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: words })) })
+    findNext(view)
   }
 
   /** Has the file's own history a step to `action`? */

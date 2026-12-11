@@ -22,7 +22,7 @@
  * - A new step:  an entry in `STEPS`, LAST, in the same commit as the markup change it follows.
  *   It must change nothing on a page it has migrated already, and keep every word.
  * - runs under `tsx` (`root-links` links through `spell/server`):  `epic migrate` runs it so (`MigrateCommands`)
- * - `node --import tsx src/tools/migrate.js [--root <checkout>] [<kind>] [--file <page>] [--step <name>] [--dry-run] [--list]`:
+ * - `node --import spell/toolchain/tsx src/tools/migrate.js [--root <checkout>] [<kind>] [--file <page>] [--step <name>] [--dry-run] [--list]`:
  *   - every kind with steps, or one kind
  *   - one page (`--file`, its kind found unless given)
  *   - `--list`:  the steps

@@ -16,8 +16,9 @@
  *   - then the site header (`spell/server/site`):  `defineSite()` runs once every import has, so
  *     `<spell-site-header>` upgrades -- and sets `--spell-site-header-height` -- before the runtime first measures its
  *     sticky offsets (the runtime starts a microtask later)
- * - The source elements' engines (highlight.js, marked, Mermaid, ELK), the runtime, emoji names and the theme sheets
- *   are lazy chunks of their own, as in the site's bundle.
+ * - The source elements' engines (highlight.js, marked), the runtime, emoji names and the theme sheets are lazy chunks
+ *   of their own, as in the site's bundle;  Mermaid and ELK are Spell UI's one build of them, `/_ui/engines/`
+ *   (`DiagramEngines`, epic `repo-split` P32).
  * * - `globalThis.SpellUI` (`UI`, `registerPack`, `packModules`, `themed`, `ready`), for the page runtime, the component packs and
  *   poking in DevTools;  set as this module runs.  A classic script that reads it waits for `SpellUI.loading` (set by
  *   `spell-ui.js`).

@@ -102,6 +102,23 @@ describe("membership, compiled and run", () => {
     expect(names(shut)).toEqual(["C3"])
     expect((card_a as { pile: unknown }).pile).toBe(undefined)
   })
+
+  test("a card in no pile:  what reads its pile is nothing, never a throw (editor I394)", () => {
+    const run = runSpell([
+      ...CARDS,
+      'a card "is on top" if it is the top card of its pile',
+      'a card "is on bottom" if it is the first card of its pile',
+      "the stock is a new pile",
+      'set loose to a new card with name = "C1"',
+      'set held to a new card with name = "C2"',
+      "add held to the stock"
+    ])
+    const { loose, held } = run("loose, held") as Record<string, { isOnTop: boolean; isOnBottom: boolean }>
+    expect(loose.isOnTop).toBe(false)
+    expect(loose.isOnBottom).toBe(false)
+    expect(held.isOnTop).toBe(true)
+    expect(held.isOnBottom).toBe(true)
+  })
 })
 
 /**

@@ -9,6 +9,8 @@
  *   - `SPELL_SOURCE=1`:  always the source.  `spell cli status` says which runs, `spell cli build` builds it now.
  * - Run from inside ANOTHER checkout of the kit (a worktree), it hands off to that checkout's own `bin/spell.mjs`
  *   (`checkoutBin()`, below), so one checkout's code runs, whichever `spell` is on the `PATH` (epic `epic-engine` I282).
+ * - `tsx` runs through the kit's loader, `registerTsx()` (`spell/toolchain/tsxLoader`):  it also finds a folder's name and one
+ *   ending `.node`, which `tsx` alone no longer does (epic `repo-split` P33).
  * - `tsx` gets the kit's node settings explicitly, so they hold from ANY current folder,
  *   while relative paths on the command line still resolve against the caller's.
  *   - `tsx` takes ONE tsconfig for every file it runs:  the settings every repo's commands need are in it (JSX for
@@ -30,8 +32,16 @@ import { createRequire, registerHooks } from "node:module"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
+import { registerTsx, SOURCE_ENDINGS, withSourceEnding } from "spell/toolchain/tsxLoader"
+
 /** The kit's root:  this file is in its `bin/`. */
 const kitRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+
+/**
+ * What an import with no extension finds while the prebuilt `spell` runs, as `tsx` would:  ours (`spell/x`, `./peer`)
+ * as `.ts`, `.tsx` or a folder's `index`;  a package's file with no `exports` (`semver/functions/major`) as `.js`.
+ */
+const PREBUILT_ENDINGS = [...SOURCE_ENDINGS, ".js", "/index.js"]
 
 /** Set by this bin before it hands off to another `spell`:  that one runs itself, never handing back. */
 const HANDED_OFF = Symbol.for("spell.bin.handedOff")
@@ -44,8 +54,7 @@ if (handoff) {
   const prebuilt = prebuiltMain()
   if (prebuilt) await import(prebuilt)
   else {
-    const { register } = await import("tsx/esm/api")
-    register({ tsconfig: resolve(kitRoot, "tsconfig.tsx.json") })
+    await registerTsx({ tsconfig: resolve(kitRoot, "tsconfig.tsx.json") })
     await import(pathToFileURL(resolve(kitRoot, "src/cli/main.ts")).href)
   }
 }
@@ -178,7 +187,7 @@ function prebuiltHooks(build, entries) {
       try {
         resolved = next(specifier, context)
       } catch (error) {
-        resolved = withExtension(specifier, context, next)
+        resolved = withSourceEnding(specifier, (name) => next(name, context), PREBUILT_ENDINGS)
         if (!resolved) throw error
       }
       if (isSourceResolve || !isSource(resolved.url)) return resolved
@@ -209,22 +218,6 @@ function prebuiltHooks(build, entries) {
       return { format: "module", source: code, shortCircuit: true }
     }
   })
-}
-
-/**
- * What an import with no extension finds, as `tsx` would:  ours (`spell/x`, `./peer`) as `.ts`, `.tsx` or a folder's
- * `index`;  a package's file with no `exports` (`semver/functions/major`) as `.js`.
- */
-function withExtension(specifier, context, next) {
-  if (/\.[cm]?[jt]sx?$/.test(specifier) || specifier.startsWith("node:")) return undefined
-  for (const ending of [".ts", ".tsx", ".js", "/index.ts", "/index.tsx", "/index.js"]) {
-    try {
-      return next(`${specifier}${ending}`, context)
-    } catch {
-      // the next ending
-    }
-  }
-  return undefined
 }
 
 /** `file`'s text;  `undefined`:  none. */

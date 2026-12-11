@@ -13,7 +13,7 @@ export const mermaidDiagramEs = {
   lang: "es",
   tag: "ui-mermaid-diagram",
   name: "diagrama-mermaid",
-  aka: ["sirena", "diagrama", "diagrama de flujo", "gráfico", "diagrama de secuencia", "mapa mental", "cronología"],
+  aka: ["sirena", "diagrama", "diagrama de flujo", "diagrama de secuencia", "mapa mental", "cronología"],
   attributes: {
     theme: "tema",
     scheme: "esquema",

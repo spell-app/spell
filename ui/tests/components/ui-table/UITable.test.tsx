@@ -604,7 +604,7 @@ describe("<ui-table> data mode", () => {
     expect(count!.querySelector("button")).toBeNull()
     expect(count!.textContent).toBe("Count")
     expect(count!.getAttribute("data-sortable")).toBe("false")
-    expect(element.tBodies[0]!.rows[0]!.cells[1]!.className).toBe("right aligned")
+    expect(element.tBodies[0]!.rows[0]!.cells[1]!.className).toBe("right aligned numeric")
     expect(element.tBodies[0]!.rows[0]!.cells).toHaveLength(2)
   })
 

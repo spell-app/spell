@@ -80,7 +80,7 @@ export class Carta extends TwoSidedView {
    */
   moverAPila(pila) {
     if (!core.canGiveUp(this.pila, this) || !core.canTake(pila, this)) core.cancel()
-    this.pila.startingWith(this).forEach((carta) => pila.append(carta))
+    this.pila?.startingWith(this)?.forEach((carta) => pila.append(carta))
   }
 
   jugar() {
@@ -101,7 +101,7 @@ export class Carta extends TwoSidedView {
     core.play("poner carta")
     solitario.puntuación = solitario.puntuación + this.losPuntosPorEnPila(pila)
     const it2 = this.últimaPila
-    if (it2 instanceof Columna && !it2.isEmpty) it2.lastItem?.turnFaceUp()
+    if (it2 instanceof Columna && !it2?.isEmpty) it2?.lastItem?.turnFaceUp()
   }
 
   /** Lo que suma un movimiento:  10 a una fundación, 5 desde los descartes, si no nada */
@@ -463,7 +463,7 @@ export class Fundación extends Pila {
   }
 
   canTake(carta) {
-    if (carta !== carta.pila.lastItem) return false
+    if (carta !== carta.pila?.lastItem) return false
     return this.palo === carta.palo && this.valor + 1 === carta.valor
   }
 

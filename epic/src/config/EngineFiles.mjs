@@ -67,7 +67,7 @@ export class EngineFiles {
   static nodeRun(script, args = [], env = process.env) {
     if (EngineFiles.isBuilt) return { args: [script, ...args], env }
     return {
-      args: [TSX_REGISTER_QUIET, "--import", "tsx", script, ...args],
+      args: [TSX_REGISTER_QUIET, "--import", "spell/toolchain/tsx", script, ...args],
       env: { ...env, TSX_TSCONFIG_PATH: join(EngineFiles.root, "tsconfig.json") }
     }
   }

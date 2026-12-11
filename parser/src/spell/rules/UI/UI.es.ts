@@ -8,6 +8,13 @@
  */
 import { P } from "spell/parser/parser"
 import { SpellParser } from "spell/parser/spell/SpellParser"
+import {
+  EDITOR_ANATOMY_LOOKS,
+  EDITOR_MODES,
+  EDITOR_NEW_KINDS,
+  EDITOR_PANELS,
+  EDITOR_STEPS
+} from "spell/parser/spell/EditorWords"
 import { Wording } from "spell/parser/spell/rules/expressions"
 
 import { Alert } from "./Alert"
@@ -41,6 +48,8 @@ import { StartTour } from "./StartTour"
 import { StopTour } from "./StopTour"
 import { ShowTourStep } from "./ShowTourStep"
 import { MoveTourStep } from "./MoveTourStep"
+import { AgentChatText } from "./AgentChatText"
+import { DriveEditor } from "./DriveEditor"
 import { Prompt } from "./Prompt"
 import { Choose, ChooseSeveral } from "./Choose"
 import { colorWordsSyntax, MEDIA_KINDS, TEXT_SIZES } from "./UI.shared"
@@ -405,6 +414,302 @@ UIEs.addRule(MoveTourStep, {
         [`retrocede un paso`, `core.previousTourStep()`],
         [`volver un paso`, `core.previousTourStep()`]
       ]
+    }
+  ]
+})
+
+////////////////
+// ## The words that drive the Spell editor (epic `language` P71):  `SP.EDITOR_COMMANDS`, `DriveEditor`
+// - Each verb as a command or as its infinitive, as the tours' words are:  `muestra` or `mostrar`.
+////////////////
+
+UIEs.addRule(Wording.specialize({ ruleName: "editor_mode", meanings: [...EDITOR_MODES] }), {
+  syntax:
+    "((edit:modo de (edición|edicion))|(run:modo de (ejecución|ejecucion))|(site:modo de sitio)|(design:(pestaña|pestana) de (diseño|diseno)))"
+})
+UIEs.addRule(Wording.specialize({ ruleName: "editor_panel", meanings: [...EDITOR_PANELS] }), {
+  syntax:
+    "((inspector:el inspector del editor)|(code:el panel de (código|codigo) del editor)" +
+    "|(compiled:el panel compilado del editor)|(program:el panel del programa del editor)" +
+    "|(console:la consola del editor)|(viewTree:el (árbol|arbol) de vistas del editor)" +
+    "|(viewReference:la referencia de vistas del editor)|(properties:el panel de propiedades del editor)" +
+    "|(inspectorCode:el panel de (código|codigo) del inspector)|(views:el panel de vistas del editor)" +
+    "|(addPalette:la paleta de (añadir|anadir) del editor)|(lineNumbers:los (números|numeros) de (línea|linea) del editor)" +
+    "|(anatomy:la (anatomía|anatomia) del editor)|(keyboardShortcuts:los atajos de teclado del editor)" +
+    "|(help:la ayuda del editor)|(toursMenu:el (menú|menu) de recorridos del editor))"
+})
+UIEs.addRule(Wording.specialize({ ruleName: "editor_anatomy_look", meanings: [...EDITOR_ANATOMY_LOOKS] }), {
+  syntax: "((views:vistas)|(named:nombres)|(outlines:contornos))"
+})
+UIEs.addRule(Wording.specialize({ ruleName: "editor_new_kind", meanings: [...EDITOR_NEW_KINDS] }), {
+  syntax: "((file:un archivo nuevo)|(app:una (aplicación|aplicacion) nueva)|(project:un proyecto nuevo))"
+})
+UIEs.addRule(Wording.specialize({ ruleName: "editor_step", meanings: [...EDITOR_STEPS] }), {
+  syntax: "((over:(pasa|pasar) por encima)|(into:(entra|entrar))|(out:(sal|salir)))"
+})
+UIEs.addRule(AgentChatText, { syntax: "{identifier}" })
+
+// modes
+UIEs.addRule(DriveEditor.specialize({ command: "switchTo", args: ["mode"] }), {
+  syntax: "(cambia|cambiar) el editor (al|a la) {mode:editor_mode}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`cambia el editor al modo de edición`, `core.driveEditor("switchTo", "edit")`],
+        [`cambiar el editor al modo de ejecución`, `core.driveEditor("switchTo", "run")`],
+        [`cambia el editor a la pestaña de diseño`, `core.driveEditor("switchTo", "design")`]
+      ]
+    }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "switchBack" }), {
+  syntax: "(devuelve|devolver) el editor al modo anterior",
+  tests: [
+    { compileAs: "statement", tests: [[`devuelve el editor al modo anterior`, `core.driveEditor("switchBack")`]] }
+  ]
+})
+
+// inspecting and Anatomy
+UIEs.addRule(DriveEditor.specialize({ command: "startInspecting" }), {
+  syntax: "(empieza|empezar) a inspeccionar",
+  tests: [{ compileAs: "statement", tests: [[`empieza a inspeccionar`, `core.driveEditor("startInspecting")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "stopInspecting" }), {
+  syntax: "(deja|dejar) de inspeccionar",
+  tests: [{ compileAs: "statement", tests: [[`deja de inspeccionar`, `core.driveEditor("stopInspecting")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "inspect", args: ["things"] }), {
+  syntax: "(inspecciona|inspeccionar) [things:{thing:expression} (,|y)]"
+})
+UIEs.addRule(DriveEditor.specialize({ command: "showInCode", args: ["thing"] }), {
+  syntax: "(muestra|mostrar) {thing:expression} en el editor de (código|codigo)"
+})
+UIEs.addRule(DriveEditor.specialize({ command: "showInAnatomy", args: ["thing"] }), {
+  syntax: "(muestra|mostrar) {thing:expression} en la (anatomía|anatomia) del editor"
+})
+UIEs.addRule(DriveEditor.specialize({ command: "showAnatomyAs", args: ["look"] }), {
+  syntax: "(muestra|mostrar) la (anatomía|anatomia) del editor como {look:editor_anatomy_look}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`muestra la anatomía del editor como contornos`, `core.driveEditor("showAnatomyAs", "outlines")`]]
+    }
+  ]
+})
+
+// panels, dialogs and menus
+UIEs.addRule(DriveEditor.specialize({ command: "show", args: ["panel"] }), {
+  syntax: "(muestra|mostrar) {panel:editor_panel}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`muestra el inspector del editor`, `core.driveEditor("show", "inspector")`],
+        [`mostrar el panel de código del inspector`, 'core.showSitePart("panel de código del inspector")']
+      ]
+    }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "hide", args: ["panel"] }), {
+  syntax: "(oculta|ocultar) {panel:editor_panel}",
+  tests: [{ compileAs: "statement", tests: [[`oculta la ayuda del editor`, `core.driveEditor("hide", "help")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "toggle", args: ["panel"] }), {
+  syntax: "(alterna|alternar) {panel:editor_panel}",
+  tests: [
+    { compileAs: "statement", tests: [[`alterna la consola del editor`, `core.driveEditor("toggle", "console")`]] }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "pinAddPalette" }), {
+  syntax: "(fija|fijar) la paleta de (añadir|anadir) del editor",
+  tests: [
+    { compileAs: "statement", tests: [[`fija la paleta de añadir del editor`, `core.driveEditor("pinAddPalette")`]] }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "unpinAddPalette" }), {
+  syntax: "(suelta|soltar) la paleta de (añadir|anadir) del editor",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`suelta la paleta de añadir del editor`, `core.driveEditor("unpinAddPalette")`]]
+    }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "softWrap", fixed: [true] }), {
+  syntax: "(activa|activar) el ajuste de (línea|linea) del editor",
+  tests: [
+    { compileAs: "statement", tests: [[`activa el ajuste de línea del editor`, `core.driveEditor("softWrap", true)`]] }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "softWrap", fixed: [false] }), {
+  syntax: "(desactiva|desactivar) el ajuste de (línea|linea) del editor",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`desactiva el ajuste de línea del editor`, `core.driveEditor("softWrap", false)`]]
+    }
+  ]
+})
+
+// files
+UIEs.addRule(DriveEditor.specialize({ command: "open", args: ["file", "line"] }), {
+  syntax: "(abre|abrir) {file:text} (en la (línea|linea) {line:expression})?",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`abre "Carta.spell"`, `core.driveEditor("open", "Carta.spell")`],
+        [`abrir "Carta.spell" en la línea 12`, `core.driveEditor("open", "Carta.spell", 12)`]
+      ]
+    }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "find", args: ["words"] }), {
+  syntax: "(busca|buscar) {words:text} en el (código|codigo)",
+  tests: [{ compileAs: "statement", tests: [[`busca "pila" en el código`, `core.driveEditor("find", "pila")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "find", args: ["words", "file"] }), {
+  syntax: "(busca|buscar) {words:text} en el archivo {file:text}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`busca "pila" en el archivo "Carta.spell"`, `core.driveEditor("find", "pila", "Carta.spell")`]]
+    }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "saveDraft" }), {
+  syntax: "(guarda|guardar) el borrador del editor",
+  tests: [{ compileAs: "statement", tests: [[`guarda el borrador del editor`, `core.driveEditor("saveDraft")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "discardDraft" }), {
+  syntax: "(descarta|descartar) el borrador del editor",
+  tests: [{ compileAs: "statement", tests: [[`descarta el borrador del editor`, `core.driveEditor("discardDraft")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "makeNew", args: ["kind"] }), {
+  syntax: "(crea|crear) {kind:editor_new_kind}",
+  tests: [{ compileAs: "statement", tests: [[`crea un archivo nuevo`, `core.driveEditor("makeNew", "file")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "makePropertyEditor", args: ["type"] }), {
+  syntax: "(crea|crear) un editor de propiedades para {type:known_type}"
+})
+UIEs.addRule(DriveEditor.specialize({ command: "makePropertyEditor", args: ["thing"] }), {
+  syntax: "(crea|crear) un editor de propiedades para {thing:expression}"
+})
+
+// running and debugging
+UIEs.addRule(DriveEditor.specialize({ command: "restartApp" }), {
+  syntax: "(reinicia|reiniciar) la (aplicación|aplicacion)",
+  tests: [{ compileAs: "statement", tests: [[`reinicia la aplicación`, `core.driveEditor("restartApp")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "resetApp" }), {
+  syntax: "(restablece|restablecer) la (aplicación|aplicacion)",
+  tests: [{ compileAs: "statement", tests: [[`restablece la aplicación`, `core.driveEditor("resetApp")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "runTests" }), {
+  syntax: "(ejecuta|ejecutar) las pruebas del proyecto",
+  tests: [{ compileAs: "statement", tests: [[`ejecuta las pruebas del proyecto`, `core.driveEditor("runTests")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "clearConsole" }), {
+  syntax: "(limpia|limpiar) la consola del editor",
+  tests: [{ compileAs: "statement", tests: [[`limpia la consola del editor`, `core.driveEditor("clearConsole")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "startDebugging" }), {
+  syntax: "(empieza|empezar) a depurar",
+  tests: [{ compileAs: "statement", tests: [[`empieza a depurar`, `core.driveEditor("startDebugging")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "stopDebugging" }), {
+  syntax: "(deja|dejar) de depurar",
+  tests: [{ compileAs: "statement", tests: [[`deja de depurar`, `core.driveEditor("stopDebugging")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "addBreakpoint", args: ["line", "file"] }), {
+  syntax: "(añade|añadir|anade|anadir) un punto de parada en la (línea|linea) {line:expression} de {file:text}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [
+          `añade un punto de parada en la línea 12 de "Carta.spell"`,
+          `core.driveEditor("addBreakpoint", 12, "Carta.spell")`
+        ]
+      ]
+    }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "step", args: ["way"] }), {
+  syntax: "{way:editor_step} en el depurador",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [`pasa por encima en el depurador`, `core.driveEditor("step", "over")`],
+        [`entrar en el depurador`, `core.driveEditor("step", "into")`],
+        [`sal en el depurador`, `core.driveEditor("step", "out")`]
+      ]
+    }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "continueDebugging" }), {
+  syntax: "(continúa|continua|continuar) en el depurador",
+  tests: [{ compileAs: "statement", tests: [[`continúa en el depurador`, `core.driveEditor("continueDebugging")`]] }]
+})
+
+// help and tours
+UIEs.addRule(DriveEditor.specialize({ command: "explainLines", args: ["from", "to", "file"] }), {
+  syntax: "(explica|explicar) las (líneas|lineas) {from:expression} a {to:expression} de {file:text}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [
+        [
+          `explica las líneas 3 a 8 de "Carta.spell"`,
+          ["core.driveEditor(", '  "explainLines",', "  3,", "  8,", '  "Carta.spell"', ")"],
+          'core.driveEditor("explainLines", 3, 8, "Carta.spell")'
+        ]
+      ]
+    }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "explainThing", args: ["thing"] }), {
+  syntax: "(explica|explicar) {thing:expression}"
+})
+UIEs.addRule(DriveEditor.specialize({ command: "goHome" }), {
+  syntax: "(ve|ir) al inicio del editor",
+  tests: [{ compileAs: "statement", tests: [[`ve al inicio del editor`, `core.driveEditor("goHome")`]] }]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "showProjectSettings" }), {
+  syntax: "(muestra|mostrar) los ajustes del proyecto del editor",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`muestra los ajustes del proyecto del editor`, `core.driveEditor("showProjectSettings")`]]
+    }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "showProjectVersions" }), {
+  syntax: "(muestra|mostrar) las versiones del proyecto del editor",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`muestra las versiones del proyecto del editor`, `core.driveEditor("showProjectVersions")`]]
+    }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "chatWithAgent", args: ["text"] }), {
+  syntax: "(habla|hablar|chatea|chatear) con el agente sobre {text:agent_chat_text}",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`habla con el agente sobre cómo se puntúa`, `core.driveEditor("chatWithAgent", "cómo se puntúa")`]]
+    }
+  ]
+})
+UIEs.addRule(DriveEditor.specialize({ command: "startEditorTour", args: ["name"] }), {
+  syntax: "(empieza|empezar|inicia|iniciar) el recorrido {name:text} del editor",
+  tests: [
+    {
+      compileAs: "statement",
+      tests: [[`empieza el recorrido "diseño" del editor`, 'core.startTour("diseño")']]
     }
   ]
 })

@@ -93,6 +93,17 @@ export class EditorTours {
     return EditorTours.drawn(id)
   }
 
+  /**
+   * Help › Tours…:  a card each, a tick on those taken;  `show the editor tours menu` too.
+   * - NEVER throws:  a failure to load shows as the editor's error.
+   */
+  static showToursMenu(): void {
+    void EditorTours.draw()
+      .then(() => import("./modals/ToursDialog"))
+      .then(({ openTours }) => openTours())
+      .catch((error: unknown) => editor.showError(error))
+  }
+
   /** The mode a tour started in:  it stops when the editor leaves it. */
   static modeNow(): string {
     return editor.projectPage === "editor" ? (editor.isDesigning ? "design" : "edit") : editor.projectPage
@@ -129,17 +140,7 @@ export function TourMenuItems(): JSX.Element {
           <Action menu icon={TOUR_ICON} title={appTexts.text(tour.menu)} onClick={() => EditorTours.start(tour.id)} />
         )}
       </For>
-      <Action
-        menu
-        icon="th large"
-        title={appTexts.text("toursMenu")}
-        onClick={() =>
-          void EditorTours.draw()
-            .then(() => import("./modals/ToursDialog"))
-            .then(({ openTours }) => openTours())
-            .catch((error: unknown) => editor.showError(error))
-        }
-      />
+      <Action menu icon="th large" title={appTexts.text("toursMenu")} onClick={() => EditorTours.showToursMenu()} />
     </>
   )
 }

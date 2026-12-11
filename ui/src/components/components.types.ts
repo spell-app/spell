@@ -705,14 +705,15 @@ export type TableColumn = {
   key: string
   /** header text;  default `key` */
   header?: string
-  /** cell alignment (`left aligned` ...) */
+  /** cell alignment (`left aligned` ...);  default `right` for a `number` column, else the table's */
   textAlign?: "left" | "center" | "right"
   /** `false` opts the column out of sorting;  default sortable when the table is */
   sortable?: boolean
   /** Fomantic width, `1` ... `16` (or `1/4`, `25%`):  `four wide` */
   width?: number | string
   /**
-   * What its cells hold, for `editable`:  which editor a cell opens, and how typed text is read.
+   * What its cells hold:  which editor a cell opens (`editable`), and how typed text is read.
+   * - `number`:  its cells and header line up on the right, in tabular figures (`textAlign` may say otherwise).
    * - Left out:  worked out from the rows' values (`TableEditing.typeOf()`), else `text`.
    */
   type?: TableCellType

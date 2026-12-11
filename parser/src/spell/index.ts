@@ -63,6 +63,7 @@ export * from "./targets"
 export * from "./highlight"
 export * from "./languages/Language"
 export * from "./SpellLines"
+export * from "./EditorWords"
 
 import { Language } from "./languages/Language"
 

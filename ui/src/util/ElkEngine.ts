@@ -13,6 +13,9 @@ import type { ELK } from "elkjs/lib/elk-api"
  *     handed to it, so the sharing is the bundler's.  Both imports resolve to the one file in the install
  *     (pinned in the kit's `resolutions`), which becomes ONE lazy chunk, fetched once a page.
  *   - Another import of another of elkjs's files would make a second chunk:  about 1.6 MB, 470 KB zipped.
+ *   - The docs pages' bundle and the built editor import neither:  their builds send both imports to Spell UI's one
+ *     build of the engines, `/_ui/engines/elk.js` (`DiagramEngines.external()`;  epic `repo-split` P32), so the
+ *     docs pages and the editor share one ELK, and the npm install ships one.
  * - A page with nothing laid out by ELK never loads it.
  * - Taken by file (`spell/ui/util/ElkEngine`), in no barrel:  in `core` every page would carry its loader.
  * - Static:  page-wide, as the chunk is.

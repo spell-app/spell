@@ -1,0 +1,177 @@
+/*
+ * The style sheet of `<ui-chart>`:  ours, not Fomantic's.
+ * - It styles the component's shadow DOM, in class names:
+ *   `<div class="ui chart" part="chart">`, its `color-scheme` the one `scheme` holds it in
+ *     `<div class="frame">`, as wide as the drawing, so the menu sits at the drawing's corner
+ *       `<div class="drawing [stale]" part="drawing" role="figure">` + the engine's `<svg>`
+ *       `[<div class="message [empty]" part="message">]`, when there's no data yet or it couldn't draw
+ *       `<ui-dropdown class="controls" part="controls">`, the `...` menu in the upper-right corner
+ *     `[<ui-section class="data" part="table">` + `<ui-table>`], after "Show the data"
+ * - The drawing's colours:  the engine draws with stand-ins, swapped for the private aliases below
+ *   (`ChartColorTokens`), so one drawing follows light, dark and an edited theme.
+ * - The menu shows when the pointer rests on the chart, after the page's hover wait (`--ui-hover-delay`),
+ *   and at once when the keyboard reaches it.
+ * - Public tokens are NEVER declared here:  each is read through its private alias (`notes/theming.md`).
+ */
+
+@layer ui.components.chart.types, ui.components.chart.content, ui.components.chart.states;
+
+/*******************************
+             Chart
+*******************************/
+
+@layer ui.components.chart.types {
+  :host {
+    display: block;
+  }
+
+  .ui.chart {
+    --_ui-chart-series-1: var(--ui-chart-series-1, var(--ui-blue));
+    --_ui-chart-series-2: var(--ui-chart-series-2, var(--ui-orange));
+    --_ui-chart-series-3: var(--ui-chart-series-3, var(--ui-teal));
+    --_ui-chart-series-4: var(--ui-chart-series-4, var(--ui-red));
+    --_ui-chart-series-5: var(--ui-chart-series-5, var(--ui-violet));
+    --_ui-chart-series-6: var(--ui-chart-series-6, var(--ui-green));
+    --_ui-chart-series-7: var(--ui-chart-series-7, var(--ui-pink));
+    --_ui-chart-series-8: var(--ui-chart-series-8, var(--ui-yellow));
+    --_ui-chart-series-9: var(--ui-chart-series-9, var(--ui-brown));
+    --_ui-chart-series-10: var(--ui-chart-series-10, var(--ui-grey));
+    --_ui-chart-ink: var(--ui-chart-ink, var(--ui-text-color));
+    --_ui-chart-grid: var(--ui-chart-grid, var(--ui-border-color));
+    --_ui-chart-background: var(--ui-chart-background, transparent);
+    --_ui-chart-stale-opacity: var(--ui-chart-stale-opacity, 0.32);
+    color: var(--_ui-chart-ink);
+  }
+
+  /* as wide as the drawing, centred:  the menu and the table line up with it */
+  .frame,
+  .data {
+    max-width: var(--_chart-width);
+    margin-inline: auto;
+  }
+
+  .frame {
+    position: relative;
+  }
+
+  /* its box keeps the drawing's shape before it's drawn, so nothing on the page jumps */
+  .drawing {
+    width: 100%;
+  }
+
+  /* the engine sizes its drawing to `width` and `height`:  scaled down to the box */
+  .drawing > :is(svg, figure) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+  }
+}
+
+/*--------------
+    Content
+---------------*/
+
+@layer ui.components.chart.content {
+  /* a mark the keyboard reached */
+  .drawing [data-row]:focus-visible {
+    outline: 2px solid var(--ui-focus-color, currentColor);
+    outline-offset: 1px;
+  }
+
+  /* the message:  over the drawing's top, one thing a line */
+  .message {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    padding: 0.75em 3em 0.75em 0.75em;
+    white-space: pre-line;
+    text-align: center;
+    color: var(--ui-text-color);
+  }
+
+  /* the menu:  the upper-right corner, hidden until hovered or reached */
+  .controls {
+    position: absolute;
+    inset-block-start: 0.25em;
+    inset-inline-end: 0.25em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ui-duration-fast, 0.15s) var(--ui-ease, ease);
+  }
+
+  /* the icon alone:  no caret, no box around it */
+  .controls {
+    min-width: 0;
+  }
+
+  .controls::part(trigger) {
+    min-width: 0;
+    min-height: 0;
+    padding: 0.25em;
+  }
+
+  .controls::part(icon) {
+    display: none;
+  }
+
+  :host(:hover) .controls {
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: var(--ui-hover-delay, 0.8s);
+  }
+
+  .controls:focus-within,
+  .controls:state(open) {
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  /* no data yet:  in the middle of the box kept for the drawing */
+  .message.empty {
+    inset-block-end: 0;
+    display: grid;
+    place-content: center;
+    padding-inline-end: 0.75em;
+  }
+
+  /* a touch screen has no hover:  the menu always shows, in a strip above the drawing */
+  @media (hover: none) {
+    .frame {
+      padding-block-start: 2.5em;
+    }
+
+    .controls {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .data {
+    margin-block-start: 1em;
+  }
+
+  /* numbers line up by their digits */
+  .data td {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*--------------
+     States
+---------------*/
+
+@layer ui.components.chart.states {
+  /* the last good drawing, under the message while the description doesn't draw */
+  .drawing.stale {
+    opacity: var(--_ui-chart-stale-opacity);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .controls {
+      transition: none;
+    }
+  }
+}

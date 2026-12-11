@@ -5,6 +5,7 @@ import { tmpdir } from "os"
 import { resolve } from "path"
 import { pathToFileURL } from "url"
 
+import { SP } from "spell/parser/spell"
 import { LSP } from "spell/app/lsp"
 import { SpellDiskWorkspace } from "spell/app/lsp/SpellDiskWorkspace"
 import { EDITOR_NAMES, editorHostNames, missingEditorNames } from "spell/app/app/layout/editorNames"
@@ -126,6 +127,17 @@ describe("the editor's names in its own Spell (epic `editor` I123)", { timeout: 
     for (const type of Object.values(EDITOR_NAMES)) {
       expect(type.for).toMatch(/\S/)
       for (const member of Object.values(type.members)) expect(member.for, member.words).toMatch(/\S/)
+    }
+  })
+
+  test("each menu row the words that drive the editor run is an action of the editor's Spell (epic `language` P71)", () => {
+    const actions = Object.values(EDITOR_NAMES.SpellEditor.members)
+      .filter((member) => member.kind === "action")
+      .map((member) => member.words)
+    const spell = readFileSync(resolve(SPELL_EDITOR_FOLDER, "SpellEditor.spell"), "utf8")
+    for (const words of Object.keys(SP.EDITOR_MENU_COMMANDS)) {
+      expect(actions, words).toContain(words)
+      expect(spell, words).toContain(`to "${words}"`)
     }
   })
 })

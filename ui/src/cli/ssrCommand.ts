@@ -255,7 +255,7 @@ function href(output: string, file: string): string {
  * - Its stderr (Vite's warnings) is collected, for when it stops early -- or, with `verbose`, shown as it comes.
  */
 function renderInChild(job: StaticMessage, verbose: boolean) {
-  const args = ["--import", import.meta.resolve("tsx/esm"), RUNNER]
+  const args = ["--import", import.meta.resolve("spell/toolchain/tsx"), RUNNER]
   const env = { ...process.env, TSX_TSCONFIG_PATH: resolve(CLI_DIR, "../..", "tsconfig.node.json") }
   return new Promise<{ replies: StaticMessage[]; stderr: string }>((done) => {
     const child = spawn(process.execPath, args, {

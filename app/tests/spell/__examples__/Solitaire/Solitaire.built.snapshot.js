@@ -63,15 +63,15 @@ export class Card extends TwoSidedView {
   moveToPile(pile) {
 
     if (!core.canGiveUp(this.pile, this) || !core.canTake(pile, this)) core.cancel()
-    this.pile.startingWith(this).forEach((card) => pile.append(card))
+    this.pile?.startingWith(this)?.forEach((card) => pile.append(card))
   }
 
   get isOnTop() {
-    return this === this.pile.lastItem
+    return this === this.pile?.lastItem
   }
 
   get isOnBottom() {
-    return this === this.pile.firstItem
+    return this === this.pile?.firstItem
   }
 
   play() {
@@ -91,7 +91,7 @@ export class Card extends TwoSidedView {
     core.play("card place")
     solitaire.score = solitaire.score + this.thePointsForCardOnPile(pile)
     const it2 = this.lastPile
-    if (it2 instanceof Column && !it2.isEmpty) it2.lastItem?.turnFaceUp()
+    if (it2 instanceof Column && !it2?.isEmpty) it2?.lastItem?.turnFaceUp()
   }
 
   thePointsForCardOnPile(pile) {

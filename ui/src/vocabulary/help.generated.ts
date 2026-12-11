@@ -308,6 +308,24 @@ export const HELP_TABLE: Readonly<
         "Aligns its content to the `top`, `middle` or `bottom` of the row, over the table's `vertical-align`; its box always fills the row."
     }
   },
+  "ui-chart": {
+    description:
+      "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON.",
+    empty: true,
+    attributes: {
+      engine: "Which chart language the description is in.",
+      source:
+        "A file on this site the rows come from: CSV (its first line names the columns) or JSON (a list of objects).",
+      data: "PROPERTY: the rows, a list of objects (or any iterable of them), set by a script.",
+      spec: 'PROPERTY: the description as an object, instead of the `<script type="application/json">` inside.',
+      width: "The width it's drawn at, in pixels; the drawing then scales down to fit its box.",
+      height: "The height it's drawn at, in pixels.",
+      scheme: "Light or dark for this chart alone: `auto` follows the page; `light` and `dark` hold it there.",
+      table: 'Offer "Show the data" in its menu: the rows as a table under the chart.',
+      label: "The chart's name, read out by screen readers, and the name of its CSV download.",
+      description: "A sentence or two on what the chart shows, for a reader who can't see it."
+    }
+  },
   "ui-checkbox": {
     description: "A checkbox lets people choose a value from a small set of options, often on or off.",
     attributes: {

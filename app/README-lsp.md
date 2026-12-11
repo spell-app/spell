@@ -251,7 +251,7 @@ The one reader that isn't the parser:  VS Code paints the first colours from a T
 before the server answers, and the server's colours repaint them
 ([the kit's VS Code page](https://github.com/spell-app/spell/blob/main/README-vscode.md)).
 - Its keyword lists come from the language packs, every language in one:
-  [vscode-grammar.ts](scripts/vscode-grammar.ts) writes them (`yarn tsx scripts/vscode-grammar.ts`),
+  [vscode-grammar.ts](scripts/vscode-grammar.ts) writes them (`yarn tsx --import spell/toolchain/tsx scripts/vscode-grammar.ts`),
   and a test fails when they're out of date.
 
 ## One queue:  an answer never sees old text

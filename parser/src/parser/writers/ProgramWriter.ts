@@ -1309,6 +1309,8 @@ export abstract class ProgramWriter extends Writer {
    * - And for one saved thing, by its id or its place, `the jsonplaceholder user whose id is 1`:
    *   the place may hold none -- also read through a property set to one, `the posts of its person`
    *   (see `isSavedThingRead()`;  epic `data` P30).
+   * - And for the list holding a thing, `its pile` from `a card belongs to one pile`:
+   *   a new card is in no pile yet, so `the top card of its pile` is nothing then, not a throw (epic `editor` I394).
    * - Reading off it is written `?.`, so spell reads off nothing as nothing and never throws
    *   (epic `output-targets`, Q38).
    * - NOT a read a check just before it found there, `this.page && this.page.fits` -- see `noteChecked()`.
@@ -1332,7 +1334,12 @@ export abstract class ProgramWriter extends Writer {
     }
     // read off what may be nothing:  `?.`, so it may be nothing too
     if (inner instanceof P.ASTPropertyExpression) {
-      return this.mayBeNothing(inner.object) || this.isThingField(inner) || this.isSavedThingRead(inner)
+      return (
+        this.mayBeNothing(inner.object) ||
+        this.isThingField(inner) ||
+        this.isSavedThingRead(inner) ||
+        this.isOwnerRead(inner)
+      )
     }
     if (inner instanceof P.ASTScopedMethodInvocation) return this.mayBeNothing(inner.thing)
     if (!(inner instanceof P.ASTVariableExpression) || inner instanceof P.ASTCoreExpression) return false
@@ -1379,6 +1386,28 @@ export abstract class ProgramWriter extends Writer {
   }
 
   /**
+   * Does `node` read the list of a family that holds a thing, `its pile` from `a card belongs to one pile`?
+   * See `mayBeNothing()`.
+   * - Nothing while it's in none of them, e.g. a card just made;  `its last pile` before its first move.
+   * - An imported class's from `WriterProject.owners`;  our own, a getter that returns `Pile.ownerOf(this)`.
+   */
+  isOwnerRead(node: P.ASTPropertyExpression): boolean {
+    if (node.object instanceof P.ASTTypeExpression) return false
+    const owner = this.kindOf(node.object)
+    if (this.project.owners.has(`${owner}.${node.property.value}`)) return true
+    const getter = this.project.getterOf(owner, node.property.value)
+    if (!getter) return false
+    let readsOwner = false
+    forEachNode(getter.body, (each) => {
+      if (!(each instanceof P.ASTReturnStatement) || !each.value) return
+      const value = unwrapped(each.value)
+      if (value instanceof P.ASTScopedMethodInvocation && ProgramWriter.OWNER_READS.has(value.methodName))
+        readsOwner = true
+    })
+    return readsOwner
+  }
+
+  /**
    * The `core` helpers that read ONE item, which may be nothing:  see `mayBeNothing()`.
    * - one item of a list:  `getItemAt()`, `randomItemOf()`
    * - one of the program's things, by its name or place:  `tableau T1`, `the first tableau` (epic `drawable-thing` P19)
@@ -1390,6 +1419,9 @@ export abstract class ProgramWriter extends Writer {
    * - by its id, `the wiki page whose id is its name`;  by its place, `the first film`
    */
   static SAVED_ONE_READS = new Set(["savedThingWithId", "savedThingAt"])
+
+  /** How a list type reads the list of its family holding a thing:  see `isOwnerRead()`. */
+  static OWNER_READS = new Set(["ownerOf", "lastOwnerOf"])
 }
 
 /** A kind's file setting:  `static savedInFile = true` or `static savedInline = true` -- see `withProjectMembers()`. */
