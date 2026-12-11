@@ -36,9 +36,10 @@ import {
   type EditorSpell,
   type SpellEditorApp
 } from "spell/app/app/layout/layoutSpell"
-import type { EditorMemberName } from "spell/app/app/layout/editorNames"
+import { EDITOR_NAMES, type EditorMemberName } from "spell/app/app/layout/editorNames"
 import { uiReady } from "spell/app/app/solid/loadUI"
 import { BarPanels, type BarPanel } from "./BarPanels"
+import { EditorDriver } from "./EditorDriver"
 
 import "./MenuBar.css"
 
@@ -189,7 +190,7 @@ const aheadRows = new WeakSet<Element>()
 function pieceOpenedBy(name: string | undefined): { ahead: (element: Element) => void } | undefined {
   switch (name as EditorMemberName<"SpellEditor", "action"> | undefined) {
     case "showInspector":
-    case "inspectApp":
+    case "startInspecting":
       return Inspector.views
     case "showAnatomy":
       return AppAnatomy.views
@@ -571,25 +572,6 @@ function toggleAddBar(mode: Mode) {
   } else Palette.toggleBar()
 }
 
-/**
- * View › Program Panel:  shown under the code in Edit, or hidden;  from Run, Edit with it showing.
- * - It shows under the code:  the code closed, it opens with it (a project opens with it closed, epic `editor` I387).
- */
-function toggleProgramPanel(mode: Mode) {
-  const path = editor.project?.path
-  if (mode === "run" || CodeShown.isClosed(path)) {
-    CodeShown.set(path, true)
-    ProgramPanelShown.set(true)
-    EditorMode.show("edit")
-  } else ProgramPanelShown.toggle()
-}
-
-/** Run › Inspect App:  start inspecting, opening the Inspector if it's closed (which starts it). */
-export function startInspecting() {
-  if (!Inspector.isOpen) Inspector.toggle()
-  else Inspector.startInspecting()
-}
-
 ////////////////
 // ## The editor's Spell
 ////////////////
@@ -650,27 +632,24 @@ type EditorValues = Partial<Record<EditorMemberName<"SpellEditor", "value">, unk
 /**
  * What each action of the editor's Spell DOES, the editor's own:  each a method of its name on `app`,
  * which a row's click runs through the core (`core.runAction()`).
+ * - A row whose words are one of the words that drive the editor (`switch to edit mode`) runs that command, as a
+ *   Spell line would (`SP.EDITOR_MENU_COMMANDS`, `EditorDriver`;  Owen, epic `editor` Q8):  ONE list of names.
  * - Each starts its work and returns (`started()`):  a dialog it opens (Rename's) never holds the next row's click.
- * - SIDE EFFECT:  once, as the Spell loads.
+ * - SIDE EFFECT:  once, as the Spell loads;  puts the editor's driver on the page (`EditorDriver.install()`).
  */
 function handOverActions(spell: EditorSpell) {
   const app = spell.editor
-  // every action `EDITOR_NAMES` lists, and no other
-  const actions: Record<EditorMemberName<"SpellEditor", "action">, () => unknown> = {
-    home: () => editor.showProjectChooser(),
+  const driver = EditorDriver.install()
+  // every action `EDITOR_NAMES` lists that no command of the words does, and no other
+  const actions: Record<Exclude<EditorActionName, DrivenActionName>, () => unknown> = {
     spellUi: () => editor.showSpellUI(),
     aboutSpell: () => showAboutSpell(spell),
     renameProject: () => editor.renameApp(),
     deleteProject: () => editor.deleteApp(),
     duplicateProject: () => editor.duplicateApp(),
-    resetToSaved: () => editor.resetApp(),
     publish: () => editor.publish(),
-    versions: () => editor.showVersions(),
-    deleteDraft: () => editor.deleteDraft(),
-    projectSettings: () => editor.showProjectSettings(),
     exportProject: () => editor.exportApp(),
     importProject: () => editor.importApp(),
-    newSpellFile: () => editor.createFile(),
     newCssFile: () => editor.createCssFile(),
     save: () => editor.saveAll(),
     autoSave: () => editor.toggleAutoSave(),
@@ -680,34 +659,36 @@ function handOverActions(spell: EditorSpell) {
     revertChanges: () => editor.revertChanges(),
     find: () => runCodeEditorCommand(EDITOR_HOTKEYS.find.codeEditorCommand),
     codeSettings: () => showCodeSettings(),
-    runMode: () => EditorMode.show("run"),
-    editMode: () => EditorMode.show("edit"),
-    siteView: () => editor.showSiteEditor(),
-    showCode: () => {
-      EditorMode.show("edit")
-      CodeShown.set(editor.project?.path, CodeShown.isClosed(editor.project?.path))
-    },
-    showCompiledCode: () => {
-      EditorMode.show("edit")
-      CodeOutputShown.toggle()
-    },
-    showProgramPanel: () => toggleProgramPanel(app.running ? "run" : "edit"),
-    showInspector: () => Inspector.showOrHide(),
-    showAnatomy: () => AppAnatomy.toggle(),
     showAddBar: () => toggleAddBar(app.running ? "run" : "edit"),
     showAddPanel: () => EDITOR_HOTKEYS.addView.run(),
     preview: () => EDITOR_HOTKEYS.preview.run(),
-    showLineNumbers: () => LineNumbers.toggle(),
     // the same choice as Code Editor Settings…' Wrap long lines:  one preference, so both agree
     softWrap: () => CodeSettings.choose("wrapLines", !CodeSettings.choices.wrapLines),
-    compileAndRun: () => editor.compileApp(),
-    restart: () => editor.restartApp(),
-    inspectApp: () => startInspecting(),
-    stopInspecting: () => Inspector.stopInspecting(),
-    clearConsole: () => runtimeConsole()?.clear()
+    compileAndRun: () => editor.compileApp()
   }
-  for (const [name, work] of Object.entries(actions)) app[name] = () => started(work())
+  for (const [name, member] of Object.entries(EDITOR_NAMES.SpellEditor.members)) {
+    if (member.kind !== "action") continue
+    const command = (SP.EDITOR_MENU_COMMANDS as Record<string, readonly [SP.EditorCommandName, ...string[]]>)[
+      member.words
+    ]
+    const work = command
+      ? () => driver.do(command[0], command.slice(1))
+      : actions[name as Exclude<EditorActionName, DrivenActionName>]
+    app[name] = () => started(work())
+  }
 }
+
+/** The editor Spell's actions, by their compiled names. */
+type EditorActionName = EditorMemberName<"SpellEditor", "action">
+
+/** Those whose words are one of the words that drive the editor (`SP.EDITOR_MENU_COMMANDS`):  the driver does them. */
+type DrivenActionName = {
+  [
+    Name in EditorActionName
+  ]: (typeof EDITOR_NAMES)["SpellEditor"]["members"][Name]["words"] extends keyof typeof SP.EDITOR_MENU_COMMANDS
+    ? Name
+    : never
+}[EditorActionName]
 
 /**
  * Spell › About Spell…:  `SpellEditor.spell`'s `about box`, a `<ui-modal>` drawn in `<body>`, removed once it closes.

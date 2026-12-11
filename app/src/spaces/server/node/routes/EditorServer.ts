@@ -19,6 +19,7 @@ import { dirname, join, resolve } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import { stripVTControlCharacters } from "node:util"
 
+import { packageFolderFor, packageRootFor } from "spell/toolchain/sourceNames"
 import { SRV } from "spell/server"
 import { isProjectOnly } from "spell/server/page/page.types"
 import { PAGE_SERVER } from "spell/server/page/prune"
@@ -32,6 +33,7 @@ import {
   editorPageFor,
   previewRedirectFor
 } from "spell/app/spaces/server/node/routes/editorPaths"
+import { startupScreenFor, withStartupScreen } from "spell/app/spaces/server/node/routes/startupScreen"
 
 /**
  * The editor UI -- vite's dev server for the app's build folder, `app/` (what `yarn start:dev` runs), with hot reload -- as a child
@@ -465,7 +467,13 @@ export class EditorServer {
    * - `certificate`:  HTTPS and HTTP/2 too, on the same port (`SRV.WebServer`'s);  `spell perf run --https`'s
    * - cached as a deploy would be (`caching: "normal"`;  epic `solid-2-final` P2):  Vite's hashed chunks in `assets/`
    *   kept a year, everything else (`index.html`, the runner's fixed name) checked each time;  compressed, each built
-   *   file's brotli copy beside it (`brotliCopies()`)
+   *   file's brotli copy beside it (`brotliCopies()`), where the build has them (an npm install has none:  gzipped as
+   *   it's sent)
+   * - a project's page (`/run/...`, `/edit/...`, `/preview/...`) with its startup screen, tab title and icon written in
+   *   (`startupScreenFor()`, epic `data-explorer` P13):  read for every page sent
+   * - Spell UI's icons and sounds (`assets/icon-packs/`, `assets/sound-library/`) from the build, else from Spell UI's
+   *   own folders (`spellUIFolders()`):  an npm install ships them once, in `spell/ui`, not again beside the editor
+   *   (epic `repo-split` P32)
    */
   static builtServer({
     dir,
@@ -480,7 +488,7 @@ export class EditorServer {
   }): SRV.WebServer {
     const web = new SRV.WebServer({
       certificate,
-      mounts: [{ prefix: "/", dir, hashed: SRV.hashedIn("assets") }],
+      mounts: [{ prefix: "/", dir, hashed: SRV.hashedIn("assets") }, ...spellUIFolders(dir)],
       caching: "normal",
       checkHost: false
     })
@@ -502,13 +510,17 @@ export class EditorServer {
     }
     // the page the address opens:  Preview for `/preview/...`, else the editor (`editorPageFor()`);
     // a build from before Preview had its own page has none, and runs it in the editor
-    web.fallback.use((request, reply, next) => {
+    web.fallback.use(async (request, reply, next) => {
       if (request.method !== "GET") return next()
       const moved = previewRedirectFor(request.originalUrl)
       if (moved) return reply.set("Cache-Control", "no-cache").redirect(moved)
       const page = editorPageFor(request.originalUrl, orgGroupFolders())
       const file = existsSync(join(dir, page)) ? page : "index.html"
-      return reply.set("Cache-Control", "no-cache").sendFile(join(dir, file))
+      // a project's startup screen, written into the page it opens (`startupScreen.ts`);  none, the file as it is
+      const screen = await startupScreenFor(request.originalUrl, { builtins: environment.spaceFolders.builtins })
+      if (!screen) return reply.set("Cache-Control", "no-cache").sendFile(join(dir, file))
+      const html = withStartupScreen(readFileSync(join(dir, file), "utf8"), screen, file)
+      return reply.set("Cache-Control", "no-cache").type("html").send(html)
     })
     return web
   }
@@ -679,6 +691,45 @@ export const APP_DIR = join(environment.packagesDir, "app")
 /** The kit holding `APP_DIR`, `<kit>/app/app`:  whose records name its editors (`EditorServer.editorsOfRecord()`). */
 const APP_KIT = realPathOf(join(APP_DIR, "..", ".."))
 
+/**
+ * The mounts that serve the built editor's copies of Spell UI's files from Spell UI's own folders, where the build
+ * has none (an npm install:  `filesExclude` in the app's `"spellPublish"`):  each the build's folder first, then
+ * Spell UI's, at the same prefix (`SRV.StaticHandler` layers them).
+ * - `/assets/icon-packs/`, `/assets/sound-library/`:  where Vite puts them, beside the chunk that loads them
+ *   (`builtInFilesBesideTheirCode()`, `vite.shared.ts`)
+ * - `/_ui/engines/`:  the diagram engines the build leaves out (`ENGINES_ROUTE`, Spell UI's engines build)
+ */
+function spellUIFolders(dir: string): SRV.Mount[] {
+  const engines = packageRootFor("spell", import.meta.filename)
+  const folders = [
+    ...SPELL_UI_FOLDERS.map(({ prefix, specifier }) => ({
+      prefix,
+      folder: packageFolderFor(specifier, import.meta.filename)
+    })),
+    // the engines are built beside Spell UI's `src/`, so the same folder in a checkout and the published `spell`
+    { prefix: ENGINES_ROUTE, folder: engines && join(engines, "ui", "engines") }
+  ]
+  return folders.flatMap(({ prefix, folder }) => {
+    if (!folder) return []
+    return [
+      { prefix, dir: join(dir, prefix), index: false as const },
+      { prefix, dir: folder, index: false as const }
+    ]
+  })
+}
+
+/**
+ * Where Spell UI's diagram engines are served:  Spell UI's `ENGINES_ROUTE` (`spell/ui/tools/DiagramEngines`), which
+ * the published `spell` doesn't ship.
+ */
+const ENGINES_ROUTE = "/_ui/engines/"
+
+/** Spell UI's folders the built editor reads, by the address it reads them at. */
+const SPELL_UI_FOLDERS = [
+  { prefix: "/assets/icon-packs/", specifier: "spell/ui/icons/icon-packs" },
+  { prefix: "/assets/sound-library/", specifier: "spell/ui/sounds/sound-library" }
+]
+
 /** The built editor, `yarn build`'s output (`app/dist/`):  what an npm install of `spell` serves (`serveBuilt()`). */
 const BUILT_EDITOR = join(APP_DIR, "dist")
 
@@ -718,7 +769,10 @@ export function builtEditorStamp(kit: string = APP_KIT): string | undefined {
   const head = git("rev-parse", "HEAD")
   if (head.status !== 0) return undefined
   const diff = git("diff", "HEAD", "--", ".", ":(exclude)*.md")
-  const changes = createHash("sha256").update(diff.stdout ?? "").digest("hex").slice(0, 16)
+  const changes = createHash("sha256")
+    .update(diff.stdout ?? "")
+    .digest("hex")
+    .slice(0, 16)
   return `${head.stdout.trim()} ${changes}`
 }
 

@@ -298,7 +298,7 @@ describe("spell compile", () => {
     const { status, stdout } = spell(["compile", "Card.spell"], SOLITAIRE)
     expect(status).toBe(0)
     // after the card's docstring;  just code:  declarations go in the project's declarations file
-    expect(stdout).toMatch(/^\/\*\* A standard playing card [^]*\nexport class Card extends TwoSidedView \{/)
+    expect(stdout).toMatch(/^\/\*\*\n \* A standard playing card [^]*\nexport class Card extends TwoSidedView \{/)
     expect(stdout).not.toContain("SPELL:")
   })
 

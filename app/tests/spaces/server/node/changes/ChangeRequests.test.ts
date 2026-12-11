@@ -143,10 +143,9 @@ describe("ChangeRequests", () => {
     ].join("\n")
     const writer = () =>
       new Promise<number>((done) =>
-        spawn(process.execPath, ["--import", "tsx", "--input-type=module", "-e", script], { stdio: "inherit" }).on(
-          "exit",
-          (code) => done(code ?? 1)
-        )
+        spawn(process.execPath, ["--import", "spell/toolchain/tsx", "--input-type=module", "-e", script], {
+          stdio: "inherit"
+        }).on("exit", (code) => done(code ?? 1))
       )
     expect(await Promise.all([writer(), writer()])).toEqual([0, 0])
     const ids = inbox.all.map((request) => request.id)

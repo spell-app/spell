@@ -7,6 +7,8 @@ import type { Plugin } from "esbuild"
 
 import { findUp } from "spell/util/node/findUp"
 
+import { SOURCE_ENDINGS } from "./tsxLoader.ts"
+
 /****************
  * ### `sourceNames()`
  * An esbuild plugin finding our packages' names as their SOURCE files, the way Vite and `tsx` do:
@@ -21,8 +23,8 @@ import { findUp } from "spell/util/node/findUp"
  * - Why:  esbuild reads `package.json`'s `exports` as node does:  no extension added to `./src/*`, no folder's
  *   `index.ts` (epic `repo-split` I50).
  *   So by itself it can't find `spell/ui/runtime/runtime.types`, or `spell/server` (a folder).
- * - Tries `<name>.ts`, `<name>.tsx`, `<name>/index.ts`, `<name>/index.tsx`, then the name as written, under the
- *   package's `src/`;  the package's own name alone is its `src/index.ts`.
+ * - Tries `<name>.ts`, `<name>.tsx`, `<name>/index.ts`, `<name>/index.tsx` (`SOURCE_ENDINGS`, the kit's `tsx` loader's
+ *   too), then the name as written, under the package's `src/`;  the package's own name alone is its `src/index.ts`.
  * - A name it can't find is left to esbuild's own resolver.
  * - `packages`:  which names, default every Spell repo's (`spell`, `spell-ui` ...).
  * - Used by every direct esbuild build:  spell-epic's extension and docs bundle, Spell UI's bundle measure and static
@@ -51,7 +53,7 @@ export function sourceFileFor(specifier: string, from: string = import.meta.file
   const root = packageRootFor(pkg, from)
   if (!root) return undefined
   const { src, rest } = codeOf(root, path)
-  const candidates = rest ? [`${rest}.ts`, `${rest}.tsx`, `${rest}/index.ts`, `${rest}/index.tsx`, rest] : ["index.ts"]
+  const candidates = rest ? [...SOURCE_ENDINGS.map((ending) => `${rest}${ending}`), rest] : ["index.ts"]
   for (const candidate of candidates) {
     const file = join(src, candidate)
     if (existsSync(file) && statSync(file).isFile()) return realpathSync(file)

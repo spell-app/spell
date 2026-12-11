@@ -40,7 +40,7 @@ export class Task extends View {
   }
 
   delete() {
-    this.checklist.remove(this)
+    this.checklist?.remove(this)
   }
 
   /** a form of its own, bound to the task:  ticking the box changes its "done" */

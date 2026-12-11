@@ -57,4 +57,4 @@ describe("FamilySheetScan.read()", () => {
 })
 
 /** Families that draw markup they didn't write, so take every optional sheet. */
-const ALL_SHEETS = new Set(["ui-code", "ui-example", "ui-include", "ui-markdown", "ui-mermaid-diagram"])
+const ALL_SHEETS = new Set(["ui-chart", "ui-code", "ui-example", "ui-include", "ui-markdown", "ui-mermaid-diagram"])

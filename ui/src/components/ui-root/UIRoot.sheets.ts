@@ -24,6 +24,7 @@ export const ROOT_SHEETS: Readonly<Record<string, readonly OptionalSheetName[]>>
   "ui-card": ["utilities"],
   "ui-cards": ["utilities"],
   "ui-cell": [],
+  "ui-chart": ["colors-shared", "sizes-shared", "utilities", "animations"],
   "ui-checkbox": [],
   "ui-chip-grid": [],
   "ui-code": ["colors-shared", "sizes-shared", "utilities", "animations"],

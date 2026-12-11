@@ -1,8 +1,10 @@
 import { SP } from "spell/parser/spell"
+import { kebabName, projectTitleFor } from "spell/parser/spell/projectNames"
 
 /**
  * IMPORTANT: this file MUST NOT import from anything other than `SpellSetup`
  * as it is used by the server, and we don't want to pull all of that crap in!
+ * - Bar `projectNames`, a project's name for people, which imports nothing.
  */
 
 /**
@@ -355,20 +357,12 @@ export class SpellLocation {
    * - `""` if nothing's left
    */
   static kebab(name: string): string {
-    return name
-      .replace(/([\p{Ll}\d])(\p{Lu})/gu, "$1-$2")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
+    return kebabName(name)
   }
 
   /** A project's `name` for people:  `drawable-solitaire` => `Drawable Solitaire`;  any other name as it is. */
   static titleFor(name: string): string {
-    if (name !== SpellLocation.kebab(name)) return name
-    return name.replace(
-      /(^|-)([a-z0-9])/g,
-      (_all, dash: string, letter: string) => `${dash ? " " : ""}${letter.toUpperCase()}`
-    )
+    return projectTitleFor(name)
   }
 
   ////////////////

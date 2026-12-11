@@ -65,6 +65,15 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - Why:  esbuild adds no extension to `exports`' `./src/*`, and finds no folder's `index.ts` (epic `repo-split` I50).
     - Beside it, the ONE way a tool finds a package's folder or a name's file (epic `coherence` P29):
       `packageFolderFor()`, `sourceFileFor()`, `packageRootFor()`;  spell-epic's `packageDir()` is the first.
+  - `spell/toolchain/tsx` ([tsx.ts](tsx.ts)) and `spell/toolchain/tsxLoader` ([tsxLoader.ts](tsxLoader.ts)):
+    the ONE way our TypeScript runs through `tsx` (epic `repo-split` P33)
+    - `tsx`, then a resolve hook that retries a name `tsx` can't find with `SOURCE_ENDINGS` (`.ts`, `.tsx`,
+      `/index.ts`, `/index.tsx`):  since 4.21 it finds no folder's name and no name ending `.node`
+    - `node --import spell/toolchain/tsx file.ts`:  every child process;  `tsx --import spell/toolchain/tsx file.ts`:
+      every yarn script, and `tsx`'s own command (`watch`), where the loader adds only the hook
+    - `registerTsx({ tsconfig })`:  the bins (`spell`, `spell-pack`, `epic`), with their own settings
+    - `SOURCE_ENDINGS` is the one list:  `sourceNames()` and the `spell` bin's prebuilt hooks read it
+    - node's modules only;  `tsx` imported as it registers, so the published `spell` (no `tsx`) can load it
 - Its commands, bins of the kit's `package.json`, in the kit's `bin/` (beside `spell` and `spell-pack`):
   - [`spell-types`](../../bin/spell-types.ts):  built declarations (below, "spell-types");
     its entry is [typesMain.ts](typesMain.ts), which the published bin imports too (`spell publish`)

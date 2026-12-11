@@ -1,6 +1,6 @@
 /**
  * Child process of `spell run` / `spell test`:  runs one compiled spell project under node.
- * - Started by `runCommand.ts` as `node --import tsx --import hooks.mjs runProject.ts`,
+ * - Started by `runCommand.ts` as `node --import spell/toolchain/tsx --import hooks.mjs runProject.ts`,
  *   with a `CLI.RunSpec` in env var `SPELL_RUN`.
  *   A fresh process per run, so every run gets a fresh `core`.
  * - Headless:  what needs a browser does nothing, and says so -- see `headless()`.

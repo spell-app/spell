@@ -1,9 +1,9 @@
-65:35 TS7006 Parameter 'square' implicitly has an 'any' type.
+65:37 TS7006 Parameter 'square' implicitly has an 'any' type.
 84:16 TS7023 'canMove' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
-85:35 TS7006 Parameter 'square' implicitly has an 'any' type.
+85:37 TS7006 Parameter 'square' implicitly has an 'any' type.
 112:5 TS2322 Type 'undefined' is not assignable to type 'Piece'.
-130:19 TS7006 Parameter 'beside' implicitly has an 'any' type.
-130:70 TS7006 Parameter 'beside' implicitly has an 'any' type.
+130:20 TS7006 Parameter 'beside' implicitly has an 'any' type.
+130:72 TS7006 Parameter 'beside' implicitly has an 'any' type.
 180:7 TS7023 'square' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
 298:3 TS7023 'canGiveUp' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
 308:10 TS2300 Duplicate identifier 'droppable'.

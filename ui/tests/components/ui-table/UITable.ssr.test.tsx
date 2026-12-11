@@ -39,9 +39,9 @@ describe("<ui-table> static render", () => {
       sorted(
         `<div class="scroller" part="scroller" data-ui="table"><table class="ui celled sortable table"><thead><tr>` +
           `<th scope="col" aria-sort="ascending" data-key="name"><button type="button">Name</button></th>` +
-          `<th scope="col" class="right aligned" data-key="age"><button type="button">Age</button></th></tr></thead>` +
-          `<tbody><tr><td>Bob</td><td class="right aligned">25</td></tr>` +
-          `<tr><td>Jill</td><td class="right aligned">30</td></tr></tbody></table></div>`
+          `<th scope="col" class="right aligned numeric" data-key="age"><button type="button">Age</button></th></tr></thead>` +
+          `<tbody><tr><td>Bob</td><td class="right aligned numeric">25</td></tr>` +
+          `<tr><td>Jill</td><td class="right aligned numeric">30</td></tr></tbody></table></div>`
       )
     )
   })

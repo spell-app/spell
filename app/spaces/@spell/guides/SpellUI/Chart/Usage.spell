@@ -1,0 +1,84 @@
+"chart usage" is a notebook page
+	<header level="1">
+		Chart
+		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON. Its rows come from the description, a CSV or JSON file, or a script.</>
+	</>
+
+	<!-- USAGE:  what to write, where the rows come from, the menu, the events, keyboard and accessibility. -->
+	<section label="Using it">
+		<markdown>
+			Write the chart's description inside `<ui-chart>`, in a `<script type="application/json">`:  Observable
+			Plot's, with each mark NAMED.  Plot's `Plot.barY(rows, { x: "month", y: "sales" })` is
+			`{ "type": "barY", "x": "month", "y": "sales" }`.
+
+			- `marks`:  the bars, lines, dots and areas, in the order they're drawn.  A mark may carry its own
+			  `data` (`{ "type": "ruleY", "data": [0] }`), or a transform by name
+			  (`"transform": { "groupX": { "y": "sum" } }`).
+			- Everything else is Plot's own settings:  `x`, `y`, `color`, `marginLeft` ...
+
+			The rows come from, first match wins:
+
+			- `data`:  a list set by a script.  Set it again to draw again.
+			- `source`:  a CSV file (its first line names the columns;  numbers and dates are read as such) or a JSON
+			  list, from this site.
+			- The description's own `data`.
+
+			A setting that is itself a function (a column worked out as `d => d.x * 2`) can't be written as JSON.
+		</>
+		<markdown>
+			```js
+			const chart = document.querySelector("ui-chart")
+			chart.data = [{ month: "Jan", sales: 1120 }, { month: "Feb", sales: 1180 }]
+			chart.addEventListener("ui-changed", (event) => console.log("chose", event.detail.value.row))
+			```
+		</>
+	</>
+
+	<section label="Loading">
+		<markdown>
+			Plot loads only the first time a page draws a chart, in a file of its own:  a page without one pays
+			nothing.  While a `source` loads, the chart keeps its shape (`width` by `height`), so nothing on the
+			page jumps.
+		</>
+	</>
+
+	<section label="The menu">
+		<markdown>
+			The `...` button in its upper-right corner shows when the pointer rests on the chart, or the keyboard
+			reaches it.
+
+			- **Show the data**:  the rows as a table under the chart.  `table="false"` leaves it out.
+			- **Download as CSV**:  the rows, as a file named after `label`.
+			- The page's own actions:  `<ui-item slot="actions">` children, or `chart.addAction({ label, icon, run })`
+			  from a script.
+		</>
+	</>
+
+	<section label="Events">
+		<markdown>
+			- `ui-drawn` -- drawn:  `{ engine }`.
+			- `ui-hovered` -- the pointer or the arrow keys reached a mark:  `{ index, row, mark }`.
+			- `ui-selecting` (cancelable), then `ui-changed` -- a mark was chosen, by a click, **Enter** or **Space**.
+			- `ui-error` -- the rows didn't load (`load`), or the description didn't draw (`render`).
+
+			The drawing itself is the `svg` property, as SVG text;  `error` says what went wrong, and `rows` what's drawn.
+		</>
+	</>
+
+	<section label="Keyboard">
+		<markdown>
+			- **Tab** reaches the chart's marks as one stop;  the arrow keys step from mark to mark, each tipped and read
+			  out ("March:  1,240");  **Home** and **End** jump to the first and last.
+			- **Enter** or **Space** chooses the mark.
+			- **Tab** again reaches the `...` menu.
+		</>
+	</>
+
+	<section label="Accessibility">
+		<markdown>
+			- The drawing is a figure named by `label` and described by `description`.  A chart with no `label` warns in
+			  the console.
+			- Each mark is an image named by its row, as its tip says it.
+			- "Show the data" gives the same rows as a real table, to read or copy.
+		</>
+	</>

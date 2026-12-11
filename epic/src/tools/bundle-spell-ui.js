@@ -8,8 +8,10 @@
  * from Spell UI's SOURCE, with Vite, on Spell UI's own settings (`baseConfig()`), as the Spell UI site's bundle is.
  * - A page names `spell-ui.js`, a few lines of classic script, committed, which imports `spell-ui/main.js`:
  *   no page was rewritten, and an older checkout's pages still load.
- * - Code-split:  every family, the runtime, the source elements' engines (highlight.js, marked, Mermaid, ELK), emoji
- *   names and the theme sheets are lazy chunks, loaded the first time a page needs them (the entry's header says how).
+ * - Code-split:  every family, the runtime, the source elements' engines (highlight.js, marked), emoji names and the
+ *   theme sheets are lazy chunks, loaded the first time a page needs them (the entry's header says how).
+ * - Mermaid and ELK are NOT in it:  imported from Spell UI's one build of them, `/_ui/engines/` (`DiagramEngines`;
+ *   epic `repo-split` P32), which the built editor loads too.
  * - Built into a folder of this run's (`.spell-ui-building-<pid>`), then swapped in whole:  two runs at once (the page
  *   server's, one by hand) never empty each other's (epic `epic-engine` I361).
  * - A brotli copy beside each file (`brotliCopies()`):  the kit's servers send it as it is.
@@ -298,10 +300,11 @@ if (!COMMENTS_ONLY)
  *   worktree's address alike.
  */
 async function bundle() {
-  const [{ build: viteBuild }, { baseConfig }, { brotliCopies }] = await Promise.all([
+  const [{ build: viteBuild }, { baseConfig }, { brotliCopies }, { DiagramEngines }] = await Promise.all([
     import("vite-plus"),
     import("spell/ui/vite.config.ts"),
-    import("spell/toolchain/brotliCopies")
+    import("spell/toolchain/brotliCopies"),
+    import("spell/ui/tools/DiagramEngines.ts")
   ])
   const building = buildingFolder()
   rmSync(building, { recursive: true, force: true })
@@ -316,7 +319,7 @@ async function bundle() {
       base: "./",
       publicDir: false,
       logLevel: "warn",
-      plugins: [...(base.plugins ?? []), docsModules(ids), brotliCopies()],
+      plugins: [...(base.plugins ?? []), DiagramEngines.external(), docsModules(ids), brotliCopies()],
       build: {
         outDir: building,
         emptyOutDir: true,

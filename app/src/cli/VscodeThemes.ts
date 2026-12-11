@@ -16,7 +16,7 @@ import { CodeThemeFile, type CodeThemeColors, type CodeThemeScheme } from "spell
  *   - So a theme's `light-dark()`, relative colours and the code's recipe come out exactly as the editor shows them.
  * - Spell UI's `CodeThemeFile` writes each file's JSON;  this finds the sheets and the extension, and writes.
  * - GENERATED, committed, marked in the app folder's `.gitattributes` and the kit's generators list:
- *   `yarn tsx scripts/vscode-themes.ts [--check]`, which the extension's build runs first.
+ *   `yarn tsx --import spell/toolchain/tsx scripts/vscode-themes.ts [--check]`, which the extension's build runs first.
  * - Node only, with Playwright's Chromium:  never in the app.
  ****************/
 export class VscodeThemes {

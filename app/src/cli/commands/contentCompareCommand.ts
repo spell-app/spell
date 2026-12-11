@@ -66,7 +66,7 @@ function prepareCheckout(kit: string, folder: string, ref: string): void {
 
 /** Compile checkout `checkout`'s projects into `out`, with its copy of the child.  Rejects if the child fails. */
 function compileSide(checkout: string, runner: string, out: string, target?: string): Promise<void> {
-  const args = ["--import", import.meta.resolve("tsx/esm"), runner, out, ...(target ? [target] : [])]
+  const args = ["--import", import.meta.resolve("spell/toolchain/tsx"), runner, out, ...(target ? [target] : [])]
   const env = { ...process.env, TSX_TSCONFIG_PATH: join(checkout, KIT_TSCONFIG) }
   return new Promise((done, fail) => {
     const child = spawn(process.execPath, args, { cwd: checkout, stdio: ["ignore", "ignore", "pipe"], env })

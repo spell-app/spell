@@ -112,5 +112,8 @@ test("a component set's address is its page's file", () => {
 
 test("plain tsx can load it:  a name it imports from the extension's folder took the side bar links down (I234)", () => {
   const load = `import("spell/epic/tools/showRoutes.ts").catch((error) => { console.error(error); process.exit(1) })`
-  execFileSync("node", ["--import", "tsx", "-e", load], { cwd: resolve(import.meta.dirname, "../.."), stdio: "pipe" })
+  execFileSync("node", ["--import", "spell/toolchain/tsx", "-e", load], {
+    cwd: resolve(import.meta.dirname, "../.."),
+    stdio: "pipe"
+  })
 }, 30_000)

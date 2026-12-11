@@ -13,7 +13,7 @@ import { mermaidDiagramVocabulary } from "./UIMermaidDiagram.en"
 import { MermaidDrawer } from "./MermaidDrawer"
 import {
   DEFAULT_MERMAID_THEME,
-  MermaidSchemes,
+  DrawingSchemes,
   MermaidThemeNames,
   type MermaidLook,
   type SpellThemeScheme
@@ -468,7 +468,7 @@ export class UIMermaidDiagram extends E.LoadableComponent<typeof mermaidDiagramV
         </For>
         <ui-item kind="divider"></ui-item>
         <ui-item kind="header">{this.translationForKey("mermaidLightOrDark")}</ui-item>
-        <For each={MermaidSchemes}>
+        <For each={DrawingSchemes}>
           {(scheme) => (
             <ui-item
               value={`${SCHEME_PICK}${scheme}`}

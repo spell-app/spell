@@ -11,7 +11,7 @@ import {
   MAY_NAME_ICON,
   MermaidLayouts,
   MermaidLooks,
-  MermaidSchemes
+  DrawingSchemes
 } from "spell/util/diagram/MermaidThemes"
 import { DrawnItems } from "./DrawnItems.server"
 
@@ -83,7 +83,7 @@ export class MermaidOnServer implements SRV.Drawer {
       if (element.hasAttribute("source")) return []
       const text = InlineText.of(element)
       if (!text.trim() || MAY_NAME_ICON.test(text)) return []
-      const scheme = DrawnItems.oneOf(element, "scheme", MermaidSchemes)
+      const scheme = DrawnItems.oneOf(element, "scheme", DrawingSchemes)
       const seed = Number(element.getAttribute("seed") ?? DEFAULT_SEED)
       const base = {
         theme: element.getAttribute("theme") ?? DEFAULT_MERMAID_THEME,

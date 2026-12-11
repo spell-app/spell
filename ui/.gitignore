@@ -19,6 +19,8 @@ PARKED-*.md
 # the docs site's bundle, built by the page server when it starts, if stale (`spell bundle --stale`):
 # never committed, its chunk names carry content hashes
 /site/_assets/
+# the diagram engines' one build (`yarn engines:bundle`, `spell bundle ui-engines`;  epic repo-split P32):  the same
+/engines/
 # the docs pages' waiting comments (`<page>.inbox.json5` beside a page, and its lock):  per machine
 /docs/**/*.inbox.json*
 # and their comments files (`<page>.comments.<person>.json5`, epic epic-friend P9):  shared only in the epic repo

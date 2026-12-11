@@ -342,6 +342,11 @@
       "types": "./ui/dist-types/src/components/ui-card/index.d.ts",
       "default": "./ui/src/components/ui-card/index.ts"
     },
+    "./ui/components/ui-chart": {
+      "spell-source": "./ui/src/components/ui-chart/index.ts",
+      "types": "./ui/dist-types/src/components/ui-chart/index.d.ts",
+      "default": "./ui/src/components/ui-chart/index.ts"
+    },
     "./ui/components/ui-checkbox": {
       "spell-source": "./ui/src/components/ui-checkbox/index.ts",
       "types": "./ui/dist-types/src/components/ui-checkbox/index.d.ts",
@@ -1357,7 +1362,7 @@
     "spell": "node bin/spell.mjs",
     "cli:install": "node scripts/install-cli.mjs",
     "server": "node bin/spell.mjs server",
-    "favicon": "tsx --tsconfig tsconfig.node.json scripts/favicon.ts",
+    "favicon": "tsx --tsconfig tsconfig.node.json --import spell/toolchain/tsx scripts/favicon.ts",
     "postinstall": "node tools/repos.ts links && node bin/spell.mjs cli build --quiet",
     "/////// THE CHILD REPOS (tools/repos.ts, repos.json5)": "",
     "clone": "node tools/repos.ts clone",
@@ -1392,6 +1397,7 @@
     "@codemirror/view": "^6.43.15",
     "@inkjs/ui": "^2",
     "@lezer/highlight": "^1.2.5",
+    "@observablehq/plot": "^0.6.19",
     "@solidjs/h": "2.0.3",
     "@solidjs/router": "2.0.1",
     "@solidjs/vite-plugin": "3.0.1",
@@ -1420,7 +1426,7 @@
     "semver": "^7.8.5",
     "solid-js": "2.0.4",
     "temporal-polyfill": "^1.0.5",
-    "tsx": "4.20.3",
+    "tsx": "4.23.15",
     "vite-plus": "catalog:",
     "vscode-css-languageservice": "^6.3.10",
     "vscode-languageserver": "^10.1.2",
@@ -1506,6 +1512,7 @@
   },
   "spellPublish": {
     "optionalPeers": [
+      "@observablehq/plot",
       "@atproto/oauth-client-browser",
       "@atproto/oauth-client-node",
       "@codemirror/autocomplete",

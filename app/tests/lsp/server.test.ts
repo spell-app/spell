@@ -24,10 +24,14 @@ import { tsxBinary } from "spell/parser/spell/test"
 describe("spell language server over stdio", () => {
   // the repo's root:  `tsx` reads the `tsconfig.json` where it runs (standard decorators lowered)
   const repoDir = resolve(import.meta.dirname, "../..")
-  const child = spawn(tsxBinary(), [resolve(repoDir, "src/lsp/server.ts"), "--stdio"], {
-    cwd: repoDir,
-    stdio: ["pipe", "pipe", "pipe"]
-  })
+  const child = spawn(
+    tsxBinary(),
+    ["--import", "spell/toolchain/tsx", resolve(repoDir, "src/lsp/server.ts"), "--stdio"],
+    {
+      cwd: repoDir,
+      stdio: ["pipe", "pipe", "pipe"]
+    }
+  )
   const connection = createMessageConnection(
     new StreamMessageReader(child.stdout),
     new StreamMessageWriter(child.stdin)

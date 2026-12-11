@@ -129,11 +129,11 @@ spell editor is an app
 
 	group "Viewing"
 	// Each with the top bar's icon for it, where the bar has one (epic `editor` I388, Owen:  "The app bar icons are better")
-	to "run mode" with title "Run", icon "play"
+	to "switch to run mode" with title "Switch to Run Mode", icon "play"
 		selected when its running is yes
-	to "edit mode" with title "Edit", icon "pencil"
+	to "switch to edit mode" with title "Switch to Edit Mode", icon "pencil"
 		selected when its running is no
-	to "site view" with title "Site", icon "sitemap"
+	to "switch to site mode" with title "Switch to Site Mode", icon "sitemap"
 		enabled when its site ready is yes
 	to "show inspector" with title "Inspector", icon "fa7-free:table-columns"
 		selected when its inspector open is yes
@@ -162,7 +162,7 @@ spell editor is an app
 	to "preview" with icon "external alternate"
 		// The app alone, in a new tab, with nothing of Spell round it, to try it and its routing (epic `editor` I327;  in Run, T191)
 		shortcut alt+meta+Enter
-	to "inspect app" with icon "crosshairs"
+	to "start inspecting" with icon "crosshairs"
 		disabled when its inspecting is yes
 	to "stop inspecting" with icon "stop circle outline"
 		shortcut Escape
@@ -465,13 +465,13 @@ spell editor is an app
 			</menu>
 
 	a "view menu" is a bar menu
-		// View:  Run, Edit or Site, then what the top bar shows, in its order, each ticked while it shows, then Add a View…, which opens the add panel, then the rest of what shows (epic `editor` I388)
+		// View:  Switch to Run, Edit or Site Mode, then what the top bar shows, in its order, each ticked while it shows, then Add a View…, which opens the add panel, then the rest of what shows (epic `editor` I388)
 		its title is "View"
 		to draw it
 			<menu direction="vertical" size="small" class="BarMenuItems" icon-column ticks>
-				<action "run mode"/>
-				<action "edit mode"/>
-				<action "site view"/>
+				<action "switch to run mode"/>
+				<action "switch to edit mode"/>
+				<action "switch to site mode"/>
 				<divider/>
 				<action "show inspector"/>
 				<action "show code"/>
@@ -496,7 +496,7 @@ spell editor is an app
 				<action "restart"/>
 				<action "preview"/>
 				<divider/>
-				<action "inspect app"/>
+				<action "start inspecting"/>
 				<action "stop inspecting"/>
 				<divider/>
 				<action "clear console"/>

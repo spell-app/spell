@@ -154,7 +154,8 @@
         "ui-graph",
         "ui-tree-diagram",
         "ui-tree-node",
-        "ui-mermaid-diagram"
+        "ui-mermaid-diagram",
+        "ui-chart"
       ]
     },
     {

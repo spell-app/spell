@@ -1,6 +1,6 @@
 /**
  * Child process of `spell content compare`:  compiles every built-in project of ONE checkout, into a folder.
- * - Started by `contentCompareCommand.ts` as `node --import tsx/esm compareProjects.mts <folder>`.
+ * - Started by `contentCompareCommand.ts` as `node --import spell/toolchain/tsx compareProjects.mts <folder>`.
  *   Its copy in `--against`'s temp checkout finds that checkout's spell through its own imports.
  * - Writes, per project:  `<project>/compiled.js`, and `<project>/<file>.messages.txt` for a file with errors or warnings.
  *   - The test projects:  `compiledFixture()`, as their snapshots are made

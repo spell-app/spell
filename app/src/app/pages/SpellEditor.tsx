@@ -35,6 +35,8 @@ import {
   PublishDraft,
   PROJECT_ICON,
   ProgramPanelShown,
+  PROGRAM_TABS,
+  type ProgramTabId,
   ProjectBarMenu,
   SpellBarMenu,
   SpellPage,
@@ -466,15 +468,14 @@ function SampleBar(): JSX.Element {
  * - What the app made is the Inspector's Views card, its things not drawn among them (epic `editor` P19).
  ****************/
 export function ProgramPanel(props: { onClose: () => void }) {
-  const remembered = editorPrefs.get(TAB_PREF) as ProgramTabId
   const [filter, setFilter] = createSignal("")
-  const [tab, setTab] = createSignal<ProgramTabId>(PROGRAM_TABS.includes(remembered) ? remembered : "output")
+  const tab = () => ProgramPanelShown.tab
   return (
     <RunnerPane
       class="ProgramPanel"
       tabs={PROGRAM_TABS.map(tabFor)}
       pane={tab()}
-      onPane={showTab}
+      onPane={(id) => ProgramPanelShown.showTab(id)}
       tools={
         <>
           <Show when={tab() === "output"}>
@@ -517,12 +518,6 @@ export function ProgramPanel(props: { onClose: () => void }) {
       </Switch>
     </RunnerPane>
   )
-
-  /** Show tab `id`, and remember it. */
-  function showTab(id: ProgramTabId) {
-    setTab(id)
-    editorPrefs.set(TAB_PREF, id)
-  }
 }
 
 /**
@@ -597,20 +592,12 @@ function appGrows(hidesColumn: boolean): string {
   return hidesColumn ? "first" : "2"
 }
 
-/** Tabs of `<ProgramPanel>`, in order. */
-const PROGRAM_TABS = ["output", "tree", "reference"] as const
-/** One of `<ProgramPanel>`'s tabs. */
-type ProgramTabId = (typeof PROGRAM_TABS)[number]
 /** Icon of each tab (Fomantic's names), and its title's key. */
 const TAB_LOOKS: Record<ProgramTabId, { icon: string; text: AppTextKey }> = {
   output: { icon: "list", text: "outputTab" },
   tree: { icon: "tree", text: "treeTab" },
   reference: { icon: "book", text: "referenceTab" }
 }
-/** The preference that remembers which tab `<ProgramPanel>` shows. */
-const TAB_PREF = "programTab"
-// TODO:  drop the rename once every browser has opened the editor since epic `prefs-and-undo` P1
-editorPrefs.declare(TAB_PREF, { oneOf: PROGRAM_TABS }).rename("spellEditor.programTab", TAB_PREF)
 
 /** Tab `id`, titled in the page's language. */
 function tabFor(id: ProgramTabId): RunnerTab<ProgramTabId> {

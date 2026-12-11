@@ -87,7 +87,7 @@ export function toolArgs(spec: CLI.ToolSpec, root: string): string[] {
  * - Looked up when asked, never as this file loads:  an npm install has no `tsx`, and every command loads this file.
  */
 export function tsxLoader(): string {
-  return import.meta.resolve("tsx/esm")
+  return import.meta.resolve("spell/toolchain/tsx")
 }
 
 /**

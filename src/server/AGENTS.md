@@ -967,6 +967,8 @@ The steps between a page's content and its file on disk, for every tool that wri
 
   - HOW each is built:  `BUNDLES`, in [server.types.ts](server.types.ts):
     - `ui-site`:  Spell UI's docs site
+    - `ui-engines`:  the diagram engines, Mermaid and ELK, built once (Spell UI's `engines/`, at `/_ui/engines/`), which
+      the docs pages' bundle and the built editor load instead of each bundling its own (epic `repo-split` P32)
     - `epics-pack`:  the epics pack's script and its families' modules
     - `epic-docs`:  the docs pages' bundle (`_assets/spell-ui/`), and the scripts beside it
   - `check()`:  stale when never built, its entry rewritten with other bytes, its sources' hash changed,

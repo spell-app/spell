@@ -1,5 +1,5 @@
 /**
- * `yarn tsx scripts/vscode-grammar.ts [--check]`:  writes the keyword lists of the VS Code extension's grammar
+ * `yarn tsx --import spell/toolchain/tsx scripts/vscode-grammar.ts [--check]`:  writes the keyword lists of the VS Code extension's grammar
  * from spell's language packs, every language in one (epic `spanish` P10).
  * - The grammar is [spell.tmLanguage.json](../vscode/syntaxes/spell.tmLanguage.json):
  *   its coarse colouring, until the language server's arrives.
@@ -29,7 +29,7 @@ const KEYWORD_ENTRY = '"keyword": {'
 const keyword = LSP.SpellKeywords.grammarKeywords([...SP.Language.all.values()])
 const isCheck = process.argv.includes("--check")
 const [stale] = writeOrCheck([[GRAMMAR, withKeyword(readFileSync(GRAMMAR, "utf8"), keyword)]], {
-  command: "tsx scripts/vscode-grammar.ts",
+  command: "tsx --import spell/toolchain/tsx scripts/vscode-grammar.ts",
   isCheck
 })
 console.info(

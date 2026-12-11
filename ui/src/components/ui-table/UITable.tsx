@@ -517,7 +517,13 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
         <thead>
           <tr>
             <For each={this.dataColumns}>
-              {(column, index) => this.columnHeader(column, () => (index() === sorted ? direction : undefined))}
+              {(column, index) =>
+                this.columnHeader(
+                  column,
+                  () => this.columnTypes[index()],
+                  () => (index() === sorted ? direction : undefined)
+                )
+              }
             </For>
           </tr>
         </thead>
@@ -527,7 +533,11 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
             fallback={this.bodyRows((row, position) => (
               <tr aria-rowindex={this.isLong ? position() + 2 : undefined}>
                 <For each={this.dataColumns}>
-                  {(column) => <td class={TableGrammar.cell(column) || undefined}>{this.cellShown(row, column)}</td>}
+                  {(column, index) => (
+                    <td class={TableGrammar.cell(column, this.columnTypes[index()]) || undefined}>
+                      {this.cellShown(row, column)}
+                    </td>
+                  )}
                 </For>
               </tr>
             ))}
@@ -610,16 +620,21 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
 
   /**
    * One data-mode header:  `th scope="col"`, a `<button>` inside while it can sort.
+   * - `type`:  its column's kind of value, so a number column's header lines up with its figures.
    * - `sort`:  its `aria-sort`, in a static server render only.
    */
-  private columnHeader(column: UIT.TableColumn, sort: () => UIT.TableSortDirection | undefined): JSX.Element {
+  private columnHeader(
+    column: UIT.TableColumn,
+    type: () => UIT.TableCellType | undefined,
+    sort: () => UIT.TableSortDirection | undefined
+  ): JSX.Element {
     const text = column.header ?? column.key
     const optOut = column.sortable === false
     return (
       <th
         scope="col"
         aria-sort={sort()}
-        class={TableGrammar.cell(column) || undefined}
+        class={TableGrammar.cell(column, type()) || undefined}
         {...{
           [UIT.TABLE_SORT_KEY]: column.idKey ?? column.key,
           [UIT.TABLE_SORT_OPT_OUT.attribute]: optOut ? UIT.TABLE_SORT_OPT_OUT.value : undefined
@@ -1024,7 +1039,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     const value = () => TableEditing.valueIn(row, column)
     return (
       <td
-        class={[TableGrammar.cell(column) || undefined, { [CURSOR]: isCursor() && mark() !== "tab stop" }]}
+        class={[TableGrammar.cell(column, type()) || undefined, { [CURSOR]: isCursor() && mark() !== "tab stop" }]}
         tabindex={isCursor() ? 0 : -1}
         aria-readonly={column.readOnly ? "true" : undefined}
       >

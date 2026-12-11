@@ -52,6 +52,11 @@
         ]
       }
     },
+    "ui-chart": {
+      "title": "Chart",
+      "summary": "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script.",
+      "status": "done"
+    },
     "ui-checkbox": {
       "title": "Checkbox",
       "summary": "A checkbox allows a user to select a value from a small set of options, often binary.",

@@ -568,8 +568,8 @@ and in the app's build folder, `app/` at the app folder's root.
         [BubblyHtml](components/spell-code/BubblyHtml.ts), styled by [bubbly.css](components/spell-code/bubbly.css),
         the look's ONE sheet;  `<ui-code>` shows a language's drawing (`CodeLanguage.draw`) unless it numbers or
         wraps its lines.
-        - Its `--bubbly-` values for VS Code:  `bubbly.values.json`, `yarn tsx scripts/bubbly-values.ts`.
-        - The drawn-bubbly page in the epic repo:  `yarn tsx scripts/bubbly-page.ts`.
+        - Its `--bubbly-` values for VS Code:  `bubbly.values.json`, `yarn tsx --import spell/toolchain/tsx scripts/bubbly-values.ts`.
+        - The drawn-bubbly page in the epic repo:  `yarn tsx --import spell/toolchain/tsx scripts/bubbly-page.ts`.
     - `<spell-markdown>` (`SpellMarkdown extends UIMarkdown`):  drawn by spell's engine (`spell/parser/markdown`), plain and
       `editable`, in `ui-*` elements ([MDEngine](components/spell-markdown/MDEngine.ts), a lazy chunk).
       - It overrides `UIMarkdown.loadEngine()`;  its barrel imports the families the engine draws with, and

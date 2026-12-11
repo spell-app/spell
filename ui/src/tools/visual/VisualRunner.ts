@@ -103,7 +103,7 @@ export class VisualRunner {
     const args = [
       // Through `tsx`:  the config and spec import by package name, with no extension, which plain node can't find
       "--import",
-      "tsx",
+      "spell/toolchain/tsx",
       `${NodePackage.need("@playwright/test")}/cli.js`,
       "test",
       "--config",
