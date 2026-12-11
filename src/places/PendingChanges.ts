@@ -762,7 +762,12 @@ export class PendingChanges {
    * - `merges`:  how many times it's been merged already.
    * - throws what the place threw, when the outcome is unknown
    */
-  private async sendBatch(batch: PendingChange[], keepalive: boolean, merges = 0): Promise<boolean> {
+  private async sendBatch(
+    batch: PendingChange[],
+    keepalive: boolean,
+    merges = 0,
+    resent?: { isMergedAgain: boolean }
+  ): Promise<boolean> {
     const place = this.placeNow ?? this.places.placeForOrDie(this.placeName)
     for (const change of batch) {
       change.hasLeft = true
@@ -780,7 +785,7 @@ export class PendingChanges {
     } catch (error) {
       span({ changes: batch.length, failed: String(error) })
       if (!isKnownOutcome(error)) throw error
-      return await this.answeredNo(batch, error, place, keepalive, merges)
+      return await this.answeredNo(batch, error, place, keepalive, merges, resent)
     } finally {
       batch.forEach(({ changeId }) => this.onTheirWay.delete(changeId))
     }
@@ -877,6 +882,7 @@ export class PendingChanges {
    * - All of it, if it was one group on a place that does all or nothing.
    * - Else we can't tell which:  each is sent on its own, with the same id, so what was already made stays made once.
    * - Out of date, on a place that checks versions:  merged, and sent again.
+   *   - `resent`, handed in by a merge whose resend this is:  told it needed merging again.
    * - Answers whether the place took it in the end.
    */
   private async answeredNo(
@@ -884,7 +890,8 @@ export class PendingChanges {
     error: PlaceError,
     place: Place,
     keepalive: boolean,
-    merges: number
+    merges: number,
+    resent?: { isMergedAgain: boolean }
   ): Promise<boolean> {
     const isWholeGroup = place.describe().atomic && batch[0]!.group !== undefined
     if (batch.length > 1 && !isWholeGroup) {
@@ -899,6 +906,7 @@ export class PendingChanges {
       return true
     }
     const canMerge = error.kind === "out of date" && place.describe().versionCheck && merges < MOST_MERGES
+    if (canMerge && resent) resent.isMergedAgain = true
     if (canMerge && (await this.mergedAndSent(batch, place, keepalive, merges))) return true
     if (this.pending.includes(only!)) this.refused(batch, error)
     return false
@@ -909,6 +917,8 @@ export class PendingChanges {
    * - Each change names one field, and what it `was`, so that's all it takes:
    *   - theirs is what it `was`, or what I wrote:  nobody disagrees
    *   - else theirs and mine both changed it:  mine wins, and a conflict is raised once the place has taken it
+   *     - only by the merge whose resend the place took:  one whose resend was out of date again, and merged again,
+   *       stays quiet, so a clash is told once, with the latest of theirs
    * - Fields only they changed aren't in the change, so they stay theirs.  So nothing's lost but the one value, which the
    *   conflict holds.
    * - NOT `ContentMerge`, which merges lines of text:  a place's unit is a field.
@@ -948,8 +958,9 @@ export class PendingChanges {
       // what they changed shows now:  only my own fields are still mine
       this.showAtOnce({ collection, ...(type !== undefined && { type }) }, this.replayOn(collection, [theirRow]))
     }
-    const isTaken = await this.sendBatch(batch, keepalive, merges + 1)
-    if (isTaken) conflicts.forEach((conflict) => this.places.tellConflict(conflict))
+    const resent = { isMergedAgain: false }
+    const isTaken = await this.sendBatch(batch, keepalive, merges + 1, resent)
+    if (isTaken && !resent.isMergedAgain) conflicts.forEach((conflict) => this.places.tellConflict(conflict))
     return isTaken
   }
 
