@@ -57,8 +57,8 @@ export const jsonVocabulary = {
       property: "valueGiven",
       description:
         "What it shows, as a PROPERTY:  any value, or a thing as its data, every field it holds (a json document's " +
-        "whole file, every key as it was sent), without Spell's own `$type`.  Shown over its text and `source`, as it " +
-        "is, with no JSON round trip;  `value={its measurement's file}`."
+        "whole file, every key as it was sent), and Spell's own `$type`, as its JSON says it.  Shown over its text and " +
+        "`source`, as it is, with no JSON round trip;  `value={its measurement's file}`."
     },
     {
       name: "depth",

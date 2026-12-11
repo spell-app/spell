@@ -26313,12 +26313,12 @@ export interface UIJsonAttributes {
    */
   "prop:load"?: "eager" | "visible" | "idle"
   /**
-   * What it shows, as a PROPERTY:  any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), without Spell's own `$type`.  Shown over its text and `source`, as it is, with no JSON round trip;  `value={its measurement's file}`.
+   * What it shows, as a PROPERTY:  any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), and Spell's own `$type`, as its JSON says it.  Shown over its text and `source`, as it is, with no JSON round trip;  `value={its measurement's file}`.
    * - a JS property (rich data):  an object, array or function, given as it is
    */
   valueGiven?: unknown
   /**
-   * What it shows, as a PROPERTY:  any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), without Spell's own `$type`.  Shown over its text and `source`, as it is, with no JSON round trip;  `value={its measurement's file}`.
+   * What it shows, as a PROPERTY:  any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), and Spell's own `$type`, as its JSON says it.  Shown over its text and `source`, as it is, with no JSON round trip;  `value={its measurement's file}`.
    * - a JS property (rich data):  an object, array or function, given as it is
    * @deprecated write `valueGiven` -- `prop:` stays only for compiled spell
    */
