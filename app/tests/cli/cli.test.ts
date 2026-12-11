@@ -242,9 +242,10 @@ describe("spell app serve", () => {
 
 describe("call native", () => {
   // a project whose Spell calls its own code files:  the parser folder's Clipboard test project
-  test("runs as javascript and as Python, each calling its own code file", () => {
+  let folder: string
+  beforeAll(() => {
     const clipboard = resolve(SPELL_PARSER_TESTS, "spell/natives/clipboard")
-    const folder = resolve(TEMP, "Clip")
+    folder = resolve(TEMP, "Clip")
     mkdirSync(folder)
     for (const name of ["clipboard.ts", "clipboard.py", "Clipboard.spell"]) {
       writeFileSync(resolve(folder, name), readFileSync(resolve(clipboard, name), "utf8"))
@@ -255,8 +256,15 @@ describe("call native", () => {
       resolve(folder, SP.PROJECT_FILE),
       JSON.stringify({ imports: imports.map((path) => ({ path, active: true })) })
     )
+  })
+
+  // a test per target:  each starts spell afresh, so both in one test shared the time limit meant for one
+  test("runs as javascript, calling its own code file", () => {
     // the program's top-level step that waits is held till the first draw:  its line comes last in javascript
     expect(spell(["run"], folder).stdout).toBe("HI\ncopied hello\n")
+  })
+
+  test("runs as Python, calling its own code file", () => {
     expect(spell(["run", "--target", "py"], folder).stdout).toBe("copied hello\nHI\n")
   })
 })
