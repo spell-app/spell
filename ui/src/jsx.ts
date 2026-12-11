@@ -7532,6 +7532,16 @@ export interface UIChartAttributes {
     | "positive"
     | "negative"
   /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
    * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
    * - takes:  text
    */
