@@ -129,6 +129,23 @@ export function isSpaceName(name: string): boolean {
   return (SPACE_NAMES as readonly string[]).includes(name)
 }
 
+/** The folder npm keeps a project's packages in:  left out of a space's backups and its size limit (epic `back2react` J4). */
+export const PACKAGES_FOLDER = "node_modules"
+
+/**
+ * Is `name` (a file or folder's name, no path) one a space's backup and size limit skip?
+ * - every `node_modules` folder:  packages npm can fetch again, and far too big to count or copy each night
+ * - dot files and folders are the backup's alone (`isLeftOutOfBackup()`):  the limit still counts them
+ */
+export function isPackagesFolder(name: string): boolean {
+  return name === PACKAGES_FOLDER
+}
+
+/** Is `name` left out of a night's backup:  a dot file or folder (a test's caught mail), or `node_modules`? */
+export function isLeftOutOfBackup(name: string): boolean {
+  return name.startsWith(".") || isPackagesFolder(name)
+}
+
 /**
  * The header the house-network site's Caddy adds to each request it passes on to the editor (epic `mockup` P20):
  * lower case, as node reads it.
