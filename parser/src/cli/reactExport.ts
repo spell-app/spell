@@ -25,6 +25,7 @@ import type { Plugin } from "esbuild"
 import { CLI } from "spell/cli"
 import { SRV } from "spell/server"
 import { P } from "spell/parser/parser"
+import { SP } from "spell/parser/spell"
 import type { ReactEndpoint } from "spell/parser/parser/writers/ReactData"
 import { ReactElements } from "spell/parser/parser/writers/ReactElements"
 import {
@@ -101,7 +102,8 @@ export async function exportToReact(
   const feature = options.feature ?? featureFolderFor(source.projectName)
   const layout = new ReactExportFiles(profile, feature)
 
-  // 1. write the files, stopping on anything it can't
+  // 1. write the files, stopping on anything it can't;  the react target loaded reads Spell UI's tags in Spanish too
+  await SP.loadTarget("react")
   const elements = elementsFor(checkout)
   const endpoints = endpointsIn(src, profile, layout)
   const exported = ReactWriter.exportProject({
