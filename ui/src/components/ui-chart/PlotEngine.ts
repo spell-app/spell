@@ -32,6 +32,12 @@ import type {
  * - The document is the request's:  the page's, or a server-side one later (epic `ui-chart` P5).
  * - Spell's steps first (`ChartSteps.prepare()`:  the magic pick, totals, running values), then Spell's look
  *   (`withLook()`), then the right-hand axis Plot hasn't (`rightAxis()`).
+ * - Panels of their own dates (`one chart for each year`) each show their own months (`inPanels()`):  Plot's panels
+ *   share one scale, so 2024's panel would hold 2025's months too, empty.
+ * - Drawn twice when the first drawing doesn't fit (`fitted()`):  margins wide enough for the axes' labels and names,
+ *   and labels across thinned until they don't print over each other.  Plot sizes neither by itself.
+ * - With no height asked for, a chart of bars lying down is as tall as its bars need (`heightFor()`).
+ * - Its legend names the lines and rules that have a label, beside the colours' series (`withLabelledSwatches()`).
  * - Knows nothing of the element:  a request in, a drawing out.
  * - The docs pages' bundle and the built editor bundle no Plot:  their builds send `@observablehq/plot` to Spell UI's
  *   one build of the engines, `/_ui/engines/plot.js` (`DiagramEngines`), beside Mermaid, with which it shares d3.
@@ -55,24 +61,36 @@ export class PlotEngine implements ChartEngine {
       description: _description,
       ...own
     } = prepared.spec
-    const marks = (prepared.spec.marks ?? []) as ChartMark[]
+    const described = (prepared.spec.marks ?? []) as ChartMark[]
     try {
-      const settings = PlotEngine.withLook(own, marks)
+      const settings = PlotEngine.withLook(own, described, prepared.rows, width)
+      const panelled = PlotEngine.inPanels(described, prepared.rows, settings)
+      const marks = PlotEngine.withWrittenValues(panelled.marks, own)
+      const isOverSeries = PlotEngine.isByColumn(marks)
       const base = {
-        ...settings,
+        ...panelled.settings,
         width,
-        height,
+        height: height ?? PlotEngine.heightFor(marks, prepared.rows),
         document,
         color: PlotEngine.colorScale(color, colors, marks),
         style: PlotEngine.styleFor(colors)
       }
-      const right = PlotEngine.rightAxis({ base, marks, rows: prepared.rows, yRight, colors })
-      const drawing = Plot.plot({
-        ...base,
-        ...right.settings,
-        marks: [...PlotEngine.marksFor(right.marks, prepared.rows, colors, prepared.markRows), ...right.axis]
-      }) as Element
+      const plotted = (settings: PlotSettings) => {
+        const right = PlotEngine.rightAxis({ base: settings, marks, rows: prepared.rows, yRight, colors })
+        return Plot.plot({
+          ...settings,
+          ...right.settings,
+          marks: [
+            ...PlotEngine.marksFor(right.marks, prepared.rows, colors, prepared.markRows, isOverSeries),
+            ...right.axis
+          ]
+        }) as PlottedChart
+      }
+      let drawing = plotted(base)
+      const fitted = PlotEngine.fitted(drawing, base, width)
+      if (fitted) drawing = plotted(fitted)
       PlotEngine.colorGrid(drawing, colors)
+      PlotEngine.withLabelledSwatches(drawing, marks, colors, isOverSeries)
       return { drawing, drawn: prepared.spec, markRows: prepared.markRows }
     } catch (error) {
       if (error instanceof SourceError) throw error
@@ -89,9 +107,19 @@ export class PlotEngine implements ChartEngine {
    * - grid lines along the value axis only, round numbers from 0 on it (not on a log scale, nor a domain of its own)
    * - no arrows on the axes' names
    * - each axis' format word as its `tickFormat` (`ChartSteps.axisFormatFor()`), unless it has one
+   * - an axis of bars' dates (`barY` by month) is a band scale, said outright:  Plot would warn, with a ⚠ on the chart,
+   *   that dates usually want a time scale
+   * - a time axis across `width` gets a tick every `TIME_TICK_SPACING` or so, not Plot's 80px:  on a wide chart those
+   *   fall on weeks, each a label of two lines
+   * - panels by a column (`fx`) unnamed:  their own labels ("2024") say it
    * - The value axis is `y`, or `x` when every bar lies down.
    */
-  static withLook(settings: Record<string, unknown>, marks: ChartMark[]): Record<string, unknown> {
+  static withLook(
+    settings: Record<string, unknown>,
+    marks: ChartMark[],
+    rows: ChartRow[] = [],
+    width?: number
+  ): Record<string, unknown> {
     const bars = marks.filter((mark) => mark && BARS.has(mark.type))
     const valueAxis = bars.length && bars.every((mark) => LYING.has(mark.type)) ? "x" : "y"
     const looked = { ...settings }
@@ -106,9 +134,255 @@ export class PlotEngine implements ChartEngine {
         look.grid = true
         if (!isFixed) Object.assign(look, { nice: true, zero: true })
       }
+      const isOwnScale = plotOwn.type !== undefined || plotOwn.domain !== undefined || plotOwn.interval !== undefined
+      const isBanded = PlotEngine.hasDates(marks, rows, axis, "in bands")
+      if (axis !== valueAxis && !isOwnScale && isBanded) look.type = "band"
+      const isTime = !isBanded && !plotOwn.ticks && PlotEngine.hasDates(marks, rows, axis, "in time")
+      if (axis === "x" && width && isTime) look.ticks = Math.max(2, Math.round(width / TIME_TICK_SPACING))
       looked[axis] = { ...look, ...plotOwn }
     }
+    // the panels' own names ("2024", "2025") say what they split by:  no name over them
+    for (const panel of ["fx", "fy"] as const) {
+      if (!marks.some((mark) => mark && typeof mark[panel] === "string")) continue
+      looked[panel] = { label: null, ...(settings[panel] as Record<string, unknown> | undefined) }
+    }
     return looked
+  }
+
+  /**
+   * Does a mark put dates along `axis`:  a bar or cell (`in bands`, a band for each), or any other (`in time`)?
+   */
+  private static hasDates(marks: ChartMark[], rows: ChartRow[], axis: "x" | "y", where: "in bands" | "in time") {
+    return marks.some((mark) => {
+      if (!mark || BANDED.has(mark.type) !== (where === "in bands") || typeof mark[axis] !== "string") return false
+      const column = mark[axis]
+      const data = Array.isArray(mark.data) ? (mark.data as ChartRow[]) : rows
+      return data.some((row) => !!row && row[column] instanceof Date)
+    })
+  }
+
+  ////////////////
+  // ## Panels of their own dates
+  ////////////////
+
+  /**
+   * `marks` drawn so that panels of their own dates each show their own:  `one chart for each year` shows January to
+   * December in each, where Plot's one scale for every panel would show 2024's months in 2025's too, empty.
+   * - Only when every panel's dates along `x` lie in one year, and no two panels share a date:  each date is then
+   *   put at its day of a shared year, and the axis writes only months (and days), never that year.
+   * - The rows keep their real dates:  the tips say "Mar 2025".
+   * - Panels of one date range each (by region, say) share their dates:  left as they are.
+   */
+  static inPanels(
+    marks: ChartMark[],
+    rows: ChartRow[],
+    settings: Record<string, unknown>
+  ): { marks: ChartMark[]; settings: Record<string, unknown> } {
+    const columnOf = (mark: ChartMark) => (typeof mark?.x === "string" ? mark.x : undefined)
+    const panelOf = (mark: ChartMark) =>
+      typeof mark?.fx === "string" ? mark.fx : typeof mark?.fy === "string" ? mark.fy : undefined
+    const panelled = marks.filter((mark) => columnOf(mark) && panelOf(mark))
+    const column = panelled.length ? columnOf(panelled[0]!) : undefined
+    if (!column || panelled.some((mark) => columnOf(mark) !== column)) return { marks, settings }
+    const yearOf = new Map<unknown, number>()
+    const panelOfTime = new Map<number, unknown>()
+    let isEveryDayFirst = true
+    for (const mark of panelled) {
+      const panel = panelOf(mark)!
+      for (const row of Array.isArray(mark.data) ? (mark.data as ChartRow[]) : rows) {
+        const date = row?.[column]
+        if (!(date instanceof Date)) return { marks, settings }
+        const key = row[panel]
+        const year = yearOf.get(key) ?? date.getUTCFullYear()
+        if (year !== date.getUTCFullYear()) return { marks, settings }
+        yearOf.set(key, year)
+        if ((panelOfTime.get(date.getTime()) ?? key) !== key) return { marks, settings }
+        panelOfTime.set(date.getTime(), key)
+        if (date.getUTCDate() !== 1) isEveryDayFirst = false
+      }
+    }
+    if (yearOf.size < 2) return { marks, settings }
+    const shared = (row: ChartRow) => {
+      const date = row[column] as Date
+      return new Date(Date.UTC(SHARED_YEAR, date.getUTCMonth(), date.getUTCDate()))
+    }
+    const x = (settings.x ?? {}) as Record<string, unknown>
+    const tickFormat = x.tickFormat ?? (isEveryDayFirst ? MONTHS_FORMAT : DAYS_FORMAT)
+    return {
+      marks: marks.map((mark) => (panelled.includes(mark) ? { ...mark, x: shared } : mark)),
+      settings: { ...settings, x: { ...x, tickFormat } }
+    }
+  }
+
+  ////////////////
+  // ## Fitting the axes
+  ////////////////
+
+  /**
+   * The height for `marks` when none is asked for:  a chart of bars lying down as tall as its bars need, a band each
+   * (`BAND_HEIGHT`);  any other chart `DEFAULT_HEIGHT`.
+   */
+  static heightFor(marks: ChartMark[], rows: ChartRow[]): number {
+    const bars = marks.filter((mark) => mark && BARS.has(mark.type))
+    if (!bars.length || !bars.every((mark) => LYING.has(mark.type))) return DEFAULT_HEIGHT
+    const categories = new Set<unknown>()
+    for (const mark of bars) {
+      if (typeof mark.y !== "string") return DEFAULT_HEIGHT
+      for (const row of Array.isArray(mark.data) ? (mark.data as ChartRow[]) : rows) categories.add(row?.[mark.y])
+    }
+    return Math.min(DEFAULT_HEIGHT * 2, categories.size * BAND_HEIGHT + AXIS_ROOM)
+  }
+
+  /**
+   * `settings` changed so the axes fit, when `drawing` (drawn with them) shows they don't;  `undefined` when they do.
+   * - The left margin as wide as the widest label up (`150,000`), and the axis' name beside them when it's written
+   *   up the side (a category axis').
+   * - Labels across thinned to every 2nd, 3rd ... where they'd print over each other (`JanFebMar`).
+   * - The bottom margin as tall as the labels across (`Jan` over `2024`) and, apart from them, the axis' name under.
+   * - The right margin wide enough for values written after the ends of bars lying down (`shows the values`).
+   * - Widths are guessed from the labels' letters, Plot's 10px text:  no page is needed to measure them.
+   * - Margins and ticks the description sets are left as they are.
+   */
+  static fitted(drawing: PlottedChart, settings: PlotSettings, width: number): PlotSettings | undefined {
+    const next: PlotSettings = { ...settings }
+    let isChanged = false
+    const scale = (name: "x" | "y") => {
+      try {
+        return drawing.scale?.(name)
+      } catch {
+        return undefined
+      }
+    }
+    const isSet = (...names: string[]) => names.some((name) => settings[name] !== undefined)
+    const yLabels = PlotEngine.labelsOf(drawing, "y-axis tick label")
+    if (yLabels.widest && !isSet("margin", "marginLeft")) {
+      const isNamedBeside = ORDINAL.has(scale("y")?.type ?? "") && PlotEngine.hasAxisName(drawing, "y")
+      const left = PlotEngine.round(yLabels.widest * LETTER_WIDTH + TICK_ROOM + (isNamedBeside ? NAME_ROOM : 0))
+      if (left > PLOT_MARGIN_LEFT) {
+        next.marginLeft = left
+        isChanged = true
+      }
+    }
+    const x = scale("x")
+    const xLabels = PlotEngine.labelsOf(drawing, "x-axis tick label")
+    const xSettings = (settings.x ?? {}) as Record<string, unknown>
+    if (x?.step && xLabels.widest && xSettings.ticks === undefined) {
+      const every = Math.ceil((xLabels.widest * LETTER_WIDTH + LABEL_GAP) / x.step)
+      if (every > 1) {
+        next.x = { ...xSettings, ticks: x.domain.filter((_value: unknown, at: number) => at % every === 0) }
+        isChanged = true
+      }
+    }
+    if (xLabels.lines && PlotEngine.hasAxisName(drawing, "x") && !isSet("margin", "marginBottom")) {
+      const bottom = PlotEngine.round(TICK_ROOM + xLabels.lines * LINE_HEIGHT + NAME_ROOM)
+      if (bottom > PLOT_MARGIN_BOTTOM) {
+        next.marginBottom = bottom
+        isChanged = true
+      }
+    }
+    const overflow = PlotEngine.rightOverflow(drawing, width)
+    if (overflow > 0 && !isSet("margin", "marginRight")) {
+      next.marginRight = PlotEngine.round(PLOT_MARGIN_RIGHT + overflow)
+      isChanged = true
+    }
+    return isChanged ? next : undefined
+  }
+
+  /** How far past the right edge, about, the texts written from a point onwards reach (a value after its bar). */
+  private static rightOverflow(drawing: Element, width: number): number {
+    let furthest = 0
+    for (const group of drawing.querySelectorAll('g[aria-label="text"][text-anchor="start"]')) {
+      const shift = PlotEngine.shiftOf(group)
+      for (const text of group.querySelectorAll("text")) {
+        const x = Number(text.getAttribute("x") ?? 0) + PlotEngine.shiftOf(text) + shift
+        furthest = Math.max(furthest, x + (text.textContent ?? "").length * LETTER_WIDTH)
+      }
+    }
+    return furthest ? furthest - width + LABEL_GAP : 0
+  }
+
+  /** How far `element`'s `translate()` moves it across;  0 without one. */
+  private static shiftOf(element: Element): number {
+    const moved = TRANSLATE.exec(element.getAttribute("transform") ?? "")
+    return moved ? Number(moved[1]) : 0
+  }
+
+  /** The longest of `drawing`'s labels in the group Plot names `label` (its letters), and the most lines one has. */
+  private static labelsOf(drawing: Element, label: string): { widest: number; lines: number } {
+    let widest = 0
+    let lines = 0
+    for (const text of drawing.querySelectorAll(`[aria-label="${label}"] text`)) {
+      const parts = text.querySelectorAll("tspan")
+      const texts = parts.length ? [...parts].map((part) => part.textContent ?? "") : [text.textContent ?? ""]
+      lines = Math.max(lines, texts.length)
+      for (const line of texts) widest = Math.max(widest, line.length)
+    }
+    return { widest, lines }
+  }
+
+  /** Does `drawing` write `axis`' name? */
+  private static hasAxisName(drawing: Element, axis: "x" | "y"): boolean {
+    return !!drawing.querySelector(`[aria-label="${axis}-axis label"]`)
+  }
+
+  /** `size` rounded up to the 4px grid. */
+  private static round(size: number): number {
+    return Math.ceil(size / GRID) * GRID
+  }
+
+  /**
+   * `marks` with each text that writes its value (`shows the values`) writing it in its axis' format word:  `$214,200`,
+   * as its tip says it, rather than `214,200`.
+   */
+  static withWrittenValues(marks: ChartMark[], settings: Record<string, unknown>): ChartMark[] {
+    return marks.map((mark) => {
+      if (!mark || !TEXTS.has(mark.type) || typeof mark.text !== "string") return mark
+      const axis = mark.text === mark.x ? "x" : mark.text === mark.y ? "y" : undefined
+      const word = axis ? ((settings[axis] ?? {}) as ChartAxis).format : undefined
+      if (!ChartSteps.isFormatWord(word)) return mark
+      const column = mark.text
+      return { ...mark, text: (row: ChartRow) => ChartSteps.textFor(row[column], word) ?? row[column] }
+    })
+  }
+
+  ////////////////
+  // ## The legend's lines
+  ////////////////
+
+  /**
+   * The lines and rules with a `label` and no column colouring them ("Average", "Goal") added to the legend of the
+   * colours' series, a short line each, drawn as the mark is (dashed for a dashed rule).
+   * - Only where Plot drew a legend:  a chart of one series names its line in its tip alone.
+   */
+  private static withLabelledSwatches(
+    drawing: Element,
+    marks: ChartMark[],
+    colors: ChartColors,
+    isOverSeries: boolean
+  ) {
+    const swatches = drawing.querySelector("[class*='-swatches']")
+    const first = swatches?.querySelector("[class*='-swatch']:not([class*='-swatches'])")
+    if (!swatches || !first) return
+    const document = drawing.ownerDocument
+    for (const mark of marks) {
+      if (!mark || typeof mark.label !== "string" || !SWATCHED.has(mark.type)) continue
+      const stroke = typeof mark.stroke === "string" ? mark.stroke : undefined
+      if (stroke && !PlotEngine.isColor(stroke)) continue
+      const swatch = document.createElement("span")
+      swatch.className = first.className
+      const svg = document.createElementNS(SVG_NS, "svg")
+      svg.setAttribute("width", "15")
+      svg.setAttribute("height", "15")
+      const line = document.createElementNS(SVG_NS, "line")
+      for (const [name, value] of Object.entries({ x1: 0, x2: 15, y1: 7.5, y2: 7.5, "stroke-width": 2 })) {
+        line.setAttribute(name, String(value))
+      }
+      line.setAttribute("stroke", stroke ?? (mark.type.startsWith("rule") || isOverSeries ? colors.ink : colors.single))
+      if (typeof mark.strokeDasharray === "string") line.setAttribute("stroke-dasharray", mark.strokeDasharray)
+      svg.append(line)
+      swatch.append(svg, mark.label)
+      swatches.append(swatch)
+    }
   }
 
   ////////////////
@@ -213,7 +487,8 @@ export class PlotEngine implements ChartEngine {
     marks: unknown,
     rows: ChartRow[],
     colors: ChartColors,
-    markRows: (ChartRow[] | undefined)[] = []
+    markRows: (ChartRow[] | undefined)[] = [],
+    isOverSeries = false
   ): Plot.Markish[] {
     if (marks === undefined) return []
     if (!Array.isArray(marks)) throw PlotEngine.problem('"marks" must be a list:  [{ "type": "barY", ... }]')
@@ -239,7 +514,7 @@ export class PlotEngine implements ChartEngine {
       const markData = (data as Plot.Data | undefined) ?? rows
       // a right-axis mark's rows are the chart's, moved onto the left scale:  in the same order
       const isOnRows = data === undefined || markRows[markIndex] !== undefined || _axis === "right"
-      const colored = PlotEngine.withColor(type, options, colors)
+      const colored = PlotEngine.withColor(type, options, colors, isOverSeries)
       const made = (more: Record<string, unknown>) => {
         const all = PlotEngine.transformed(transform, { ...colored, ...more })
         return (Plot as unknown as Record<string, MarkMaker>)[type](markData, all)
@@ -262,12 +537,19 @@ export class PlotEngine implements ChartEngine {
     })
   }
 
-  /** `options` with the first series' colour, for a mark that names none:  a bar's fill, a line's or a dot's stroke. */
-  private static withColor(type: string, options: Record<string, unknown>, colors: ChartColors) {
-    const first = colors.series[0]
-    if (FILLED.has(type) && options.fill === undefined) return { ...options, fill: first }
+  /**
+   * `options` with the single colour, for a mark that names none:  a bar's fill, a line's or a dot's stroke.
+   * - Not the first series' colour:  one chart's lone bars would look like the first series of the chart beside it,
+   *   and an average line like one of the series under it.
+   * - A line or dots over series (`isOverSeries`, an average over bars coloured by region) take the ink instead:
+   *   the single grey is as dark as the bars under it.
+   * - Text gets a halo in the page's background, so a label over bars stays readable.
+   */
+  private static withColor(type: string, options: Record<string, unknown>, colors: ChartColors, isOverSeries = false) {
+    if (FILLED.has(type) && options.fill === undefined) return { ...options, fill: colors.single }
     if (STROKED.has(type) && options.stroke === undefined && options.fill === undefined)
-      return { ...options, stroke: first }
+      return { ...options, stroke: isOverSeries ? colors.ink : colors.single }
+    if (TEXTS.has(type) && options.stroke === undefined) return { ...options, stroke: HALO, paintOrder: "stroke" }
     return options
   }
 
@@ -308,15 +590,20 @@ export class PlotEngine implements ChartEngine {
    */
   private static colorScale(color: unknown, colors: ChartColors, marks: ChartMark[] = []): Plot.ScaleOptions {
     const own = (color && typeof color === "object" ? color : {}) as Plot.ScaleOptions
-    const isByColumn = marks.some((mark) =>
-      COLOR_CHANNELS.some(
-        (channel) => typeof mark?.[channel] === "string" && !PlotEngine.isColor(mark[channel] as string)
-      )
-    )
+    const isByColumn = PlotEngine.isByColumn(marks)
     const legend = own.legend === undefined && isByColumn ? { legend: true } : {}
     return own.range || own.scheme || own.interpolate
       ? { ...legend, ...own }
       : { ...legend, ...own, range: [...colors.series] }
+  }
+
+  /** Does a mark's colour stand for a column (`"fill": "region"`)? */
+  private static isByColumn(marks: ChartMark[]): boolean {
+    return marks.some((mark) =>
+      COLOR_CHANNELS.some(
+        (channel) => typeof mark?.[channel] === "string" && !PlotEngine.isColor(mark[channel] as string)
+      )
+    )
   }
 
   /** Is `text` a colour, not a column's name?  Spell's stand-ins, a CSS colour word or code. */
@@ -349,7 +636,7 @@ export class PlotEngine implements ChartEngine {
 /** What `rightAxis()` is handed. */
 type RightAxisRequest = {
   /** Plot's settings, but the marks */
-  base: Plot.PlotOptions & Record<string, unknown>
+  base: PlotSettings
   /** the marks, after Spell's steps */
   marks: ChartMark[]
   /** the chart's rows */
@@ -358,6 +645,14 @@ type RightAxisRequest = {
   yRight: unknown
   /** the stand-in colours */
   colors: ChartColors
+}
+
+/** Plot's settings, but the marks. */
+type PlotSettings = Plot.PlotOptions & Record<string, unknown>
+
+/** A drawing Plot made:  its scales, as Plot drew them. */
+type PlottedChart = Element & {
+  scale?: (name: string) => { type: string; domain: unknown[]; step?: number } | undefined
 }
 
 /** What `rightAxis()` gives back. */
@@ -474,6 +769,63 @@ const COLOR_CHANNELS = ["fill", "stroke"] as const
 
 /** Colour text that's no column:  a hex code, `rgb()`, `hsl()`, `currentColor`, `none`. */
 const COLOR_TEXT = /^(#[0-9a-f]{3,8}|(rgb|hsl|oklch|lab)a?\(.*\)|currentColor|none)$/i
+
+/** Marks with one band per category, where dates would make Plot warn. */
+const BANDED = new Set(["barX", "barY", "cell", "cellX", "cellY"])
+
+/** Text marks:  they get a halo. */
+const TEXTS = new Set(["text", "textX", "textY"])
+
+/** A text's halo:  the page's background, so it reads over bars. */
+const HALO = "var(--ui-background-color, Canvas)"
+
+/** Marks the legend names by their `label`, as a short line. */
+const SWATCHED = new Set(["line", "lineX", "lineY", "ruleX", "ruleY"])
+
+/** SVG's namespace, for the legend's lines. */
+const SVG_NS = "http://www.w3.org/2000/svg"
+
+/** The year panels' dates share (`inPanels()`):  a leap year, so 29 February has its place. */
+const SHARED_YEAR = 2000
+
+/** How the panels' shared dates are written:  months, or months and days. */
+const MONTHS_FORMAT = "%b"
+const DAYS_FORMAT = "%b %-d"
+
+/** A chart's height when none is asked for, and it isn't bars lying down. */
+const DEFAULT_HEIGHT = 400
+
+/** Each lying bar's band, and the room for the axis across and the chart's top. */
+const BAND_HEIGHT = 36
+const AXIS_ROOM = 60
+
+/** Scales of categories, not numbers. */
+const ORDINAL = new Set(["band", "point", "ordinal"])
+
+/** About how far apart a time axis' ticks are, across. */
+const TIME_TICK_SPACING = 120
+
+/** Plot's own left margin for an axis on the left:  wider labels are cut off.  Its bottom one, for the axis across. */
+const PLOT_MARGIN_LEFT = 40
+const PLOT_MARGIN_BOTTOM = 30
+const PLOT_MARGIN_RIGHT = 20
+
+/** A `transform`'s move across. */
+const TRANSLATE = /translate\(\s*(-?[\d.]+)/
+
+/** About how wide a letter of Plot's 10px labels is;  a digit is a little less. */
+const LETTER_WIDTH = 6.2
+
+/** Room for a tick and the gap to its label;  for an axis' name written beside its labels;  between two labels. */
+const TICK_ROOM = 12
+const NAME_ROOM = 16
+const LABEL_GAP = 8
+
+/** A line of a two-line label. */
+const LINE_HEIGHT = 12
+
+/** The spacing grid every margin lands on. */
+const GRID = 4
 
 /** Plot's grid lines' groups. */
 const GRID_SELECTOR = '[aria-label$="-grid"]'

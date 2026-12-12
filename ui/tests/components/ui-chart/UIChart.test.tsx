@@ -89,13 +89,13 @@ function messageOf(host: DOMChartElement): string | undefined {
 }
 
 describe("<ui-chart>", () => {
-  it("draws its description's own rows, a mark each, in the stand-ins' tokens", async () => {
+  it("draws its description's own rows, a mark each, in the stand-ins' tokens:  one series in the single colour", async () => {
     const host = await drawn(markup(BARS))
     expect(host.svg).toMatch(/^<(svg|figure)/)
     expect(marksOf(host)).toHaveLength(3)
     expect(host.rows).toHaveLength(3)
     expect(host.svg).not.toMatch(/#fe00|rgb\(254, 0,/i)
-    expect(host.svg).toContain("fill: var(--_ui-chart-series-1)")
+    expect(host.svg).toContain("fill: var(--_ui-chart-single)")
     expect(host.shadowRoot!.querySelector(".drawing")!.getAttribute("aria-label")).toBe("Fruit")
   })
 

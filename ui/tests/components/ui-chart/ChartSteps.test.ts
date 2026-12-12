@@ -263,4 +263,19 @@ describe("ChartSteps", () => {
       expect(ChartSteps.textFor("East", "money", "en-US")).toBeUndefined()
     })
   })
+
+  describe("values written beside bars lying down", () => {
+    it("adds a text's numbers up along its categories when its numbers run across", () => {
+      const [, text] = marksOf({
+        marks: [
+          { type: "barX", y: "region", x: "amount", reduce: "sum" },
+          { type: "text", y: "region", x: "amount", reduce: "sum", text: "amount" }
+        ]
+      })
+      expect(text!.data).toEqual([
+        { region: "East", amount: 106 },
+        { region: "West", amount: 5 }
+      ])
+    })
+  })
 })

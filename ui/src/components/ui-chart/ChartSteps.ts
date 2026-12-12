@@ -150,7 +150,7 @@ export class ChartSteps {
 
   /** `mark`'s rows after its interval, its totals and its running values;  and the channels that now name them. */
   private static workedOut(mark: ChartMark, rows: ChartRow[]): { rows: ChartRow[]; channels: Partial<ChartMark> } {
-    const { across, value } = ChartSteps.channelsOf(mark.type)
+    const { across, value } = ChartSteps.channelsOf(mark, rows)
     const valueColumn = ChartSteps.columnIn(mark[value]) ?? (mark.reduce === "count" ? COUNT_COLUMN : undefined)
     const acrossColumn = ChartSteps.columnIn(mark[across])
     let worked = rows
@@ -164,10 +164,18 @@ export class ChartSteps {
     return { rows: worked, channels: valueColumn ? { [value]: valueColumn } : {} }
   }
 
-  /** Which of a mark's channels runs along its categories, and which holds its value. */
-  private static channelsOf(type: string): { across: "x" | "y"; value: "x" | "y" | "fill" } {
-    if (CELLS.has(type)) return { across: "x", value: "fill" }
-    return LYING_DOWN.has(type) ? { across: "y", value: "x" } : { across: "x", value: "y" }
+  /**
+   * Which of a mark's channels runs along its categories, and which holds its value.
+   * - A mark with no way up of its own (a text, a dot) lies down when its `x` holds the numbers and its `y` doesn't:
+   *   the values written beside bars lying down (`shows the values`).
+   */
+  private static channelsOf(mark: ChartMark, rows: ChartRow[]): { across: "x" | "y"; value: "x" | "y" | "fill" } {
+    if (CELLS.has(mark.type)) return { across: "x", value: "fill" }
+    if (LYING_DOWN.has(mark.type)) return { across: "y", value: "x" }
+    const first = rows[0] ?? {}
+    const isNumbers = (channel: unknown) => typeof channel === "string" && typeof first[channel] === "number"
+    const isLying = EITHER_WAY.has(mark.type) && isNumbers(mark.x) && !isNumbers(mark.y)
+    return isLying ? { across: "y", value: "x" } : { across: "x", value: "y" }
   }
 
   /** The columns `mark` groups its rows by:  each channel naming a column of the rows, but its value. */
@@ -422,6 +430,9 @@ const LYING_DOWN = new Set(["barX", "rectX", "areaX", "lineX", "tickX"])
 
 /** Marks that colour their series by `stroke`:  lines and dots. */
 const STROKED = new Set(["line", "lineX", "lineY", "dot", "dotX", "dotY", "tickX", "tickY"])
+
+/** Marks with no way up of their own:  they lie down when their numbers run across. */
+const EITHER_WAY = new Set(["text", "dot"])
 
 /** Marks whose value is their colour. */
 const CELLS = new Set(["cell", "cellX", "cellY"])
