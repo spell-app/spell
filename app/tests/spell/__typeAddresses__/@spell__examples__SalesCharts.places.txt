@@ -1,0 +1,1 @@
+MySale {"kind":"database on this device","name":"@spell/examples/SalesCharts#my_sales"}

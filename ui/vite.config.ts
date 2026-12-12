@@ -130,6 +130,7 @@ export const COMPONENTS = [
   "ui-markdown",
   "ui-mermaid-diagram",
   "ui-chart",
+  "ui-sparkline",
   "ui-tree-diagram",
   "ui-diagram",
   "ui-graph",

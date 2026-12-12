@@ -1,0 +1,13 @@
+## Sales Charts:  where the sales are kept
+// On this device, in this browser's own storage:  no server is asked, and there's no sign-in.
+// A sale added here redraws every chart that draws the sales.
+my sales is stored on this device
+
+a "sale" is a thing
+	// One sale:  the month it was in, what it brought in, the shop's region and the year
+	it lives in my sales
+	its "month" is text
+		// The month's first day, as "2025-03-01"
+	its "amount" is a number
+	its "region" is text
+	its "year" is a number

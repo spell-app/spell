@@ -1693,6 +1693,17 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "grow", kind: "string", group: "layout" },
     { name: "shrink", kind: "string", group: "layout" }
   ],
+  "ui-sparkline": [
+    { name: "values", kind: "string", group: "content" },
+    { name: "key", kind: "string", group: "content" },
+    { name: "kind", kind: "enum", group: "appearance", values: ["line", "bars", "win-loss"] },
+    { name: "marks", kind: "string", group: "appearance" },
+    { name: "normal-range", kind: "string", group: "appearance" },
+    { name: "range", kind: "string", group: "layout" },
+    { name: "width", kind: "number", group: "layout" },
+    { name: "height", kind: "number", group: "layout" },
+    { name: "label", kind: "string", group: "name" }
+  ],
   "ui-split-panel": [
     { name: "columns", kind: "string", group: "layout" },
     { name: "rows", kind: "string", group: "layout" },

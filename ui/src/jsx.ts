@@ -7272,9 +7272,8 @@ export interface UIChartAttributes {
    */
   "prop:spec"?: unknown
   /**
-   * The width it's drawn at, in pixels;  the drawing then scales down to fit its box.
+   * The width it's drawn at, in pixels;  the drawing then scales down to fit its box.  Left out:  as wide as its box.
    * - takes:  number
-   * - default:  `640`
    */
   width?: number | `${number}`
   /**
@@ -7283,9 +7282,8 @@ export interface UIChartAttributes {
    */
   "prop:width"?: number | `${number}`
   /**
-   * The height it's drawn at, in pixels.  Its box keeps this shape while it loads.
+   * The height it's drawn at, in pixels.  Left out:  400, or as tall as its bars need when they lie down (a band for each).
    * - takes:  number
-   * - default:  `400`
    */
   height?: number | `${number}`
   /**
@@ -50664,6 +50662,389 @@ export interface UISpaceAttributes {
 export interface UISpaceJSXAttributes
   extends Omit<UIGlobalJSXAttributes<HTMLElement>, keyof UISpaceAttributes>, UISpaceAttributes {}
 
+/** `<ui-sparkline>`'s events, from its vocabulary:  each one's `CustomEvent`, by name. */
+export interface UISparklineEventMap {
+  /**
+   * `ui-hovered`:  The pointer, or the arrow keys, reached a point:  `index` is its place in `values`, `value` its number (none for a gap).
+   * - `event.detail`:  `{ index: number, value: number | undefined, originalEvent?: Event }`
+   */
+  "ui-hovered": CustomEvent<{ index: number; value: number | undefined; originalEvent?: Event }>
+}
+
+/** `<ui-sparkline>`'s own attributes, from its vocabulary. */
+export interface UISparklineAttributes {
+  /**
+   * The numbers, split by spaces or commas (`"12 18 15 22"`);  a word that isn't a number (`-`) is a gap.  As a PROPERTY:  a list of numbers, or of things with `key` naming the number in each.  Set it again to draw again.
+   * - takes:  text
+   */
+  values?: string
+  /**
+   * `values`, as the DOM element's property.
+   * @deprecated write `values` -- `prop:` stays only for compiled spell
+   */
+  "prop:values"?: string
+  /**
+   * When `values` is a list of things:  the property of each holding its number (`visits`), so one sparkline draws one number taken from each thing.
+   * - takes:  text
+   */
+  key?: string
+  /**
+   * `key`, as the DOM element's property.
+   * @deprecated write `key` -- `prop:` stays only for compiled spell
+   */
+  "prop:key"?: string
+  /**
+   * `line`, the default;  `bars`, one bar per value;  `win-loss`, a bar up for each value above zero and down for each below, all the same height.
+   * - takes:  `line` · `bars` · `win-loss`
+   * - default:  `line`
+   */
+  kind?: "line" | "bars" | "win-loss"
+  /**
+   * `kind`, as the DOM element's property.
+   * @deprecated write `kind` -- `prop:` stays only for compiled spell
+   */
+  "prop:kind"?: "line" | "bars" | "win-loss"
+  /**
+   * The points to mark, split by spaces or commas:  `last` (a dot, and the number beside it), `first`, `highest`, `lowest` (every point that ties), or `none`.  Default `last`.  On bars, the marked bars change colour instead.
+   * - takes:  text
+   * - default:  `last`
+   */
+  marks?: string
+  /**
+   * `marks`, as the DOM element's property.
+   * @deprecated write `marks` -- `prop:` stays only for compiled spell
+   */
+  "prop:marks"?: string
+  /**
+   * A shaded band from one number to another (`"20 40"`), so values above or below it stand out.
+   * - takes:  text
+   */
+  "normal-range"?: string
+  /**
+   * `normal-range`, as the DOM element's property.
+   * @deprecated write `normal-range` -- `prop:` stays only for compiled spell
+   */
+  "prop:normalRange"?: string
+  /**
+   * How tall "high" is:  `own`, its lowest to its highest (a line's default);  `bars`, from a little under its lowest to its highest (bars' default, from zero when a value is zero or below);  `zero`, from zero (win and loss's default);  or two numbers (`"0 60"`), which several sparklines share so they can be compared.  A table column of sparklines shares one by itself.
+   * - takes:  text
+   */
+  range?: string
+  /**
+   * `range`, as the DOM element's property.
+   * @deprecated write `range` -- `prop:` stays only for compiled spell
+   */
+  "prop:range"?: string
+  /**
+   * Its width, in `em` (the text's size).  Left out:  half an `em` a value, from 3 to 8 `em`.
+   * - takes:  number
+   */
+  width?: number | `${number}`
+  /**
+   * `width`, as the DOM element's property.
+   * @deprecated write `width` -- `prop:` stays only for compiled spell
+   */
+  "prop:width"?: number | `${number}`
+  /**
+   * Its height, in `em`:  `1`, the default, is the height of the text around it.
+   * - takes:  number
+   * - default:  `1`
+   */
+  height?: number | `${number}`
+  /**
+   * `height`, as the DOM element's property.
+   * @deprecated write `height` -- `prop:` stays only for compiled spell
+   */
+  "prop:height"?: number | `${number}`
+  /**
+   * What the numbers are (`Weekly visits`):  a screen reader hears it with the real values ("Weekly visits:  12 values, first 12, last 49.  Highest 52, lowest 12.").  Left out:  "Tiny line chart".
+   * - takes:  text
+   */
+  label?: string
+  /**
+   * `label`, as the DOM element's property.
+   * @deprecated write `label` -- `prop:` stays only for compiled spell
+   */
+  "prop:label"?: string
+  /**
+   * Can't be used:  dimmed, out of the tab order, and everything inside it inert;  `aria-disabled`.  Shared by every element;  a family may give it a meaning of its own (`elementSetup.disabled`).
+   * - takes:  flag (present / absent)
+   */
+  disabled?: boolean | ""
+  /**
+   * `disabled`, as the DOM element's property.
+   * @deprecated write `disabled` -- `prop:` stays only for compiled spell
+   */
+  "prop:disabled"?: boolean | ""
+  /**
+   * Busy:  dimmed under a loader, and inert;  `aria-busy`.  Shared by every element;  a family may draw its own loader (`elementSetup.loading`).
+   * - takes:  flag (present / absent)
+   */
+  loading?: boolean | ""
+  /**
+   * `loading`, as the DOM element's property.
+   * @deprecated write `loading` -- `prop:` stays only for compiled spell
+   */
+  "prop:loading"?: boolean | ""
+  /**
+   * Failed, with what went wrong if it says:  `error="The server didn't answer"`.  By default the error look (an outline in the error colour), its words its tooltip, `aria-invalid` on a form control;  a pane (segment, segments, card, section, tab, form, popup) shows its error message and a Try again button in place of its content, or its `slot="error"`.  Shared by every element;  a family may show it its own way (`elementSetup.error`).
+   * - takes:  text
+   */
+  error?: string
+  /**
+   * `error`, as the DOM element's property.
+   * @deprecated write `error` -- `prop:` stays only for compiled spell
+   */
+  "prop:sharedError"?: string
+  /**
+   * Shown:  the platform's `hidden`, turned round (`el.visible === !el.hidden`).  Writing either one shows or hides the element with its `animation`;  `visible="false"` writes `hidden`.  Neither written:  the family decides (a modal starts hidden, a message shown).  Both written in markup and disagreeing:  `hidden` wins.
+   * - takes:  flag (present / absent)
+   */
+  visible?: boolean | ""
+  /**
+   * `visible`, as the DOM element's property.
+   * @deprecated write `visible` -- `prop:` stays only for compiled spell
+   */
+  "prop:visible"?: boolean | ""
+  /**
+   * How it shows and hides (Fomantic's names:  `fade up`, `scale`, `fly down` ...);  default its family's, else `fade`.  `none` turns motion off for it and everything inside it, as the person's reduced-motion setting does;  an element inside can't turn it back on.
+   * - takes:  `fade` · `fade up` · `fade down` · `fade left` · `fade right` · `scale` · `zoom` · `drop` · `browse` · `browse right` · `fly` · `fly up` · `fly down` · `fly left` · `fly right` · `slide` · `slide up` · `slide down` · `slide left` · `slide right` · `swing` · `swing up` · `swing down` · `swing left` · `swing right` · `horizontal flip` · `vertical flip` · `flash` · `shake` · `bounce` · `tada` · `pulse` · `jiggle` · `glow` · `coin` · `none`
+   */
+  animation?:
+    | "fade"
+    | "fade up"
+    | "fade down"
+    | "fade left"
+    | "fade right"
+    | "scale"
+    | "zoom"
+    | "drop"
+    | "browse"
+    | "browse right"
+    | "fly"
+    | "fly up"
+    | "fly down"
+    | "fly left"
+    | "fly right"
+    | "slide"
+    | "slide up"
+    | "slide down"
+    | "slide left"
+    | "slide right"
+    | "swing"
+    | "swing up"
+    | "swing down"
+    | "swing left"
+    | "swing right"
+    | "horizontal flip"
+    | "vertical flip"
+    | "flash"
+    | "shake"
+    | "bounce"
+    | "tada"
+    | "pulse"
+    | "jiggle"
+    | "glow"
+    | "coin"
+    | "none"
+  /**
+   * `animation`, as the DOM element's property.
+   * @deprecated write `animation` -- `prop:` stays only for compiled spell
+   */
+  "prop:animation"?:
+    | "fade"
+    | "fade up"
+    | "fade down"
+    | "fade left"
+    | "fade right"
+    | "scale"
+    | "zoom"
+    | "drop"
+    | "browse"
+    | "browse right"
+    | "fly"
+    | "fly up"
+    | "fly down"
+    | "fly left"
+    | "fly right"
+    | "slide"
+    | "slide up"
+    | "slide down"
+    | "slide left"
+    | "slide right"
+    | "swing"
+    | "swing up"
+    | "swing down"
+    | "swing left"
+    | "swing right"
+    | "horizontal flip"
+    | "vertical flip"
+    | "flash"
+    | "shake"
+    | "bounce"
+    | "tada"
+    | "pulse"
+    | "jiggle"
+    | "glow"
+    | "coin"
+    | "none"
+  /**
+   * Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`.
+   * - takes:  text
+   */
+  link?: string
+  /**
+   * `link`, as the DOM element's property.
+   * @deprecated write `link` -- `prop:` stays only for compiled spell
+   */
+  "prop:link"?: string
+  /**
+   * Where `link` opens:  `_blank` for a new tab, or a window's name;  as a link's `target`.
+   * - takes:  text
+   */
+  target?: string
+  /**
+   * `target`, as the DOM element's property.
+   * @deprecated write `target` -- `prop:` stays only for compiled spell
+   */
+  "prop:target"?: string
+  /**
+   * How its letters look, several words at once:  `bold`, `heavy`, `italic`, `underline`, `strikethrough`, `code`, `highlight`, `subscript`, `superscript`, `all-caps`, `title-caps` (`font="bold italic"`);  a family from the theme, `headline`, `subhead`, `serif`, `sans-serif` or `typewriter`;  and a size in pixels, `14`, or with its line height, `10/20` (`font="bold serif 10/20"`).  `<ui-text>` draws each face as its HTML element (`<strong>`, `<em>` ...), so screen readers hear it, and takes each word as a bare attribute too (`<ui-text bold serif>`);  every other element shows the look alone.
+   * - takes:  space-separated:  `bold` · `heavy` · `italic` · `underline` · `strikethrough` · `code` · `highlight` · `subscript` · `superscript` · `all-caps` · `title-caps` · `headline` · `subhead` · `serif` · `sans-serif` · `typewriter`
+   */
+  font?: string
+  /**
+   * `font`, as the DOM element's property.
+   * @deprecated write `font` -- `prop:` stays only for compiled spell
+   */
+  "prop:font"?: string
+  /**
+   * A hard shadow behind its letters, down and to the right, in a hue:  `shadow="yellow"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em).
+   * - takes:  `primary` · `secondary` · `red` · `orange` · `yellow` · `olive` · `green` · `teal` · `blue` · `violet` · `purple` · `pink` · `brown` · `grey` · `black` · `positive` · `negative`
+   */
+  shadow?:
+    | "primary"
+    | "secondary"
+    | "red"
+    | "orange"
+    | "yellow"
+    | "olive"
+    | "green"
+    | "teal"
+    | "blue"
+    | "violet"
+    | "purple"
+    | "pink"
+    | "brown"
+    | "grey"
+    | "black"
+    | "positive"
+    | "negative"
+  /**
+   * `shadow`, as the DOM element's property.
+   * @deprecated write `shadow` -- `prop:` stays only for compiled spell
+   */
+  "prop:shadow"?:
+    | "primary"
+    | "secondary"
+    | "red"
+    | "orange"
+    | "yellow"
+    | "olive"
+    | "green"
+    | "teal"
+    | "blue"
+    | "violet"
+    | "purple"
+    | "pink"
+    | "brown"
+    | "grey"
+    | "black"
+    | "positive"
+    | "negative"
+  /**
+   * How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity="0.5"`, `"50%"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is.
+   * - takes:  text
+   */
+  opacity?: string
+  /**
+   * `opacity`, as the DOM element's property.
+   * @deprecated write `opacity` -- `prop:` stays only for compiled spell
+   */
+  "prop:opacity"?: string
+  /**
+   * The narrowest its box gets, any CSS length:  `min-width="16em"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower.
+   * - takes:  text
+   */
+  "min-width"?: string
+  /**
+   * `min-width`, as the DOM element's property.
+   * @deprecated write `min-width` -- `prop:` stays only for compiled spell
+   */
+  "prop:minWidth"?: string
+  /**
+   * The widest its box gets, any CSS length:  `max-width="36em"`, so a bar or a field stops growing on a wide screen.  A family with a `max-width` of its own (`<ui-zoom>`) keeps it.
+   * - takes:  text
+   */
+  "max-width"?: string
+  /**
+   * `max-width`, as the DOM element's property.
+   * @deprecated write `max-width` -- `prop:` stays only for compiled spell
+   */
+  "prop:maxWidth"?: string
+  /**
+   * Its tooltip:  the browser's own, written as the element's `title`.
+   * - takes:  text
+   */
+  tooltip?: string
+  /**
+   * `tooltip`, as the DOM element's property.
+   * @deprecated write `tooltip` -- `prop:` stays only for compiled spell
+   */
+  "prop:tooltip"?: string
+  /**
+   * People can drag it to a new place inside its container:  bare or `both`, `horizontally` or `vertically` for one way only.  A press on a control of its own inside (a button, a field) stays that control's.  With an `id`, where each person put it is remembered.
+   * - takes:  text
+   */
+  movable?: string
+  /**
+   * `movable`, as the DOM element's property.
+   * @deprecated write `movable` -- `prop:` stays only for compiled spell
+   */
+  "prop:movable"?: string
+  /**
+   * People can drag its corner to resize it, the sizes it names:  `resizable="width, height"`, `"height"` or `"width"`.  Bare, its family's own:  both, but a segment's or a table's height.  Limit it with `min-height` and `max-height`, `min-width` and `max-width`.  With an `id`, the size each person gave it is remembered.  A family with a `resizable` of its own keeps it (`<ui-split-panel>`).  (`both`, `horizontally` and `vertically` still work.)
+   * - takes:  text
+   */
+  resizable?: string
+  /**
+   * `resizable`, as the DOM element's property.
+   * @deprecated write `resizable` -- `prop:` stays only for compiled spell
+   */
+  "prop:resizable"?: string
+  /**
+   * Shown only on these devices, a comma list:  `on-platform="desktop, tablet"` hides it on phones.  `phone`:  a touch screen, small on at least one side (under 600px), either way up;  `tablet`:  a touch screen, big both ways;  `desktop`:  a mouse or a trackpad.  Follows a resize or a turn of the device at once.  For what a device can't do (a phone has no screen capture), or has no room for.
+   * - takes:  text
+   */
+  "on-platform"?: string
+  /**
+   * `on-platform`, as the DOM element's property.
+   * @deprecated write `on-platform` -- `prop:` stays only for compiled spell
+   */
+  "prop:onPlatform"?: string
+  /**
+   * `ui-hovered`:  The pointer, or the arrow keys, reached a point:  `index` is its place in `values`, `value` its number (none for a gap).
+   * - `event.detail`:  `{ index: number, value: number | undefined, originalEvent?: Event }`
+   */
+  "on-ui-hovered"?: (event: UISparklineEventMap["ui-hovered"]) => void
+}
+
+/** `<ui-sparkline>` in JSX:  its own attributes, and HTML's global ones. */
+export interface UISparklineJSXAttributes
+  extends
+    Omit<UIGlobalJSXAttributes<UIHTMLElement<UISparklineEventMap>>, keyof UISparklineAttributes>,
+    UISparklineAttributes {}
+
 /** `<ui-split-panel>`'s events, from its vocabulary:  each one's `CustomEvent`, by name. */
 export interface UISplitPanelEventMap {
   /**
@@ -66395,6 +66776,12 @@ declare module "@solidjs/web/types/jsx.js" {
        */
       "ui-space": UISpaceJSXAttributes
       /**
+       * `<ui-sparkline>`:  A sparkline is a tiny chart the size of a word:  a line (or bars) showing how a list of numbers goes up and down, in a sentence or a table cell.  It takes the text's colour;  its last value is marked, and can mark the highest and lowest, and shade a normal range.
+       * - also known as:  sparkline, tiny line chart, word-sized chart, inline chart, trend line, microchart, bar sparkline, win loss chart, data word
+       * - events:  `ui-hovered`
+       */
+      "ui-sparkline": UISparklineJSXAttributes
+      /**
        * `<ui-split-panel>`:  A split panel lays its children out side by side or one above the other, with bars to resize them.
        * - also known as:  split view, split pane, resizable panes, panes, splitter, sash
        * - slots:
@@ -66889,6 +67276,7 @@ declare global {
     "ui-site-tabs": UIHTMLElement<UISiteTabsEventMap>
     "ui-slider": UIHTMLElement<UISliderEventMap>
     "ui-space": HTMLElement
+    "ui-sparkline": UIHTMLElement<UISparklineEventMap>
     "ui-split-panel": UIHTMLElement<UISplitPanelEventMap>
     "ui-stack": HTMLElement
     "ui-statistic": HTMLElement

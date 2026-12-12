@@ -1,0 +1,149 @@
+/*
+ * The style sheet of `<ui-sparkline>`:  ours, not Fomantic's.
+ * - It styles the component's shadow DOM, in class names:
+ *   `<span class="ui sparkline <kind>" part="sparkline">`
+ *     `<span class="plot" role="figure">`, the drawing's box, sat on the text's line
+ *       `<svg class="drawing" part="drawing">`:  `.band`, `.zero`, `.line` or `.bar`s, `.mark`s, `.reached`
+ *       `<span class="hits">`, a `.hit` box per value over it (a browser only)
+ *     `<span class="value" part="value">`, the last value's number
+ * - Its colour is the text's (`currentColor`);  the marks are Spell UI's tokens, so light and dark come free.
+ *   As Tufte's, but the last value and its number in the accent colour, not red:  red says something needs you.
+ *   Blue for the highest and lowest;  the first is a dot in the line's colour.  A bar is red only below zero.
+ * - Public tokens are NEVER declared here:  each is read through its private alias (`notes/theming.md`).
+ */
+
+@layer ui.components.sparkline.types, ui.components.sparkline.content, ui.components.sparkline.states;
+
+/*******************************
+           Sparkline
+*******************************/
+
+@layer ui.components.sparkline.types {
+  :host {
+    display: inline;
+  }
+
+  .ui.sparkline {
+    --_ui-sparkline-line: var(--ui-sparkline-line, currentColor);
+    --_ui-sparkline-line-width: var(--ui-sparkline-line-width, max(1px, 0.08em));
+    --_ui-sparkline-last: var(--ui-sparkline-last, var(--ui-accent, var(--ui-violet)));
+    --_ui-sparkline-extreme: var(--ui-sparkline-extreme, var(--ui-blue));
+    --_ui-sparkline-negative: var(--ui-sparkline-negative, var(--ui-red));
+    --_ui-sparkline-band: var(--ui-sparkline-band, color-mix(in oklch, currentColor 14%, transparent));
+    --_ui-sparkline-zero: var(--ui-sparkline-zero, color-mix(in oklch, currentColor 55%, transparent));
+    white-space: nowrap;
+  }
+
+  /* on the text's line, like a word:  its foot a little under the baseline, as a letter's descender */
+  .plot {
+    position: relative;
+    display: inline-block;
+    vertical-align: -0.2em;
+    line-height: 0;
+  }
+
+  .drawing {
+    display: block;
+    overflow: visible;
+  }
+}
+
+/*--------------
+    Content
+---------------*/
+
+@layer ui.components.sparkline.content {
+  /* `path.line`:  the outer box's class names its kind, `line` too */
+  path.line {
+    fill: none;
+    stroke: var(--_ui-sparkline-line);
+    stroke-width: var(--_ui-sparkline-line-width);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .bar {
+    fill: var(--_ui-sparkline-line);
+  }
+
+  .bar.negative {
+    fill: var(--_ui-sparkline-negative);
+  }
+
+  .band {
+    fill: var(--_ui-sparkline-band);
+  }
+
+  .zero {
+    stroke: var(--_ui-sparkline-zero);
+    shape-rendering: crispEdges;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* the marks:  dots on a line, a colour on bars */
+  .mark.highest,
+  .mark.lowest,
+  .bar.highest,
+  .bar.lowest {
+    fill: var(--_ui-sparkline-extreme);
+  }
+
+  /* the last value in the accent colour, as its number is;  a bar below zero stays the loss's red */
+  .mark.last,
+  .bar.last:not(.negative) {
+    fill: var(--_ui-sparkline-last);
+  }
+
+  /* each dot cut out of the line under it */
+  .mark {
+    fill: var(--_ui-sparkline-line);
+    stroke: var(--ui-background-color, Canvas);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .reached {
+    fill: var(--_ui-sparkline-line);
+    stroke: var(--ui-background-color, Canvas);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* the last value's number, in the last mark's colour */
+  .value {
+    margin-inline-start: 0.2em;
+    color: var(--_ui-sparkline-last);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* a box per value, over the drawing, each across its whole height */
+  .hits {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hit {
+    position: absolute;
+    inset-block: 0;
+    outline: none;
+  }
+
+  /* the arrow keys reached a value:  the drawing outlined, the point drawn bigger */
+  .plot:has(.hit:focus-visible) {
+    outline: var(--ui-focus-width, 2px) solid var(--ui-focus-color, currentColor);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+/*--------------
+     States
+---------------*/
+
+@layer ui.components.sparkline.states {
+  :host(:state(disabled)) .ui.sparkline {
+    opacity: var(--ui-disabled-opacity, 0.45);
+  }
+}

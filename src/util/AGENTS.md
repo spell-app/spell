@@ -90,6 +90,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     (`spell-site:units`), else their region's;  `CalendarSettings`, how they read dates (epic `language` P63):  their
     region, first day of the week (`spell-site:week-start`), clock (`spell-site:clock`) and weekend.  Taken by file, in
     no barrel:  the core and `<ui-dimension>` use them
+  - `SparkValues.ts` -- the numbers a sparkline draws (epic `ui-chart` P3):  read from text (`"12 18 - 22"`, a word
+    that's no number a gap) or a list, their range (own, from zero, or given;  shared across a table column), their
+    facts (first, last, highest, lowest, wins), and their plain-text twin in blocks (`▁▂▃▅▇`).  Imports nothing;
+    taken by file, in no barrel:  `<ui-sparkline>`, `<ui-table>`'s sparkline columns, and Spell's words to come
   - `dom.ts` -- shadow-aware traversal, `NodeType`, `byDocumentOrder`, `isBrowser`, `nextFrame`,
     `cssSecondsFor()` (a CSS time property in seconds, the hover delay's reading),
     `copyText()` (the clipboard, with the fallback VS Code's side bar needs)

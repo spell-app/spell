@@ -352,10 +352,14 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     return !!this.problem || !!this.specProblem
   }
 
-  /** Draw when the description, the rows, the size or the engine change;  not while `source` loads. */
+  /**
+   * Draw when the description, the rows, the size or the engine change;  not while `source` loads, nor before a chart
+   * as wide as its box has measured it.
+   */
   @E.onChange("drawnSpec", "rows", "drawnSize", "engine", "drawCount", "isLoading", "isConnected")
   protected onChartChanged() {
     if (isServer || !this.domElement.isConnected || !this.drawnSpec || this.isLoading || this.isEmpty) return
+    if (this.isWaitingForWidth) return
     void this.draw()
   }
 
@@ -363,15 +367,21 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   @E.state accessor boxWidth = 0
 
   /**
-   * The size drawn:  `width` and `height`, both shrunk to fit a narrower box.
+   * The size drawn:  as wide as its box, or `width` shrunk to fit a narrower one;  `height`, shrunk with `width`.
+   * - No `height`:  none, so the engine picks one for what it draws (a band for each bar lying down).
    * - Drawn to fit rather than scaled down, so the axes' text stays its size on a phone.
    */
   @E.derived({ equals: (a, b) => a.width === b.width && a.height === b.height })
-  get drawnSize(): { width: number; height: number } {
-    const width = this.width ?? DEFAULT_WIDTH
-    const height = this.height ?? DEFAULT_HEIGHT
-    const fit = this.boxWidth > 0 && this.boxWidth < width ? this.boxWidth / width : 1
-    return { width: Math.round(width * fit), height: Math.round(height * fit) }
+  get drawnSize(): { width: number; height: number | undefined } {
+    if (this.width === undefined) return { width: this.boxWidth || DEFAULT_WIDTH, height: this.height }
+    const fit = this.boxWidth > 0 && this.boxWidth < this.width ? this.boxWidth / this.width : 1
+    const height = this.height === undefined ? undefined : Math.round(this.height * fit)
+    return { width: Math.round(this.width * fit), height }
+  }
+
+  /** As wide as its box, which isn't measured yet:  drawing now would only draw again. */
+  get isWaitingForWidth(): boolean {
+    return this.width === undefined && !this.boxWidth && typeof ResizeObserver !== "undefined"
   }
 
   /** Measure the drawing box while on the page. */
@@ -818,15 +828,26 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   // ## Rendering
   ////////////////
 
+  /**
+   * The drawing box's own size, so nothing on the page jumps while it loads:  `width` and `height`'s shape, else the
+   * height it will likely be drawn at, until it's drawn.
+   */
+  private get boxStyle(): JSX.CSSProperties {
+    if (this.width !== undefined && this.height !== undefined)
+      return { "aspect-ratio": `${this.width} / ${this.height}` }
+    return this.drawing ? {} : { "min-height": `${this.height ?? DEFAULT_HEIGHT}px` }
+  }
+
   render(): JSX.Element {
-    const width = () => this.width ?? DEFAULT_WIDTH
-    const height = () => this.height ?? DEFAULT_HEIGHT
     const scheme = () => (this.scheme === "light" || this.scheme === "dark" ? this.scheme : undefined)
     return (
       <div
         class={CHART_CLASS}
         part={this.partForName("chart")}
-        style={{ "color-scheme": scheme(), "--_chart-width": `${width()}px` }}
+        style={{
+          "color-scheme": scheme(),
+          "--_chart-width": this.width === undefined ? undefined : `${this.width}px`
+        }}
       >
         <div class={FRAME_CLASS}>
           <div
@@ -836,7 +857,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
             role="figure"
             aria-label={this.accessibleName}
             aria-description={this.description || this.writtenDescription || undefined}
-            style={{ "aspect-ratio": `${width()} / ${height()}` }}
+            style={this.boxStyle}
             onPointerOver={this.onPointerOver}
             onClick={this.onClick}
             onKeyDown={this.onKeyDown}
@@ -941,8 +962,10 @@ type TipSetter = (element: Element, content: () => string, options: { position: 
 /** `engine` when none is given. */
 const DEFAULT_ENGINE = "plot"
 
-/** `width` and `height` when none is given. */
+/** The width drawn before its box is measured, or with nothing to measure it. */
 const DEFAULT_WIDTH = 640
+
+/** The height its box keeps before it's drawn, with no `height`:  the engine's usual one. */
 const DEFAULT_HEIGHT = 400
 
 /** A `source` that's JSON, by its name. */

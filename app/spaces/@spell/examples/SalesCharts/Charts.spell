@@ -1,0 +1,19 @@
+## The charts
+// Each written once, as a kind of chart:  its lines are what every chart of that kind draws.
+
+a sales report is a chart
+	// Each month's sales, a colour for each region;  its 3-month average;  and the goal
+	its title is "Monthly revenue"
+	stacked bars with the total of amount for each month and a colour for each region
+	a line with the 3-month average for each month, titled "Average"
+		it is smooth and shows dots
+	a dashed line at 30000, titled "Goal"
+	its x axis shows abbreviated months
+	its y axis shows money
+	its legend is at the top
+	one chart for each year
+
+a region report is a bar chart
+	// Each region's sales, biggest first
+	horizontal bars with the total of amount for each region, sorted biggest first, shows the values
+	its x axis shows money

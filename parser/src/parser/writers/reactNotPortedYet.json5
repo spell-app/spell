@@ -149,7 +149,8 @@
         "propertyShown",
         "startDrawing",
         "mountApp",
-        "drawChart"
+        "drawChart",
+        "drawSparkline"
       ]
     },
     {

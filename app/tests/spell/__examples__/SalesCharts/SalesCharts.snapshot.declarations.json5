@@ -1,0 +1,152 @@
+{
+  "spellVersion": "0.11.0",
+  "provides": [
+    "Sale",
+    "SalesReport",
+    "RegionReport",
+    "SalesChart",
+    "MySale"
+  ],
+  "statements": [
+    {
+      "type": "Sale",
+      "superType": "Thing",
+      "savedIn": {
+        "place": "my_sales",
+        "placeType": "MySale",
+        "collection": "sales"
+      },
+      "defined": "/Sales.api.spell:236-501"
+    },
+    {
+      "property": "month",
+      "of": "Sale",
+      "datatype": "text",
+      "defined": "/Sales.api.spell:366-429"
+    },
+    {
+      "property": "amount",
+      "of": "Sale",
+      "datatype": "number",
+      "defined": "/Sales.api.spell:431-455"
+    },
+    {
+      "property": "region",
+      "of": "Sale",
+      "datatype": "text",
+      "defined": "/Sales.api.spell:457-477"
+    },
+    {
+      "property": "year",
+      "of": "Sale",
+      "datatype": "number",
+      "defined": "/Sales.api.spell:479-501"
+    },
+    {
+      "type": "MySale",
+      "superType": "Place",
+      "place": {
+        "name": "my_sales",
+        "project": "@spell/examples/SalesCharts",
+        "kind": "database on this device"
+      },
+      "defined": "/Sales.api.spell:201-234"
+    },
+    {
+      "type": "SalesReport",
+      "superType": "Chart",
+      "defined": "/Charts.spell:109-582"
+    },
+    {
+      "type": "RegionReport",
+      "superType": "BarChart",
+      "defined": "/Charts.spell:584-775"
+    },
+    {
+      "type": "SalesChart",
+      "superType": "App",
+      "defined": "/SalesCharts.spell:231-2285"
+    },
+    {
+      "kind": "method",
+      "name": "creating it",
+      "returns": "nothing",
+      "waits": true,
+      "defined": "/SalesCharts.spell:255-646"
+    },
+    {
+      "syntax": "add {callArgs:expression} for {callArgs:expression} in month {callArgs:expression} of {callArgs:expression} (of {thisArg:expression})?",
+      "output": "add_$amount_for_$region_in_month_$number_of_$year",
+      "rule": "method_call",
+      "of": "SalesChart",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "add (amount as a number) for (region as text) in month (number as a number) of (year as a number)",
+      "params": [
+        {
+          "name": "amount",
+          "datatype": "number"
+        },
+        {
+          "name": "region",
+          "datatype": "text"
+        },
+        {
+          "name": "number",
+          "datatype": "number"
+        },
+        {
+          "name": "year",
+          "datatype": "number"
+        }
+      ],
+      "returns": "nothing",
+      "defined": "/SalesCharts.spell:649-1003"
+    },
+    {
+      "syntax": "add one more (of {thisArg:expression})?",
+      "output": "add_one_more",
+      "rule": "method_call",
+      "of": "SalesChart",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "add one more",
+      "returns": "nothing",
+      "defined": "/SalesCharts.spell:1006-1151"
+    },
+    {
+      "syntax": "draw {thisArg:expression}",
+      "output": "draw",
+      "rule": "method_call",
+      "of": "SalesChart",
+      "alias": [
+        "statement",
+        "expression"
+      ],
+      "kind": "method",
+      "name": "draw it",
+      "defined": "/SalesCharts.spell:1154-2285"
+    }
+  ],
+  "codeLines": [
+    8,
+    10,
+    15,
+    20,
+    25,
+    51,
+    62,
+    107,
+    136,
+    140,
+    167,
+    183,
+    192
+  ]
+}

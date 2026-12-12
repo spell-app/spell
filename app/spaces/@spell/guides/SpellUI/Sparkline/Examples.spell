@@ -1,0 +1,65 @@
+"sparkline examples" is a notebook page
+	<header level="1">
+		Sparkline
+		<header>A sparkline is a tiny chart the size of a word: a line (or bars) showing how a list of numbers goes up and down, in a sentence or a table cell.</>
+	</>
+
+	<!-- EXAMPLES:  ours only, no Fomantic page.  In a sentence, every mark, bars, win and loss, gaps, a table of them. -->
+	<section label="Kinds of sparkline">
+		<section label="In a sentence" sticky="stack" collapsible dividing>
+			<example "In a sentence" description="A line as tall as the text, its last value marked.">
+				<html>
+					<p>Visits rose all quarter <ui-sparkline label="Weekly visits" values="12 18 15 22 30 26 41 38 35 44 52 49"></ui-sparkline> a week.</p>
+				</html>
+			</example>
+		</>
+
+		<section label="Every mark" sticky="stack" collapsible dividing>
+			<example "Every mark" description="The first and last in red, the highest and lowest in blue, and a shaded normal range.">
+				<html>
+					<p>Temperature <ui-sparkline label="Temperature" values="18 21 24 19 27 31 22 17 20 25" marks="first last highest lowest" normal-range="19 26"></ui-sparkline> degrees</p>
+				</html>
+			</example>
+		</>
+
+		<section label="Bars" sticky="stack" collapsible dividing>
+			<example "Bars" description="One bar per value, from zero.">
+				<html>
+					<p>Monthly sales <ui-sparkline label="Monthly sales" kind="bars" values="4 6 5 8 7 9 12 10"></ui-sparkline></p>
+				</html>
+			</example>
+		</>
+
+		<section label="Win and loss" sticky="stack" collapsible dividing>
+			<example "Win and loss" description="A bar up for each win, down for each loss.">
+				<html>
+					<p>Last ten games <ui-sparkline label="Last ten games" kind="win-loss" values="1 1 -1 1 -1 -1 1 1 1 -1"></ui-sparkline></p>
+				</html>
+			</example>
+		</>
+
+		<section label="Below zero, and a gap" sticky="stack" collapsible dividing>
+			<example "Below zero, and a gap" description="A faint line at zero;  the missing week breaks the line.">
+				<html>
+					<p>Profit <ui-sparkline label="Profit" values="3 1 -2 -4 - 2 5 4"></ui-sparkline></p>
+				</html>
+			</example>
+		</>
+
+		<section label="In a table" sticky="stack" collapsible dividing>
+			<example "In a table" description="One range shared by every row, so the rows compare.">
+				<html>
+					<ui-table celled>
+						<table>
+							<thead><tr><th>Page</th><th>Weekly visits</th></tr></thead>
+							<tbody>
+								<tr><td>Home</td><td><ui-sparkline label="Home" values="40 52 61 58 66" range="3 66"></ui-sparkline></td></tr>
+								<tr><td>About</td><td><ui-sparkline label="About" values="3 5 4 6 5" range="3 66"></ui-sparkline></td></tr>
+								<tr><td>Shop</td><td><ui-sparkline label="Shop" values="20 18 25 31 29" range="3 66"></ui-sparkline></td></tr>
+							</tbody>
+						</table>
+					</ui-table>
+				</html>
+			</example>
+		</>
+	</>

@@ -6610,14 +6610,12 @@
         {
           "name": "width",
           "kind": "number",
-          "default": 640,
-          "description": "The width it's drawn at, in pixels;  the drawing then scales down to fit its box."
+          "description": "The width it's drawn at, in pixels;  the drawing then scales down to fit its box.  Left out:  as wide as its box."
         },
         {
           "name": "height",
           "kind": "number",
-          "default": 400,
-          "description": "The height it's drawn at, in pixels.  Its box keeps this shape while it loads."
+          "description": "The height it's drawn at, in pixels.  Left out:  400, or as tall as its bars need when they lie down (a band for each)."
         },
         {
           "name": "scheme",
@@ -47095,6 +47093,376 @@
       "href": "ui-space.html"
     },
     {
+      "tag": "ui-sparkline",
+      "name": "Sparkline",
+      "folder": "ui-sparkline",
+      "topics": [
+        "data display",
+        "images",
+        "tables",
+        "text"
+      ],
+      "aka": [
+        "sparkline",
+        "tiny line chart",
+        "word-sized chart",
+        "inline chart",
+        "trend line",
+        "microchart",
+        "bar sparkline",
+        "win loss chart",
+        "data word"
+      ],
+      "description": "A sparkline is a tiny chart the size of a word:  a line (or bars) showing how a list of numbers goes up and down, in a sentence or a table cell.  It takes the text's colour;  its last value is marked, and can mark the highest and lowest, and shade a normal range.",
+      "noun": "sparkline",
+      "attributes": [
+        {
+          "name": "values",
+          "kind": "string",
+          "reflect": false,
+          "description": "The numbers, split by spaces or commas (`\"12 18 15 22\"`);  a word that isn't a number (`-`) is a gap.  As a PROPERTY:  a list of numbers, or of things with `key` naming the number in each.  Set it again to draw again."
+        },
+        {
+          "name": "key",
+          "kind": "string",
+          "description": "When `values` is a list of things:  the property of each holding its number (`visits`), so one sparkline draws one number taken from each thing."
+        },
+        {
+          "name": "kind",
+          "kind": "enum",
+          "values": [
+            "line",
+            "bars",
+            "win-loss"
+          ],
+          "default": "line",
+          "description": "`line`, the default;  `bars`, one bar per value;  `win-loss`, a bar up for each value above zero and down for each below, all the same height."
+        },
+        {
+          "name": "marks",
+          "kind": "string",
+          "default": "last",
+          "description": "The points to mark, split by spaces or commas:  `last` (a dot, and the number beside it), `first`, `highest`, `lowest` (every point that ties), or `none`.  Default `last`.  On bars, the marked bars change colour instead."
+        },
+        {
+          "name": "normal-range",
+          "kind": "string",
+          "description": "A shaded band from one number to another (`\"20 40\"`), so values above or below it stand out."
+        },
+        {
+          "name": "range",
+          "kind": "string",
+          "description": "How tall \"high\" is:  `own`, its lowest to its highest (a line's default);  `bars`, from a little under its lowest to its highest (bars' default, from zero when a value is zero or below);  `zero`, from zero (win and loss's default);  or two numbers (`\"0 60\"`), which several sparklines share so they can be compared.  A table column of sparklines shares one by itself."
+        },
+        {
+          "name": "width",
+          "kind": "number",
+          "description": "Its width, in `em` (the text's size).  Left out:  half an `em` a value, from 3 to 8 `em`."
+        },
+        {
+          "name": "height",
+          "kind": "number",
+          "default": 1,
+          "description": "Its height, in `em`:  `1`, the default, is the height of the text around it."
+        },
+        {
+          "name": "label",
+          "kind": "string",
+          "description": "What the numbers are (`Weekly visits`):  a screen reader hears it with the real values (\"Weekly visits:  12 values, first 12, last 49.  Highest 52, lowest 12.\").  Left out:  \"Tiny line chart\"."
+        },
+        {
+          "name": "disabled",
+          "kind": "boolean",
+          "shared": true,
+          "description": "Can't be used:  dimmed, out of the tab order, and everything inside it inert;  `aria-disabled`.  Shared by every element;  a family may give it a meaning of its own (`elementSetup.disabled`)."
+        },
+        {
+          "name": "loading",
+          "kind": "boolean",
+          "shared": true,
+          "description": "Busy:  dimmed under a loader, and inert;  `aria-busy`.  Shared by every element;  a family may draw its own loader (`elementSetup.loading`)."
+        },
+        {
+          "name": "error",
+          "kind": "string",
+          "property": "sharedError",
+          "shared": true,
+          "description": "Failed, with what went wrong if it says:  `error=\"The server didn't answer\"`.  By default the error look (an outline in the error colour), its words its tooltip, `aria-invalid` on a form control;  a pane (segment, segments, card, section, tab, form, popup) shows its error message and a Try again button in place of its content, or its `slot=\"error\"`.  Shared by every element;  a family may show it its own way (`elementSetup.error`)."
+        },
+        {
+          "name": "visible",
+          "kind": "boolean",
+          "shared": true,
+          "description": "Shown:  the platform's `hidden`, turned round (`el.visible === !el.hidden`).  Writing either one shows or hides the element with its `animation`;  `visible=\"false\"` writes `hidden`.  Neither written:  the family decides (a modal starts hidden, a message shown).  Both written in markup and disagreeing:  `hidden` wins."
+        },
+        {
+          "name": "animation",
+          "kind": "enum",
+          "values": [
+            "fade",
+            "fade up",
+            "fade down",
+            "fade left",
+            "fade right",
+            "scale",
+            "zoom",
+            "drop",
+            "browse",
+            "browse right",
+            "fly",
+            "fly up",
+            "fly down",
+            "fly left",
+            "fly right",
+            "slide",
+            "slide up",
+            "slide down",
+            "slide left",
+            "slide right",
+            "swing",
+            "swing up",
+            "swing down",
+            "swing left",
+            "swing right",
+            "horizontal flip",
+            "vertical flip",
+            "flash",
+            "shake",
+            "bounce",
+            "tada",
+            "pulse",
+            "jiggle",
+            "glow",
+            "coin",
+            "none"
+          ],
+          "shared": true,
+          "description": "How it shows and hides (Fomantic's names:  `fade up`, `scale`, `fly down` ...);  default its family's, else `fade`.  `none` turns motion off for it and everything inside it, as the person's reduced-motion setting does;  an element inside can't turn it back on."
+        },
+        {
+          "name": "link",
+          "kind": "string",
+          "shared": true,
+          "description": "Where a click on it goes, as a link's `href`:  `<ui-text link>` is a link in running text.  A family that draws its own link (text, button, image ...) draws an `<a>`;  on any other element a click goes there, except on a control of its own inside, as a click on a link does:  in a running site it stays in the site, and cmd- or ctrl-click opens a new tab.  Its old name was `href`."
+        },
+        {
+          "name": "target",
+          "kind": "string",
+          "shared": true,
+          "description": "Where `link` opens:  `_blank` for a new tab, or a window's name;  as a link's `target`."
+        },
+        {
+          "name": "font",
+          "kind": "multiple",
+          "values": [
+            "bold",
+            "heavy",
+            "italic",
+            "underline",
+            "strikethrough",
+            "code",
+            "highlight",
+            "subscript",
+            "superscript",
+            "all-caps",
+            "title-caps",
+            "headline",
+            "subhead",
+            "serif",
+            "sans-serif",
+            "typewriter"
+          ],
+          "shared": true,
+          "description": "How its letters look, several words at once:  `bold`, `heavy`, `italic`, `underline`, `strikethrough`, `code`, `highlight`, `subscript`, `superscript`, `all-caps`, `title-caps` (`font=\"bold italic\"`);  a family from the theme, `headline`, `subhead`, `serif`, `sans-serif` or `typewriter`;  and a size in pixels, `14`, or with its line height, `10/20` (`font=\"bold serif 10/20\"`).  `<ui-text>` draws each face as its HTML element (`<strong>`, `<em>` ...), so screen readers hear it, and takes each word as a bare attribute too (`<ui-text bold serif>`);  every other element shows the look alone."
+        },
+        {
+          "name": "shadow",
+          "kind": "enum",
+          "values": [
+            "primary",
+            "secondary",
+            "red",
+            "orange",
+            "yellow",
+            "olive",
+            "green",
+            "teal",
+            "blue",
+            "violet",
+            "purple",
+            "pink",
+            "brown",
+            "grey",
+            "black",
+            "positive",
+            "negative"
+          ],
+          "valueSet": "hues",
+          "shared": true,
+          "description": "A hard shadow behind its letters, down and to the right, in a hue:  `shadow=\"yellow\"`, a sticker's look for a logo or a title.  Its size follows the letters (0.06em)."
+        },
+        {
+          "name": "opacity",
+          "kind": "string",
+          "shared": true,
+          "description": "How see-through its box is, 0 (hidden) to 1, or a percentage:  `opacity=\"0.5\"`, `\"50%\"`.  Anything else does nothing.  With `disabled` or `loading`, or a text's `placeholder`, the stronger fade wins:  the two never multiply.  For a stand-in such as None, `<ui-text placeholder>` says what it is."
+        },
+        {
+          "name": "min-width",
+          "kind": "string",
+          "shared": true,
+          "description": "The narrowest its box gets, any CSS length:  `min-width=\"16em\"`.  A `fluid` element in a row grows from there into the room left;  the row wraps it onto a line of its own before it gets any narrower."
+        },
+        {
+          "name": "max-width",
+          "kind": "string",
+          "shared": true,
+          "description": "The widest its box gets, any CSS length:  `max-width=\"36em\"`, so a bar or a field stops growing on a wide screen.  A family with a `max-width` of its own (`<ui-zoom>`) keeps it."
+        },
+        {
+          "name": "tooltip",
+          "kind": "string",
+          "shared": true,
+          "description": "Its tooltip:  the browser's own, written as the element's `title`."
+        },
+        {
+          "name": "movable",
+          "kind": "string",
+          "shared": true,
+          "description": "People can drag it to a new place inside its container:  bare or `both`, `horizontally` or `vertically` for one way only.  A press on a control of its own inside (a button, a field) stays that control's.  With an `id`, where each person put it is remembered."
+        },
+        {
+          "name": "resizable",
+          "kind": "string",
+          "shared": true,
+          "description": "People can drag its corner to resize it, the sizes it names:  `resizable=\"width, height\"`, `\"height\"` or `\"width\"`.  Bare, its family's own:  both, but a segment's or a table's height.  Limit it with `min-height` and `max-height`, `min-width` and `max-width`.  With an `id`, the size each person gave it is remembered.  A family with a `resizable` of its own keeps it (`<ui-split-panel>`).  (`both`, `horizontally` and `vertically` still work.)"
+        },
+        {
+          "name": "on-platform",
+          "kind": "string",
+          "shared": true,
+          "description": "Shown only on these devices, a comma list:  `on-platform=\"desktop, tablet\"` hides it on phones.  `phone`:  a touch screen, small on at least one side (under 600px), either way up;  `tablet`:  a touch screen, big both ways;  `desktop`:  a mouse or a trackpad.  Follows a resize or a turn of the device at once.  For what a device can't do (a phone has no screen capture), or has no room for."
+        }
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "ui-hovered",
+          "detail": "{ index: number, value: number | undefined, originalEvent?: Event }",
+          "description": "The pointer, or the arrow keys, reached a point:  `index` is its place in `values`, `value` its number (none for a gap)."
+        }
+      ],
+      "parts": [
+        {
+          "name": "sparkline",
+          "description": "The box round the drawing and its number."
+        },
+        {
+          "name": "drawing",
+          "description": "The `<svg>`:  the line or bars, the marks and the shaded range."
+        },
+        {
+          "name": "value",
+          "description": "The last value's number, beside the drawing (`marks` with `last`)."
+        }
+      ],
+      "states": [
+        {
+          "name": "empty",
+          "description": "There are no values to draw yet."
+        },
+        {
+          "name": "disabled",
+          "description": "`disabled` is set (or, on a form control, a `<fieldset disabled>` around it)."
+        },
+        {
+          "name": "loading",
+          "description": "`loading` is set."
+        },
+        {
+          "name": "failed",
+          "description": "`error` is set."
+        },
+        {
+          "name": "failed-look",
+          "description": "`error`, and the element shows the shared error look:  an outline in the error colour (`elementSetup.error`)."
+        },
+        {
+          "name": "busy",
+          "description": "`loading`, and the element draws the shared loader:  a spinner over it (`elementSetup.loading`)."
+        },
+        {
+          "name": "dimmed",
+          "description": "Disabled or loading the shared way:  everything inside is inert, and dimmed."
+        },
+        {
+          "name": "hidden",
+          "description": "Hidden (`hidden`, or `visible=\"false\"`), once its animation has run."
+        },
+        {
+          "name": "still",
+          "description": "`animation=\"none\"`:  no motion here, nor anywhere inside it (`--ui-motion: none`)."
+        },
+        {
+          "name": "hiding",
+          "description": "Animating out:  `hidden` is already set, and the element stays on screen until it ends."
+        },
+        {
+          "name": "pending",
+          "description": "Defined by its `<ui-root>` before its family loaded:  no component yet, its values kept until it arrives."
+        },
+        {
+          "name": "ready",
+          "description": "Ready to go:  drawn with its styles (its `ready` promise has resolved)."
+        },
+        {
+          "name": "on-platform",
+          "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
+        }
+      ],
+      "texts": [
+        {
+          "key": "sparklineName",
+          "text": "Tiny line chart",
+          "description": "What it's called, read out when it has no `label`."
+        },
+        {
+          "key": "sparklineSays",
+          "text": "{label}:  {count} values, first {first}, last {last}.  Highest {highest}, lowest {lowest}.",
+          "description": "What a screen reader hears:  how many values, the first and last, the highest and lowest."
+        },
+        {
+          "key": "sparklineSaysResults",
+          "text": "{label}:  {count} results, {wins} above zero and {losses} below.",
+          "description": "What a screen reader hears of a `win-loss` sparkline."
+        },
+        {
+          "key": "sparklineMissing",
+          "text": "{missing} missing.",
+          "description": "After what it hears, when some values are missing."
+        },
+        {
+          "key": "sparklineEmpty",
+          "text": "{label}:  no values yet.",
+          "description": "What it hears with no values."
+        },
+        {
+          "key": "sparklinePoint",
+          "text": "{place} of {count}:  {value}",
+          "description": "A point's tip, and what a screen reader hears on it:  its place in the list, and its value."
+        },
+        {
+          "key": "sparklineGap",
+          "text": "{place} of {count}:  missing",
+          "description": "A missing value's tip."
+        }
+      ],
+      "mainTag": "ui-sparkline",
+      "main": true,
+      "page": true,
+      "href": "ui-sparkline.html"
+    },
+    {
       "tag": "ui-split-panel",
       "name": "Split panel",
       "folder": "ui-split-panel",
@@ -65766,6 +66134,12 @@
           "type": "color"
         },
         {
+          "name": "--ui-chart-single",
+          "default": "var(--ui-grey)",
+          "description": "one series alone, and a line over series (an average): no series' colour, so it's never mistaken for one",
+          "type": "color"
+        },
+        {
           "name": "--ui-chart-stale-opacity",
           "default": "0.32",
           "type": "number"
@@ -73433,6 +73807,54 @@
         "ui-space"
       ],
       "tokens": []
+    },
+    "ui-sparkline": {
+      "folder": "ui-sparkline",
+      "mainTag": "ui-sparkline",
+      "title": "Sparkline",
+      "summary": "A sparkline is a tiny chart the size of a word:  a line (or bars) showing how a list of numbers goes up and down, in a sentence or a table cell.  It takes the text's colour;  its last value is marked, and can mark the highest and lowest, and shade a normal range.",
+      "status": "done",
+      "docs": false,
+      "tags": [
+        "ui-sparkline"
+      ],
+      "tokens": [
+        {
+          "name": "--ui-sparkline-line",
+          "default": "currentColor",
+          "type": "color"
+        },
+        {
+          "name": "--ui-sparkline-line-width",
+          "default": "max(1px, 0.08em)",
+          "type": "length"
+        },
+        {
+          "name": "--ui-sparkline-last",
+          "default": "var(--ui-accent, var(--ui-violet))",
+          "type": "color"
+        },
+        {
+          "name": "--ui-sparkline-extreme",
+          "default": "var(--ui-blue)",
+          "type": "color"
+        },
+        {
+          "name": "--ui-sparkline-negative",
+          "default": "var(--ui-red)",
+          "type": "color"
+        },
+        {
+          "name": "--ui-sparkline-band",
+          "default": "color-mix(in oklch, currentColor 14%, transparent)",
+          "type": "color"
+        },
+        {
+          "name": "--ui-sparkline-zero",
+          "default": "color-mix(in oklch, currentColor 55%, transparent)",
+          "type": "color"
+        }
+      ]
     },
     "ui-split-panel": {
       "folder": "ui-split-panel",

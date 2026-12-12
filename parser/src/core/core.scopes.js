@@ -383,7 +383,7 @@
       rules: [
         { name: "create_type", syntax: "(a|an) {type:type_words} (aka {aka:singular_type})? is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (with {defaults:object_literal_properties})? (, up to {size:number} {unit:size_unit})? (, aka {aka:quoted_type})? {with_nested_statements}?" },
         { name: "create_type", syntax: "(a|an) {type:quoted_type} is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (with {defaults:object_literal_properties})? (, up to {size:number} {unit:size_unit})? (, aka {aka:quoted_type})? {with_nested_statements}?" },
-        { name: "draw_chart", syntax: "draw (a|an) (stacked:stacked)? (horizontal:horizontal)? {kind:chart_kind} of {rows:expression} (with ((dots:a dot) (for each|per) {each:identifier}|{reduce:chart_reducer}? {field:identifier} (for each|per) {group:identifier} (and (a|one) (colour|color) (for each|per) {series:identifier})?))? (,? titled {title:text})?" },
+        { name: "draw_chart", syntax: "draw (a|an) (stacked:stacked)? (horizontal:horizontal)? {kind:chart_kind} of {rows:expression} (with ((dots:a dot) (for each|per) {each:identifier}|({running:chart_running} (of {field:identifier})?|{reduce:chart_reducer}? {field:identifier}) (for each|per) {group:identifier} (and (a|one) (colour|color) (for each|per) {series:identifier})?))? (,? titled {title:text})?" },
         { name: "draw_chart_type", syntax: "draw (a|an) {chartType:type} of {rows:expression}" }
       ]
     },

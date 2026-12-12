@@ -987,6 +987,55 @@
 			</example>
 		</>
 
+		<section label="Chart" sticky="stack" collapsible dividing>
+			<example "Chart" description="A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script. \[Chart page](/chart)">
+				<html>
+					<ui-chart label="Sales by fruit" description="Apples sold most.">
+						<script type="application/json">
+							{
+							  "data": [
+							    { "fruit": "Apples", "sold": 42 },
+							    { "fruit": "Pears", "sold": 18 },
+							    { "fruit": "Plums", "sold": 27 }
+							  ],
+							  "marks": [
+							    { "type": "barY", "x": "fruit", "y": "sold" },
+							    { "type": "ruleY", "data": [0] }
+							  ],
+							  "y": { "grid": true }
+							}
+						</script>
+					</ui-chart>
+				</html>
+			</example>
+			<example "Chart" description="Line chart, from a file">
+				<html>
+					<ui-chart label="Sales by month" source="/components/ui/examples/sales.csv" height="300">
+						<script type="application/json">
+							{
+							  "marks": [{ "type": "lineY", "x": "month", "y": "sales", "stroke": "region" }],
+							  "y": { "grid": true },
+							  "color": { "legend": true }
+							}
+						</script>
+					</ui-chart>
+				</html>
+			</example>
+			<example "Chart" description="Dot chart">
+				<html>
+					<ui-chart label="Sales against month" source="/components/ui/examples/sales.csv" height="300">
+						<script type="application/json">
+							{
+							  "marks": [{ "type": "dot", "x": "month", "y": "sales", "fill": "region" }],
+							  "y": { "grid": true },
+							  "color": { "legend": true }
+							}
+						</script>
+					</ui-chart>
+				</html>
+			</example>
+		</>
+
 		<section label="Comment" sticky="stack" collapsible dividing>
 			<example "Comment" description="A comment displays user feedback to site content. \[Comment page](/comment)">
 				<comments>
@@ -2242,6 +2291,18 @@
 			</example>
 		</>
 
+		<section label="Chip grid" sticky="stack" collapsible dividing>
+			<example "Chip grid" description="A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text. \[Chip grid page](/chip-grid)">
+				<chip-grid parts="text detail" max="text 14em">
+					<list>
+						<item><label detail="0.8.16">spell</label> Pages and the editor</item>
+						<item><label detail="2.0.0">solid-js</label> Drawing</item>
+						<item><label detail="0.10.0">elkjs</label> Graph layout</item>
+					</list>
+				</chip-grid>
+			</example>
+		</>
+
 		<section label="Code" sticky="stack" collapsible dividing>
 			<example "Code" description="Code shows a block of source code coloured by its language, from the element's own text or a file on this site. \[Code page](/code)">
 				<html>
@@ -2557,6 +2618,18 @@
 					<space fluid/>
 					<button color="primary">Next</button>
 				</stack>
+			</example>
+		</>
+
+		<section label="Sparkline" sticky="stack" collapsible dividing>
+			<example "Sparkline" description="A sparkline is a tiny chart the size of a word:  a line (or bars) showing how a list of numbers goes up and down, in a sentence or a table cell.  It takes the text's colour;  its last value is marked, and can mark the highest and lowest, and shade a normal range. \[Sparkline page](/sparkline)">
+				<text paragraph>Visits rose all quarter <sparkline label="Weekly visits" values="12 18 15 22 30 26 41 38 35 44 52 49"/> a week.</text>
+			</example>
+			<example "Sparkline" description="Every mark, and a normal range">
+				<text paragraph>Temperature <sparkline label="Temperature" values="18 21 24 19 27 31 22 17 20 25" marks="first last highest lowest" normal-range="19 26" width="6"/></text>
+			</example>
+			<example "Sparkline" description="Bars">
+				<text paragraph>Sales <sparkline label="Monthly sales" kind="bars" values="4 6 5 8 7 9 12 10"/></text>
 			</example>
 		</>
 

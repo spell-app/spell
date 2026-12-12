@@ -75,15 +75,17 @@ export const chartVocabulary = {
       name: "width",
       group: "layout",
       kind: "number",
-      default: 640,
-      description: "The width it's drawn at, in pixels;  the drawing then scales down to fit its box."
+      description:
+        "The width it's drawn at, in pixels;  the drawing then scales down to fit its box.  " +
+        "Left out:  as wide as its box."
     },
     {
       name: "height",
       group: "layout",
       kind: "number",
-      default: 400,
-      description: "The height it's drawn at, in pixels.  Its box keeps this shape while it loads."
+      description:
+        "The height it's drawn at, in pixels.  " +
+        "Left out:  400, or as tall as its bars need when they lie down (a band for each)."
     },
     {
       name: "scheme",

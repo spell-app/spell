@@ -34,8 +34,8 @@ export type ChartDrawRequest = {
   rows: ChartRow[]
   /** the width to draw at, in CSS pixels;  the drawing then scales to fit its box */
   width: number
-  /** the height to draw at, in CSS pixels */
-  height: number
+  /** the height to draw at, in CSS pixels;  left out:  the engine picks one for what it draws (a bar a category) */
+  height?: number
   /** the document to make the `<svg>` in:  the page's, or a server-side one */
   document: Document
   /** the stand-in colours to draw with, swapped for tokens after (`ChartStandIns`) */
@@ -52,6 +52,8 @@ export type ChartColors = {
   grid: string
   /** behind the drawing */
   background: string
+  /** a mark no column colours:  one series alone, or a line over series (an average, a goal) */
+  single: string
 }
 
 /** What an engine gives back. */

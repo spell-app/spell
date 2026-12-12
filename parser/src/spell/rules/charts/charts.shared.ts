@@ -20,18 +20,30 @@ import { fieldNamed, textIn } from "spell/parser/spell/rules/places"
 /**
  * What a chart sentence says it measures, after its `with`, in English:  `the total of amount for each month and a colour
  * for each region`;  `degrees for each day` (no adding up);  `the number of sales for each month`.
- * - Groups:  `reduce` (`chart_reducer`, absent for a bare field), `field`, `group`, `series`.
+ * - Groups:  `reduce` (`chart_reducer`, absent for a bare field), `field`, `group`, `series`;
+ *   `running` (`chart_running`) for a running average or total:  `the 3-month average of amount for each month`.
  * - `for each` or `per` groups;  never `by` (epic `ui-chart` Q10).
  */
 export const CHART_MEASURE_EN =
-  "{reduce:chart_reducer}? {field:identifier} (for each|per) {group:identifier} (and (a|one) (colour|color) (for each|per) {series:identifier})?"
+  "({running:chart_running} (of {field:identifier})?|{reduce:chart_reducer}? {field:identifier}) (for each|per) {group:identifier} (and (a|one) (colour|color) (for each|per) {series:identifier})?"
+
+/**
+ * A LAYER's measure, in English:  the one-liner's, its `for each` left out when it takes the grouping of the layer
+ * above (epic `ui-chart` P2, chunk C):  `the 3-month average of amount`, `the total of amount for each month`.
+ */
+export const CHART_LAYER_MEASURE_EN =
+  "({running:chart_running} (of {field:identifier})?|{reduce:chart_reducer}? {field:identifier}) ((for each|per) {group:identifier})? (and (a|one) (colour|color) (for each|per) {series:identifier})?"
 
 /**
  * The same in Spanish:  `el total de importe para cada mes y un color para cada región`.
  * - `para cada` or `por`, never `por cada`:  that starts a loop.
  */
 export const CHART_MEASURE_ES =
-  "{reduce:chart_reducer}? {field:identifier} (para cada|por) {group:identifier} (y un color (para cada|por) {series:identifier})?"
+  "({running:chart_running} (de {field:identifier})?|{reduce:chart_reducer}? {field:identifier}) (para cada|por) {group:identifier} (y un color (para cada|por) {series:identifier})?"
+
+/** A layer's measure, in Spanish:  `la media de 3 meses de importe`, `el total de importe para cada mes`. */
+export const CHART_LAYER_MEASURE_ES =
+  "({running:chart_running} (de {field:identifier})?|{reduce:chart_reducer}? {field:identifier}) ((para cada|por) {group:identifier})? (y un color (para cada|por) {series:identifier})?"
 
 /** The kinds of chart, as `chart_kind` means them:  `bar chart` is `bar`;  a plain `chart` is `chart`. */
 export const CHART_KINDS = ["bar", "line", "dot", "area", "chart"] as const
@@ -65,6 +77,11 @@ export type ChartLayer = {
   group?: string
   /** the column that picks each series' colour:  `region` in `and a colour for each region` */
   series?: string
+  /**
+   * a running average or total along the groups, after each group's total:  `the 3-month average of amount` is
+   * `{ reduce: "mean", k: 3 }`, `the running total of amount` `{ reduce: "sum" }` (`<ui-chart>`'s `ChartMark.running`)
+   */
+  running?: { reduce: "mean" | "sum"; k?: number }
 }
 
 /** The groups a chart sentence's measure words fill (`CHART_MEASURE_EN`). */
@@ -75,6 +92,7 @@ export type ChartMeasureGroups = {
   series?: P.Match
   stacked?: P.Match
   horizontal?: P.Match
+  running?: P.Match
 }
 
 /**
@@ -82,7 +100,12 @@ export type ChartMeasureGroups = {
  * - A column is named as the rows' compiled code names it:  `unit price` => `unit_price` (`fieldNamed()`).
  */
 export function chartLayerOf(kind: ChartKind, groups: ChartMeasureGroups): ChartLayer {
-  const reduce = groups.reduce ? (Wording.meaningOf(groups.reduce) as ChartReducer | undefined) : undefined
+  const running = runningOf(groups.running)
+  const reduce = running
+    ? "sum"
+    : groups.reduce
+      ? (Wording.meaningOf(groups.reduce) as ChartReducer | undefined)
+      : undefined
   const column = (match: P.Match | undefined) => (match ? fieldNamed(textIn(match)) : undefined)
   return {
     kind,
@@ -91,8 +114,17 @@ export function chartLayerOf(kind: ChartKind, groups: ChartMeasureGroups): Chart
     ...(reduce && { reduce }),
     ...(reduce !== "count" && groups.field && { field: column(groups.field) }),
     ...(groups.group && { group: column(groups.group) }),
-    ...(groups.series && { series: column(groups.series) })
+    ...(groups.series && { series: column(groups.series) }),
+    ...(running && { running })
   }
+}
+
+/** The running average or total a `chart_running` match says:  `the 3-month average` => `{ reduce: "mean", k: 3 }`. */
+function runningOf(running: P.Match | undefined): ChartLayer["running"] {
+  if (!running) return undefined
+  const { k, which } = running.groups as { k?: P.Match; which?: P.Match }
+  if (k) return { reduce: "mean", k: Number(k.value) }
+  return { reduce: Wording.meaningOf(which) === "mean" ? "mean" : "sum" }
 }
 
 /** Plot's mark for each kind, standing up and lying down. */
@@ -116,7 +148,7 @@ export function markTypeOf(kind: ChartKind, horizontal?: boolean): string | unde
  * - A plain `chart` names no mark type:  the element picks one for those columns.
  */
 export function markOf(layer: ChartLayer): Record<string, unknown> {
-  const { kind, horizontal, stacked, reduce, field, group, series } = layer
+  const { kind, horizontal, stacked, reduce, field, group, series, running } = layer
   const [along, up] = horizontal ? (["y", "x"] as const) : (["x", "y"] as const)
   const mark: Record<string, unknown> = {}
   const type = markTypeOf(kind, horizontal)
@@ -128,6 +160,7 @@ export function markOf(layer: ChartLayer): Record<string, unknown> {
   } else if (group) mark[along] = group
   if (field) mark[up] = field
   if (reduce) mark.reduce = reduce
+  if (running) mark.running = running
   if (series) mark[kind === "line" || kind === "dot" ? "stroke" : "fill"] = series
   return mark
 }
@@ -173,6 +206,8 @@ export function rowTypeOf(rows: P.Match | undefined): P.TypeScope | undefined {
 /**
  * The columns of `type`'s rows, in the order it declares them, with their kinds:  for the magic chart.
  * - A number (or a measure) is a `number`, a date a `date`, anything else a `category`;  a list or a thing is no column.
+ * - Spell's own times on a saved thing (`created`, `modified`) are no column:  every row has them, and they'd be the
+ *   date the chart picks first.
  * - A lookup:  call it WHILE PARSING.
  */
 export function chartColumnsOf(type: P.TypeScope): ChartColumn[] {
@@ -182,8 +217,9 @@ export function chartColumnsOf(type: P.TypeScope): ChartColumn[] {
     // a built-in's members (a thing's id ...) are no column of the rows'
     if (P.isBuiltInType(owner.name)) continue
     for (const property of owner.variables.scan(() => true)) {
-      // only what the program declared:  never the members every thing has (its id, its type)
-      if (seen.has(property.name) || property.kind || !property.declaredBy) continue
+      // only what the program declared:  never the members every thing has (its id, its type),
+      // nor the times a place keeps on each saved thing (`created`, `modified`)
+      if (seen.has(property.name) || property.kind || !property.declaredBy || property.isSavedTime) continue
       const kind = columnKindOf(property.datatype)
       if (!kind) continue
       seen.add(property.name)

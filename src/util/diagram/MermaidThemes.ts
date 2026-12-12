@@ -167,7 +167,8 @@ export const ChartStandIns = {
   ],
   ink: "#fe00a1",
   grid: "#fe00a2",
-  background: "#fe00a3"
+  background: "#fe00a3",
+  single: "#fe00a4"
 } as const
 
 /** The token each stand-in colour is swapped for, by its stand-in (`ChartStandIns`). */
@@ -175,7 +176,8 @@ export const ChartColorTokens: Record<string, string> = {
   ...Object.fromEntries(ChartStandIns.series.map((standIn, index) => [standIn, `--_ui-chart-series-${index + 1}`])),
   [ChartStandIns.ink]: "--_ui-chart-ink",
   [ChartStandIns.grid]: "--_ui-chart-grid",
-  [ChartStandIns.background]: "--_ui-chart-background"
+  [ChartStandIns.background]: "--_ui-chart-background",
+  [ChartStandIns.single]: "--_ui-chart-single"
 }
 
 /** Spell Purple, the brand's seed, and its ink:  the README pictures' colours. */

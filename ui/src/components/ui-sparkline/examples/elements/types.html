@@ -1,0 +1,39 @@
+<!-- `<ui-sparkline>`'s examples, as element markup. -->
+<div class="ui-stack">
+  <section>
+    <h4>In a sentence</h4>
+    <p>
+      Visits rose all quarter
+      <ui-sparkline label="Weekly visits" values="12 18 15 22 30 26 41 38 35 44 52 49"></ui-sparkline>
+      a week.
+    </p>
+  </section>
+  <section>
+    <h4>Every mark, and a normal range</h4>
+    <p>
+      Temperature
+      <ui-sparkline
+        label="Temperature"
+        values="18 21 24 19 27 31 22 17 20 25"
+        marks="first last highest lowest"
+        normal-range="19 26"
+        width="6"
+      ></ui-sparkline>
+    </p>
+  </section>
+  <section>
+    <h4>Bars</h4>
+    <p>Sales <ui-sparkline label="Monthly sales" kind="bars" values="4 6 5 8 7 9 12 10"></ui-sparkline></p>
+  </section>
+  <section>
+    <h4>Win and loss</h4>
+    <p>
+      Last ten games
+      <ui-sparkline label="Last ten games" kind="win-loss" values="1 1 -1 1 -1 -1 1 1 1 -1"></ui-sparkline>
+    </p>
+  </section>
+  <section>
+    <h4>Below zero, and a gap</h4>
+    <p>Profit <ui-sparkline label="Profit" values="3 1 -2 -4 - 2 5 4"></ui-sparkline></p>
+  </section>
+</div>

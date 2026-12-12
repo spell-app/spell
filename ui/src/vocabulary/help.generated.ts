@@ -2077,6 +2077,25 @@ export const HELP_TABLE: Readonly<
       shrink: "How much room it gives back when there's too little, bare (1) or a number."
     }
   },
+  "ui-sparkline": {
+    description:
+      "A sparkline is a tiny chart the size of a word: a line (or bars) showing how a list of numbers goes up and down, in a sentence or a table cell.",
+    empty: true,
+    attributes: {
+      values: 'The numbers, split by spaces or commas (`"12 18 15 22"`); a word that isn\'t a number (`-`) is a gap.',
+      key: "When `values` is a list of things: the property of each holding its number (`visits`), so one sparkline draws one number taken from each thing.",
+      kind: "`line`, the default; `bars`, one bar per value; `win-loss`, a bar up for each value above zero and down for each below, all the same height.",
+      marks:
+        "The points to mark, split by spaces or commas: `last` (a dot, and the number beside it), `first`, `highest`, `lowest` (every point that ties), or `none`.",
+      "normal-range": 'A shaded band from one number to another (`"20 40"`), so values above or below it stand out.',
+      range:
+        'How tall "high" is: `own`, its lowest to its highest (a line\'s default); `bars`, from a little under its lowest to its highest (bars\' default, from zero when a value is zero or below); `zero`, from zero (win and loss\'s default); or two numbers (`"0 60"`), which several sparklines share so they can be compared.',
+      width: "Its width, in `em` (the text's size).",
+      height: "Its height, in `em`: `1`, the default, is the height of the text around it.",
+      label:
+        'What the numbers are (`Weekly visits`): a screen reader hears it with the real values ("Weekly visits: 12 values, first 12, last 49.'
+    }
+  },
   "ui-split-panel": {
     description: "A split panel lays its children out side by side or one above the other, with bars to resize them.",
     attributes: {
