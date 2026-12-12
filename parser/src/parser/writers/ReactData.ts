@@ -70,7 +70,8 @@ export class ReactData {
       if (!(object instanceof P.ASTObjectLiteral)) return
       const name = objectText(object, "name")
       if (!name) return
-      const place: ReactPlace = { name, collections: new Map(), listsUnder: new Map() }
+      const kind = objectText(object, "kind")
+      const place: ReactPlace = { name, ...(kind && { kind }), collections: new Map(), listsUnder: new Map() }
       for (const [key, value] of entriesOf(object)) {
         if (key === "checkedEvery" || key === "freshFor" || key === "holdFor") place[key] = numberOf(value)
         if (key === "neverChanges") place.neverChanges = true
@@ -79,9 +80,12 @@ export class ReactData {
             if (!(about instanceof P.ASTObjectLiteral)) continue
             const at = objectText(about, "at")
             const filters = entriesOf(about).find(([it]) => it === "filters")?.[1]
+            const fields = entriesOf(about).find(([it]) => it === "fields")?.[1]
+            const namesId = fields instanceof P.ASTObjectLiteral && entriesOf(fields).some(([it]) => it === "id")
             place.collections.set(plainKey(collection), {
               ...(at && { at }),
-              filters: textsOf(filters)
+              filters: textsOf(filters),
+              ...(namesId && { namesId })
             })
           }
         }
@@ -154,6 +158,18 @@ export class ReactData {
   collectionPath(saved: ReactSaved): string | undefined {
     const at = this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.at
     return at ?? (this.preview ? `/${slugOf(saved.collection)}` : undefined)
+  }
+
+  /**
+   * Does `saved`'s place give each thing an id:  Spell's own stores do (on this device, a file), and a collection whose
+   * line names its id field (`fields: { id: "login" }`);  `false` for a web server that doesn't say, whose rows may
+   * have none.
+   */
+  givesIds(saved: Pick<ReactSaved, "place" | "collection">): boolean {
+    const place = this.places.get(saved.place)
+    if (!place) return true
+    if (place.kind !== "web server") return true
+    return !!place.collections.get(plainKey(saved.collection))?.namesId
   }
 
   /** The fields `saved`'s server filters by (`it filters by user-id`), by our name:  `userId`. */
@@ -230,10 +246,14 @@ export class ReactData {
         `builder.query<${type}[], ${paramsType}>({`,
         params.length ? `  query: (params) => ({ url: "${appPath}", params }),` : `  query: () => "${appPath}",`,
         ...this.transformed(saved, "rows"),
-        "  providesTags: (result) => [",
-        `    { type: "${type}", id: "LIST" },`,
-        `    ...(result ?? []).map(({ id }) => ({ type: "${type}" as const, id }))`,
-        `  ]${this.held(saved)}`,
+        ...(saved.hasNoId
+          ? [`  providesTags: [{ type: "${type}", id: "LIST" }]${this.held(saved)}`]
+          : [
+              "  providesTags: (result) => [",
+              `    { type: "${type}", id: "LIST" },`,
+              `    ...(result ?? []).map(({ id }) => ({ type: "${type}" as const, id }))`,
+              `  ]${this.held(saved)}`
+            ]),
         "})"
       ],
       types: [type]
@@ -300,7 +320,20 @@ export class ReactData {
     })
   }
 
-  /** `keepUnusedDataFor`, when `saved`'s place says how long it holds what it read. */
+  /**
+   * The LAZY hook of `read`, one of `readById()`'s or `readList()`'s:  `useLazyGetTodosQuery`, for a handler to read
+   * when it runs (`const [getTodos] = useLazyGetTodosQuery()`, `await getTodos().unwrap()`).
+   * - SIDE EFFECT:  notes the api file exports it, when the endpoint is the feature's own
+   */
+  lazy(read: ReactHook): ReactHook {
+    const hook = read.hook.replace(/^use/, "useLazy")
+    if (!read.from) this.lazyHooks.add(hook)
+    return { hook, ...(read.from && { from: read.from }) }
+  }
+
+  /** The lazy hooks a handler reads through (`lazy()`):  the api file exports them too. */
+  private readonly lazyHooks = new Set<string>()
+
   /**
    * Its `transformResponse`, when its things come from their place in another shape (`ReactSaved.fromWire`):
    * one thing, `"row"`, or a list, `"rows"`;  none when they don't.
@@ -318,6 +351,7 @@ export class ReactData {
   /** A read's things come by a code (`transformed()`):  the api file writes `listByCode()`. */
   private needsListByCode = false
 
+  /** `keepUnusedDataFor`, when `saved`'s place says how long it holds what it read. */
   private held(saved: ReactSaved): string {
     const place = this.places.get(saved.place)
     const seconds = place?.neverChanges ? NEVER_CHANGES_HOLD : place?.holdFor
@@ -363,9 +397,11 @@ export class ReactData {
       ? `${object}.enhanceEndpoints({ addTagTypes: [${newTags.map((tag) => `"${tag}"`).join(", ")}] })`
       : object
     const endpoints = ordered.map((endpoint) => `    ${endpoint.name}: ${endpoint.code.join("\n    ")}`)
-    const hooks = ordered.map(
-      (endpoint) => `  use${upperFirst(endpoint.name)}${endpoint.kind === "query" ? "Query" : "Mutation"}`
-    )
+    const hooks = ordered.flatMap((endpoint) => {
+      const hook = `use${upperFirst(endpoint.name)}${endpoint.kind === "query" ? "Query" : "Mutation"}`
+      const lazy = hook.replace(/^use/, "useLazy")
+      return [`  ${hook}`, ...(this.lazyHooks.has(lazy) ? [`  ${lazy}`] : [])]
+    })
     return [
       `import { ${object} } from "${from}"`,
       "",
@@ -400,8 +436,13 @@ export type ReactPlace = {
   holdFor?: number
   /** `it never changes`. */
   neverChanges?: boolean
-  /** Each collection, by its name without case or underscores (`jsonplaceholderusers`):  its address, its server filters. */
-  collections: Map<string, { at?: string; filters: string[] }>
+  /** Its kind:  `web server`, `json file`. */
+  kind?: string
+  /**
+   * Each collection, by its name without case or underscores (`jsonplaceholderusers`):  its address, its server filters,
+   * and whether its line names its things' id field.
+   */
+  collections: Map<string, { at?: string; filters: string[]; namesId?: boolean }>
   /** The lists under a thing of each collection, by field:  `posts` => `/users/{id}/posts`. */
   listsUnder: Map<string, Map<string, string>>
 }
@@ -420,6 +461,8 @@ export type ReactSaved = {
    * a list of things by a code sent as a map, `"currencies": { "EUR": { ... } }`, as the core reads it.
    */
   fromWire?: string
+  /** Its things have no id:  read only, from a server that sends none (REST Countries' countries). */
+  hasNoId?: boolean
 }
 
 /**
@@ -525,7 +568,7 @@ function samePath(a: string, b: string): boolean {
 }
 
 /** `name`, more than one:  `Todos`, `Companies`, `Addresses`. */
-function plural(name: string): string {
+export function plural(name: string): string {
   if (/[^aeiou]y$/i.test(name)) return `${name.slice(0, -1)}ies`
   if (/(?:s|x|z|ch|sh)$/i.test(name)) return `${name}es`
   return `${name}s`

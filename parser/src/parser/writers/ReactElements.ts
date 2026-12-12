@@ -34,9 +34,13 @@ export class ReactElements {
     for (const module of modules as ManifestModule[]) {
       for (const declaration of module.declarations ?? []) {
         if (!declaration.tagName) continue
+        const aliases = new Map<string, string>()
+        for (const attribute of declaration.attributes ?? [])
+          for (const alias of aliasesIn(attribute.description)) aliases.set(alias, attribute.name)
         elements.push({
           tag: declaration.tagName,
           attributes: new Set((declaration.attributes ?? []).map((attribute) => attribute.name)),
+          aliases,
           events: (declaration.events ?? []).map((event) => event.name),
           slots: (declaration.slots ?? []).map((slot) => slot.name)
         })
@@ -60,6 +64,8 @@ export type ReactElement = {
   tag: string
   /** Its attributes' names:  `collapsed`, `disabled`. */
   attributes: ReadonlySet<string>
+  /** Its attributes' other names, each its attribute's:  `active` => `selected` (`Alias:  \`active\`` in its description). */
+  aliases: ReadonlyMap<string, string>
   /** Its events' names:  `ui-changed`. */
   events: string[]
   /** Its slots' names, `""` for its default one. */
@@ -70,8 +76,14 @@ export type ReactElement = {
 type ManifestModule = {
   declarations?: Array<{
     tagName?: string
-    attributes?: Array<{ name: string }>
+    attributes?: Array<{ name: string; description?: string }>
     events?: Array<{ name: string }>
     slots?: Array<{ name: string }>
   }>
+}
+
+/** The other names an attribute's description gives it:  `Alias:  \`active\`.` => `active`;  `Aliases:  \`a\`, \`b\``. */
+function aliasesIn(description: string | undefined): string[] {
+  const said = description && /\bAlias(?:es)?:\s+((?:`[\w-]+`[,\s]*(?:and|or)?\s*)+)/.exec(description)
+  return said ? [...said[1]!.matchAll(/`([\w-]+)`/g)].map((it) => it[1]!) : []
 }
