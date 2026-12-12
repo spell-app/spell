@@ -195,7 +195,10 @@ Two words for the two objects behind every tag (epic `wwod-spell-ui`, P15):
 - [`src/drawings/`](src/drawings/) (`spell/ui/drawings/...`, by file):  what Spell UI's elements show, DRAWN AHEAD on
   the page server (the kit's `SRV.Drawings`, epic `solid-2-final` P15).
   - `CodeOnServer`:  `<ui-code>`'s colours, highlight.js in the server's process;  `MermaidOnServer`:
-    `<ui-mermaid-diagram>`'s diagrams, in ONE headless page (the site bundle's second entry, `site/_src/drawings.ts`)
+    `<ui-mermaid-diagram>`'s diagrams, in ONE headless page (the site bundle's second entry, `site/_src/drawings.ts`);
+    `ChartsOnServer`:  a `<ui-chart render="server">`, Plot on linkedom in the server's process, its rows read
+    there (inline, a file the page server serves, a web address;  epic `ui-chart` P4)
+    - an engine's server half plugs in through `ChartsOnServer.engines`;  sparklines are never drawn ahead
   - Spell UI's route module adds them (`drawingRoutes.server.ts`, its part of the page server's settings, `"routes"`).
   - The elements' half:  `GivenDrawings` (`src/elements/`, imported by file:  in no page's first load), which both
     elements ask before loading their engine;

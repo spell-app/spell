@@ -55,6 +55,24 @@
 		</>
 	</>
 
+	<section label="Where it's drawn">
+		<section label="Drawn on the server" sticky="stack" collapsible dividing>
+			<example "Drawn on the server" description="Drawn on the page server before the page opens, so the chart shows up right away. To draw it in the browser instead, delete render=server from its tag.">
+				<html>
+					<ui-chart render="server" label="Sales by month" source="/components/ui/examples/sales.csv" height="300">
+						<script type="application/json">
+							{
+							  "marks": [{ "type": "lineY", "x": "month", "y": "sales", "stroke": "region" }],
+							  "y": { "grid": true },
+							  "color": { "legend": true }
+							}
+						</script>
+					</ui-chart>
+				</html>
+			</example>
+		</>
+	</>
+
 	<section label="States">
 		<section label="No data yet" sticky="stack" collapsible dividing>
 			<example "No data yet" description="A description with no rows to draw.">

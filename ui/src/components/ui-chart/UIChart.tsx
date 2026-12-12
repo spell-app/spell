@@ -1,11 +1,15 @@
 import { For, Show } from "solid-js"
 import { isServer, type JSX } from "@solidjs/web"
 
-import { csvCellFor, parseCsv } from "spell/places/csv"
+import { csvCellFor } from "spell/places/csv"
 import { ChartStandIns, ChartColorTokens } from "spell/util/diagram/MermaidThemes"
 import { E, UI, UIT } from "spell/ui/core"
 import { JSON_CHANGED, JsonChild } from "spell/ui/components/ui-json/JsonChild"
+// Import directly:  in the chart's own chunk, never every page's first load (`GivenDrawings`' header)
+import { GivenDrawings } from "spell/ui/elements/GivenDrawings"
+import { ChartRows } from "./ChartRows"
 import { ChartSteps } from "./ChartSteps"
+import { ServerCharts, type ServerChartItem } from "./ServerCharts"
 import { chartVocabulary } from "./UIChart.en"
 import type {
   ChartAction,
@@ -89,6 +93,9 @@ export class DOMChartElement extends E.DOMElement<UIChart> {
  *   axis, format words, the magic chart.  `ChartSteps` works them out before any engine draws;  the tips say values
  *   in the axes' format words, and a screen reader hears a description written from the layers
  *   (`writtenDescription`).
+ * - DRAWN AHEAD with `render="server"` (epic `ui-chart` P4):  the page server's drawing (`GivenDrawings`, kind `chart`;
+ *   Spell UI's `ChartsOnServer`), its rows with it, so no engine loads and no `source` is fetched here.
+ *   - none, or none in time:  it draws in the page, as any chart (`isOnOwn`);  given rows (`data`), too
  * - Live rows:  a `data` list followed as it changes, drawn again once for changes made together;  a `data` that
  *   keeps coming adds its rows as they come, at most once a frame.
  * - Draws are numbered:  one finishing after a newer one started is thrown away.
@@ -252,9 +259,13 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     else E.soon(callback)
   }
 
-  /** `source` changed, or the element came onto the page:  load it.  Returns how to stop. */
-  @E.onChange("source", "isConnected")
-  protected onSourceChanged(source: string | undefined, isConnected: boolean) {
+  /**
+   * `source` changed, or the element came onto the page:  load it.  Returns how to stop.
+   * - Not while it's drawn ahead (`isDrawnAhead`):  its drawing brings its rows.
+   */
+  @E.onChange("source", "isConnected", "isDrawnAhead")
+  protected onSourceChanged(source: string | undefined, isConnected: boolean, isDrawnAhead: boolean) {
+    if (isDrawnAhead) return
     if (!source || !isConnected || isServer) {
       this.sourceRows = undefined
       return
@@ -271,7 +282,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
       const ui = await UI.load()
       const { text } = await ui.sources.load(source, { signal })
       if (signal.aborted) return
-      this.sourceRows = UIChart.rowsOf(text, source)
+      this.sourceRows = ChartRows.of(text, source)
       if (this.problem?.kind === "load") this.problem = undefined
     } catch (error) {
       if (signal.aborted) return
@@ -280,30 +291,6 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     } finally {
       if (!signal.aborted) this.isLoading = false
     }
-  }
-
-  /**
-   * The rows in `text`:  a JSON list of objects, else CSV, its first line naming the columns.
-   * - A CSV's numbers become numbers, its ISO dates dates, an empty cell `null`:  what a chart needs to draw them.
-   * - throws `SyntaxError` for JSON that isn't a list, and for a CSV quote that never closes
-   */
-  static rowsOf(text: string, source = ""): ChartRow[] {
-    const trimmed = text.trimStart()
-    if (JSON_SOURCE.test(source) || trimmed.startsWith("[")) {
-      const value: unknown = JSON.parse(text)
-      if (!Array.isArray(value)) throw new SyntaxError(`UIChart.rowsOf():  ${source} holds no list of rows`)
-      return value as ChartRow[]
-    }
-    const [header = [], ...lines] = parseCsv(text)
-    return lines.map((cells) => Object.fromEntries(header.map((column, at) => [column, UIChart.typed(cells[at])])))
-  }
-
-  /** A CSV cell as a chart reads it:  a number, an ISO date, `null` for nothing, else its text. */
-  private static typed(cell: string | undefined): unknown {
-    if (cell === undefined || cell === "") return null
-    if (NUMBER.test(cell)) return Number(cell)
-    if (ISO_DATE.test(cell)) return ChartSteps.dateOf(cell)
-    return cell
   }
 
   ////////////////
@@ -339,7 +326,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   /** There are no rows to draw yet:  `:state(empty)`. */
   @E.cssState("empty")
   get isEmpty(): boolean {
-    if (this.isLoading || this.problem) return false
+    if (this.isLoading || this.problem || this.isDrawnAhead) return false
     const marks = this.drawnSpec?.marks
     const hasOwnData =
       Array.isArray(marks) && marks.some((mark) => !!mark && typeof mark === "object" && "data" in mark)
@@ -356,9 +343,24 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
    * Draw when the description, the rows, the size or the engine change;  not while `source` loads, nor before a chart
    * as wide as its box has measured it.
    */
-  @E.onChange("drawnSpec", "rows", "drawnSize", "engine", "drawCount", "isLoading", "isConnected")
+  @E.onChange(
+    "drawnSpec",
+    "rows",
+    "drawnSize",
+    "engine",
+    "drawCount",
+    "isLoading",
+    "isConnected",
+    "isDrawnAhead",
+    "source"
+  )
   protected onChartChanged() {
-    if (isServer || !this.domElement.isConnected || !this.drawnSpec || this.isLoading || this.isEmpty) return
+    if (isServer || !this.domElement.isConnected || !this.drawnSpec) return
+    if (this.isDrawnAhead) {
+      void this.drawAhead()
+      return
+    }
+    if (this.isLoading || this.isEmpty) return
     if (this.isWaitingForWidth) return
     void this.draw()
   }
@@ -398,6 +400,120 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   redraw() {
     this.drawCount++
   }
+
+  ////////////////
+  // ## Drawn ahead on the server
+  ////////////////
+
+  /**
+   * Is it drawn ahead, on the page server (`render="server"`;  epic `ui-chart` P4)?
+   * - Not once it's given rows (`data`), nor once the server had no drawing for it (`isOnOwn`):  it draws itself.
+   */
+  get isDrawnAhead(): boolean {
+    return ServerCharts.isMarked(this.renderedOn) && this.data === undefined && !this.isOnOwn
+  }
+
+  /**
+   * `render`, converted:  `page` or `server`.
+   * - Read by hand:  every component's `render()` hides the attribute's own getter.
+   */
+  get renderedOn(): string | undefined {
+    return E.Reactive.attributeValue(this, "render") as string | undefined
+  }
+
+  /** The page server had no drawing of it (or couldn't be asked):  it draws in the page, as any chart. */
+  @E.state accessor isOnOwn = false
+
+  /** The key of the drawing it shows, drawn ahead:  the same one isn't put in again. */
+  private shownKey?: string
+
+  /**
+   * What the page server is asked for (`ServerCharts.itemFor()`), as its chart drawer finds it in the page;
+   * `undefined` when it can't draw it:  no description inside, or rows at an address it can't read.
+   */
+  get serverItem(): ServerChartItem | undefined {
+    const child = JsonChild.of(this.domElement)
+    if (this.spec || !child || child.hasAttribute("source")) return undefined
+    const address = this.source === undefined ? undefined : ServerCharts.addressOf(this.source, location.pathname)
+    if (this.source !== undefined && (address === undefined || !ServerCharts.isReadable(address))) return undefined
+    return ServerCharts.itemFor({
+      engine: this.engine,
+      width: this.width,
+      height: this.height,
+      source: address,
+      text: child.textContent ?? ""
+    })
+  }
+
+  /**
+   * Show the page server's drawing (`GivenDrawings`):  the page's own table of drawings, else asked for once.
+   * - Its stand-in colours swapped for tokens, its marks tipped, as a drawing made in the page;  no engine loads.
+   * - Its rows:  the ones it came with (a `source`'s text), else the description's.
+   * - None, or none in time:  `isOnOwn`, and it draws in the page.
+   */
+  @E.untracked
+  private async drawAhead() {
+    const item = this.serverItem
+    if (!item) {
+      this.isOnOwn = true
+      return
+    }
+    const key = GivenDrawings.keyFor(item)
+    if (key === this.shownKey && this.drawing) return
+    const ticket = ++this.ticket
+    const spec = this.drawnSpec!
+    this.isDrawing = true
+    try {
+      const [ui, given] = await Promise.all([UI.load(), GivenDrawings.find(item, { ask: true })])
+      if (ticket !== this.ticket) return
+      if (!given) {
+        this.isOnOwn = true
+        return
+      }
+      const rowsText = given.data?.rowsText
+      const rows =
+        typeof rowsText === "string"
+          ? ChartRows.of(rowsText, item.settings.source)
+          : Array.isArray(spec.data)
+            ? (spec.data as ChartRow[])
+            : []
+      const prepared = ChartSteps.prepare(spec, rows)
+      const drawing = UIChart.drawingOf(given.markup, this.domElement.ownerDocument)
+      if (!drawing) {
+        this.isOnOwn = true
+        return
+      }
+      UIChart.swapColors(drawing)
+      if (typeof rowsText === "string") this.sourceRows = rows
+      this.drawnRows = rows
+      this.drawnMarkRows = prepared.markRows
+      this.drawnDescription = prepared.spec
+      if (prepared.spec.picked === "table") this.isTableShown = true
+      this.markUp(drawing, ui)
+      this.drawing = drawing
+      this.shownKey = key
+      this.problem = undefined
+      E.afterSolidUpdate(() => this.roving?.refresh())
+      this.send("ui-drawn", { engine: item.settings.engine })
+    } catch {
+      // rows that don't read, a drawing that doesn't parse:  the page draws it, and says what's wrong
+      if (ticket === this.ticket) this.isOnOwn = true
+    } finally {
+      if (ticket === this.ticket) this.isDrawing = false
+    }
+  }
+
+  /** The drawing in `markup` (an `<svg>`, or a `<figure>` round one), made in `document`. */
+  private static drawingOf(markup: string, document: Document): Element | undefined {
+    const template = document.createElement("template")
+    template.innerHTML = markup
+    const drawing = template.content.firstElementChild
+    return drawing ? document.importNode(drawing, true) : undefined
+  }
+
+  ////////////////
+  // ## Drawn in the page
+  ////////////////
 
   /** Draw the chart;  `ui-drawn` when done, the error message when the engine can't. */
   @E.untracked
@@ -951,7 +1067,8 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
 }
 
 /** The vocabulary getters, typed (`UIComponent`'s doc). */
-export interface UIChart extends E.AttributeValues<typeof chartVocabulary> {}
+// `render` left out:  every component's `render()` hides its getter (`renderedOn` reads it)
+export interface UIChart extends Omit<E.AttributeValues<typeof chartVocabulary>, "render"> {}
 
 /** What's wrong:  the engine unknown, the rows unloaded, or the description undrawable;  `detail` says more. */
 type ChartProblem = { kind: "engine" | "load" | "render"; detail: string }
@@ -967,15 +1084,6 @@ const DEFAULT_WIDTH = 640
 
 /** The height its box keeps before it's drawn, with no `height`:  the engine's usual one. */
 const DEFAULT_HEIGHT = 400
-
-/** A `source` that's JSON, by its name. */
-const JSON_SOURCE = /\.json5?(\?|#|$)/i
-
-/** A CSV cell that's a number. */
-const NUMBER = /^[-+]?(\d+(\.\d*)?|\.\d+)(e[-+]?\d+)?$/i
-
-/** A CSV cell that's an ISO date, with or without a time. */
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/
 
 /** A stand-in colour, anywhere in a style:  as written, or as the browser writes an inline style back (`rgb()`). */
 const STAND_IN = /#fe00[0-9a-f]{2}|rgb\(254,\s*0,\s*\d+\)/gi

@@ -1,9 +1,13 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test"
 
+import { ChartStandIns } from "spell/util/diagram/MermaidThemes"
 import { UI } from "spell/ui/runtime"
 import { expectAccessible } from "spell/test-helpers/A11y"
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
 import { UIChart, type DOMChartElement as ChartDOMElement } from "spell/ui/components/ui-chart"
+import { ChartRows } from "spell/ui/components/ui-chart/ChartRows"
+import { ServerCharts } from "spell/ui/components/ui-chart/ServerCharts"
+import { GivenDrawings } from "spell/ui/elements/GivenDrawings"
 
 import "spell/ui/components/ui-chart"
 
@@ -346,7 +350,7 @@ describe("<ui-chart>", () => {
     })
 
     it("reads a CSV's dates in world time:  the first of January is January's", async () => {
-      expect(UIChart.rowsOf("day,n\n2025-01-01T00:00,1")[0]!.day).toEqual(new Date(Date.UTC(2025, 0, 1)))
+      expect(ChartRows.of("day,n\n2025-01-01T00:00,1")[0]!.day).toEqual(new Date(Date.UTC(2025, 0, 1)))
     })
   })
 
@@ -357,5 +361,71 @@ describe("<ui-chart>", () => {
       await vi.waitFor(() => expect(charts.every((chart) => chart.svg)).toBe(true), { timeout: 10_000 })
       await expectAccessible(host)
     }
+  })
+})
+
+describe("<ui-chart> drawn ahead on the page server", () => {
+  afterEach(() => {
+    document.querySelectorAll("script[data-spell-drawings]").forEach((table) => table.remove())
+    GivenDrawings.reset()
+  })
+
+  /** Put `drawing` in the page's table of drawings, as the page server would, for the chart `html` holds. */
+  function given(item: { settings: Record<string, unknown>; text: string }, drawing: object) {
+    const key = GivenDrawings.keyFor({ kind: ServerCharts.KIND, ...item })
+    const table = document.createElement("script")
+    table.type = "application/json"
+    table.setAttribute("data-spell-drawings", "")
+    table.textContent = JSON.stringify({ drawings: { [key]: drawing }, sheets: {} })
+    document.head.append(table)
+  }
+
+  /** `spec` drawn by Plot, as the page server's drawer does:  its stand-in colours left in. */
+  async function drawnByServer(spec: Record<string, unknown>, rows: Record<string, unknown>[]): Promise<string> {
+    const engine = await UIChart.engines.plot!()
+    const { drawing } = await engine.draw({ spec, rows, width: 640, document, colors: ChartStandIns })
+    return drawing.outerHTML
+  }
+
+  it("shows the drawing the page was given, its marks tipped, and loads no engine", async () => {
+    const text = JSON.stringify(BARS)
+    given({ settings: { engine: "plot", width: 640 }, text }, { markup: await drawnByServer(BARS, BARS.data) })
+    const load = vi.spyOn(UIChart.engines, "plot")
+    const host = await drawn(
+      `<ui-chart render="server" label="Fruit"><script type="application/json">${text}</script></ui-chart>`
+    )
+    expect(load).not.toHaveBeenCalled()
+    const marks = [...host.shadowRoot!.querySelectorAll("[data-row]")]
+    expect(marks).toHaveLength(3)
+    expect(marks[2]!.getAttribute("aria-label")).toBe("Plums:  1,240")
+    // the stand-ins are tokens now:  one drawing for light and dark
+    expect(host.svg).not.toMatch(/fill="#fe00/i)
+  })
+
+  it("takes its rows from the drawing, for a source the server read:  no fetch here", async () => {
+    const spec = { marks: [{ type: "barY", x: "fruit", y: "sold" }] }
+    const rowsText = "fruit,sold\nApples,42\nPears,18\n"
+    const text = JSON.stringify(spec)
+    const source = `${location.pathname.replace(/[^/]*$/, "")}fruit.csv`
+    given(
+      { settings: { engine: "plot", width: 640, source }, text },
+      { markup: await drawnByServer(spec, ChartRows.of(rowsText)), data: { rowsText } }
+    )
+    const load = vi.spyOn(UI.sources, "load")
+    const host = await drawn(
+      `<ui-chart render="server" source="fruit.csv" label="Fruit"><script type="application/json">${text}</script></ui-chart>`
+    )
+    expect(load).not.toHaveBeenCalled()
+    expect(host.rows).toEqual([
+      { fruit: "Apples", sold: 42 },
+      { fruit: "Pears", sold: 18 }
+    ])
+    expect(host.shadowRoot!.querySelectorAll("[data-row]")).toHaveLength(2)
+  })
+
+  it("draws in the page when the server has no drawing for it", async () => {
+    const host = await drawn(markup(BARS, ' render="server" label="Fruit"'))
+    expect(host.shadowRoot!.querySelectorAll("[data-row]")).toHaveLength(3)
+    expect(host.svg).toContain("<svg")
   })
 })

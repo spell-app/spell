@@ -152,6 +152,39 @@ describe("Drawings", () => {
     }
   })
 
+  it("keeps a drawing under the data its drawer read as well:  new data, drawn again", async () => {
+    // a drawer whose rows live outside the item:  `rows` is what it read last, `undefined` before the first read
+    let rows: string | undefined
+    let read = "1,2"
+    const drawer = upperDrawer("chart", {
+      dataKey: () => rows,
+      draw: async () => {
+        drawer.draws += 1
+        rows = read
+        return { markup: `rows ${rows}` }
+      }
+    })
+    drawings.add(drawer)
+    const item = { kind: "chart", settings: { source: "/sales.csv" }, text: "{}" }
+    // not read yet:  nothing kept fits, and it's drawn
+    expect(drawings.cached(item)).toBeUndefined()
+    expect((await drawings.draw(item))?.markup).toBe("rows 1,2")
+    expect(drawings.cached(item)?.markup).toBe("rows 1,2")
+    // the drawer reads new rows:  the old drawing no longer fits, and the next draws again
+    read = "3,4"
+    rows = "3,4"
+    expect(drawings.cached(item)).toBeUndefined()
+    expect((await drawings.draw(item))?.markup).toBe("rows 3,4")
+    expect(drawer.draws).toBe(2)
+  })
+
+  it("hands a drawer the path the page was served at", () => {
+    const paths: (string | undefined)[] = []
+    drawings.add(upperDrawer("box", { find: (_page, path) => (paths.push(path), []) }))
+    drawings.fill("<p></p>", "/pages/sales.html")
+    expect(paths).toEqual(["/pages/sales.html"])
+  })
+
   it("never throws for a drawer that fails:  the page draws it itself", async () => {
     drawings.add(upperDrawer("box", { draw: () => Promise.reject(new Error("no browser")) }))
     expect(await drawings.draw({ kind: "box", settings: {}, text: "a" })).toBeUndefined()

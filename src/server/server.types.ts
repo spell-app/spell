@@ -552,9 +552,14 @@ export type Drawing = {
  * - `version`:  what it draws with now, e.g. its code's hash:  a new one starts its cache empty;  asked at each
  *   read and write, so it may change while the server runs
  * - `takes(item)`:  does it draw this one?  none:  every item of its kind
- * - `find(page)`:  the items a page's HTML holds, as the page's elements will read them (none:  it finds none);
+ * - `find(page, path)`:  the items a page's HTML holds, as the page's elements will read them (none:  it finds none);
  *   a page server fills in each one it has drawn already (`Drawings.fill()`)
+ *   - `path`:  the URL path the page was served at, when known:  for an address written relative to it (`sales.csv`)
  * - `draw(item)`:  the drawing;  `undefined` when it can't (a page then draws it itself)
+ * - `dataKey(item)`:  what the drawing depends on that the item doesn't hold, known NOW, as text:  e.g. a hash of the
+ *   rows a chart reads from a file or an address (`ChartsOnServer`).  Part of the key it's kept under, so new rows
+ *   draw again;  `undefined` while it isn't known yet:  nothing kept is used, and it's drawn.
+ *   - asked as each page is filled, so it MUST answer at once (a drawer keeps what it read, and reads again later)
  * - `replaces`:  URLs of page scripts (`"pageScripts"`) only there to draw what it draws:  a page whose items it
  *   takes are ALL filled in doesn't get them (spell's `/element/spell-language.js`)
  * - `stop()`:  when the page server stops, e.g. to close its browser
@@ -564,8 +569,9 @@ export type Drawer = {
   readonly name: string
   readonly version: string
   takes?(item: DrawingItem): boolean
-  find?(page: string): DrawingItem[]
+  find?(page: string, path?: string): DrawingItem[]
   draw(item: DrawingItem): Promise<Drawing | undefined>
+  dataKey?(item: DrawingItem): string | undefined
   readonly replaces?: readonly string[]
   stop?(): unknown
 }

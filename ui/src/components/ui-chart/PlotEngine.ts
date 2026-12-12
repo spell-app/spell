@@ -24,12 +24,12 @@ import type {
  *   - a transform by name, its outputs then:  `"transform": { "groupX": { "y": "sum" } }` is
  *     `Plot.groupX({ y: "sum" }, options)`
  *   - only Plot's marks and transforms are called (`MARKS`, `TRANSFORMS`):  never another of its functions
- *   - a setting that is itself a function can't be JSON:  a chart needing one is a module of its own (`d3`, P3)
+ *   - a setting that is itself a function can't be JSON:  a chart needing one is a module of its own (`d3`, P6)
  * - Its colours are the stand-ins (`ChartColors`):  the series' range, the ink, the grid and the background;
  *   a mark with no colour of its own is the first series'.  The element swaps them for tokens.
  * - Lines and areas draw one shape for all their rows:  each gets dots no one sees (`HOVER_DOTS`), one a row, so a
  *   person can point at, and step to, each point on them.
- * - The document is the request's:  the page's, or a server-side one later (epic `ui-chart` P5).
+ * - The document is the request's:  the page's, or linkedom's on the page server (`ChartsOnServer`).
  * - Spell's steps first (`ChartSteps.prepare()`:  the magic pick, totals, running values), then Spell's look
  *   (`withLook()`), then the right-hand axis Plot hasn't (`rightAxis()`).
  * - Panels of their own dates (`one chart for each year`) each show their own months (`inPanels()`):  Plot's panels

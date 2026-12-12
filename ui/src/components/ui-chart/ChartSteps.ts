@@ -21,7 +21,7 @@ import type {
  * - The format words (`money` ...):  d3's format for an axis (`d3FormatFor()`), and the same look for a tip
  *   (`textFor()`), through the page's `Intl`.
  * - STATIC and pure data:  no DOM, no Plot, no d3, so the element, every engine and the page server's drawer
- *   (epic `ui-chart` P5) share it.  The element's chunk holds it, as it's small.
+ *   (`ChartsOnServer`) share it.  The element's chunk holds it, as it's small.
  ****************/
 export class ChartSteps {
   /**

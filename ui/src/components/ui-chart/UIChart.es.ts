@@ -17,9 +17,10 @@ export const chartEs = {
     data: "datos",
     spec: "especificacion",
     scheme: "esquema",
+    render: "dibujado",
     table: "tabla"
   },
-  values: { scheme: { auto: "automático" } },
+  values: { scheme: { auto: "automático" }, render: { page: "página", server: "servidor" } },
   events: { "ui-hovered": "senalado" },
   slots: { actions: "acciones" },
   parts: { chart: "grafico", drawing: "dibujo", controls: "controles", message: "mensaje", table: "tabla" },

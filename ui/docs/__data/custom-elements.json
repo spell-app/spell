@@ -5207,6 +5207,15 @@
               "fieldName": "source"
             },
             {
+              "name": "render",
+              "description": "Where it's drawn.  `page`, the default:  in the page, by its engine.  `server`:  ahead, on the page server, which reads its rows itself (written in the description, or its `source`, a file or a web address), so the page loads no chart library and doesn't wait for the rows.  A chart the server can't draw (rows only a script has, or no page server) is drawn in the page.",
+              "type": {
+                "text": "\"page\" | \"server\""
+              },
+              "default": "\"page\"",
+              "fieldName": "render"
+            },
+            {
               "name": "width",
               "description": "The width it's drawn at, in pixels;  the drawing then scales down to fit its box.  Left out:  as wide as its box.",
               "type": {

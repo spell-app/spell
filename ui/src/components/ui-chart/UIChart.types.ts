@@ -1,11 +1,11 @@
 /**
  * The types `<ui-chart>`'s files share:  the element, and the ENGINE SEAM every chart engine meets.
- * - PURE DATA, types only:  an engine's lazy chunk, and later the page server's drawer (epic `ui-chart` P5), read it
+ * - PURE DATA, types only:  an engine's lazy chunk, and the page server's drawer (`ChartsOnServer`), read it
  *   without loading the element.
  *
  * ## The engine seam
  *
- * A chart ENGINE is a chart language:  Observable Plot today (`PlotEngine`);  Plotly and d3 next (epic `ui-chart` P3).
+ * A chart ENGINE is a chart language:  Observable Plot today (`PlotEngine`);  Plotly and d3 next (epic `ui-chart` P5, P6).
  * - Engines are an open list by name (`engine="plot"`):  `UIChart.engines`, each a loader of its lazy chunk.
  * - Every engine meets ONE shape, `ChartEngine`:  it's handed a `ChartDrawRequest` and gives back a `DrawnChart`.
  *   - In:  the description (the engine's own JSON), the rows, the size, a document to draw in, the stand-in colours.

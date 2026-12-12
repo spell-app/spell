@@ -284,6 +284,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "source", kind: "string", group: "content" },
     { name: "data", kind: "json", group: "content" },
     { name: "spec", kind: "json", group: "content" },
+    { name: "render", kind: "enum", group: "behaviour", values: ["page", "server"] },
     { name: "width", kind: "number", group: "layout" },
     { name: "height", kind: "number", group: "layout" },
     { name: "scheme", kind: "enum", group: "appearance", values: ["auto", "light", "dark"] },

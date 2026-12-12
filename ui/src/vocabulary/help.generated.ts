@@ -318,6 +318,7 @@ export const HELP_TABLE: Readonly<
         "A file on this site the rows come from: CSV (its first line names the columns) or JSON (a list of objects).",
       data: "PROPERTY: the rows, a list of objects (or any iterable of them), set by a script.",
       spec: 'PROPERTY: the description as an object, instead of the `<script type="application/json">` inside.',
+      render: "Where it's drawn.",
       width: "The width it's drawn at, in pixels; the drawing then scales down to fit its box.",
       height: "The height it's drawn at, in pixels.",
       scheme: "Light or dark for this chart alone: `auto` follows the page; `light` and `dark` hold it there.",
