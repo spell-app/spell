@@ -742,7 +742,7 @@ a review
     const { page, cantWrite } = shop(SHOP_PAGE)
     expect(cantWrite).toEqual([])
     expect(page).toContain(`  const { data: featured } = useGetProductQuery(7)
-  const { data: products, isLoading: productsLoading, error: productsError } = useGetProductsQuery({ makerId: 1 })
+  const { data: products, isLoading: productsLoading, error: productsError } = useGetProductsQuery({ makerId: MAKER_ID })
   const { data: allInStock } = useGetProductsQuery()`)
     expect(page).toContain(
       `const inStock = useMemo(() => allInStock?.filter((product) => product.inStock === true), [allInStock])`
@@ -768,7 +768,7 @@ a review
     expect(page).toContain(`  async function handleAddTheNewProduct() {
     await addProduct(newProduct).unwrap()
   }`)
-    expect(page).toContain(`useState<Omit<Product, "id">>({ name: "", makerId: 1, inStock: false })`)
+    expect(page).toContain(`useState<Omit<Product, "id">>({ name: "", makerId: MAKER_ID, inStock: false })`)
     const item = files.get("features/cards/components/ProductItem.tsx")!
     expect(item).toContain(`  const { data: reviews } = useGetProductReviewsQuery(product.id)
   const [removeProduct] = useRemoveProductMutation()`)
@@ -873,6 +873,50 @@ a product
           await queryFulfilled
           for (const args of cardsApi.util.selectCachedArgsForQuery(getState(), "getProducts"))
             dispatch(cardsApi.util.updateQueryData("getProducts", args, (products) => products.filter((it) => it.id !== id)))`)
+  })
+
+  test("a new thing a form fills in (J19):  a state for each field it changes;  a value written twice, a constant", () => {
+    const { page, cantWrite } = shop(`a "shop page" is a thing
+	"new product" is a new product with maker id = 1
+	its "products" is every product where its maker id is 1
+
+	to add the new product
+		add its new product to the saved products
+		set its new product to a new product with maker id = 1
+
+	to draw it
+		<stack>
+			<form value={its new product}>
+				<input name="name" aria-label="Name" />
+			</form>
+			<button disabled={its new product's name is ""} onClick={add the new product}>Add</button>
+			{draw the list of it}
+			{draw the other list of it}
+		</stack>
+
+	to draw its list
+		for product in its products
+		if that fails say "Can't reach the shop."
+
+	to draw its other list
+		for product in its products
+		if that fails say "Can't reach the shop."
+
+a product
+	to draw it
+		<text>{its name}</text>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`const MAKER_ID = 1
+const FAILED_MESSAGE = "Can't reach the shop."`)
+    expect(page).toContain(`  const [newName, setNewName] = useState("")`)
+    expect(page).toContain(`useGetProductsQuery({ makerId: MAKER_ID })`)
+    expect(page).toContain(`    await addProduct({ name: newName, makerId: MAKER_ID, inStock: false }).unwrap()
+    setNewName("")`)
+    expect(page).toContain(`value={newName}`)
+    expect(page).toContain(`onChange={(event) => setNewName(event.target.value)}`)
+    expect(page).toContain(`disabled={newName === ""}`)
+    expect(page).toContain(`<p className="text-sm text-destructive">{FAILED_MESSAGE}</p>`)
   })
 
   test("the app's own endpoint, for the same method and path:  its hook, not a new one", () => {
