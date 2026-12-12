@@ -59,6 +59,11 @@ export const Priority = {
    */
   aboveDeclaration: 11,
   /**
+   * A line read only in one kind of type's body, over every declaration reading the same words there,
+   * e.g. a chart type's `its title is "Sales"`, a default title, never a getter (epic `ui-chart` P2).
+   */
+  kindsOwnLine: 12,
+  /**
    * Words a project declared:  an alias, or a type's class variable.
    * - They beat any built-in reading of the same words,
    *   e.g. `is the queen of spades`, `card suits`.

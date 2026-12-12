@@ -2,7 +2,20 @@
 
 exports[`testing spell module charts > rule group specs > match snapshot -- if this fails, update rule's \`Groups\` type argument, then the snapshot 1`] = `
 {
-  "draw_chart": "stacked?|horizontal?|kind|rows|dots?|each?|reduce?|field?|group?|series?|title?",
+  "chart_colour_pair": "value|colour",
+  "chart_colours_line": "scheme?|pairs?",
+  "chart_layer_line": "stacked?|horizontal?|dashed?|mark|running?|field?|reduce?|group?|series?|settings?|with_nested_statements?|body?",
+  "chart_panels_line": "across|down?",
+  "chart_part_line": "part|decimals?|format?|place?|with_nested_statements?|body?",
+  "chart_reference_line": "dashed?|at?|settings?|with_nested_statements?|body?|from?|to?",
+  "chart_running": "k?|step?|which?",
+  "chart_setting_words": "verb?|negated?|look?|full?|percent?|colour?|title?|side?|shown?|from?|to?|step?",
+  "chart_settings_line": "settings",
+  "chart_words_line": "words?|value?|tilted?",
+  "draw_chart": "stacked?|horizontal?|kind|rows|dots?|each?|running?|field?|reduce?|group?|series?|title?",
   "draw_chart_type": "chartType|rows",
+  "draw_sparkline": "kind|values|key?|settings?",
+  "sparkline_column": "type|property|kind",
+  "sparkline_setting": "mark?|last?|low?|high?|zero?",
 }
 `;

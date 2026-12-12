@@ -2191,6 +2191,19 @@
             "site_error_page",
             "chart_kind",
             "chart_reducer",
+            "chart_running_kind",
+            "chart_mark",
+            "chart_look",
+            "chart_shown",
+            "chart_side",
+            "chart_colour",
+            "chart_part",
+            "chart_format",
+            "chart_place",
+            "chart_scheme",
+            "chart_words",
+            "sparkline_kind",
+            "sparkline_mark",
             "spell_jsx_tag",
             "spell_jsx_attribute"
           ],
@@ -2411,6 +2424,42 @@
             },
             {
               "syntax": "((sum:the total of|the sum of)|(count:the number of)|(mean:the average of)|(max:the biggest of)|(min:the smallest of))"
+            },
+            {
+              "syntax": "((sum:total)|(mean:average))"
+            },
+            {
+              "syntax": "((bar:bars)|(line:line|lines)|(dot:dots)|(area:area|areas))"
+            },
+            {
+              "syntax": "((dashed:dashed)|(dotted:dotted)|(thick:thick)|(smooth:smooth)|(sorted_biggest_first:sorted biggest first)|(sorted_smallest_first:sorted smallest first)|(log:on a log scale)|(reversed:reversed))"
+            },
+            {
+              "syntax": "((dots:dots)|(values:the values|values)|(totals:the totals|totals)|(grid_lines:grid lines)|(legend:the legend|legend|a legend)|(x_axis:the x axis|x axis|an x axis)|(y_axis:the y axis|y axis|a y axis))"
+            },
+            {
+              "syntax": "((right:right)|(left:left))"
+            },
+            {
+              "syntax": "((x_axis:x axis)|(y_axis:y axis)|(right_axis:right axis)|(legend:legend))"
+            },
+            {
+              "syntax": "((money:money)|(thousands:thousands)|(percents:percents|percentages)|(abbreviated_months:abbreviated months)|(months_and_years:months and years)|(quarters:quarters))"
+            },
+            {
+              "syntax": "((top:top)|(bottom:bottom)|(left:left)|(right:right))"
+            },
+            {
+              "syntax": "((blues:blues)|(greens:greens)|(reds:reds)|(warm:warm)|(cool:cool)|(rdbu:red to blue)|(rdylgn:red to green))"
+            },
+            {
+              "syntax": "((title:title)|(subtitle:subtitle)|(note:note)|(source:source)|(description:description))"
+            },
+            {
+              "syntax": "((bars:bar sparkline)|(wins:win and loss sparkline|win-loss sparkline)|(line:line sparkline|sparkline))"
+            },
+            {
+              "syntax": "((first:first)|(last:last)|(highest:highest)|(lowest:lowest))"
             },
             {
               "syntax": "((slot:children)|slot|(action:action)|(context_menu:context-menu)|(divider:divider|separator))"
@@ -14053,6 +14102,16 @@
       "module": "charts",
       "rules": [
         {
+          "className": "ChartLine",
+          "ruleNames": [],
+          "internal": true,
+          "file": "src/spell/rules/charts/ChartLine.ts",
+          "line": 34,
+          "purpose": "A line under a chart, saying one thing about it: the base of each chart line rule (epic `ui-chart` P2, chunk C).",
+          "syntaxes": [],
+          "aliases": ["statement"]
+        },
+        {
           "className": "DrawChart",
           "ruleNames": ["draw_chart"],
           "internal": false,
@@ -14061,7 +14120,7 @@
           "purpose": "Draw a chart of some rows in one line (epic `ui-chart` P2, Q16).",
           "syntaxes": [
             {
-              "syntax": "draw (a|an) (stacked:stacked)? (horizontal:horizontal)? {kind:chart_kind} of {rows:expression} (with ((dots:a dot) (for each|per) {each:identifier}|{reduce:chart_reducer}? {field:identifier} (for each|per) {group:identifier} (and (a|one) (colour|color) (for each|per) {series:identifier})?))? (,? titled {title:text})?",
+              "syntax": "draw (a|an) (stacked:stacked)? (horizontal:horizontal)? {kind:chart_kind} of {rows:expression} (with ((dots:a dot) (for each|per) {each:identifier}|({running:chart_running} (of {field:identifier})?|{reduce:chart_reducer}? {field:identifier}) (for each|per) {group:identifier} (and (a|one) (colour|color) (for each|per) {series:identifier})?))? (,? titled {title:text})?",
               "example": "draw a bar chart of sales with the total of amount for each month",
               "outputs": {
                 "js": {
@@ -14091,18 +14150,404 @@
               "example": "a sales report is a bar chart\n\tits title is \"Sales\"\nshop is a page\n\tits \"sales\" is a list of things\n\tto draw it\n\t\tdraw a sales report of its sales",
               "outputs": {
                 "js": {
-                  "code": "export class SalesReport extends BarChart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  get title() {\n    return \"Sales\"\n  }\n}\nexport class Shop extends Page {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static { this.declareProp(\"sales\", { itemType: \"Thing\", init: () => new List({ instanceType: \"Thing\" }) }) }\n  get sales() { return this.getProp(\"sales\") }\n  set sales(value) { this.setProp(\"sales\", value) }\n\n  draw() {\n    return core.drawThing(new SalesReport({ data: this.sales }))\n  }\n}\nexport const shop = new Shop()"
+                  "code": "export class SalesReport extends BarChart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = { magic: { type: \"barY\" }, title: \"Sales\" }\n}\nexport class Shop extends Page {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static { this.declareProp(\"sales\", { itemType: \"Thing\", init: () => new List({ instanceType: \"Thing\" }) }) }\n  get sales() { return this.getProp(\"sales\") }\n  set sales(value) { this.setProp(\"sales\", value) }\n\n  draw() {\n    return core.drawThing(new SalesReport({ data: this.sales }))\n  }\n}\nexport const shop = new Shop()"
                 },
                 "ts": {
-                  "code": "export class SalesReport extends BarChart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  get title(): string {\n    return \"Sales\"\n  }\n}\n\nexport class SalesReportElement extends SpellElement<SalesReport> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-sales-report\", \"sales report\", [])\n}\ncore.useElement(SalesReport, SalesReportElement)\nexport class Shop extends Page {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  @prop({ itemType: \"Thing\", init: () => new List<Thing>({ instanceType: \"Thing\" }) })\n  accessor sales!: List<Thing>\n\n  @drawn draw() {\n    return core.drawThing(new SalesReport({ data: this.sales }))\n  }\n}\n\nexport class ShopElement extends SpellElement<Shop> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-shop\", \"shop\", [\n    { name: \"sales\", kind: \"json\", description: \"Its sales.\" }\n  ])\n}\ncore.useElement(Shop, ShopElement)\nexport const shop = new Shop()"
+                  "code": "export class SalesReport extends BarChart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = { magic: { type: \"barY\" }, title: \"Sales\" }\n}\n\nexport class SalesReportElement extends SpellElement<SalesReport> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-sales-report\", \"sales report\", [])\n}\ncore.useElement(SalesReport, SalesReportElement)\nexport class Shop extends Page {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  @prop({ itemType: \"Thing\", init: () => new List<Thing>({ instanceType: \"Thing\" }) })\n  accessor sales!: List<Thing>\n\n  @drawn draw() {\n    return core.drawThing(new SalesReport({ data: this.sales }))\n  }\n}\n\nexport class ShopElement extends SpellElement<Shop> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-shop\", \"shop\", [\n    { name: \"sales\", kind: \"json\", description: \"Its sales.\" }\n  ])\n}\ncore.useElement(Shop, ShopElement)\nexport const shop = new Shop()"
                 },
                 "py": {
-                  "code": "class SalesReport(BarChart):\n    element_tag = \"syntax-block-sales-report\"\n\n    @property\n    def title(self) -> str:\n        return \"Sales\"\n\nclass Shop(Page):\n    element_tag = \"syntax-block-shop\"\n\n    sales = prop(item_type=\"Thing\", init=lambda: List(item_type=\"Thing\"))\n\n    def draw(self) -> Any:\n        return core.draw_thing(SalesReport(data=self.sales))\n\nshop = Shop()"
+                  "code": "class SalesReport(BarChart):\n    element_tag = \"syntax-block-sales-report\"\n\n    chart = {\"magic\": {\"type\": \"barY\"}, \"title\": \"Sales\"}\n\nclass Shop(Page):\n    element_tag = \"syntax-block-shop\"\n\n    sales = prop(item_type=\"Thing\", init=lambda: List(item_type=\"Thing\"))\n\n    def draw(self) -> Any:\n        return core.draw_thing(SalesReport(data=self.sales))\n\nshop = Shop()"
                 }
               }
             }
           ],
           "aliases": ["statement", "expression"]
+        },
+        {
+          "className": "DrawSparkline",
+          "ruleNames": ["draw_sparkline"],
+          "internal": false,
+          "file": "src/spell/rules/charts/DrawSparkline.ts",
+          "line": 26,
+          "purpose": "Draw a sparkline, a tiny chart the size of a word, of a list of numbers (epic `ui-chart` P3, Q12, Q13).",
+          "syntaxes": [
+            {
+              "syntax": "draw (a|an) {kind:sparkline_kind} of {values:expression} (with the {key:identifier} of each)? (,? {settings:sparkline_settings})?",
+              "example": "draw a sparkline of visits",
+              "outputs": {
+                "js": {
+                  "code": "core.drawSparkline(visits, { marks: \"last\", label: \"visits\" })"
+                },
+                "ts": {
+                  "code": "core.drawSparkline(visits, { marks: \"last\", label: \"visits\" })"
+                },
+                "py": {
+                  "code": "core.draw_sparkline(visits, {\"marks\": \"last\", \"label\": \"visits\"})"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement", "expression"]
+        },
+        {
+          "className": "ChartLayerLine",
+          "ruleNames": ["chart_layer_line"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartLayerLine.ts",
+          "line": 23,
+          "purpose": "One layer of a chart, as a sentence grown from the one-liner (epic `ui-chart` P2, Q15).",
+          "syntaxes": [
+            {
+              "syntax": "(stacked:stacked)? (horizontal:horizontal)? (a|an)? (dashed:dashed)? {mark:chart_mark} with ({running:chart_running} (of {field:identifier})?|{reduce:chart_reducer}? {field:identifier}) ((for each|per) {group:identifier})? (and (a|one) (colour|color) (for each|per) {series:identifier})? (, {settings:chart_settings})? {with_nested_statements}?",
+              "example": "a sales report is a chart\n\tstacked bars with the total of amount for each month and a colour for each region\n\ta line with the 3-month average, in black, titled \"Average\"\n\t\tit is dashed, smooth, shows dots and uses the right axis",
+              "outputs": {
+                "js": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = { marks: [{\n    type: \"barY\",\n    x: \"month\",\n    y: \"amount\",\n    reduce: \"sum\",\n    fill: \"region\"\n  }, {\n    type: \"lineY\",\n    x: \"month\",\n    y: \"amount\",\n    reduce: \"sum\",\n    running: { reduce: \"mean\", k: 3 },\n    stroke: \"black\",\n    label: \"Average\",\n    strokeDasharray: \"6 4\",\n    curve: \"monotone-x\",\n    marker: \"circle\",\n    axis: \"right\"\n  }] }\n}"
+                },
+                "ts": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = { marks: [{\n    type: \"barY\",\n    x: \"month\",\n    y: \"amount\",\n    reduce: \"sum\",\n    fill: \"region\"\n  }, {\n    type: \"lineY\",\n    x: \"month\",\n    y: \"amount\",\n    reduce: \"sum\",\n    running: { reduce: \"mean\", k: 3 },\n    stroke: \"black\",\n    label: \"Average\",\n    strokeDasharray: \"6 4\",\n    curve: \"monotone-x\",\n    marker: \"circle\",\n    axis: \"right\"\n  }] }\n}\n\nexport class SalesReportElement extends SpellElement<SalesReport> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-sales-report\", \"sales report\", [])\n}\ncore.useElement(SalesReport, SalesReportElement)"
+                },
+                "py": {
+                  "code": "class SalesReport(Chart):\n    element_tag = \"syntax-block-sales-report\"\n\n    chart = {\n        \"marks\": [\n            {\"type\": \"barY\", \"x\": \"month\", \"y\": \"amount\", \"reduce\": \"sum\", \"fill\": \"region\"},\n            {\n                \"type\": \"lineY\",\n                \"x\": \"month\",\n                \"y\": \"amount\",\n                \"reduce\": \"sum\",\n                \"running\": {\"reduce\": \"mean\", \"k\": 3},\n                \"stroke\": \"black\",\n                \"label\": \"Average\",\n                \"stroke_dasharray\": \"6 4\",\n                \"curve\": \"monotone-x\",\n                \"marker\": \"circle\",\n                \"axis\": \"right\",\n            },\n        ],\n    }"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ChartReferenceLine",
+          "ruleNames": ["chart_reference_line"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartReferenceLine.ts",
+          "line": 14,
+          "purpose": "A line across a chart at a value, or a band between two (epic `ui-chart` P2).",
+          "syntaxes": [
+            {
+              "syntax": "(a|an) (dashed:dashed)? line at {at:number} (, {settings:chart_settings})? {with_nested_statements}?",
+              "example": "a sales report is a chart\n\tbars with the total of amount for each month\n\ta dashed line at 300000, titled \"Goal\"",
+              "outputs": {
+                "js": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = { marks: [{\n    type: \"barY\",\n    x: \"month\",\n    y: \"amount\",\n    reduce: \"sum\"\n  }, {\n    type: \"ruleY\",\n    data: [{ y: 300000 }],\n    y: \"y\",\n    strokeDasharray: \"6 4\",\n    label: \"Goal\"\n  }, {\n    type: \"text\",\n    data: [{ y: 300000, text: \"Goal\" }],\n    y: \"y\",\n    text: \"text\",\n    frameAnchor: \"right\",\n    textAnchor: \"end\",\n    dy: -6,\n    fill: \"currentColor\"\n  }] }\n}"
+                },
+                "ts": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = { marks: [{\n    type: \"barY\",\n    x: \"month\",\n    y: \"amount\",\n    reduce: \"sum\"\n  }, {\n    type: \"ruleY\",\n    data: [{ y: 300000 }],\n    y: \"y\",\n    strokeDasharray: \"6 4\",\n    label: \"Goal\"\n  }, {\n    type: \"text\",\n    data: [{ y: 300000, text: \"Goal\" }],\n    y: \"y\",\n    text: \"text\",\n    frameAnchor: \"right\",\n    textAnchor: \"end\",\n    dy: -6,\n    fill: \"currentColor\"\n  }] }\n}\n\nexport class SalesReportElement extends SpellElement<SalesReport> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-sales-report\", \"sales report\", [])\n}\ncore.useElement(SalesReport, SalesReportElement)"
+                },
+                "py": {
+                  "code": "class SalesReport(Chart):\n    element_tag = \"syntax-block-sales-report\"\n\n    chart = {\n        \"marks\": [\n            {\"type\": \"barY\", \"x\": \"month\", \"y\": \"amount\", \"reduce\": \"sum\"},\n            {\n                \"type\": \"ruleY\",\n                \"data\": [{\"y\": 300000}],\n                \"y\": \"y\",\n                \"stroke_dasharray\": \"6 4\",\n                \"label\": \"Goal\",\n            },\n            {\n                \"type\": \"text\",\n                \"data\": [{\"y\": 300000, \"text\": \"Goal\"}],\n                \"y\": \"y\",\n                \"text\": \"text\",\n                \"frame_anchor\": \"right\",\n                \"text_anchor\": \"end\",\n                \"dy\": -6,\n                \"fill\": \"currentColor\",\n            },\n        ],\n    }"
+                }
+              }
+            },
+            {
+              "syntax": "(a|an) band from {from:number} to {to:number} (, {settings:chart_settings})? {with_nested_statements}?",
+              "example": "a sales report is a chart\n\ta line with degrees for each day\n\ta band from 50 to 80, titled \"Normal\"",
+              "outputs": {
+                "js": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = { marks: [{\n    type: \"lineY\",\n    x: \"day\",\n    y: \"degrees\"\n  }, {\n    type: \"rectY\",\n    data: [{ y1: 50, y2: 80 }],\n    y1: \"y1\",\n    y2: \"y2\",\n    fillOpacity: 0.15,\n    label: \"Normal\"\n  }, {\n    type: \"text\",\n    data: [{ y: 80, text: \"Normal\" }],\n    y: \"y\",\n    text: \"text\",\n    frameAnchor: \"right\",\n    textAnchor: \"end\",\n    dy: -6,\n    fill: \"currentColor\"\n  }] }\n}"
+                },
+                "ts": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = { marks: [{\n    type: \"lineY\",\n    x: \"day\",\n    y: \"degrees\"\n  }, {\n    type: \"rectY\",\n    data: [{ y1: 50, y2: 80 }],\n    y1: \"y1\",\n    y2: \"y2\",\n    fillOpacity: 0.15,\n    label: \"Normal\"\n  }, {\n    type: \"text\",\n    data: [{ y: 80, text: \"Normal\" }],\n    y: \"y\",\n    text: \"text\",\n    frameAnchor: \"right\",\n    textAnchor: \"end\",\n    dy: -6,\n    fill: \"currentColor\"\n  }] }\n}\n\nexport class SalesReportElement extends SpellElement<SalesReport> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-sales-report\", \"sales report\", [])\n}\ncore.useElement(SalesReport, SalesReportElement)"
+                },
+                "py": {
+                  "code": "class SalesReport(Chart):\n    element_tag = \"syntax-block-sales-report\"\n\n    chart = {\n        \"marks\": [\n            {\"type\": \"lineY\", \"x\": \"day\", \"y\": \"degrees\"},\n            {\n                \"type\": \"rectY\",\n                \"data\": [{\"y1\": 50, \"y2\": 80}],\n                \"y1\": \"y1\",\n                \"y2\": \"y2\",\n                \"fill_opacity\": 0.15,\n                \"label\": \"Normal\",\n            },\n            {\n                \"type\": \"text\",\n                \"data\": [{\"y\": 80, \"text\": \"Normal\"}],\n                \"y\": \"y\",\n                \"text\": \"text\",\n                \"frame_anchor\": \"right\",\n                \"text_anchor\": \"end\",\n                \"dy\": -6,\n                \"fill\": \"currentColor\",\n            },\n        ],\n    }"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ChartSettingsLine",
+          "ruleNames": ["chart_settings_line"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartSettingsLine.ts",
+          "line": 22,
+          "purpose": "Settings on a line of their own, the verb carried along the list (epic `ui-chart` P2, Q15).",
+          "syntaxes": [
+            {
+              "syntax": "it {settings:chart_settings}",
+              "example": "a sales report is a bar chart\n\tit shows no legend and no x axis",
+              "outputs": {
+                "js": {
+                  "code": "export class SalesReport extends BarChart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = {\n    magic: { type: \"barY\" },\n    color: { legend: false },\n    x: { axis: false }\n  }\n}"
+                },
+                "ts": {
+                  "code": "export class SalesReport extends BarChart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = {\n    magic: { type: \"barY\" },\n    color: { legend: false },\n    x: { axis: false }\n  }\n}\n\nexport class SalesReportElement extends SpellElement<SalesReport> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-sales-report\", \"sales report\", [])\n}\ncore.useElement(SalesReport, SalesReportElement)"
+                },
+                "py": {
+                  "code": "class SalesReport(BarChart):\n    element_tag = \"syntax-block-sales-report\"\n\n    chart = {\"magic\": {\"type\": \"barY\"}, \"color\": {\"legend\": False}, \"x\": {\"axis\": False}}"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ChartPartLine",
+          "ruleNames": ["chart_part_line"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartPartLine.ts",
+          "line": 17,
+          "purpose": "One of a chart's parts, an axis or its legend, and how it's shown (epic `ui-chart` P2, Q23).",
+          "syntaxes": [
+            {
+              "syntax": "its {part:chart_part} (shows ({decimals:number} (decimal|decimals)|{format:chart_format})|is at the {place:chart_place})? {with_nested_statements}?",
+              "example": "a sales report is a chart\n\tbars with the total of amount for each month\n\tits x axis shows abbreviated months\n\t\tits labels are tilted\n\tits y axis shows money\n\t\tits title is \"Revenue\"\n\t\tit goes from 0 to 400000 in steps of 100000 and shows grid lines\n\tits legend is at the bottom\n\t\tits title is \"Region\"",
+              "outputs": {
+                "js": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = {\n    x: { format: \"abbreviated months\", tickRotate: -45 },\n    y: {\n      format: \"money\",\n      label: \"Revenue\",\n      domain: [0, 400000],\n      ticks: [0, 100000, 200000, 300000, 400000],\n      grid: true\n    },\n    legend: { at: \"bottom\" },\n    color: { legend: true, label: \"Region\" },\n    marks: [{\n      type: \"barY\",\n      x: \"month\",\n      y: \"amount\",\n      reduce: \"sum\"\n    }]\n  }\n}"
+                },
+                "ts": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = {\n    x: { format: \"abbreviated months\", tickRotate: -45 },\n    y: {\n      format: \"money\",\n      label: \"Revenue\",\n      domain: [0, 400000],\n      ticks: [0, 100000, 200000, 300000, 400000],\n      grid: true\n    },\n    legend: { at: \"bottom\" },\n    color: { legend: true, label: \"Region\" },\n    marks: [{\n      type: \"barY\",\n      x: \"month\",\n      y: \"amount\",\n      reduce: \"sum\"\n    }]\n  }\n}\n\nexport class SalesReportElement extends SpellElement<SalesReport> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-sales-report\", \"sales report\", [])\n}\ncore.useElement(SalesReport, SalesReportElement)"
+                },
+                "py": {
+                  "code": "class SalesReport(Chart):\n    element_tag = \"syntax-block-sales-report\"\n\n    chart = {\n        \"x\": {\"format\": \"abbreviated months\", \"tick_rotate\": -45},\n        \"y\": {\n            \"format\": \"money\",\n            \"label\": \"Revenue\",\n            \"domain\": [0, 400000],\n            \"ticks\": [0, 100000, 200000, 300000, 400000],\n            \"grid\": True,\n        },\n        \"legend\": {\"at\": \"bottom\"},\n        \"color\": {\"legend\": True, \"label\": \"Region\"},\n        \"marks\": [{\"type\": \"barY\", \"x\": \"month\", \"y\": \"amount\", \"reduce\": \"sum\"}],\n    }"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ChartWordsLine",
+          "ruleNames": ["chart_words_line"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartWordsLine.ts",
+          "line": 15,
+          "purpose": "The words around a chart, or around one of its parts (epic `ui-chart` P2).",
+          "syntaxes": [
+            {
+              "syntax": "its {words:chart_words} is {value:text}",
+              "example": "a sales report is a chart\n\tits title is \"Monthly revenue\"\n\tits subtitle is \"Each region's sales\"\n\tits note is \"Before tax\"\n\tits source is \"Finance\"\n\tits description is \"Sales by month\"",
+              "outputs": {
+                "js": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = {\n    magic: {},\n    title: \"Monthly revenue\",\n    subtitle: \"Each region's sales\",\n    note: \"Before tax\",\n    source: \"Finance\",\n    description: \"Sales by month\"\n  }\n}"
+                },
+                "ts": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = {\n    magic: {},\n    title: \"Monthly revenue\",\n    subtitle: \"Each region's sales\",\n    note: \"Before tax\",\n    source: \"Finance\",\n    description: \"Sales by month\"\n  }\n}\n\nexport class SalesReportElement extends SpellElement<SalesReport> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-sales-report\", \"sales report\", [])\n}\ncore.useElement(SalesReport, SalesReportElement)"
+                },
+                "py": {
+                  "code": "class SalesReport(Chart):\n    element_tag = \"syntax-block-sales-report\"\n\n    chart = {\n        \"magic\": {},\n        \"title\": \"Monthly revenue\",\n        \"subtitle\": \"Each region's sales\",\n        \"note\": \"Before tax\",\n        \"source\": \"Finance\",\n        \"description\": \"Sales by month\",\n    }"
+                }
+              }
+            },
+            {
+              "syntax": "its labels are (tilted:tilted)"
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ChartColoursLine",
+          "ruleNames": ["chart_colours_line"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartColoursLine.ts",
+          "line": 14,
+          "purpose": "The colours a chart's series take (epic `ui-chart` P2).",
+          "syntaxes": [
+            {
+              "syntax": "its (colours|colors) are ({scheme:chart_scheme}|{pairs:chart_colour_pairs})",
+              "example": "a sales report is a bar chart\n\tits colours are red to blue",
+              "outputs": {
+                "js": {
+                  "code": "export class SalesReport extends BarChart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = { magic: { type: \"barY\" }, color: { scheme: \"rdbu\" } }\n}"
+                },
+                "ts": {
+                  "code": "export class SalesReport extends BarChart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = { magic: { type: \"barY\" }, color: { scheme: \"rdbu\" } }\n}\n\nexport class SalesReportElement extends SpellElement<SalesReport> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-sales-report\", \"sales report\", [])\n}\ncore.useElement(SalesReport, SalesReportElement)"
+                },
+                "py": {
+                  "code": "class SalesReport(BarChart):\n    element_tag = \"syntax-block-sales-report\"\n\n    chart = {\"magic\": {\"type\": \"barY\"}, \"color\": {\"scheme\": \"rdbu\"}}"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ChartPanelsLine",
+          "ruleNames": ["chart_panels_line"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartPanelsLine.ts",
+          "line": 14,
+          "purpose": "The same chart repeated, one small chart for each value of a column (epic `ui-chart` P2).",
+          "syntaxes": [
+            {
+              "syntax": "one chart (for each|per) {across:identifier} (and {down:identifier})?",
+              "example": "a sales report is a chart\n\tits title is \"Monthly revenue\"\n\tstacked bars with the total of amount for each month and a colour for each region\n\ta line with the 3-month average for each month, titled \"Average\"\n\t\tit is smooth and shows dots\n\ta dashed line at 300000, titled \"Goal\"\n\tits y axis shows money\n\tits legend is at the top\n\tone chart for each year",
+              "outputs": {
+                "js": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = {\n    title: \"Monthly revenue\",\n    y: { format: \"money\" },\n    color: { legend: true },\n    marks: [{\n      type: \"barY\",\n      x: \"month\",\n      y: \"amount\",\n      reduce: \"sum\",\n      fill: \"region\",\n      fx: \"year\"\n    }, {\n      type: \"lineY\",\n      x: \"month\",\n      y: \"amount\",\n      reduce: \"sum\",\n      running: { reduce: \"mean\", k: 3 },\n      label: \"Average\",\n      curve: \"monotone-x\",\n      marker: \"circle\",\n      fx: \"year\"\n    }, {\n      type: \"ruleY\",\n      data: [{ y: 300000 }],\n      y: \"y\",\n      strokeDasharray: \"6 4\",\n      label: \"Goal\"\n    }, {\n      type: \"text\",\n      data: [{ y: 300000, text: \"Goal\" }],\n      y: \"y\",\n      text: \"text\",\n      frameAnchor: \"right\",\n      textAnchor: \"end\",\n      dy: -6,\n      fill: \"currentColor\"\n    }]\n  }\n}"
+                },
+                "ts": {
+                  "code": "export class SalesReport extends Chart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static chart = {\n    title: \"Monthly revenue\",\n    y: { format: \"money\" },\n    color: { legend: true },\n    marks: [{\n      type: \"barY\",\n      x: \"month\",\n      y: \"amount\",\n      reduce: \"sum\",\n      fill: \"region\",\n      fx: \"year\"\n    }, {\n      type: \"lineY\",\n      x: \"month\",\n      y: \"amount\",\n      reduce: \"sum\",\n      running: { reduce: \"mean\", k: 3 },\n      label: \"Average\",\n      curve: \"monotone-x\",\n      marker: \"circle\",\n      fx: \"year\"\n    }, {\n      type: \"ruleY\",\n      data: [{ y: 300000 }],\n      y: \"y\",\n      strokeDasharray: \"6 4\",\n      label: \"Goal\"\n    }, {\n      type: \"text\",\n      data: [{ y: 300000, text: \"Goal\" }],\n      y: \"y\",\n      text: \"text\",\n      frameAnchor: \"right\",\n      textAnchor: \"end\",\n      dy: -6,\n      fill: \"currentColor\"\n    }]\n  }\n}\n\nexport class SalesReportElement extends SpellElement<SalesReport> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-sales-report\", \"sales report\", [])\n}\ncore.useElement(SalesReport, SalesReportElement)"
+                },
+                "py": {
+                  "code": "class SalesReport(Chart):\n    element_tag = \"syntax-block-sales-report\"\n\n    chart = {\n        \"title\": \"Monthly revenue\",\n        \"y\": {\"format\": \"money\"},\n        \"color\": {\"legend\": True},\n        \"marks\": [\n            {\n                \"type\": \"barY\",\n                \"x\": \"month\",\n                \"y\": \"amount\",\n                \"reduce\": \"sum\",\n                \"fill\": \"region\",\n                \"fx\": \"year\",\n            },\n            {\n                \"type\": \"lineY\",\n                \"x\": \"month\",\n                \"y\": \"amount\",\n                \"reduce\": \"sum\",\n                \"running\": {\"reduce\": \"mean\", \"k\": 3},\n                \"label\": \"Average\",\n                \"curve\": \"monotone-x\",\n                \"marker\": \"circle\",\n                \"fx\": \"year\",\n            },\n            {\n                \"type\": \"ruleY\",\n                \"data\": [{\"y\": 300000}],\n                \"y\": \"y\",\n                \"stroke_dasharray\": \"6 4\",\n                \"label\": \"Goal\",\n            },\n            {\n                \"type\": \"text\",\n                \"data\": [{\"y\": 300000, \"text\": \"Goal\"}],\n                \"y\": \"y\",\n                \"text\": \"text\",\n                \"frame_anchor\": \"right\",\n                \"text_anchor\": \"end\",\n                \"dy\": -6,\n                \"fill\": \"currentColor\",\n            },\n        ],\n    }"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "SparklineColumn",
+          "ruleNames": ["sparkline_column"],
+          "internal": false,
+          "file": "src/spell/rules/charts/SparklineColumn.ts",
+          "line": 25,
+          "purpose": "A type's list of numbers, shown as a sparkline in a table of its things (epic `ui-chart` P3, Q13).",
+          "syntaxes": [
+            {
+              "syntax": "{type:subject_its} {property:member_words} (are|is) shown as (a|an) {kind:sparkline_kind}",
+              "example": "a post is a thing\n\tits \"weekly visits\" is a list of numbers\n\tits weekly visits are shown as a sparkline",
+              "outputs": {
+                "js": {
+                  "code": "export class Post extends Thing {\n  static { this.declareProp(\"weeklyVisits\", { itemType: \"number\", init: () => new List({ instanceType: \"number\" }) }) }\n  get weeklyVisits() { return this.getProp(\"weeklyVisits\") }\n  set weeklyVisits(value) { this.setProp(\"weeklyVisits\", value) }\n\n  static weeklyVisitsShownAs = \"line\"\n}"
+                },
+                "ts": {
+                  "code": "export class Post extends Thing {\n  @prop({ itemType: \"number\", init: () => new List<number>({ instanceType: \"number\" }) })\n  accessor weeklyVisits!: List<number>\n\n  static weeklyVisitsShownAs = \"line\"\n}"
+                },
+                "py": {
+                  "code": "class Post(Thing):\n    weekly_visits = prop(item_type=\"number\", init=lambda: List(item_type=\"number\"))\n\n    weekly_visits_shown_as = \"line\""
+                }
+              }
+            }
+          ],
+          "aliases": ["statement"]
+        },
+        {
+          "className": "ChartRunning",
+          "ruleNames": ["chart_running"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartRunning.ts",
+          "line": 12,
+          "purpose": "A running average or total, worked out along a chart's groups (epic `ui-chart` P2, Q24).",
+          "syntaxes": [
+            {
+              "syntax": "the {k:number} - {step:identifier} (average|mean)"
+            },
+            {
+              "syntax": "the running {which:chart_running_kind}"
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "className": "ChartSettingWords",
+          "ruleNames": ["chart_setting_words"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartSettingWords.ts",
+          "line": 15,
+          "purpose": "One setting of a chart's layer, reference line or axis, in a list (epic `ui-chart` P2).",
+          "syntaxes": [
+            {
+              "syntax": "(verb:is|are)? (negated:not)? {look:chart_look}"
+            },
+            {
+              "syntax": "(verb:is)? (full:stacked to) {percent:number} %"
+            },
+            {
+              "syntax": "(verb:is)? in {colour:chart_colour}"
+            },
+            {
+              "syntax": "(verb:is)? titled {title:text}"
+            },
+            {
+              "syntax": "(verb:is)? on the {side:chart_side} axis"
+            },
+            {
+              "syntax": "(verb:uses) the {side:chart_side} axis"
+            },
+            {
+              "syntax": "(verb:shows)? (negated:no)? {shown:chart_shown}"
+            },
+            {
+              "syntax": "(verb:goes)? from {from:number} to {to:number} (in steps of {step:number})?"
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "className": "ChartSettings",
+          "ruleNames": ["chart_settings"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartSettings.ts",
+          "line": 9,
+          "purpose": "A list of a chart's settings, joined by commas and `and` (epic `ui-chart` P2): `dashed, smooth, shows dots and uses the right axis`.",
+          "syntaxes": [
+            {
+              "syntax": "[{chart_setting_words} (,|and)]"
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "className": "ChartColourPair",
+          "ruleNames": ["chart_colour_pair"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartColourPair.ts",
+          "line": 4,
+          "purpose": "One value and its colour, `east in blue`; read by `chart_colours_line`.",
+          "syntaxes": [
+            {
+              "syntax": "{value:identifier} in {colour:chart_colour}"
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "className": "ChartColourPairs",
+          "ruleNames": ["chart_colour_pairs"],
+          "internal": false,
+          "file": "src/spell/rules/charts/ChartColourPairs.ts",
+          "line": 4,
+          "purpose": "Values and their colours, `east in blue, west in orange`; read by `chart_colours_line`.",
+          "syntaxes": [
+            {
+              "syntax": "[{chart_colour_pair} (,|and)]"
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "className": "SparklineSetting",
+          "ruleNames": ["sparkline_setting"],
+          "internal": false,
+          "file": "src/spell/rules/charts/SparklineSetting.ts",
+          "line": 12,
+          "purpose": "One setting of a sparkline, in a list (epic `ui-chart` P3).",
+          "syntaxes": [
+            {
+              "syntax": "marking the? {mark:sparkline_mark}"
+            },
+            {
+              "syntax": "the? {mark:sparkline_mark}"
+            },
+            {
+              "syntax": "with (last:its last value)"
+            },
+            {
+              "syntax": "with a normal range from {low:number} to {high:number}"
+            },
+            {
+              "syntax": "(zero:starting at zero)"
+            }
+          ],
+          "aliases": []
+        },
+        {
+          "className": "SparklineSettings",
+          "ruleNames": ["sparkline_settings"],
+          "internal": false,
+          "file": "src/spell/rules/charts/SparklineSettings.ts",
+          "line": 8,
+          "purpose": "A sparkline's settings, joined by commas and `and` (epic `ui-chart` P3): `marking the highest and lowest, with a normal range from 20 to 40`.",
+          "syntaxes": [
+            {
+              "syntax": "[{sparkline_setting} (,|and)]"
+            }
+          ],
+          "aliases": []
         }
       ]
     },
