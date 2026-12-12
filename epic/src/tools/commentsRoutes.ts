@@ -51,9 +51,12 @@
  *       epic `epic-engine` I158);  `delete`, `clear` let go of it
  *   - `edit` `{ id, text }`, `delete` `{ id }`:  only while the comment is `new` (else 409)
  *   - `clear` `{ id }`:  gone, whatever its status (`CommentList.clear()`)
+ *     - an epic page's LOG says so (`removedCommentLine()`, epic `epic-engine` I514):  Claude had the comment, and
+ *       nothing else tells a comment its writer cleared from one that was lost
  *   - `restore` `{ id, comment }`:  a comment deleted or cleared a moment ago, back as the GET gave it
  *     - the page's Undo (`CommentList.restore()`)
  *     - answers its `id`, the same unless a new comment took it meanwhile
+ *     - one Claude had (cleared, not deleted):  an epic page's log says it's back
  *   - the THREAD (Owen, 2026-10-10):
  *     - `reply` `{ id, text }`:  Owen's reply, saved as he types (`CommentList.reply()`);
  *       blank empties his pending one
@@ -104,6 +107,7 @@ import {
   type Turn
 } from "spell/epic/tool/CommentList"
 import { GuideInbox } from "spell/epic/tool/GuideInbox"
+import { PlanDocFiles, removedCommentLine } from "spell/epic/tool/PlanDocFiles"
 import { ReviewInbox } from "spell/epic/tool/ReviewInbox"
 import { ReviewStart } from "spell/epic/tool/ReviewStart"
 import { SeeAlso } from "spell/epic/tool/SeeAlso"
@@ -229,14 +233,22 @@ const commentsRoutes: RouteModule = {
       const file = commentsPage(web.files, change.page)
       // before the inbox's lock:  what takes a mark, from the page's list, which reads no body
       const parts = takesAMark(change) && PLAN_DOC.test(file) ? await ReviewInbox.itemIdsOf(file) : new Set<string>()
+      // the comment a `clear` takes away, as it was:  the page's log says what went (`logLineFor()`)
+      let cleared: Comment | undefined
       const id = await changeComments(
         file,
-        (comments) => changeComment(comments, change),
+        (comments) => {
+          if (change.action === "clear") cleared = comments.comment(change.id)
+          return changeComment(comments, change)
+        },
         (inbox, changed) => revisitFor(inbox, change, changed, parts)
       ).catch((error: unknown) => {
         throw error instanceof CommentsError ? new SRV.HttpError(error.status, error.message) : error
       })
       reply.json({ ok: true, id, comments: shown(commentsOf(file)), ...sendOf(root, change.page as string, file) })
+      // after the answer:  the comment is gone already, and the page's own lock may be held a while
+      const line = PLAN_DOC.test(file) ? logLineFor(change, id, cleared) : undefined
+      if (line) await logOnPage(root, file, line)
     })
   }
 }
@@ -415,6 +427,39 @@ export async function changeComments<T>(
 function revisitFor(inbox: ReviewInbox, change: CommentChange, id: string, parts: Set<string>): void {
   if (takesAMark(change)) inbox.noteComment(id, parts)
   else if (change.action === "delete" || change.action === "clear") inbox.dropComment(id)
+}
+
+/**
+ * The epic page's log line for `change`, when it takes away or brings back a comment Claude HAD (epic `epic-engine`
+ * I514);  else `undefined`.
+ * - `clear`:  `C3 removed, cleared on the page by Ana:  it was on O5#LIST-1 ("Do this last ...")`, as every other
+ *   way a comment leaves an epic page says it (`removedCommentLine()`:  `links-agree`, `epic comments delete`,
+ *   `epic inbox clear`)
+ * - `restore` of one that wasn't `new` (the Undo of a clear):  `C3 put back on the page (Undo)`
+ * - NOT `delete`, nor its Undo:  Claude never had that comment, and its writer retypes those freely
+ * - why (r125):  three answered comments went from an epic's comments file, and nothing said how:  no command had
+ *   cleared them, which leaves this route, where a clear left no trace.  The session took them for lost, and wrote
+ *   them back by hand.
+ */
+function logLineFor(change: CommentChange, id: string, cleared: Comment | undefined): string | undefined {
+  if (change.action === "clear")
+    return removedCommentLine(id, cleared, `cleared on the page${cleared?.by ? ` by ${cleared.by}` : ""}`)
+  if (change.action === "restore" && change.comment.status !== "new")
+    return `${CommentList.label(id)} put back on the page (Undo)`
+  return undefined
+}
+
+/**
+ * Write `line` in the log of the epic page at `file` (an edit like any other, under the page's lock).
+ * - NEVER throws:  what it reports has happened already;  a line that can't be written is said in the server's log
+ * - SIDE EFFECT:  writes the page
+ */
+async function logOnPage(root: string, file: string, line: string): Promise<void> {
+  try {
+    await new PlanDocFiles({ root }).edit(file, (plan) => plan.log(line))
+  } catch (error) {
+    console.error(`comments:  couldn't write "${line}" in the log of ${file}:  ${(error as Error).message}`)
+  }
 }
 
 /** Does `change` press a Revisit on what the comment's in:  a new comment, or one put back? */

@@ -976,6 +976,9 @@ export type MigrateResult = {
  * The page's log line for a comment taken off it (epic `epic-engine` T170):  its id, `why`, where it was, its first
  * words:  `C1 removed, its item gone:  it was on T41 ("Should this ...")`.
  * - `links-agree`'s removals, and `epic comments delete`'s
+ * - and since epic `epic-engine` I514, the two that said nothing:  the page's own clear of a comment Claude had (its
+ *   trash, the comments route) and `epic inbox clear <epic>#C3`.  So EVERY way a comment Claude had leaves an epic
+ *   page is in its log:  one that's gone with no line was lost, not cleared.
  * - the comment itself stays in the epic repo's history:  its comments file as committed before (`git log -p`)
  */
 export function removedCommentLine(id: string, comment: Comment | undefined, why: string): string {
