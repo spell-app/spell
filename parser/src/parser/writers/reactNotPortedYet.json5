@@ -181,12 +181,10 @@
       "names": ["readFile"]
     },
     {
-      "why": "Drawing:  JSX, which the drawing and data phase writes",
+      "why": "Drawing:  not written as JSX yet -- parts drawn apart, shown values, actions' buttons, context menus",
       "names": [
-        "drawThing",
         "drawPart",
         "drawShown",
-        "drawIf",
         "drawAction",
         "drawContextMenu",
         "drawAgain",
@@ -195,11 +193,8 @@
         "listShown",
         "valueShown",
         "propertyShown",
-        "drawItems",
-        "drawEach",
         "startDrawing",
-        "mountApp",
-        "h"
+        "mountApp"
       ]
     },
     {
@@ -359,14 +354,13 @@
       ]
     },
     {
-      "why": "A value that waits, and what a page shows meanwhile:  in React, a data hook's isLoading and error, which the drawing and data phase writes",
+      "why": "A value that waits, and what a page shows meanwhile:  not written yet, beyond a read's own waiting and failing (a data hook's isLoading and error)",
       "names": [
         "waitedValue",
         "waitedSteps",
         "drawnValue",
         "waitedValueKeyFor",
         "whileWaiting",
-        "drawLooking",
         "isStillArriving",
         "isStillWaiting",
         "isComplete",
@@ -379,27 +373,22 @@
       "names": ["addTimer", "every", "stopRepeating"]
     },
     {
-      "why": "Reading and writing a place:  a React page reads through the app's API object, its hooks and mutations, which the drawing and data phase writes",
+      "why": "Reading and writing a place:  not written as the app's data hooks and mutations yet -- sorts, searches, counts, drafts, sign-in, files",
       "names": [
-        "place",
         "collectionsIn",
         "propertiesWhere",
         "propertiesIn",
         "collectionType",
-        "savedThings",
         "savedThingsSortedBy",
         "savedThingsMatching",
         "savedCount",
         "placeTotalOf",
         "savedThingAt",
-        "savedThingWithId",
         "savedThingsWithIds",
         "savedIdOf",
         "linked",
         "setLinkedId",
         "readRider",
-        "saveThing",
-        "removeSaved",
         "draftOf",
         "saveDraft",
         "discardDraft",
@@ -415,8 +404,7 @@
         "pickFileFor",
         "savePickedFile",
         "savedThingOrMissing",
-        "drawWaiting",
-        "drawRead"
+        "drawWaiting"
       ]
     },
     {

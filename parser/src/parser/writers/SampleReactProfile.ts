@@ -27,8 +27,12 @@ export const SAMPLE_REACT_PROFILE = defineReactProfile({
   },
   data: {
     adapter: "rtk-query",
-    api: { object: "deskApi", from: "@/services/api" },
-    places: { "@acme/tickets#helpdesk": { base: "/helpdesk" } },
+    api: { object: "deskApi", from: "@/services/api", tagTypes: ["Ticket"] },
+    places: {
+      "@acme/tickets#helpdesk": { base: "/helpdesk" },
+      // Spell's own example place (`PublicServers/JSONPlaceholder.api.spell`), forwarded by the app's server
+      "@spell/examples/PublicServers#jsonplaceholder": { base: "/jsonplaceholder" }
+    },
     pauseHiddenPolling: true
   },
   shell: {
@@ -46,18 +50,55 @@ export const SAMPLE_REACT_PROFILE = defineReactProfile({
     }
   },
   ui: {
-    button: { component: "Button", from: "@/components/ui/button", values: { color: { primary: "default" } } },
-    input: { component: "Input", from: "@/components/ui/input" },
+    button: {
+      component: "Button",
+      from: "@/components/ui/button",
+      props: { color: "variant", appearance: "variant" },
+      values: {
+        color: { primary: "default", red: "destructive" },
+        appearance: { transparent: "ghost", basic: "outline" },
+        size: { mini: "icon", small: "sm", large: "lg" }
+      }
+    },
+    input: {
+      component: "Input",
+      from: "@/components/ui/input",
+      bind: { value: "value", onChange: "onChange", parameter: "event", read: "event.target.value" },
+      children: "after"
+    },
+    checkbox: {
+      component: "Checkbox",
+      from: "@/components/ui/checkbox",
+      bind: { value: "checked", onChange: "onCheckedChange", parameter: "checked", read: "checked === true" },
+      label: "wrap"
+    },
+    loader: { component: "LoadingText", from: "@/shared/components", props: { children: "message" } },
+    table: {
+      component: "DataTable",
+      from: "@/shared/components",
+      table: { columns: "columns", rows: "rows", rowId: "getRowId", loading: "loading", error: "error", empty: "empty" }
+    },
     tree: { element: "ui-tree", wrapper: "@/components/spell-ui/UiTree" }
   },
   icons: { close: "X", search: "Search" },
   layout: {
     spacing: { none: "gap-0", xs: "gap-1", sm: "gap-2", md: "gap-4", lg: "gap-6", xl: "gap-8" },
-    text: { grey: "text-muted-foreground", small: "text-xs", bold: "font-semibold" },
+    text: {
+      grey: "text-muted-foreground",
+      red: "text-destructive",
+      small: "text-xs",
+      big: "text-lg",
+      bold: "font-semibold"
+    },
     headers: {
       large: { tag: "h1", className: "text-2xl font-semibold tracking-tight" },
-      medium: { tag: "h2", className: "text-lg font-semibold" }
-    }
+      medium: { tag: "h2", className: "text-lg font-semibold" },
+      small: { tag: "h3", className: "text-base font-medium" }
+    },
+    link: "text-primary underline-offset-4 hover:underline",
+    failed: "text-sm text-destructive",
+    label: "flex items-center gap-2 text-sm",
+    row: "flex gap-2"
   },
   helpers: {
     "as a date and time": { use: "formatDate", from: "@/lib/utils" }
