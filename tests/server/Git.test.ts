@@ -77,4 +77,19 @@ describe("Git", () => {
     symlinkSync(join(TOP, "shared", "epics"), join(WORKTREE, "epics"))
     expect(SRV.Git.run(["status", "--porcelain"], WORKTREE).out).toBe("")
   })
+
+  test("diff():  two folders as a patch, outside any repo;  `changed` says whether they differ", () => {
+    const [before, after] = [join(TOP, "d", "before"), join(TOP, "d", "after")]
+    mkdirSync(before, { recursive: true })
+    mkdirSync(after, { recursive: true })
+    writeFileSync(join(before, "a.txt"), "one\ntwo\nthree\n")
+    writeFileSync(join(after, "a.txt"), "one\n2\nthree\n")
+    const diff = SRV.Git.diff("before", "after", { cwd: join(TOP, "d"), context: 0 })
+    expect(diff.changed).toBe(true)
+    expect(diff.text).toMatch(/^diff --git a\/before\/a\.txt b\/after\/a\.txt/)
+    expect(diff.text).toContain("-two\n+2\n")
+    writeFileSync(join(after, "a.txt"), "one\ntwo\nthree\n")
+    expect(SRV.Git.diff("before", "after", { cwd: join(TOP, "d") })).toEqual({ text: "", changed: false })
+    expect(() => SRV.Git.diff("before", "nowhere", { cwd: join(TOP, "d") })).toThrow(SRV.GitError)
+  })
 })

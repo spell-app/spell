@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 
 // By its file, with its `.ts`:  plain `node` loads this file (above)
-import { GitError, type GitMergeResult, type GitOptions, type GitResult } from "./server.types.ts"
+import { GitError, type GitDiffResult, type GitMergeResult, type GitOptions, type GitResult } from "./server.types.ts"
 
 /****************
  * ### `Git`
@@ -17,6 +17,7 @@ import { GitError, type GitMergeResult, type GitOptions, type GitResult } from "
  * Git.mustRun(["merge", "--ff-only", "x"], root)  // => its output;  throws a `GitError`
  * Git.config("user.name")                         // => "Ana Lima", or undefined when git doesn't know it
  * Git.mainRoot(root)                              // => the MAIN checkout of the repo holding `root`
+ * Git.diff("before", "after", { cwd })           // => { text, changed }:  two files or folders, as `git diff --no-index`
  * Git.mergeFile(ours, base, theirs)             // => { text, clashed }:  three texts merged, as git merges files
  * Git.exclude(["/epics"], "# epic init", root)   // => ["/epics"]:  the lines it added to the private ignore list
  * ```
@@ -98,6 +99,35 @@ export class Git {
   }
 
   /**
+   * Compare two files or folders that needn't be in any repo (`git diff --no-index --no-color`):  `{ text, changed }`.
+   * - `before`, `after`:  paths, relative to `cwd` (so the diff's headers name them as given) or absolute
+   * - `context`:  unchanged lines kept around each change (git's default 3;  `0` for only the changed lines)
+   * - `text` is untrimmed, as a patch to apply
+   * - throws a `GitError` when git fails (a path that isn't there);  differing is its answer, not a failure
+   */
+  static diff(
+    before: string,
+    after: string,
+    { cwd = process.cwd(), context }: { cwd?: string; context?: number } = {}
+  ): GitDiffResult {
+    const args = [
+      "diff",
+      "--no-index",
+      "--no-color",
+      ...(context === undefined ? [] : [`-U${context}`]),
+      "--",
+      before,
+      after
+    ]
+    const run = Git.run(args, cwd, { trim: false, timeout: DIFF_TIMEOUT })
+    // exits 1 when they differ, and for a missing path too (then it has said so on stderr, with no patch)
+    if ((run.code !== 0 && run.code !== 1) || (run.code === 1 && run.err && !run.out)) {
+      throw new GitError(`git diff --no-index failed in ${cwd}:  ${run.err || `exit ${run.code}`}`, { cause: run })
+    }
+    return { text: run.out, changed: run.code === 1 }
+  }
+
+  /**
    * `git config <key>` as git reads it in `cwd` (the repo's, then the person's own, then the machine's):
    * e.g. `user.name`;  `undefined` when it's unset or empty.  NEVER throws.
    */
@@ -147,6 +177,9 @@ export class Git {
     return common ? dirname(common) : cwd
   }
 }
+
+/** Longest a diff of two folders may take, ms:  every built-in project compared is far more than a status. */
+const DIFF_TIMEOUT = 5 * 60_000
 
 /** Longest a git run may take, ms:  a hung one (a lock, a prompt) never holds a tool up for good. */
 const TIMEOUT = 15_000

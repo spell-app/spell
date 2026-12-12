@@ -631,6 +631,9 @@ export type GitResult = { ok: boolean; out: string; err: string; code: number }
  */
 export type GitOptions = { input?: string; timeout?: number; env?: NodeJS.ProcessEnv; trim?: boolean }
 
+/** What `Git.diff()` returns:  the patch `text`, and whether the two sides `changed`. */
+export type GitDiffResult = { text: string; changed: boolean }
+
 /** What `Git.mergeFile()` returns:  the merged `text`, and whether the two sides `clashed` (its markers are in it). */
 export type GitMergeResult = { text: string; clashed: boolean }
 
