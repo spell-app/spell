@@ -1468,6 +1468,10 @@ want you to just do it").
      (T100, never an Update block), then answer each (`epic inbox done <name>#C4
      --file <answer.html>`).  No new Accept.  Only a comment against something they decided, or a big change of
      scope, becomes a Q item instead ("4b. Build plans").
+   - A comment you answered that is GONE later (no `C3` in `epic inbox <name>`):  they cleared it on the page
+     (its thread's trash), which they may at any time.  The page's log says so, `C3 removed, cleared on the page by
+     ...` (epic `epic-engine` I514).  NEVER write it back into the comments file;  its change marks stay as they are,
+     and `epic lint` takes them.  Gone with NO such line:  say so to them, and send it to the tooling home (`/send`).
    - TESTS, answered on the page (epic `epic-engine` P51, Q53;  no test run, no Passed / Failed / Skip / Not now):
      - Approve on a test:  `apply` closes it as passed.
      - The note box's ✕ (`skip`) on a test:  `apply` CANCELS it, "no longer applies";  their note, if any, says why.

@@ -368,6 +368,8 @@ export class CommentList {
    * Clear comment `id`, whatever its status:  Owen's done with it (Owen, 2026-10-10:  "I should be able to clear a
    * comment").  A taken one stays in the epic it went into;  an answered one's answer goes with it.
    * - only its writer (`isOwn()`):  a 409 for anyone else
+   * - an epic page's log says so, written by whoever calls this (`removedCommentLine()`, epic `epic-engine` I514);
+   *   a change mark stamped with the comment's words stays good (`PlanDoc.changeProblems()`)
    */
   clear(id: string): void {
     this.mustOwn(id, this.comment(id))

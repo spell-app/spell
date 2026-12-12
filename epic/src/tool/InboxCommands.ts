@@ -21,10 +21,11 @@ import {
   type OptionCard
 } from "./planDoc.types"
 
-import { CommentList, CommentsError, type IdentifiedComment } from "./CommentList"
+import { CommentList, CommentsError, type Comment, type IdentifiedComment } from "./CommentList"
 import { GuideInbox, type GuideSend } from "./GuideInbox"
 import { OptionSets } from "./OptionSets"
 import type { PlanDoc } from "./PlanDoc"
+import { removedCommentLine } from "./PlanDocFiles"
 import type { PlanReader } from "./PlanReader"
 import type { Flags, PlanDocCommands } from "./PlanDocCommands"
 import { AuthorWords } from "./AuthorWords"
@@ -712,7 +713,7 @@ export class InboxCommands {
   private async finish(file: string, what: "done" | "clear", given: string[], flags: Flags = {}): Promise<void> {
     if (!given.length) throw new PlanDocError(`${what} which items?  ids`)
     const comments = given.map(ReviewInbox.toItemId).filter(CommentList.isCommentId)
-    if (comments.length) this.finishComments(file, what, comments, flags)
+    if (comments.length) await this.finishComments(file, what, comments, flags)
     const ids = given.filter((id) => !CommentList.isCommentId(ReviewInbox.toItemId(id)))
     if (!ids.length) return
     // before the inbox changes:  a note it drops must land in the doc, which an old-markup doc refuses
@@ -796,22 +797,34 @@ export class InboxCommands {
    * - `done`:  answered;  Owen's turn on the page's thread
    *   - `--file <html>`:  the answer, on the thread (its markup, as is);  none:  answered in the doc
    *   - `--commit <sha>`:  the commit it was built in (the thread's Done line shows it)
-   * - `clear`:  gone from the inbox
+   * - `clear`:  gone from the inbox, the page's log saying so (`removedCommentLine()`, epic `epic-engine` I514:
+   *   as every other way a comment leaves an epic page)
    * - throws when one isn't there, or the file can't be read
-   * - SIDE EFFECT:  writes the inbox, under its lock
+   * - SIDE EFFECT:  writes the inbox, under its lock;  `clear`:  then the page, under its own
    */
-  private finishComments(file: string, what: "done" | "clear", ids: string[], flags: Flags): void {
+  private async finishComments(file: string, what: "done" | "clear", ids: string[], flags: Flags): Promise<void> {
     const reply = stringFlag(flags.file)
     const html = reply !== undefined ? readFileSync(resolve(reply), "utf8") : ""
     const commit = stringFlag(flags.commit)
+    const cleared: { id: string; comment: Comment }[] = []
     ReviewInbox.update(ReviewInbox.pathFor(file), (box) => {
       for (const id of ids) {
-        box.commentList.comment(id)
+        const comment = box.commentList.comment(id)
         if (what === "done") box.commentList.answer(id, html, new Date(), commit)
-        else box.commentList.clear(id)
+        else {
+          box.commentList.clear(id)
+          cleared.push({ id, comment })
+        }
       }
       box.touchListening()
     })
+    // after the inbox, under the page's own lock:  never both locks at once
+    if (cleared.length)
+      await this.owner.files.edit(file, (plan) => {
+        const by = ThreadFacts.agentLabel(EpicHome.agentName())
+        for (const { id, comment } of cleared)
+          plan.log(removedCommentLine(id, comment, `cleared from the inbox by ${by}`))
+      })
     this.owner.print(`comments ${what === "done" ? "answered" : "cleared"}:  ${upper(ids)}`)
   }
 }

@@ -6,17 +6,22 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
 import { afterAll, beforeAll, expect, test, vi } from "vite-plus/test"
 
 import { PageServer } from "spell/server/page"
 import { ask } from "spell/server/test/serve"
 import { CommentList } from "spell/epic/tool/CommentList"
 import { GuideInbox } from "spell/epic/tool/GuideInbox"
+import { PlanDoc } from "spell/epic/tool/PlanDoc"
 import { ReviewInbox } from "spell/epic/tool/ReviewInbox"
 import { SharedComments } from "spell/epic/tool/SharedComments"
 
 import { run } from "spell/epic/tools/comments"
 import commentsRoutes from "spell/epic/tools/commentsRoutes"
+
+/** A whole epic page in `<epic-*>` markup, the tool's own fixture:  one the tool can edit (its log). */
+const EPIC_PAGE = fileURLToPath(new URL("../tool/fixtures/epic-plan.html", import.meta.url))
 
 let root: string
 let server: PageServer
@@ -567,6 +572,43 @@ test("a NEW comment in a phase's, an item's or an Overview part's text presses i
   expect(marks()["p-build"]).toMatchObject({ note: "see my comments in its text:  C2", comments: [c2] })
   await post({ page, action: "delete", id: c2 })
   expect(marks()["p-build"]).toBeUndefined()
+})
+
+// epic `epic-engine` I514 (r125:  three answered comments went from an epic's comments file, and nothing said how:
+// a clear through this route left no trace, so the session took them for lost and wrote them back)
+test("an epic page's LOG says a comment Claude had was cleared on the page, and that Undo put it back;  a new one deleted leaves no line", async () => {
+  const relative = "epics/logged/logged.plan.html"
+  const file = join(root, relative)
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, readFileSync(EPIC_PAGE, "utf8"))
+  const page = `/${relative}`
+  const logged = () =>
+    PlanDoc.parse(readFileSync(file, "utf8"))
+      .reviewLines()
+      .map((line) => line.text)
+      .filter((text) => /^C\d+ /.test(text))
+  const add = async (text: string) => (await post({ page, action: "add", ...ON_TABLE, text })).answer.id as string
+  const kept = await add("Do this last, after the rest")
+  const retyped = await add("a typo")
+  // still new, never Claude's:  deleted, and put back, with no line
+  const fresh = (await post({ page, action: "delete", id: retyped })).answer
+  expect(fresh.comments.map((comment: { id: string }) => comment.id)).toEqual([kept])
+  ReviewInbox.update(ReviewInbox.pathFor(file), (inbox) => inbox.commentList.answer(kept, "<p>Moved to the end.</p>"))
+  const read = await ask(port, "GET", `/api/docs/comments?page=${encodeURIComponent(page)}`)
+  const had = JSON.parse(read.text).comments.find((comment: { id: string }) => comment.id === kept)
+  expect(had.status).toBe("answered")
+  expect((await post({ page, action: "clear", id: kept })).answer.comments).toEqual([])
+  await vi.waitFor(() =>
+    expect(logged()).toEqual([
+      expect.stringMatching(
+        /^C1 removed, cleared on the page by .+: it was on MODEL#TABLE-2 \("Do this last, after the rest"\)$/
+      )
+    ])
+  )
+  // Undo, the toast's:  back, and the log says that too
+  await post({ page, action: "restore", id: kept, comment: had })
+  await vi.waitFor(() => expect(logged()[1]).toBe("C1 put back on the page (Undo)"))
+  expect(logged()).toHaveLength(2)
 })
 
 test("a comment joins a revisit Owen wrote;  a pick stays a pick;  Approve stays Approve, carrying it (I163)", async () => {
