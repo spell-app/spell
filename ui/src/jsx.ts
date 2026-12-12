@@ -7229,7 +7229,7 @@ export interface UIChartEventMap {
 /** `<ui-chart>`'s own attributes, from its vocabulary. */
 export interface UIChartAttributes {
   /**
-   * Which chart language the description is in.  `plot`, the default:  Observable Plot's, as JSON (`{ "marks": [{ "type": "barY", "x": "month", "y": "sales" }] }`).  An open list:  more come later.
+   * Which chart language the description is in.  `plot`, the default:  Observable Plot's, as JSON (`{ "marks": [{ "type": "barY", "x": "month", "y": "sales" }] }`).  `plotly`:  a Plotly figure as Python's `fig.to_json()` writes it, its scatter, bar and pie charts;  its rows are its points (`{ series, x, y }`, a pie's `{ series, label, value }`).  An open list:  more come later.
    * - takes:  text
    * - default:  `plot`
    */
@@ -65994,8 +65994,8 @@ declare module "@solidjs/web/types/jsx.js" {
        */
       "ui-cell": UICellJSXAttributes
       /**
-       * `<ui-chart>`:  A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like "money", and a chart picked for you).  Its rows come from the description, a CSV or JSON file, or a script.
-       * - also known as:  chart, graph, plot, bar chart, line chart, scatter plot, area chart, data visualization, dataviz, observable plot
+       * `<ui-chart>`:  A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like "money", and a chart picked for you);  or a Plotly figure, as Python writes it.  Its rows come from the description, a CSV or JSON file, or a script.
+       * - also known as:  chart, graph, plot, bar chart, line chart, scatter plot, area chart, data visualization, dataviz, observable plot, plotly
        * - slots:
        *   - `actions`:  `<ui-item>`s added to the chart's menu, after its own:  a click on one in the menu clicks it.  Or add one from a script, `chart.addAction({ label, icon, run })`.
        * - events:  `ui-drawn`, `ui-error`, `ui-hovered`, `ui-selecting`, `ui-changed`

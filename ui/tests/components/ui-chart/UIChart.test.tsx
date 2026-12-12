@@ -429,3 +429,94 @@ describe("<ui-chart> drawn ahead on the page server", () => {
     expect(host.svg).toContain("<svg")
   })
 })
+
+describe('<ui-chart engine="plotly">', () => {
+  /** A figure as Python writes it:  two named traces of bars. */
+  const FIGURE = {
+    data: [
+      { type: "bar", name: "east", x: ["Jan", "Feb"], y: [3, 7] },
+      { type: "bar", name: "west", x: ["Jan", "Feb"], y: [2, 5] }
+    ],
+    layout: { title: { text: "Sales" } }
+  }
+
+  afterEach(() => {
+    document.querySelectorAll("script[data-spell-drawings]").forEach((table) => table.remove())
+    GivenDrawings.reset()
+  })
+
+  it("draws a figure, its points tipped with their trace, its rows the table's and the CSV's", async () => {
+    const host = await drawn(markup(FIGURE, ' engine="plotly" label="Sales"'))
+    const marks = marksOf(host)
+    expect(marks).toHaveLength(4)
+    expect(marks[1]!.getAttribute("aria-label")).toBe("east -- Feb:  7")
+    expect(host.rows).toEqual([
+      { series: "east", x: "Jan", y: 3 },
+      { series: "east", x: "Feb", y: 7 },
+      { series: "west", x: "Jan", y: 2 },
+      { series: "west", x: "Feb", y: 5 }
+    ])
+    expect(host.shadowRoot!.querySelector(".drawing")!.getAttribute("aria-description")).toBe(
+      "A bar chart of y for each x, and bars of y for each x."
+    )
+    // the stand-ins are tokens now
+    expect(host.svg).not.toMatch(/#fe00|rgb\(254, 0,/i)
+    expect(host.svg).toContain("var(--_ui-chart-series-2)")
+  })
+
+  it("says why it can't draw a figure Plotly's smaller build hasn't", async () => {
+    const host = await drawn(markup({ data: [{ type: "heatmap", z: [[1]] }] }, ' engine="plotly" label="Heat"'))
+    expect(messageOf(host)).toContain('a "heatmap" trace isn\'t one of them')
+  })
+
+  it("adds rows that keep coming in place, with Plotly's own call", async () => {
+    const host = await drawn(markup({ data: [{ type: "scatter", name: "a", mode: "markers" }] }, ' engine="plotly" label="Live"'))
+    const engine = await UIChart.engines.plotly!()
+    const add = vi.spyOn(engine, "add")
+    let release!: () => void
+    const more = new Promise<void>((resolve) => (release = resolve))
+    async function* arriving() {
+      yield { series: "a", x: 1, y: 2 }
+      await more
+      yield [
+        { series: "a", x: 2, y: 3 },
+        { series: "a", x: 3, y: 1 }
+      ]
+    }
+    host.data = arriving()
+    await vi.waitFor(() => expect(marksOf(host)).toHaveLength(1))
+    release()
+    await vi.waitFor(() => expect(marksOf(host)).toHaveLength(3))
+    expect(add).toHaveBeenCalled()
+  })
+
+  it("shows the page server's drawing of a figure, its points tipped, and loads no Plotly", async () => {
+    const text = JSON.stringify(FIGURE)
+    const engine = await UIChart.engines.plotly!()
+    const { drawing } = await engine.draw({
+      spec: FIGURE,
+      rows: ChartRows.ownOf(FIGURE, "plotly"),
+      width: 640,
+      document,
+      colors: ChartStandIns
+    })
+    given({ settings: { engine: "plotly", width: 640 }, text }, { markup: drawing.outerHTML })
+    const load = vi.spyOn(UIChart.engines, "plotly")
+    const host = await drawn(
+      `<ui-chart engine="plotly" render="server" label="Sales"><script type="application/json">${text}</script></ui-chart>`
+    )
+    expect(load).not.toHaveBeenCalled()
+    expect(marksOf(host)[3]!.getAttribute("aria-label")).toBe("west -- Feb:  5")
+    expect(host.svg).not.toMatch(/rgb\(254, 0,/i)
+  })
+
+  /** Put `drawing` in the page's table of drawings, as the page server would. */
+  function given(item: { settings: Record<string, unknown>; text: string }, drawing: object) {
+    const key = GivenDrawings.keyFor({ kind: ServerCharts.KIND, ...item })
+    const table = document.createElement("script")
+    table.type = "application/json"
+    table.setAttribute("data-spell-drawings", "")
+    table.textContent = JSON.stringify({ drawings: { [key]: drawing }, sheets: {} })
+    document.head.append(table)
+  }
+})

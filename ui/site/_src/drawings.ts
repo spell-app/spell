@@ -1,11 +1,14 @@
 /**
- * Entry of the page the page server draws Mermaid's diagrams in, headless (`spell/ui/drawings`' `MermaidOnServer`):
+ * Entry of the ONE page the page server draws in, headless (`spell/ui/drawings`' `DrawingPage`):  Mermaid's diagrams
+ * (`MermaidOnServer`) and Plotly's charts (`PlotlyOnServer`;  epic `ui-chart` P5).
  * `site/_assets/drawings.js`, a second entry of the site's bundle (`vite.site.config.ts`), sharing its chunks.
- * - The page:  Spell UI's route module answers it (`/api/ui/drawings/mermaid.html`):  the site's sheet, this script,
+ * - The page:  Spell UI's route module answers it (`/api/ui/drawings/page.html`):  the site's sheet, this script,
  *   nothing else.
  * - `globalThis.spellDrawings.mermaid(text, settings, config?)`:  a diagram drawn with the element's own code
  *   (`MermaidDrawer`, `MermaidEngine`), its colours from this page's tokens unless the page asking sent its own
  *   (`config`);  its SVG, its kind, and `look`, the hash an element checks its own settings against
+ * - `globalThis.spellDrawings.plotly(request)`:  a `<ui-chart engine="plotly">` drawn with the element's own engine
+ *   (`PlotlyEngine`), its stand-in colours left in for the element to swap;  Plotly loads on the first one
  * - `isReady`:  once the runtime and the reader's theme are in, and the fonts loaded:  Mermaid measures its text
  *   in them, as a page would
  * - Never shown to a person:  no layout, no header, no `<ui-root>`.
@@ -13,6 +16,7 @@
 import { E, UI } from "spell/ui/core"
 import { ThemePreference } from "spell/ui/components/ui-theme-menu/ThemePreference"
 import { MermaidDrawer, type DrawSettings } from "spell/ui/components/ui-mermaid-diagram/MermaidDrawer"
+import type { PlotlyPageRequest } from "spell/ui/drawings/DrawingPage.server"
 
 /** An empty `<span>` Spell UI's tokens are read on, as `<ui-mermaid-diagram>` reads them on its own. */
 const probe = document.createElement("span")
@@ -44,6 +48,13 @@ const spellDrawings = {
     const engine = await MermaidDrawer.load()
     const drawn = await engine.instance.draw(text, { config: drawnWith, icons: [] })
     return { svg: drawn.svg, diagramType: drawn.diagramType, look }
+  },
+
+  /** A Plotly chart, as `<ui-chart engine="plotly">` draws it in a page:  its SVG, the stand-in colours left in. */
+  async plotly(request: PlotlyPageRequest) {
+    const { PlotlyEngine } = await import("spell/ui/components/ui-chart/PlotlyEngine")
+    const { drawing } = await PlotlyEngine.instance.draw({ ...request, document })
+    return { svg: drawing.outerHTML }
   }
 }
 

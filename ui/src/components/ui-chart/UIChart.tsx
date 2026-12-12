@@ -9,17 +9,20 @@ import { JSON_CHANGED, JsonChild } from "spell/ui/components/ui-json/JsonChild"
 import { GivenDrawings } from "spell/ui/elements/GivenDrawings"
 import { ChartRows } from "./ChartRows"
 import { ChartSteps } from "./ChartSteps"
+import { PlotlyFigure } from "./PlotlyFigure"
 import { ServerCharts, type ServerChartItem } from "./ServerCharts"
 import { chartVocabulary } from "./UIChart.en"
 import type {
   ChartAction,
   ChartAxis,
   ChartDescription,
+  ChartDrawRequest,
   ChartEngine,
   ChartHit,
   ChartMark,
   ChartMarkColumns,
-  ChartRow
+  ChartRow,
+  DrawnChart
 } from "./UIChart.types"
 
 import tableCSS from "spell/ui/components/ui-table/UITable.css?inline"
@@ -79,8 +82,9 @@ export class DOMChartElement extends E.DOMElement<UIChart> {
  *   description's own `data`.
  *   - Unlike the Mermaid element, a chart has BOTH a script and a file:  so it reads the two itself, rather than
  *     on `LoadableComponent`, which takes one or the other.
- * - The engine:  `engine`, an open list by name (`UIChart.engines`);  each in its own lazy chunk, loaded on the first
- *   draw, so a page with no chart pays nothing.  The seam every engine meets:  `UIChart.types.ts`.
+ * - The engine:  `engine`, an open list by name (`UIChart.engines`):  Plot, the default, and Plotly (a figure as
+ *   Python writes it).  Each in its own lazy chunk, loaded on the first draw, so a page with no chart pays nothing.
+ *   The seam every engine meets:  `UIChart.types.ts`.
  * - Its colours:  the engine draws with stand-ins (`ChartStandIns`), each then swapped for its token
  *   (`ChartColorTokens`), so ONE drawing follows light, dark and an edited theme with no redraw.
  *   - `scheme`:  `light` or `dark` hold its box in that scheme (`color-scheme`), and the tokens follow;  `auto`
@@ -97,7 +101,7 @@ export class DOMChartElement extends E.DOMElement<UIChart> {
  *   Spell UI's `ChartsOnServer`), its rows with it, so no engine loads and no `source` is fetched here.
  *   - none, or none in time:  it draws in the page, as any chart (`isOnOwn`);  given rows (`data`), too
  * - Live rows:  a `data` list followed as it changes, drawn again once for changes made together;  a `data` that
- *   keeps coming adds its rows as they come, at most once a frame.
+ *   keeps coming adds its rows as they come, at most once a frame, in place where its engine can (Plotly's).
  * - Draws are numbered:  one finishing after a newer one started is thrown away.
  * - A bad description:  the message over the last good drawing, dimmed;  fixing it brings the drawing back.
  ****************/
@@ -112,10 +116,11 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
 
   /**
    * The chart engines, by name:  each a loader of its lazy chunk.
-   * - An open list:  Plotly and d3 join it in epic `ui-chart` P3;  a page may add its own.
+   * - An open list:  Plot and Plotly (epic `ui-chart` P5);  d3 joins it in P6;  a page may add its own.
    */
   static engines: Record<string, () => Promise<ChartEngine>> = {
-    plot: () => import("./PlotEngine").then((module) => module.PlotEngine.instance)
+    plot: () => import("./PlotEngine").then((module) => module.PlotEngine.instance),
+    [PlotlyFigure.ENGINE]: () => import("./PlotlyEngine").then((module) => module.PlotlyEngine.instance)
   }
 
   ////////////////
@@ -180,7 +185,8 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   accessor isLoading = false
 
   /**
-   * The rows drawn, first match wins:  `data`, `source`'s, the description's own `data`;  none:  `[]`.
+   * The rows drawn, first match wins:  `data`, `source`'s, the description's own;  none:  `[]`.
+   * - The description's own:  Plot's `data`, a Plotly figure's points (`ChartRows.ownOf()`).
    * - `@derived`:  an iterable `data` is made a list.
    *   A place's list is followed as it changes:  however many rows change at once, it draws again once.
    * - A `data` that keeps coming (an async iterable, of rows or of lists of rows):  the rows come so far
@@ -192,8 +198,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     if (UIChart.isArriving(data)) return this.arrivedRows ?? []
     if (data && typeof data === "object" && Symbol.iterator in data) return [...(data as Iterable<ChartRow>)]
     if (this.source) return this.sourceRows ?? []
-    const own = this.drawnSpec?.data
-    return Array.isArray(own) ? (own as ChartRow[]) : []
+    return ChartRows.ownOf(this.drawnSpec, this.engine || DEFAULT_ENGINE)
   }
 
   ////////////////
@@ -327,9 +332,12 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   @E.cssState("empty")
   get isEmpty(): boolean {
     if (this.isLoading || this.problem || this.isDrawnAhead) return false
-    const marks = this.drawnSpec?.marks
+    const spec = this.drawnSpec
+    const marks = spec?.marks
+    // a mark's own rows (`{ "type": "ruleY", "data": [0] }`), or a Plotly figure's traces, empty or not
     const hasOwnData =
-      Array.isArray(marks) && marks.some((mark) => !!mark && typeof mark === "object" && "data" in mark)
+      (Array.isArray(marks) && marks.some((mark) => !!mark && typeof mark === "object" && "data" in mark)) ||
+      (this.engine === PlotlyFigure.ENGINE && Array.isArray(spec?.data) && spec.data.length > 0)
     return !this.rows.length && !hasOwnData
   }
 
@@ -474,10 +482,8 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
       const rows =
         typeof rowsText === "string"
           ? ChartRows.of(rowsText, item.settings.source)
-          : Array.isArray(spec.data)
-            ? (spec.data as ChartRow[])
-            : []
-      const prepared = ChartSteps.prepare(spec, rows)
+          : ChartRows.ownOf(spec, item.settings.engine)
+      const prepared = UIChart.prepared(item.settings.engine, spec, rows)
       const drawing = UIChart.drawingOf(given.markup, this.domElement.ownerDocument)
       if (!drawing) {
         this.isOnOwn = true
@@ -492,6 +498,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
       this.markUp(drawing, ui)
       this.drawing = drawing
       this.shownKey = key
+      this.shown = undefined
       this.problem = undefined
       E.afterSolidUpdate(() => this.roving?.refresh())
       this.send("ui-drawn", { engine: item.settings.engine })
@@ -501,6 +508,23 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     } finally {
       if (ticket === this.ticket) this.isDrawing = false
     }
+  }
+
+  /**
+   * What the element reads off a drawing of `spec` with `rows`, without its engine:  the description as drawn, and
+   * each mark's rows.  A Plotly figure's, each trace a mark (`PlotlyFigure`);  any other's after Spell's steps.
+   */
+  private static prepared(
+    engine: string,
+    spec: Record<string, unknown>,
+    rows: ChartRow[]
+  ): { spec: ChartDescription; markRows: (ChartRow[] | undefined)[] } {
+    if (engine !== PlotlyFigure.ENGINE) return ChartSteps.prepare(spec, rows)
+    const figure = {
+      data: Array.isArray(spec.data) ? (spec.data as Record<string, unknown>[]) : [],
+      layout: (spec.layout ?? {}) as Record<string, unknown>
+    }
+    return PlotlyFigure.drawnWith(spec, figure, rows)
   }
 
   /** The drawing in `markup` (an `<svg>`, or a `<figure>` round one), made in `document`. */
@@ -515,13 +539,24 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   // ## Drawn in the page
   ////////////////
 
-  /** Draw the chart;  `ui-drawn` when done, the error message when the engine can't. */
+  /**
+   * The drawing shown, drawn in the page, and what it was drawn from:  rows that only came after it are added to it
+   * in place, by an engine that can (`ChartEngine.add()`).
+   */
+  private shown?: ShownChart
+
+  /**
+   * Draw the chart;  `ui-drawn` when done, the error message when the engine can't.
+   * - Only new rows since the drawing shown (a list that keeps coming), and an engine that adds them in place:
+   *   added (`addedRows()`), not drawn again whole.
+   */
   @E.untracked
   private async draw() {
     const ticket = ++this.ticket
     const engineName = this.engine || DEFAULT_ENGINE
     const spec = this.drawnSpec!
     const rows = this.rows
+    const size = this.drawnSize
     this.isDrawing = true
     try {
       const ui = await UI.load()
@@ -532,14 +567,20 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
       }
       const engine = await load()
       if (ticket !== this.ticket) return
-      const { drawing, drawn, markRows } = await engine.draw({
+      const request: ChartDrawRequest = {
         spec,
         rows,
-        ...this.drawnSize,
+        ...size,
         document: this.domElement.ownerDocument,
         colors: ChartStandIns
-      })
+      }
+      const shown = this.shown
+      const isSameChart = shown?.engine === engineName && shown.spec === spec && shown.size === size
+      const added = isSameChart && engine.add ? UIChart.addedRows(shown.rows, rows) : undefined
+      const result = (added && (await engine.add!(shown!.drawn, request, added))) || (await engine.draw(request))
       if (ticket !== this.ticket) return
+      const { drawing, drawn, markRows } = result
+      this.shown = { engine: engineName, spec, size, rows, drawn: result }
       UIChart.swapColors(drawing)
       this.drawnRows = rows
       this.drawnMarkRows = markRows ?? []
@@ -558,6 +599,12 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     } finally {
       if (ticket === this.ticket) this.isDrawing = false
     }
+  }
+
+  /** The rows in `now` after `before`'s, when `now` only adds to them;  `undefined` when it changed any. */
+  private static addedRows(before: ChartRow[], now: ChartRow[]): ChartRow[] | undefined {
+    if (now.length <= before.length || before.some((row, at) => now[at] !== row)) return undefined
+    return now.slice(before.length)
   }
 
   /**
@@ -1069,6 +1116,20 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
 /** The vocabulary getters, typed (`UIComponent`'s doc). */
 // `render` left out:  every component's `render()` hides its getter (`renderedOn` reads it)
 export interface UIChart extends Omit<E.AttributeValues<typeof chartVocabulary>, "render"> {}
+
+/** The drawing shown, drawn in the page, and what it was drawn from (`UIChart.shown`). */
+type ShownChart = {
+  /** the engine's name */
+  engine: string
+  /** the description */
+  spec: Record<string, unknown>
+  /** the size, `drawnSize`'s own object */
+  size: { width: number; height: number | undefined }
+  /** the rows, in order */
+  rows: ChartRow[]
+  /** what the engine gave back */
+  drawn: DrawnChart
+}
 
 /** What's wrong:  the engine unknown, the rows unloaded, or the description undrawable;  `detail` says more. */
 type ChartProblem = { kind: "engine" | "load" | "render"; detail: string }

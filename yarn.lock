@@ -5339,6 +5339,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"plotly.js-basic-dist-min@npm:^4.3.1":
+  version: 4.3.1
+  resolution: "plotly.js-basic-dist-min@npm:4.3.1"
+  checksum: 10c0/225270adef7e2f36656428a8281434e33331fcd4d9eee6038c0cc9afd8ffd09a965f4fac39bb7dd0d315aa34fe7494f8451eebd1312a2d9cfb97e5de782f14c1
+  languageName: node
+  linkType: hard
+
 "pluralize@npm:^8.0.0":
   version: 8.0.0
   resolution: "pluralize@npm:8.0.0"
@@ -5850,6 +5857,7 @@ __metadata:
     marked: "npm:^18.0.0"
     mermaid: "npm:^12.3.0"
     playwright: "npm:1.63.0"
+    plotly.js-basic-dist-min: "npm:^4.3.1"
     postcss: "npm:^8.5.28"
     solid-js: "npm:2.0.4"
     spell: "workspace:*"
@@ -5925,6 +5933,7 @@ __metadata:
     node-filter-async: "npm:^3.0.0"
     parse5: "npm:^7.3.0"
     playwright: "npm:1.63.0"
+    plotly.js-basic-dist-min: "npm:^4.3.1"
     pluralize: "npm:^8.0.0"
     postcss: "npm:^8.5.28"
     pyright: "npm:1.1.414"

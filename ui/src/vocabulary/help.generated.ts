@@ -310,7 +310,7 @@ export const HELP_TABLE: Readonly<
   },
   "ui-chart": {
     description:
-      "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like \"money\", and a chart picked for you).",
+      "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like \"money\", and a chart picked for you); or a Plotly figure, as Python writes it.",
     empty: true,
     attributes: {
       engine: "Which chart language the description is in.",

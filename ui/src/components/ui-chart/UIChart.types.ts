@@ -5,7 +5,8 @@
  *
  * ## The engine seam
  *
- * A chart ENGINE is a chart language:  Observable Plot today (`PlotEngine`);  Plotly and d3 next (epic `ui-chart` P5, P6).
+ * A chart ENGINE is a chart language:  Observable Plot (`PlotEngine`), Plotly (`PlotlyEngine`, epic `ui-chart` P5);
+ * d3 next (P6).
  * - Engines are an open list by name (`engine="plot"`):  `UIChart.engines`, each a loader of its lazy chunk.
  * - Every engine meets ONE shape, `ChartEngine`:  it's handed a `ChartDrawRequest` and gives back a `DrawnChart`.
  *   - In:  the description (the engine's own JSON), the rows, the size, a document to draw in, the stand-in colours.
@@ -16,9 +17,10 @@
  * - The colours:  an engine draws with `ChartStandIns` (the kit's `spell/util/diagram/MermaidThemes`), colours no
  *   chart would pick;  the element then swaps each for its token, so one drawing follows any theme.
  *   An engine must pass them through untouched.
- * - Plotly (P3, looked at for this shape):  `Plotly.newPlot()` draws into a node, `react()` updates in place,
- *   `extendTraces()` adds points;  its rows are the figure's own, so `rows` is a hint it may ignore.
- *   It needs a real page to measure text:  on the server it draws in the headless page Mermaid's drawer keeps open.
+ * - Plotly (`PlotlyEngine`):  `Plotly.newPlot()` draws into a node of the page, `extendTraces()` adds points
+ *   (`ChartEngine.add()`);  its rows are its traces' points, one a row (`PlotlyFigure`).
+ *   It needs a real page to measure text:  on the server it draws in the ONE headless page Mermaid draws in too
+ *   (`DrawingPage`, `PlotlyOnServer`).
  * - d3 (P3):  the page's own module (`draw="./chart.ts"`), a function taking this same request and giving back an
  *   `<svg>`:  the request IS its API, so its marks carry `data-row` as Plot's do.
  */
@@ -80,6 +82,13 @@ export type ChartEngine = {
    * - throws a `SourceError` (`render`) for a description it can't read, its message saying why
    */
   draw(request: ChartDrawRequest): DrawnChart | Promise<DrawnChart>
+  /**
+   * Add `added`, the rows that came after `previous`'s, to it in place, rather than drawing it again whole:
+   * for a list of rows that keeps coming.  `request` is the whole chart's, every row in it.
+   * - Left out, or `undefined` back (a drawing it no longer holds, a new series):  the element calls `draw()`.
+   * - Plotly's (`extendTraces()`);  Plot draws again whole, quick under about 10,000 points.
+   */
+  add?(previous: DrawnChart, request: ChartDrawRequest, added: ChartRow[]): Promise<DrawnChart | undefined>
 }
 
 /** A mark of a description, as the hover layer reads it:  which columns its tip names. */

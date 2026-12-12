@@ -26,7 +26,8 @@ export const chartVocabulary = {
     "area chart",
     "data visualization",
     "dataviz",
-    "observable plot"
+    "observable plot",
+    "plotly"
   ],
   skeleton: "25 tall",
   noun: "chart",
@@ -34,8 +35,8 @@ export const chartVocabulary = {
   description:
     "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  " +
     "Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, " +
-    'format words like "money", and a chart picked for you).  Its rows come from the description, a CSV or JSON ' +
-    "file, or a script.",
+    'format words like "money", and a chart picked for you);  or a Plotly figure, as Python writes it.  Its rows ' +
+    "come from the description, a CSV or JSON file, or a script.",
   attributes: [
     {
       name: "engine",
@@ -44,7 +45,9 @@ export const chartVocabulary = {
       default: "plot",
       description:
         "Which chart language the description is in.  `plot`, the default:  Observable Plot's, as JSON " +
-        '(`{ "marks": [{ "type": "barY", "x": "month", "y": "sales" }] }`).  An open list:  more come later.'
+        '(`{ "marks": [{ "type": "barY", "x": "month", "y": "sales" }] }`).  `plotly`:  a Plotly figure as ' +
+        "Python's `fig.to_json()` writes it, its scatter, bar and pie charts;  its rows are its points " +
+        "(`{ series, x, y }`, a pie's `{ series, label, value }`).  An open list:  more come later."
     },
     {
       name: "source",

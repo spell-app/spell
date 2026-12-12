@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test"
 
 import { SRV } from "spell/server"
 import { ChartsOnServer } from "spell/ui/drawings/ChartsOnServer.server"
+import { DrawingPage, type DrawingCall } from "spell/ui/drawings/DrawingPage.server"
 
 /** A page as the page server serves it, at `/reports/sales.html`. */
 const PAGE = `<!doctype html><html><head></head><body>
@@ -22,6 +23,27 @@ const PAGE = `<!doctype html><html><head></head><body>
   <ui-chart render="server" source="ftp://example.com/x.csv"><script type="application/json">{}</script></ui-chart>
   <ui-chart render="server"><script type="application/json" source="spec.json"></script></ui-chart>
 </body></html>`
+
+/** A Plotly figure as Python writes it. */
+const FIGURE = { data: [{ type: "bar", name: "east", x: ["Jan", "Feb"], y: [3, 7] }], layout: {} }
+
+/** What the headless page draws, in this test. */
+const DRAWN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><path data-row="0" data-mark="0"></path></svg>'
+
+/** The headless page, with no browser:  it says what it was asked, and draws `DRAWN`. */
+class FakePage extends DrawingPage {
+  calls: unknown[][] = []
+  isStopped = false
+
+  override async run(name: DrawingCall, ...args: unknown[]): Promise<never> {
+    this.calls.push([name, ...args])
+    return { svg: DRAWN } as never
+  }
+
+  override async stop() {
+    this.isStopped = true
+  }
+}
 
 describe("ChartsOnServer", () => {
   let server: Server
@@ -59,7 +81,39 @@ describe("ChartsOnServer", () => {
     expect(
       drawer.takes({ kind: "chart", settings: { engine: "plot", width: 640, source: "/x.csv" }, text: "{}" })
     ).toBe(true)
+    // Plotly's draws in the headless page:  a server with none leaves it to the page
     expect(drawer.takes({ kind: "chart", settings: { engine: "plotly", width: 640 }, text: "{}" })).toBe(false)
+    expect(drawer.takes({ kind: "chart", settings: { engine: "d3", width: 640 }, text: "{}" })).toBe(false)
+  })
+
+  it("draws a Plotly chart in the ONE headless page, handed its figure's own rows and the stand-ins", async () => {
+    const page = new FakePage({ serverUrl: () => url })
+    const drawer = new ChartsOnServer({ serverUrl: () => url, page })
+    const plotly = `<ui-chart engine="plotly" render="server" label="Sales"><script type="application/json">${JSON.stringify(FIGURE)}</script></ui-chart>`
+    const [item] = drawer.find(plotly, "/reports/sales.html")
+    expect(item?.settings).toEqual({ engine: "plotly", width: 640 })
+    expect(drawer.takes(item!)).toBe(true)
+    const drawing = await drawer.draw(item!)
+    // parsed into the drawer's document, as Plot's drawing is made there:  its case kept
+    expect(drawing?.markup).toMatch(/^<svg [^>]*viewBox="0 0 640 400"/)
+    expect(drawing?.markup).toContain('data-row="0" data-mark="0"')
+    expect(page.calls).toEqual([
+      [
+        "plotly",
+        {
+          spec: FIGURE,
+          rows: [
+            { series: "east", x: "Jan", y: 3 },
+            { series: "east", x: "Feb", y: 7 }
+          ],
+          width: 640,
+          colors: expect.objectContaining({ series: expect.arrayContaining(["#fe0001"]) })
+        }
+      ]
+    ])
+    // the page server stopping closes the one page
+    await drawer.stop()
+    expect(page.isStopped).toBe(true)
   })
 
   it("draws a chart with Plot, its marks carrying their rows, in the stand-in colours", async () => {
