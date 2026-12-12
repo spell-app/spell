@@ -1,7 +1,8 @@
 /*
  * Entry of `core-reference.js`:  the core reference page (`guides/targets/core-reference.html`, epic `python-target` P29):
  * draws every name the javascript core offers, file by file,
- * with Python's name for each and whether spell_core has it yet;  then boots the docs bundle.
+ * with Python's name for each and whether spell_core has it yet, and whether the React writer writes it yet
+ * (epic `back2react` P2);  then boots the docs bundle.
  * - Loaded INSTEAD of `spell-ui.js`, as `commands.js` is:  it fetches, draws, then adds `spell-ui.js` (same folder),
  *   whatever happened (`drawThenBoot()`).
  * - The data:  two JSON files, read from the checkout SERVING the page (the page's `ServerLink`, `getFile()`),
@@ -11,6 +12,8 @@
  *     (`yarn core:gen:declarations` in spell-parser, `coreDeclarations.ts`);  `{ provides, statements: [Statement] }`
  *   - `data-not-ported`:  `parser/src/py/core/not_ported_yet.json5`, what spell_core doesn't have yet;
  *     `{ about, groups: [{ why, names: [javascript name] }] }`.  Optional:  without it the Python column says "?"
+ *   - `data-react-not-ported`:  `parser/src/parser/writers/reactNotPortedYet.json5`, what the React writer can't write
+ *     yet (epic `back2react` P2), the same shape.  Optional:  without it the React column says "?"
  * - `Statement`, by its keys:
  *   - a method of `core`:  `{ kind: "method", name, of, module, params?: [{ name }], section?, description? }`
  *   - a property of `core`:  `{ property, of, module, section?, description? }`
@@ -30,6 +33,7 @@
  *       placeholder's box they took the reading column's indent twice (epic `epic-engine` P3)
  *   - `[data-core-filter]` (a `ui-input`):  hides rows without every typed word
  *   - `[data-core-not-ported]`:  spell_core's missing names, by why, each linked to its row
+ *   - `[data-core-react-not-ported]`:  the React writer's, the same way
  * - Built from elements (`el()`), never from markup in strings (epic `epic-engine` P3):  Spell UI's own, as a page
  *   writes them (`<ui-section>`, `<ui-table>` round a real `<table>`, `<ui-label>`, `<ui-statistic>`, `<ui-message>`,
  *   the source link a `<ui-button>`), in the page's light DOM, so the runtime's contents, sticky titles, table widths
@@ -46,7 +50,7 @@ import { ServerLink } from "spell/epic/review"
 import { drawThenBoot, el, sectionNumber, titleInside, withCode as withCodeSpans } from "./spell-doc-helpers.js"
 
 /** Columns of every file's table. */
-const COLUMNS = ["name", "Python", "in Python", "what it does"]
+const COLUMNS = ["name", "Python", "in Python", "in React", "what it does"]
 
 void drawThenBoot({
   load,
@@ -61,22 +65,34 @@ void drawThenBoot({
 // ## Start
 ////////////////
 
+/** The targets with a not-ported list:  each one's column, and its list's file, as the page names it. */
+const TARGETS = {
+  python: { label: "Python", has: "spell_core has it", file: "parser/src/py/core/not_ported_yet.json5" },
+  react: {
+    label: "React",
+    has: "the React writer writes it",
+    file: "parser/src/parser/writers/reactNotPortedYet.json5"
+  }
+}
+
 /**
- * Both files, as `{ declarations, notPorted? }`.
- * - throws when the core's method list can't be read;  a missing `not_ported_yet.json5` only leaves `notPorted` out
+ * The files, as `{ declarations, notPorted?, reactNotPorted? }`.
+ * - throws when the core's method list can't be read;  a missing not-ported list only leaves its own out
  * - each by its name now, `.json5`, first (`ServerLink.dataFileNames()`;  epic `people-and-orgs` P12):  the page names
  *   the old file, `.json`, which an older checkout still has.  Both hold plain JSON.
  */
 async function load() {
-  const { coreDeclarations, notPorted } = document.body.dataset
+  const { coreDeclarations, notPorted, reactNotPorted } = document.body.dataset
   if (!coreDeclarations) throw new Error("the page's `<body>` has no `data-core-declarations`")
   const link = ServerLink.forPage()
-  const [declarations, groups] = await Promise.all([
+  const optional = (path) => (path ? link.getFile(ServerLink.dataFileNames(path)).catch(() => undefined) : undefined)
+  const [declarations, groups, reactGroups] = await Promise.all([
     link.getFile(ServerLink.dataFileNames(coreDeclarations)),
-    notPorted ? link.getFile(ServerLink.dataFileNames(notPorted)).catch(() => undefined) : undefined
+    optional(notPorted),
+    optional(reactNotPorted)
   ])
   if (declarations === undefined) throw new Error(`${coreDeclarations}:  not found`)
-  return { declarations, notPorted: groups }
+  return { declarations, notPorted: groups, reactNotPorted: reactGroups }
 }
 
 ////////////////
@@ -84,9 +100,9 @@ async function load() {
 ////////////////
 
 /** Fill every placeholder from `data`. */
-function draw({ declarations, notPorted }) {
+function draw({ declarations, notPorted, reactNotPorted }) {
   const statements = declarations.statements ?? []
-  const missing = missingNames(notPorted)
+  const missing = { python: missingNames(notPorted), react: missingNames(reactNotPorted) }
   const modules = byModule(statements)
   const holder = document.querySelector("[data-core-modules]")
   if (holder) {
@@ -97,7 +113,12 @@ function draw({ declarations, notPorted }) {
     holder.replaceWith(...sections)
   }
   document.querySelector("[data-core-stats]")?.replaceChildren(...statistics(statements, modules, missing))
-  document.querySelector("[data-core-not-ported]")?.replaceChildren(notPortedList(statements, notPorted))
+  document
+    .querySelector("[data-core-not-ported]")
+    ?.replaceChildren(notPortedList(statements, notPorted, TARGETS.python))
+  document
+    .querySelector("[data-core-react-not-ported]")
+    ?.replaceChildren(notPortedList(statements, reactNotPorted, TARGETS.react))
   const filter = document.querySelector("[data-core-filter]")
   if (filter) wireFilter(filter)
 }
@@ -121,7 +142,7 @@ function byModule(statements) {
  */
 function moduleSection(module, statements, missing, prefix) {
   const file = sourceFile(module)
-  const notIn = missing ? statements.filter((statement) => missing.has(jsName(statement))).length : 0
+  const notIn = missing.python ? statements.filter((statement) => missing.python.has(jsName(statement))).length : 0
   const path = `spell-parser/src/core/${file}`
   const source = el("ui-button", {
     slot: "actions",
@@ -187,7 +208,8 @@ function row(statement, missing) {
     { id: rowId(statement) },
     el("td", {}, ...nameParts(statement)),
     el("td", {}, el("code", {}, pythonName(statement))),
-    ported(jsName(statement), missing),
+    ported(jsName(statement), missing.python, TARGETS.python),
+    ported(jsName(statement), missing.react, TARGETS.react),
     el("td", {}, ...withCode(statement.description ?? ""))
   )
 }
@@ -203,32 +225,34 @@ function nameParts(statement) {
   ]
 }
 
-/** "in Python" cell:  ✓, or ✗ with why as its tooltip;  "?" without `not_ported_yet.json5`. */
-function ported(name, missing) {
-  if (!missing) return el("td", { title: "this checkout has no parser/src/py/core/not_ported_yet.json5" }, "?")
+/** An "in Python" or "in React" cell:  ✓, or ✗ with why as its tooltip;  "?" without the target's list. */
+function ported(name, missing, target) {
+  if (!missing) return el("td", { title: `this checkout has no ${target.file}` }, "?")
   const why = missing.get(name)
-  if (why === undefined) return el("td", { class: "yes positive", title: "spell_core has it" }, "✓")
+  if (why === undefined) return el("td", { class: "yes positive", title: target.has }, "✓")
   return el("td", { class: "no negative", title: why }, "✗ not yet")
 }
 
-/** Headline numbers:  names, files, how many Python has and hasn't. */
+/** Headline numbers:  names, files, how many Python and React have and haven't. */
 function statistics(statements, modules, missing) {
-  const notIn = missing ? statements.filter((statement) => missing.has(jsName(statement))).length : undefined
+  const notIn = (names) => (names ? statements.filter((statement) => names.has(jsName(statement))).length : undefined)
+  const [python, react] = [notIn(missing.python), notIn(missing.react)]
   return [
     [statements.length, "names"],
     [modules.size, "files"],
-    [notIn === undefined ? "?" : statements.length - notIn, "in Python"],
-    [notIn ?? "?", "not in Python yet"]
+    [python === undefined ? "?" : statements.length - python, "in Python"],
+    [python ?? "?", "not in Python yet"],
+    [react === undefined ? "?" : statements.length - react, "in React"]
   ].map(([value, label]) => el("ui-statistic", { value: String(value), label }))
 }
 
-/** spell_core's missing names:  one bullet per group, its why, then its names linked to their rows. */
-function notPortedList(statements, notPorted) {
+/** A target's missing names:  one bullet per group, its why, then its names linked to their rows. */
+function notPortedList(statements, notPorted, target) {
   if (!notPorted)
     return el(
       "ui-message",
-      { state: "warning", heading: "No list of what Python lacks" },
-      el("p", {}, "This checkout has no ", el("code", {}, "parser/src/py/core/not_ported_yet.json5"), ".")
+      { state: "warning", heading: `No list of what ${target.label} lacks` },
+      el("p", {}, "This checkout has no ", el("code", {}, target.file), ".")
     )
   const byName = new Map(statements.map((statement) => [jsName(statement), statement]))
   const items = (notPorted.groups ?? []).map((group) => {
@@ -292,7 +316,7 @@ function snakeCase(name) {
     .toLowerCase()
 }
 
-/** The names spell_core doesn't have yet, each to its group's why;  `undefined` without the file. */
+/** The names a target doesn't have yet, each to its group's why;  `undefined` without its file. */
 function missingNames(notPorted) {
   if (!notPorted) return undefined
   return new Map((notPorted.groups ?? []).flatMap((group) => group.names.map((name) => [name, group.why])))

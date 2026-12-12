@@ -1299,6 +1299,8 @@ In `tools/`:
     - It draws one table per core file, from two lists:
       - core's [core.declarations.json5](../../parser/src/core/core.declarations.json5)
       - py's [not_ported_yet.json5](../../parser/src/py/core/not_ported_yet.json5)
+      - the React writer's [reactNotPortedYet.json5](../../parser/src/parser/writers/reactNotPortedYet.json5)
+        (epic `back2react` P2):  its "in React" column, and its own list
     - Both are read from the checkout serving the page, so each branch shows its own core.
     - Built from elements, never markup in strings (epic `epic-engine` P3, J19):
       light-DOM `<ui-section>`s and `<ui-table>`s, as a page writes them;  each file's source link a `<ui-button link>`.

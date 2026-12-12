@@ -1,0 +1,217 @@
+/**
+ * Spell's VALUE HELPERS as plain TypeScript, for the React writer (`ReactWriter`):
+ * each `core` helper a compiled project calls to work out a value, written the way a React developer would.
+ * - e.g. `core.includes(name, search)` on text is `name.toLocaleLowerCase().includes(search.toLocaleLowerCase())`:
+ *   Spell's `includes` ignores capitals, so the written code does too.
+ * - Each keeps what Spell means, where plain TypeScript would mean something else:
+ *   - lists count from 1:  the writer hands these indexes, from 0, already (`ReactWriter.index()`)
+ *   - text's `includes`, `starts with` and `ends with` ignore capitals
+ *   - `x or "-"` skips empty text too:  `||`, never `??` (`ReactWriter`'s, not here)
+ * - Its test (`ReactValues.test.ts`) runs each written form against the core's own helper, on the same values.
+ * - A helper not here (nor written by the writer itself) is on React's not-ported list, `reactNotPortedYet.json5`:
+ *   an export that needs one stops, naming it.
+ * - Pure:  text in, text out.  Imports nothing, knows no AST.
+ */
+
+/**
+ * One helper, written:  `values` are its arguments as TypeScript, `kinds` what each is, as the writer knows it
+ * (`"text"`, `"number"`, `"list"`, `"array"`, a type's name, or `undefined` when it can't tell).
+ * - `undefined`:  it can't be written for these, e.g. `includes` on something that may be text or a list.
+ */
+export type ValueHelper = (values: string[], kinds: Array<string | undefined>) => string | undefined
+
+/** Is `kind` a list, as the writer says it:  spell's `List` or a plain array, both arrays in React. */
+function isListKind(kind: string | undefined): boolean {
+  return kind === "list" || kind === "array"
+}
+
+/** `value` ready for a `.` after it:  in parentheses unless it's a name, a member chain, a call or a literal. */
+export function tight(value: string): string {
+  return /^(?:[\w$]+|"[^"]*"|\[[^\]]*\])(?:\??\.[\w$]+|\[[^\]]*\]|\((?:[^()]|\([^()]*\))*\))*$/.test(value)
+    ? value
+    : `(${value})`
+}
+
+/** `value` as a `Date`'s time, for comparing:  dates are text on the wire, a `Date` once made here. */
+function timeOf(value: string): string {
+  return `new Date(${value}).getTime()`
+}
+
+/** A text search, `how` to compare (`includes`, `startsWith` ...), capitals ignored. */
+function textSearch(how: string): ValueHelper {
+  return ([text, looking], [kind]) =>
+    kind === "text" && text && looking
+      ? `${tight(text)}.toLocaleLowerCase().${how}(${tight(looking)}.toLocaleLowerCase())`
+      : undefined
+}
+
+/** A text search, `how` to compare, capitals counting. */
+function exactSearch(how: string): ValueHelper {
+  return ([text, looking], [kind]) =>
+    kind === "text" && text && looking ? `${tight(text)}.${how}(${looking})` : undefined
+}
+
+/** A list's own method, `method`, taking the rest of `values` (one function, for a loop). */
+function listMethod(method: string, count = 1): ValueHelper {
+  return ([list, ...rest], [kind]) =>
+    list && isListKind(kind) && rest.length === count ? `${tight(list)}.${method}(${rest.join(", ")})` : undefined
+}
+
+/** A date's part, `getter` (`getFullYear`), plus `add` (`getMonth()` counts from 0). */
+function datePart(getter: string, add = ""): ValueHelper {
+  return ([date]) => (date ? `new Date(${date}).${getter}()${add}` : undefined)
+}
+
+/**
+ * Each value helper React writes, by the core's name.
+ * - The core's own:  `parser/src/core/` (`collection-other.ts`, `string.ts`, `dates.ts`, `core.ts`).
+ * - NOT here:  ones the writer itself writes from the tree, `isDefined` and rounding (`JSWriter.coreCall()`),
+ *   and `now` (`ReactWriter`'s).
+ */
+export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
+  ////////////////
+  // ## Lists
+  ////////////////
+
+  itemCountOf: ([list]) => (list ? `${tight(list)}.length` : undefined),
+  isEmpty: ([value], [kind]) =>
+    !value
+      ? undefined
+      : kind === "text"
+        ? `!${tight(value)}`
+        : isListKind(kind)
+          ? `${tight(value)}.length === 0`
+          : undefined,
+  // an index from 0, the writer's:  `[0]` for the first, `.at()` for the rest, `-1` the last
+  getItemAt: ([list, index], [kind]) =>
+    !list || !index || !(isListKind(kind) || kind === "text")
+      ? undefined
+      : index === "0"
+        ? `${tight(list)}[0]`
+        : `${tight(list)}.at(${index})`,
+  includes: ([collection, ...values], [kind]) => {
+    if (values.length !== 1) return undefined
+    if (isListKind(kind)) return `${tight(collection!)}.includes(${values[0]})`
+    return textSearch("includes")([collection!, values[0]!], [kind])
+  },
+  includesExactly: ([collection, ...values], [kind]) => {
+    if (values.length !== 1) return undefined
+    if (isListKind(kind)) return `${tight(collection!)}.includes(${values[0]})`
+    return exactSearch("includes")([collection!, values[0]!], [kind])
+  },
+  includesAny: ([list, ...values], [kind]) =>
+    list && isListKind(kind) && values.length
+      ? `[${values.join(", ")}].some((value) => ${tight(list)}.includes(value))`
+      : undefined,
+  startsWith: textSearch("startsWith"),
+  startsWithExactly: exactSearch("startsWith"),
+  endsWith: textSearch("endsWith"),
+  endsWithExactly: exactSearch("endsWith"),
+  // `items 2 to 4`:  the writer hands `slice()`'s own start and end
+  rangeBetween: ([list, start, end], [kind]) =>
+    list && start && (isListKind(kind) || kind === "text")
+      ? `${tight(list)}.slice(${start}${end === undefined ? "" : `, ${end}`})`
+      : undefined,
+  // `the first 2 items`:  a start and a count
+  rangeStartingAt: ([list, start, count], [kind]) => {
+    if (!list || !start || !(isListKind(kind) || kind === "text")) return undefined
+    if (count === undefined) return `${tight(list)}.slice(${start})`
+    const end =
+      /^\d+$/.test(start) && /^\d+$/.test(count) ? String(Number(start) + Number(count)) : `${start} + ${count}`
+    return `${tight(list)}.slice(${start}, ${end})`
+  },
+  firstFew: ([list, count], [kind]) =>
+    list && count && isListKind(kind) ? `${tight(list)}.slice(0, ${count})` : undefined,
+  filter: listMethod("filter"),
+  map: listMethod("map"),
+  mapToList: listMethod("map"),
+  forEach: listMethod("forEach"),
+  all: listMethod("every"),
+  any: listMethod("some"),
+  itemWhere: listMethod("find"),
+  totalOf: ([list], [kind]) =>
+    list && isListKind(kind) ? `${tight(list)}.reduce((total, n) => total + n, 0)` : undefined,
+  // nothing last;  text in the reader's order, capitals ignored, as Spell sorts
+  sortedBy: ([list, key], [kind]) =>
+    list && key && isListKind(kind)
+      ? `[...${list}].sort((one, other) => compareSortKeys((${key})(one), (${key})(other)))`
+      : undefined,
+
+  ////////////////
+  // ## Text
+  ////////////////
+
+  upperCase: ([text], [kind]) => (text && kind === "text" ? `${tight(text)}.toLocaleUpperCase()` : undefined),
+  lowerCase: ([text], [kind]) => (text && kind === "text" ? `${tight(text)}.toLocaleLowerCase()` : undefined),
+  // `before " "`:  the mark found with capitals ignored;  the whole text when it isn't there
+  textBefore: ([text, mark, ...options], [kind]) =>
+    text && mark && !options.length && kind === "text" ? `textBefore(${text}, ${mark})` : undefined,
+  textAfter: ([text, mark, ...options], [kind]) =>
+    text && mark && !options.length && kind === "text" ? `textAfter(${text}, ${mark})` : undefined,
+  withCommas: ([number], [kind]) =>
+    number && kind === "number" ? `${tight(number)}.toLocaleString("en-US")` : undefined,
+
+  ////////////////
+  // ## Numbers
+  ////////////////
+
+  absoluteValue: ([number]) => (number ? `Math.abs(${number})` : undefined),
+  isANumber: ([value]) => (value ? `typeof ${tight(value)} === "number" && !Number.isNaN(${value})` : undefined),
+  isAnInteger: ([value]) => (value ? `Number.isInteger(${value})` : undefined),
+  countTo: ([count]) => (count ? `Array.from({ length: ${count} }, (_, index) => index + 1)` : undefined),
+
+  ////////////////
+  // ## Dates
+  ////////////////
+
+  isBefore: ([date, other]) => (date && other ? `${timeOf(date)} < ${timeOf(other)}` : undefined),
+  isAfter: ([date, other]) => (date && other ? `${timeOf(date)} > ${timeOf(other)}` : undefined),
+  yearOf: datePart("getFullYear"),
+  monthNumberOf: datePart("getMonth", " + 1"),
+  dayOf: datePart("getDate"),
+  hourOf: datePart("getHours"),
+  minuteOf: datePart("getMinutes"),
+  secondOf: datePart("getSeconds")
+}
+
+/**
+ * The plain TypeScript a written helper calls, by its name, when it calls one:  written once, into the file that uses it.
+ * - `compareSortKeys`:  how `sortedBy` orders its keys, as the core's own (`compareSortKeys()`, `collection-other.ts`).
+ * - `textBefore`, `textAfter`:  the core's, finding their mark with capitals ignored (`string.ts`).
+ */
+export const HELPER_FUNCTIONS: Readonly<Record<string, string>> = {
+  compareSortKeys: [
+    "function compareSortKeys(one: unknown, other: unknown): number {",
+    "  if (one == null) return other == null ? 0 : 1",
+    "  if (other == null) return -1",
+    '  if (typeof one === "string" && typeof other === "string") return one.localeCompare(other, undefined, { sensitivity: "base" })',
+    "  return (one as number) < (other as number) ? -1 : (one as number) > (other as number) ? 1 : 0",
+    "}"
+  ].join("\n"),
+  textBefore: [
+    "function textBefore(text: string, mark: string): string {",
+    "  const at = mark ? text.toLocaleLowerCase().indexOf(mark.toLocaleLowerCase()) : -1",
+    "  return at < 0 ? text : text.slice(0, at)",
+    "}"
+  ].join("\n"),
+  textAfter: [
+    "function textAfter(text: string, mark: string): string {",
+    "  const at = mark ? text.toLocaleLowerCase().indexOf(mark.toLocaleLowerCase()) : -1",
+    "  return at < 0 ? text : text.slice(at + mark.length)",
+    "}"
+  ].join("\n")
+}
+
+/**
+ * Spell's words for a value helper, as a profile may name it (`ReactProfile.helpers`), and the call they compile to:
+ * the core helper, and the values it's handed after the first, as written.
+ * - e.g. `"as a date and time"` is `core.dateAs(date, "date and time")`:  the app's helper is handed the date alone.
+ * - TODO: P4 finishes it -- `"includes, on a search"`, the stand-in's `filterBySearch()`, takes a list, not two values
+ */
+export const HELPER_WORDS: Readonly<Record<string, { helper: string; given: string[] }>> = {
+  "as a date and time": { helper: "dateAs", given: ['"date and time"'] },
+  "as a short date": { helper: "dateAs", given: ['"short"'] },
+  "as a long date": { helper: "dateAs", given: ['"long"'] },
+  "as a short time": { helper: "dateAs", given: ['"short time"'] },
+  "with commas": { helper: "withCommas", given: [] }
+}

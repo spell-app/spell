@@ -453,6 +453,22 @@ that runs in node and the browser.
 Where it stands:  planned, with its first decisions made.
 Today the compiler answers in one line, above.
 
+### React
+
+A Spell page as React 18 and TypeScript, written the way the app it's going into writes its own:
+its folders, its components, its data hooks, all named in a profile the app keeps.
+- A page becomes a function component:  its properties `useState`, its derived values constants, its actions handlers.
+- What a place sends becomes a type with the server's own field names;
+  a thing's derived values, plain functions of it (`labelOf(product)`).
+- Spell's value helpers become plain TypeScript, keeping what they mean:
+  `includes` still ignores capitals, and lists still count from 1.
+- What it can't write yet, it never guesses:  the export stops and names each one.
+
+Where it stands:  its writer's core is built, [`ReactWriter`](src/parser/writers/ReactWriter.ts);
+drawing, data, and the command that writes the files are next.
+What it can't write yet of the core is listed, by why, in
+[reactNotPortedYet.json5](src/parser/writers/reactNotPortedYet.json5).
+
 ### A program on node, mirrored in the page
 
 A JavaScript program running under node, while its page mirrors it by id:

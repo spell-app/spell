@@ -32,6 +32,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - Python's [test_core_declarations.py](../../tests/py/core/tests/test_core_declarations.py) checks `spell_core`
     against it:  a new name fails there too,
     until it's ported or listed in py's [not_ported_yet.json5](../py/core/not_ported_yet.json5).
+  - So does the React writer's `reactNotPortedYet.test.ts`:  a new name fails until it's written as plain TypeScript
+    (`ReactValues`), or listed in [reactNotPortedYet.json5](../parser/writers/reactNotPortedYet.json5).
 - [templates/](templates/) holds spell's built-in TEMPLATES, written in spell, e.g. [TwoSidedView.spell](templates/TwoSidedView.spell)
   and its Spanish twin (epic `elemental-spell` Q71).
   - Compiled ONCE by `yarn core:gen:templates`:  each one's class is GENERATED, [classes/TwoSidedView.ts](classes/TwoSidedView.ts)
