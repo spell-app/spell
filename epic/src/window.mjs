@@ -87,6 +87,9 @@
  * - Docs shown while the move is pending (`show`, `epic open`) wait for it, then show in the window the
  *   session moved to:  the window it's leaving is about to close its tab.
  * - Its file:  `<windowsFolder>/ongoing/<name>.code-workspace`, beside the package windows' files.
+ * - Its title:  `⎇ <name>` (`worktreeTitle()`), written into the file from the start (epic `epic-engine` I513).
+ *   - Without it VS Code named the window for its file, `<name> (Workspace)`.
+ *   - `init` gives it to a window file written before.
  * - A MULTI-REPO top (`EpicConfig.top`, epic `epic-engine` P10:  `~/www/spell`, `"repos"` in its config):
  *   the TOP's config throughout, from any child repo or worktree.
  *   - Folder 1 of every window:  the main top checkout, its files hidden in an epic's window.
@@ -428,6 +431,7 @@ export class Window {
    * - the whole repo's window, `windows.default` (`spell-app`), when it isn't a package's:
    *   written when missing (`ensureRepoWindow()`)
    * - a worktree's window (`<windowsFolder>/ongoing/`):  its `files.exclude` and the repo's own settings,
+   *   its title when it has none (`worktreeTitle()`, epic `epic-engine` I513;  one set by hand or by a stay is kept),
    *   and the epic folder when it lacks it,
    *   a folder that's gone (an old epic folder) dropped (`withContentFolder()`),
    *   then the repo's extra folders (`windows.folders`) it lacks (`withExtraFolders()`)
@@ -465,7 +469,8 @@ export class Window {
     for (const name of existsSync(ongoing) ? readdirSync(ongoing) : []) {
       if (!name.endsWith(".code-workspace")) continue
       const file = join(ongoing, name)
-      const old = !CONFIG.worktreeOnlyWindow(name.replace(/\.code-workspace$/, ""))
+      const worktree = name.replace(/\.code-workspace$/, "")
+      const old = !CONFIG.worktreeOnlyWindow(worktree)
       const refreshed = refresh(file, (workspace) => {
         const folders = Window.withExtraFolders(Window.withContentFolder(workspace.folders ?? [], ongoing), ongoing)
         // worktree-only:  the main checkout goes too, its files were the second copy of each in Quick Open;  never a
@@ -478,6 +483,11 @@ export class Window {
           "files.exclude": withKept(workspace.settings?.["files.exclude"], Window.filesExclude({ worktree: old })),
           ...CONFIG.windows.settings
         }
+        // a window written before I513 has no title:  its own;  one set by hand, or by a staying session, is kept
+        workspace.settings["window.title"] ??= worktreeTitle(worktree)
+        // a stay that found no title to put back:  `stay --end` leaves the window its own title, never bare
+        const stay = workspace.spell?.stay
+        if (stay && stay.title === null) stay.title = worktreeTitle(worktree)
       })
       if (refreshed) written.push(relative(MAIN_ROOT, file))
     }
@@ -627,6 +637,7 @@ export class Window {
    *   - the old layout, a worktree nested in the checkout:
    *     the main root first (for the Claude panel), then `⎇ <name>`, then the epic folder;  entering it asks nothing
    *   - either way, the main root's files hidden (`filesExclude({ worktree: true })`):  the worktree has the same ones
+   * - its title, `⎇ <name>` (`worktreeTitle()`;  epic `epic-engine` I513):  the repo's own settings may name another
    * - the repo's own settings (`windows.settings`;  epic `intellisense` P4)
    * - the repo's extra folders (`windows.folders`), after the epic folder (`extraFolders()`)
    * - its look (epic `windows-and-review` P5, Q1):  `color`, a look's name (`LOOKS`);  else `from`'s,
@@ -637,6 +648,7 @@ export class Window {
     const only = CONFIG.worktreeOnlyWindow(name)
     const settings = {
       "workbench.colorTheme": Window.theme(pkg),
+      "window.title": worktreeTitle(name),
       "files.exclude": Window.filesExclude({ worktree: !only }),
       ...CONFIG.windows.settings
     }
@@ -744,11 +756,14 @@ export class Window {
     // a window file that's there keeps the settings added to it by hand (`withKept()`)
     const before = readWorkspace(file)
     if (before?.settings) {
+      // its title too, unless a staying session wrote it:  that stay's record isn't carried over
+      const title = before.spell?.stay ? undefined : before.settings["window.title"]
       workspace.settings = {
         ...before.settings,
         ...workspace.settings,
         "files.exclude": withKept(before.settings["files.exclude"], workspace.settings["files.exclude"])
       }
+      if (title) workspace.settings["window.title"] = title
     }
     const colors = workspace.settings["workbench.colorCustomizations"] ?? null
     // opened later by hand:  the colours go in now, nothing to wait for
@@ -1905,6 +1920,16 @@ export function withLook(settings, name) {
 }
 
 /**
+ * The title of a window showing worktree `name`, VS Code's `window.title` setting:
+ * the file being edited, then `⎇ <name>`, then the app's name.
+ * - for a worktree's own window (`Window.worktreeWorkspace()`), and one a session stays in (`withStay()`)
+ * - without it, VS Code names a window for its window file:  `<name> (Workspace)`
+ */
+export function worktreeTitle(name) {
+  return `\${dirty}\${activeEditorShort}\${separator}⎇ ${name}\${separator}\${appName}`
+}
+
+/**
  * A session STAYS in window file `workspace` (parsed) while it works in worktree `name`
  * (in place;  epic `windows-and-review` P5):  the window's title reads `⎇ <name>`,
  * its title bar tinted the worktree's colour (`tint()`), scoped to its theme so it shows over a look.
@@ -1923,7 +1948,7 @@ export function withStay(workspace, name) {
     colors: Object.fromEntries(TINT_KEYS.map((key) => [key, scoped[key] ?? null]))
   }
   workspace.spell.stay.name = name
-  settings["window.title"] = `\${dirty}\${activeEditorShort}\${separator}⎇ ${name}\${separator}\${appName}`
+  settings["window.title"] = worktreeTitle(name)
   custom[scope] = { ...scoped, ...tint(name) }
   settings["workbench.colorCustomizations"] = custom
   return workspace
