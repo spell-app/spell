@@ -1,7 +1,7 @@
 "chart usage" is a notebook page
 	<header level="1">
 		Chart
-		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON. Its rows come from the description, a CSV or JSON file, or a script.</>
+		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, or a Plotly figure as Python writes it. Its rows come from the description, a CSV or JSON file, or a script.</>
 	</>
 
 	<!-- USAGE:  what to write, where the rows come from, the menu, the events, keyboard and accessibility. -->
@@ -31,6 +31,23 @@
 			chart.data = [{ month: "Jan", sales: 1120 }, { month: "Feb", sales: 1180 }]
 			chart.addEventListener("ui-changed", (event) => console.log("chose", event.detail.value.row))
 			```
+		</>
+	</>
+
+	<section label="A Plotly figure">
+		<markdown>
+			With `engine="plotly"`, the description is a Plotly figure, as Python's `fig.to_json()` writes it:
+			its scatter, bar and pie charts.
+
+			- Its rows are its points, one a row:  `{ series, x, y }`, or a pie's `{ series, label, value }`.
+			  `series` is the trace's name.  The table and the CSV show them, and a tip says them.
+			- Rows a script sets (`data`) go into the traces by their `series`.
+			  A list that keeps coming adds its points in place.
+			- Its colours follow the page's theme.  A colour the figure sets itself, other than Python's own
+			  palette, stays.
+			- Plotly's own hover and zoom are off:  the tips and the arrow keys are the chart's, as for any chart.
+			- Plotly loads only for a Plotly chart drawn in the page:  about 330 KB.
+			  With `render="server"`, the page server draws it ahead, and the page loads none.
 		</>
 	</>
 

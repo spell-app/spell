@@ -1,7 +1,7 @@
 "chart examples" is a notebook page
 	<header level="1">
 		Chart
-		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON. Its rows come from the description, a CSV or JSON file, or a script.</>
+		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, or a Plotly figure as Python writes it. Its rows come from the description, a CSV or JSON file, or a script.</>
 	</>
 
 	<!-- EXAMPLES:  ours only, no Fomantic page.  A bar, a line and a dot chart, from rows inline and from a small CSV. -->
@@ -53,6 +53,28 @@
 				</html>
 			</example>
 		</>
+
+		<section label="Plotly" sticky="stack" collapsible dividing>
+			<example "Plotly" description="A figure from Python's Plotly, as fig.to_json() writes it: add engine=plotly to the chart's first line, and paste the figure inside. Its colours follow the page's theme, light or dark. Point at a bar, or tab to the chart and use the arrow keys, to read its value.">
+				<html>
+					<ui-chart engine="plotly" label="Sales by month" description="The West caught up with the East by April." height="320">
+						<script type="application/json">
+							{
+							  "data": [
+							    { "type": "bar", "name": "East", "x": ["Jan", "Feb", "Mar", "Apr"], "y": [120, 150, 170, 160], "marker": { "color": "#636efa" } },
+							    { "type": "bar", "name": "West", "x": ["Jan", "Feb", "Mar", "Apr"], "y": [90, 110, 140, 180], "marker": { "color": "#EF553B" } }
+							  ],
+							  "layout": {
+							    "barmode": "group",
+							    "title": { "text": "Sales by month" },
+							    "template": { "layout": { "colorway": ["#636efa", "#EF553B", "#00cc96"] } }
+							  }
+							}
+						</script>
+					</ui-chart>
+				</html>
+			</example>
+		</>
 	</>
 
 	<section label="Where it's drawn">
@@ -66,6 +88,19 @@
 							  "y": { "grid": true },
 							  "color": { "legend": true }
 							}
+						</script>
+					</ui-chart>
+				</html>
+			</example>
+		</>
+	</>
+
+		<section label="Plotly, drawn on the server" sticky="stack" collapsible dividing>
+			<example "Plotly, drawn on the server" description="A Plotly chart can be drawn before the page opens too, with render=server. The page then loads no Plotly at all, until its rows change.">
+				<html>
+					<ui-chart engine="plotly" render="server" label="Where sales came from" height="320">
+						<script type="application/json">
+							{ "data": [{ "type": "pie", "labels": ["Shop", "Web", "Phone"], "values": [55, 35, 10] }], "layout": {} }
 						</script>
 					</ui-chart>
 				</html>
