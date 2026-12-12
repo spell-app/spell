@@ -275,13 +275,13 @@ describe("endpointsInText", () => {
 })
 
 describe("ReactShellPatch", () => {
-  const page = new ShellPage("Deck", "@/features/cards/pages/Deck", "Deck", "cards", "Cards")
+  const page = new ShellPage("Deck", "@/features/cards/pages/Deck", "Deck", { title: "Cards" })
 
   test("adds a page under its feature's key, the feature's made when it's missing, in the app's comma style", () => {
     const edits = new ReactShellPatch("ROUTES")
     const once = edits.routes(`export const ROUTES = {\n  home: "/"\n}\n`, page)
     expect(once).toBe(`export const ROUTES = {\n  home: "/",\n  cards: {\n    deck: "/cards/deck"\n  }\n}\n`)
-    const hand = new ShellPage("Hand", "@/features/cards/pages/Hand", "Hand", "cards", "Cards")
+    const hand = new ShellPage("Hand", "@/features/cards/pages/Hand", "Hand", { title: "Cards" })
     expect(edits.routes(once, hand)).toContain(`  cards: {\n    deck: "/cards/deck",\n    hand: "/cards/hand"\n  }`)
   })
 
@@ -291,6 +291,42 @@ describe("ReactShellPatch", () => {
       "export const breadcrumbs = []\n"
     )
     expect(edits.notes).toEqual(["breadcrumb.ts:  no breadcrumb line to copy;  add Deck's by hand"])
+  })
+
+  test("a section of the profile's:  its key and address, a new menu section copied from the last, its icon imported", () => {
+    const explore = new ShellPage("Deck", "@/features/cards/pages/Deck", "Deck", { title: "Explore", icon: "ListTodo" })
+    const edits = new ReactShellPatch("ROUTES")
+    expect(edits.routes(SHELL["app/routes.ts"], explore)).toContain(`  explore: {\n    deck: "/explore/deck",\n  },`)
+    const nav = `import { Ticket, type LucideIcon } from "lucide-react";
+
+export const navSections = [
+  {
+    title: "Work",
+    items: [{ title: "Tickets", icon: Ticket, path: ROUTES.work.tickets }],
+  },
+];
+`
+    const once = edits.nav(nav, explore)
+    expect(once).toBe(`import { ListTodo, Ticket, type LucideIcon } from "lucide-react";
+
+export const navSections = [
+  {
+    title: "Work",
+    items: [{ title: "Tickets", icon: Ticket, path: ROUTES.work.tickets }],
+  },
+  {
+    title: "Explore",
+    items: [{ title: "Deck", icon: ListTodo, path: ROUTES.explore.deck }],
+  },
+];
+`)
+    const hand = new ShellPage("Hand", "@/features/cards/pages/Hand", "Hand", { title: "Explore" })
+    expect(edits.nav(once, hand)).toContain(
+      `items: [{ title: "Deck", icon: ListTodo, path: ROUTES.explore.deck }, { title: "Hand", icon: ListTodo, path: ROUTES.explore.hand }],`
+    )
+    expect(edits.breadcrumbs(SHELL["components/Layout/breadcrumb.ts"], explore)).toContain(
+      `["/explore/deck", "Explore > Deck"],`
+    )
   })
 
   test("a page the router already loads isn't added again", () => {

@@ -83,6 +83,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       a leaf:  this folder never imports `ui/`).
     - Its data:  `ReactData`, the places as RTK Query endpoints and hooks in the feature's `api.ts`;
       an app's own endpoint for the same method and path is used instead (`exportProject()`'s `endpoints`).
+    - `ReactExportFiles`, a leaf:  where the export's files go in the app (the profile's paths and aliases, a
+      module's name for a path) and each page's test, the feature's hooks mocked;  `spell react export` reads it.
     - `ReactOneFile` (the `react` target's writer):  the same export joined into ONE file with source marks, for the editor's React tab.
     - Spell's value helpers as plain TypeScript:  `ReactValues`, each tested against the core's own.
     - What it can't write yet of the core:  [reactNotPortedYet.json5](writers/reactNotPortedYet.json5), checked

@@ -33,7 +33,7 @@ import {
   wordsOf,
   type ExportedPage
 } from "spell/parser/parser/writers/ReactExportFiles"
-import type { ReactProfile } from "spell/parser/parser/writers/ReactProfile"
+import type { ReactChecks, ReactProfile } from "spell/parser/parser/writers/ReactProfile"
 import { ReactWriter } from "spell/parser/parser/writers/ReactWriter"
 import type { ReactExportOptions } from "spell/parser/cli"
 import { ReactShellPatch, ShellPage } from "./reactShellPatch"
@@ -42,7 +42,7 @@ import { ReactShellPatch, ShellPage } from "./reactShellPatch"
 const SPELL_ELEMENTS = "ui/docs/__data/custom-elements.json"
 
 /** The checks, in the order they run, by their name in the profile's `checks`. */
-const CHECKS = ["typecheck", "lint", "test", "build"] as const
+const CHECKS = ["typecheck", "lint", "test", "build"] as const satisfies Array<keyof ReactChecks>
 
 /** What the app hands over:  the project, parsed. */
 export type ReactExportSource = {
@@ -55,13 +55,6 @@ export type ReactExportSource = {
   /** One page's file, when only it is exported:  `/JSONPlaceholder.spell`. */
   page?: string | undefined
 }
-
-/**
- * The app's checks, by name:  each a command line, run in the app's checkout, split on spaces (no shell quoting);
- * `{files}` in `lint` and `test` is the files written, relative to the checkout (`test`:  the page tests only).
- * - TODO:  P4's `ReactProfile.checks`;  read here from the profile until it has it
- */
-export type ReactChecks = Partial<Record<(typeof CHECKS)[number], string>>
 
 /** What `exportToReact()` can be handed instead of the real thing, for tests. */
 export type ReactExportSettings = {
@@ -142,7 +135,7 @@ export async function exportToReact(
   if (tagTypes.length) print(`api.ts adds tag types the app's API object lacks:  ${tagTypes.join(", ")}`)
 
   // 3. the shell edits, printed as a patch
-  const patch = shellPatch({ src, app, out, profile, layout, pages, source, feature, print })
+  const patch = shellPatch({ src, app, out, profile, layout, pages, source, print })
 
   // 4. the app's checks
   const checks: ReactExportResult["checks"] = []
@@ -150,7 +143,7 @@ export async function exportToReact(
     const written = writer.report.filter((done) => done.action !== "deleted").map((done) => join(src, done.path))
     const tests = pages.map((page) => join(src, layout.testPathFor(page)))
     for (const name of CHECKS) {
-      const command = checksOf(profile)[name]
+      const command = profile.checks?.[name]
       if (!command) continue
       const filesFor = (name === "test" ? tests : written).map((file) => relative(checkout, file))
       const [program, ...args] = command
@@ -329,15 +322,9 @@ export function endpointsInText(text: string, from: string): ReactEndpoint[] {
   return endpoints
 }
 
-/** The profile's checks:  see `ReactChecks`. */
-function checksOf(profile: ReactProfile): ReactChecks {
-  return (profile as ReactProfile & { checks?: ReactChecks }).checks ?? {}
-}
-
 /** The profile's code style, as the formatter takes it. */
 function formatOptions(profile: ReactProfile): SRV.FormatOptions {
-  const { quotes, semicolons, width } = profile.app.format
-  const trailingComma = (profile.app.format as { trailingComma?: SRV.FormatOptions["trailingComma"] }).trailingComma
+  const { quotes, semicolons, width, trailingComma } = profile.app.format
   return {
     singleQuote: quotes === "single",
     semi: semicolons,
@@ -387,7 +374,6 @@ function shellPatch({
   layout,
   pages,
   source,
-  feature,
   print
 }: {
   src: string
@@ -397,7 +383,6 @@ function shellPatch({
   layout: ReactExportFiles
   pages: ExportedPage[]
   source: ReactExportSource
-  feature: string
   print: (line: string) => void
 }): string {
   const { shell } = profile
@@ -405,12 +390,15 @@ function shellPatch({
   const shellFiles = [
     { path: shell.routes.file, edit: edits.routes.bind(edits) },
     { path: shell.router.file, edit: edits.router.bind(edits) },
-    { path: shell.nav.file, edit: edits.nav.bind(edits) },
+    {
+      path: shell.nav.file,
+      edit: (text: string, page: ShellPage, file: string) => edits.nav(text, page, file, profile.iconsFrom)
+    },
     { path: shell.breadcrumbs.file, edit: edits.breadcrumbs.bind(edits) }
   ]
   const router = readIfThere(join(src, shell.router.file))
   const shellPages = pages
-    .map((page) => shellPageFor(page, layout, source, feature))
+    .map((page) => shellPageFor(page, layout, source, profile))
     .filter((page) => !router.includes(page.module))
   const folder = join(out, "shell")
   rmSync(folder, { recursive: true, force: true })
@@ -438,25 +426,23 @@ function shellPatch({
   return patch
 }
 
-/** `page` as the shell knows it:  its module, its title (its Spell file's name, when it's the same word), its feature's. */
+/**
+ * `page` as the shell knows it:  its module, its title (its Spell file's name, when it's the same word), and its
+ * section (the profile's `shell.section`, else its feature's).
+ */
 function shellPageFor(
   page: ExportedPage,
   layout: ReactExportFiles,
   source: ReactExportSource,
-  feature: string
+  profile: ReactProfile
 ): ShellPage {
   const plain = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "")
   const fileName = source.files
     .map((file) => basename(file.path).replace(/\..*$/, ""))
     .find((name) => plain(name) === plain(page.name))
   const module = layout.moduleFor(page.path) ?? page.path.replace(/\.tsx?$/, "")
-  return new ShellPage(
-    page.name,
-    module,
-    fileName ?? wordsOf(page.name).join(" "),
-    feature,
-    wordsOf(source.projectName).join(" ")
-  )
+  const section = profile.shell.section ?? { title: wordsOf(source.projectName).join(" ") }
+  return new ShellPage(page.name, module, fileName ?? wordsOf(page.name).join(" "), section)
 }
 
 /** `path` as the person reads it:  from the current folder when it's inside it, else whole. */
