@@ -992,7 +992,7 @@
       "name": "--ui-chart-series-1",
       "description": {
         "kind": "markdown",
-        "value": "The series' colours: the chart's own, a light and a dark step of eight hues told apart at a glance, and by people who see red and green alike, beside each other in a stack (checked with the dataviz palette validator). - Not Spell UI's named colours in their order: its blue and teal looked alike in light mode, side by side.\n\n`<ui-chart>`'s token.  Default:  `light-dark(#257de0, #338ced)`"
+        "value": "The series' colours: the chart's own, a light and a dark step of eight hues. - Told apart at a glance, and by people who see red and green alike, beside each other in a stack (checked with the dataviz palette validator). - Not Spell UI's named colours in their order: its blue and teal looked alike in light mode, side by side.\n\n`<ui-chart>`'s token.  Default:  `light-dark(#257de0, #338ced)`"
       }
     },
     {

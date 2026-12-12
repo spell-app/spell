@@ -5491,7 +5491,7 @@
           "name": "settings"
         }
       ],
-      "description": "A `<ui-sparkline>` of `values`:  what `draw a sparkline of its weekly visits` compiles to (epic `ui-chart` P3)."
+      "description": "A `<ui-sparkline>` of `values`:  what `draw a sparkline of its weekly visits` compiles to."
     },
     {
       "kind": "method",

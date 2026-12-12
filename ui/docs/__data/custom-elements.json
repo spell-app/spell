@@ -5551,7 +5551,7 @@
             {
               "name": "--ui-chart-series-1",
               "default": "light-dark(#257de0, #338ced)",
-              "description": "The series' colours: the chart's own, a light and a dark step of eight hues told apart at a glance, and by people who see red and green alike, beside each other in a stack (checked with the dataviz palette validator). - Not Spell UI's named colours in their order: its blue and teal looked alike in light mode, side by side."
+              "description": "The series' colours: the chart's own, a light and a dark step of eight hues. - Told apart at a glance, and by people who see red and green alike, beside each other in a stack (checked with the dataviz palette validator). - Not Spell UI's named colours in their order: its blue and teal looked alike in light mode, side by side."
             },
             {
               "name": "--ui-chart-series-2",
