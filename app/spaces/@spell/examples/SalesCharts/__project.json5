@@ -1,0 +1,10 @@
+{
+  "title": "Sales Charts",
+  "description": "A shop's sales, drawn as charts:  a bar chart in one line (`draw a bar chart of the sales with the total of amount for each region`), a chart Spell picks for you (`draw a chart of the sales`), and a detailed one written once as a kind of chart, `a sales report is a chart`, with stacked bars, a running average, a goal line, money on its y axis and one chart for each year;  the same kind of chart fed two lists;  and the sales kept on this device, so a new sale redraws every chart",
+  "imports": [
+    { "path": "/Sales.api.spell", "active": true },
+    { "path": "/Charts.spell", "active": true },
+    { "path": "/SalesCharts.spell", "active": true }
+  ],
+  "spellVersion": "0.9.0"
+}

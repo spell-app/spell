@@ -112,6 +112,16 @@ exports[`ScopeExplorer > root holds the built-in types, then the project:  its f
     property page title (text)
     property page summary (text)
     property page picture (text)
+  type Chart (is a View)
+    property data (list)
+    property title (text)
+    property subtitle (text)
+    property note (text)
+    property source (text)
+  type BarChart (is a Chart)
+  type LineChart (is a Chart)
+  type DotChart (is a Chart)
+  type AreaChart (is a Chart)
   type TwoSidedView (is a View)
     property direction
     enumeration Directions
@@ -251,6 +261,16 @@ exports[`ScopeExplorer of a project importing another, compiled > the imported p
     property page title (text)
     property page summary (text)
     property page picture (text)
+  type Chart (is a View)
+    property data (list)
+    property title (text)
+    property subtitle (text)
+    property note (text)
+    property source (text)
+  type BarChart (is a Chart)
+  type LineChart (is a Chart)
+  type DotChart (is a Chart)
+  type AreaChart (is a Chart)
   type TwoSidedView (is a View)
     property direction
     enumeration Directions

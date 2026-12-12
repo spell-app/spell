@@ -11,6 +11,7 @@
  *   compiled spell's `import ... from "@spell/core"` is pointed at this module's URL -- see `runApp()`.
  *   It exports what compiled spell imports:
  *   - `core`, `Thing`, `List`, `App`, `View`, `ViewableList`, `Page`, `TwoSidedView`, `Site` (and its base), `PageLayout`
+ *   - `Place`, and `Chart` and its kinds (`BarChart` ...), what a chart type extends
  *   - Solid's `h()`, which it draws with
  *   - the helpers it calls by name:  `on()`, `trigger()`, `positionOf()` ...
  *   - the `css` tag a view template's style sheet is written with
@@ -30,6 +31,11 @@ import {
   ViewableList,
   Page,
   Place,
+  Chart,
+  BarChart,
+  LineChart,
+  DotChart,
+  AreaChart,
   TwoSidedView,
   SiteBase,
   Site,
@@ -90,6 +96,11 @@ export {
   ViewableList,
   Page,
   Place,
+  Chart,
+  BarChart,
+  LineChart,
+  DotChart,
+  AreaChart,
   TwoSidedView,
   SiteBase,
   Site,
@@ -159,6 +170,11 @@ const PROGRAM_NAMES: Record<string, unknown> = {
   ViewableList,
   Page,
   Place,
+  Chart,
+  BarChart,
+  LineChart,
+  DotChart,
+  AreaChart,
   TwoSidedView,
   SiteBase,
   Site,
