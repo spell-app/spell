@@ -867,6 +867,7 @@ export class ReactWriter extends TSWriter {
     return {
       constants,
       filled: (code) =>
+        // oxlint-disable-next-line no-control-regex -- the marks are control characters on purpose:  no code writes one
         code.replace(/(\{?)\u0001(\d+)\u0001(\}?)/g, (_all, open: string, at: string, close: string) => {
           const literal = written[Number(at)]!
           const name = replacements[Number(at)]
