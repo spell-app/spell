@@ -74,6 +74,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - Handed a profile of the app (`ReactProfile`, a leaf importing nothing;  Spell's example:  `SampleReactProfile`).
     - `ReactWriter.exportProject()`:  the files, by path, and what it couldn't write (`ReactExport`);
       `check()` throws naming each.
+    - `ReactOneFile` (the `react` target's writer):  the same export joined into ONE file with source marks, for the editor's React tab.
     - Spell's value helpers as plain TypeScript:  `ReactValues`, each tested against the core's own.
     - What it can't write yet of the core:  [reactNotPortedYet.json5](writers/reactNotPortedYet.json5), checked
       against the core's declarations as Python's list is, and shown on the core reference page.

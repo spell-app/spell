@@ -1,4 +1,4 @@
-import { JSON5File, TaskList, Task, getDier, snakeCase } from "spell/util"
+import { JSON5File, TaskList, Task, getDier, snakeCase, kebabCase } from "spell/util"
 import { P } from "spell/parser/parser"
 // Import directly, NOT through the `spell/parser/core` barrel:  a project MUST NOT load `core` itself --
 // each runner runs its own copy.  See `spellRuntime.ts`.
@@ -1339,6 +1339,7 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
     const target = SP.targetFor(name)
     const files = [...this.sourceImportFiles, ...this.activeImports]
     const parts = files.map((file) => (file.AST instanceof P.ASTStatementGroup ? file.AST : file.compiled))
+    if (target.readsAsOneFile) return this.oneFileFor(target, parts)
     return this.scope!.parser!.inPlay(() => {
       const marked = SpellProject.combineCompiled(
         parts,
@@ -1353,6 +1354,21 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
   }
 
   /**
+   * Our code for a target that reads as ONE file (`Target.readsAsOneFile`, `react`):  its writer's `oneFile()`,
+   * for the files as last compiled.
+   * - throws a `P.ParserError` naming what the writer can't write
+   */
+  private oneFileFor(target: SP.Target, parts: Array<P.ASTStatementGroup | string | undefined>): string {
+    const writer = target.writer as SP.OneFileWriter
+    const projectName = this.projectName ?? "project"
+    return writer.oneFile({
+      parts: parts.map((part) => (typeof part === "object" ? part : undefined)),
+      scope: this.scope!,
+      feature: kebabCase(projectName)
+    })
+  }
+
+  /**
    * `codeFor()`, with the source map it was written with, so an editor can say where each of its lines came from
    * (epic `editor`, Code Follows Along).
    * - The code is EXACTLY `codeFor()`'s:  its marks come out as a compile's do (`P.SourceMarks`).
@@ -1363,6 +1379,15 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
     const files = [...this.sourceImportFiles, ...this.activeImports]
     const parts = files.map((file) => (file.AST instanceof P.ASTStatementGroup ? file.AST : file.compiled))
     const marks = new P.SourceMarks(SpellProject.sourcePlaceOf, SpellProject.partPlaceOf)
+    if (target.readsAsOneFile) {
+      // its own comments (each file's path) stay:  the one-file writer already left out the program's docstrings' noise
+      const marked = P.SourceMarks.during(marks, () => this.oneFileFor(target, parts))
+      return marks.extract(marked, {
+        file: this.outputFileFor(target).location.file,
+        sources: this.sourceTexts,
+        nameOf: SpellProject.sourceNameOf
+      })
+    }
     return this.scope!.parser!.inPlay(() => {
       const marked = P.SourceMarks.during(marks, () =>
         SpellProject.combineCompiled(

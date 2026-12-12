@@ -184,7 +184,9 @@ function projectSettingsSchema(): V.PropertySchema {
         kind: "json",
         type: "list",
         of: "choice",
-        values: Object.keys(SP.TARGETS).filter((name) => name !== SP.RUNNING_TARGET),
+        values: Object.keys(SP.TARGETS).filter(
+          (name) => name !== SP.RUNNING_TARGET && !SP.TARGETS[name]!.readsAsOneFile
+        ),
         description: "",
         label: appTexts.text("targetsLabel"),
         tip: appTexts.text("targetsTip")

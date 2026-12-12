@@ -886,10 +886,11 @@ export const APP_TEXTS = {
   doIt: "Do it:  {action}()",
   thingsInOrderMade: "In the order they were made",
   thingsByType: "By template, sub-templates included",
-  // the Program panel's tabs (`<ProgramPanel>`);  the languages' names are the compiled code's tabs (`LANGUAGE_LOOKS`)
+  // the Program panel's tabs (`<ProgramPanel>`);  the languages' names are the compiled code's tabs (`OUTPUT_LOOKS`)
   outputTab: "Debug Output",
   typescriptTab: "TypeScript",
   pythonTab: "Python",
+  reactTab: "React",
   // a .spell file's code spell, the text it reads as (epic `elemental-spell` P8)
   inspector: "Inspector",
   inspectorInspect: "Inspect app",
@@ -1024,6 +1025,7 @@ export const APP_TEXTS = {
   compiledJavaScript: "Compiled JavaScript",
   compiledTypeScript: "Compiled TypeScript",
   compiledPython: "Compiled Python",
+  compiledReact: "Compiled React",
   codeOutputClose: "Hide the compiled code",
   referenceTab: "Spell Reference",
   // the Reference tab (`<SpellReference>`):  what you can use

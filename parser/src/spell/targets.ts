@@ -3,6 +3,7 @@ import { P } from "spell/parser/parser"
 // Import directly:  through `PY` every program that parses would bundle Python's writers (the language worker too)
 import { PLACE_KINDS } from "spell/parser/py/places"
 import type { PY } from "spell/parser/py"
+import type { OneFileInput } from "spell/parser/parser/writers/ReactOneFile"
 
 import { COMPILED_JS_SUFFIX, COMPILED_PY_SUFFIX, COMPILED_TSX_SUFFIX, ELEMENTS_JS_SUFFIX } from "./spell.types"
 
@@ -42,6 +43,12 @@ export type Target = {
    */
   checkedBy?: "tsc" | "pyright"
   /**
+   * Its writer writes the project as ONE file to read (`oneFile()`), not code for the project's own build:
+   * `react`, for the editor's React tab (epic `back2react` P6).
+   * - `SpellProject.codeFor()` and `codeWithMapFor()` ask it, never the usual combine.
+   */
+  readsAsOneFile?: true
+  /**
    * End of the name of its own words file, beside its output, e.g. `.py.en.json5`.
    * - The file:  spell's wording of each member, keyed by THIS target's names (`move_to_pile`).
    *   See `SP.SpellWords.json()`.
@@ -62,6 +69,9 @@ export type Target = {
    */
   appSuffix?: string
 }
+
+/** The writer of a target that `readsAsOneFile` (`react`):  the project as one file, its source marks in. */
+export type OneFileWriter = P.ProgramWriter & { oneFile(input: OneFileInput): string }
 
 /** What a target's runtime can do -- checked while compiling, so a project asks only what its targets give. */
 export type TargetAbilities = {
@@ -131,6 +141,13 @@ export const TARGETS: Record<string, Target> = {
   "ts/lib": loadsItsWriter(
     { name: "ts/lib", suffix: ".lib.ts", can: { draw: false, run: false, places: false }, checkedBy: "tsc" },
     async () => (await import("spell/parser/parser/writers/LibraryWriter")).LibraryWriter.instance
+  ),
+  // The project as React 18 and TypeScript (epic `back2react`):  shown in the editor's React tab as ONE file, never run
+  // - `ReactOneFile`;  the app's own files are `spell react export`'s
+  // - no `.tsx` beside the project:  nothing is compiled to it
+  react: loadsItsWriter(
+    { name: "react", suffix: ".react.tsx", can: { draw: "dom", run: false }, readsAsOneFile: true },
+    async () => (await import("spell/parser/parser/writers/ReactOneFile")).ReactOneFile.instance
   )
 }
 

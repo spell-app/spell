@@ -8,6 +8,7 @@ import { editor, type FollowedPlace } from "spell/app/app/editor"
 import { editorPrefs } from "spell/app/app/editorPrefs"
 import { appTexts, type AppTextKey } from "spell/app/app/ui/AppTexts"
 import type { CodeMirrorFollowed, SpellCodeMirror } from "spell/app/app/solid/codemirror"
+import type { CompiledLanguage } from "spell/app/app/ui/codemirror/SpellCodeMirror"
 import { ErrorBoundary } from "spell/app/app/solid"
 import { barTooltip } from "./chrome"
 import { Inspector } from "./Inspector"
@@ -18,31 +19,30 @@ import { on } from "./on"
 import "./CodeOutput.css"
 
 /**
- * How each language of compiled code looks, wherever the editor names one:
+ * How each target's compiled code looks, wherever the editor names one:
  * the compiled code's tabs, and the top bar's button for it.
+ * - `language`:  what its code is read as (colours, folds), kept apart from its look:
+ *   React's is TypeScript, and it isn't a second "TypeScript" tab
  * - `icon`:  Font Awesome's brand icon (the app's `<ui-root icons="fa7-brands, fomantic">`)
  * - `text`:  its name's key, `JavaScript`
  * - `tip`:  the top bar's button's label, `Compiled JavaScript`
  */
-export const LANGUAGE_LOOKS = {
-  javascript: { icon: "js", text: "javascriptTab", tip: "compiledJavaScript" },
-  typescript: { icon: "typescript", text: "typescriptTab", tip: "compiledTypeScript" },
-  python: { icon: "python", text: "pythonTab", tip: "compiledPython" }
-} as const satisfies Record<string, { icon: string; text: AppTextKey; tip: AppTextKey }>
+export const OUTPUT_LOOKS = {
+  "js/solid": { language: "javascript", icon: "js", text: "javascriptTab", tip: "compiledJavaScript" },
+  "ts/solid": { language: "typescript", icon: "typescript", text: "typescriptTab", tip: "compiledTypeScript" },
+  py: { language: "python", icon: "python", text: "pythonTab", tip: "compiledPython" },
+  react: { language: "typescript", icon: "react", text: "reactTab", tip: "compiledReact" }
+} as const satisfies Record<string, { language: CompiledLanguage; icon: string; text: AppTextKey; tip: AppTextKey }>
 
-/** The targets the compiled-code pane shows, in its tabs' order, each with the language its code is read as. */
-const OUTPUT_TARGETS = {
-  "js/solid": { language: "javascript" },
-  "ts/solid": { language: "typescript" },
-  py: { language: "python" }
-} as const satisfies Record<string, { language: keyof typeof LANGUAGE_LOOKS }>
+/** The targets the compiled-code pane shows, in its tabs' order. */
+const OUTPUT_TARGETS = OUTPUT_LOOKS
 
 /** A target the compiled-code pane shows. */
 export type OutputTarget = keyof typeof OUTPUT_TARGETS
 
-/** How `target`'s code looks where it's named:  its language's icon and words. */
+/** How `target`'s code looks where it's named:  its icon and words. */
 function lookOf(target: OutputTarget) {
-  return LANGUAGE_LOOKS[OUTPUT_TARGETS[target].language]
+  return OUTPUT_LOOKS[target]
 }
 
 /** The remembered value for no compiled code. */
@@ -226,7 +226,7 @@ type Written = { code: string; map?: P.SourceMapV3 }
 
 /**
  * `project` as `target` writes it, for `<CodeOutputPane>`:  asked of the language service, else from the page's parse.
- * - A target whose writer can't write the project:  why, as a comment.
+ * - A target whose writer can't write the project:  why, as comments, a line each.
  * - NEVER throws.
  */
 async function writtenFor(
@@ -246,7 +246,15 @@ async function writtenFor(
     await SP.loadTarget(target)
     return project.codeWithMapFor(target)
   } catch (error) {
-    return { code: `${comment} ${error instanceof Error ? error.message : String(error)}\n` }
+    // the worker's reason is the true one when the page has no parse of its own to write from
+    const why = answer && "error" in answer ? answer.error : error instanceof Error ? error.message : String(error)
+    return {
+      code:
+        why
+          .split("\n")
+          .map((line) => `${comment} ${line}`.trimEnd())
+          .join("\n") + "\n"
+    }
   }
 }
 
