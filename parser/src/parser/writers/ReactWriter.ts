@@ -165,10 +165,13 @@ export class ReactWriter extends TSWriter {
    * - `elements`:  Spell UI's elements, the app's pinned version's (`ReactElements.fromManifest()`), read by the caller;
    *   left out, tags aren't checked against them, and the export warns.
    * - `endpoints`:  the app's own endpoints, reused when a read or write has their method and path.
+   * - `known`:  every file of the project, when `parts` are only some of them (one page's):
+   *   read for what things are (`the public servers' atlas`, the page itself), never written
    * - NEVER throws for what it can't write:  `ReactExport.check()` does.
    */
   static exportProject({
     parts,
+    known = parts,
     scope,
     profile,
     feature,
@@ -176,17 +179,18 @@ export class ReactWriter extends TSWriter {
     endpoints = []
   }: {
     parts: Array<P.ASTNode | undefined>
+    known?: Array<P.ASTNode | undefined>
     scope: P.Scope
     profile: ReactProfile
     feature: string
     elements?: ReactElements | undefined
     endpoints?: readonly ReactEndpoint[]
   }): ReactExport {
-    const files = parts.map((part) =>
+    const statementsOf = (part: P.ASTNode | undefined) =>
       part instanceof P.ASTStatementGroup ? (part.statements ?? []) : part ? [part] : []
-    )
+    const files = parts.map(statementsOf)
     const write = () => {
-      const writer = ReactWriter.instance.forProject(files, scope)
+      const writer = ReactWriter.instance.forProject(known === parts ? files : known.map(statementsOf), scope)
       writer.profile = profile
       writer.elements = elements
       writer.data = new ReactData(profile, feature, endpoints)
@@ -501,10 +505,14 @@ export class ReactWriter extends TSWriter {
     const properties =
       kind === "item" ? [] : members.filter((it): it is P.ASTReactiveProperty => it instanceof P.ASTReactiveProperty)
     const getters = kind === "item" ? [] : gettersOf(declaration)
-    const actions = members.filter(
+    let actions = members.filter(
       (it): it is P.ASTPropertyDefinition =>
         it instanceof P.ASTPropertyDefinition && !!it.method && !DRAWING.test(it.property.value)
     )
+    // `when creating it`, setting where its state starts:  those values its state's own, no handler
+    const starts = kind === "item" ? undefined : this.startsSetBy(actions)
+    if (starts) actions = actions.filter((it) => this.nameOf(it.property.value) !== "create")
+    frame.starts = starts
     const drawings = members.filter(
       (it): it is P.ASTPropertyDefinition =>
         it instanceof P.ASTPropertyDefinition && !!it.method && DRAWING.test(it.property.value)
@@ -608,11 +616,12 @@ export class ReactWriter extends TSWriter {
   protected useState(declaration: P.ASTClassDeclaration, property: P.ASTReactiveProperty, frame: Frame): string {
     const member = frame.members.get(property.property.value)!
     const type = this.fieldType(property, true)
-    const given = property.initializer && unwrapped(property.initializer)
+    const started = frame.starts?.get(property.property.value)
+    const given = (started ?? property.initializer) && unwrapped(started ?? property.initializer!)
     const isNewList = given instanceof P.ASTNewInstanceExpression && given.type.name === "List"
     const initial =
       given && !isNewList
-        ? this.bare(property.initializer!)
+        ? this.bare(started ?? property.initializer!)
         : frame.kind === "view" && !given
           ? `${initialName(member.name)} ?? ${defaultFor(type)}`.replace(/ \?\? undefined$/, "")
           : defaultFor(type)
@@ -1039,6 +1048,8 @@ export class ReactWriter extends TSWriter {
    * - Its parts, child elements with no attributes of their own (`<author>`):  a prop each, by the part's name;
    *   a part holding only parts is opened up (`<content>`).
    * - An attribute its element list doesn't have:  left out, with a warning.
+   * - A field of a form's value (`<select name="language">` in `<form value={it}>`):  bound as Spell UI's controls
+   *   are, `value={language}`, its change `onUiChanged={(event) => setLanguage(event.detail.value)}` (`UI_BIND`)
    */
   protected wrapperDrawn(node: P.ASTJSXElement, map: ElementMap): string {
     const tag = map.element
@@ -1048,9 +1059,15 @@ export class ReactWriter extends TSWriter {
     this.imported(module, name)
     const element = this.elements?.element(tag)
     const props: string[] = []
-    for (const { name: attributeName, value } of this.attributesOf(node)) {
+    for (const attribute of this.attributesOf(node)) {
+      const { name: attributeName, value } = attribute
       if (attributeName === "class") {
         props.push(`className=${value ? this.attributeValue(value) : '""'}`)
+        continue
+      }
+      if (attributeName === "name" && this.drawingAt.form) {
+        const bound = this.boundControl(attribute, UI_BIND, node)
+        if (bound) props.push(...bound)
         continue
       }
       const event = /^on([A-Z]\w*)$/.exec(attributeName)
@@ -1316,13 +1333,19 @@ export class ReactWriter extends TSWriter {
     return `${read.shownAs ?? read.name}?`
   }
 
-  /** `draw each card in its cards` (`core.drawItems(list)`):  each its type's component, `<CardItem card={card} />`. */
+  /**
+   * `draw each card in its cards` (`core.drawItems(list)`):  each its type's component, `<CardItem card={card} />`.
+   * - keyed by its id, else by its place in the list
+   */
   protected itemsDrawn(list: P.ASTExpression): string {
     const itemType = this.itemTypeOf(list)
     const component = itemType && this.thingComponent(itemType, list)
     if (!component) return "null"
     const variable = this.selfName(itemType)
-    return `${this.listCode(list)}.map((${variable}) => <${component.name} key={${this.keyOf(variable, itemType)}} ${component.prop}={${variable}} />)`
+    // a thing with no id of its own (a country's currencies):  its place in the list
+    const key = this.keyOf(variable, itemType)
+    const args = key ? variable : `${variable}, index`
+    return `${this.listCode(list)}.map((${args}) => <${component.name} key={${key ?? "index"}} ${component.prop}={${variable}} />)`
   }
 
   /** `draw it`, a thing drawn by its type's drawing (`core.drawThing(thing)`):  `<TodoItem todo={todo} />`. */
@@ -1338,6 +1361,28 @@ export class ReactWriter extends TSWriter {
     const component = typeName && this.thingComponent(typeName, thing)
     if (!component) return "null"
     return `<${component.name} ${component.prop}={${this.bare(thing)}} />`
+  }
+
+  /**
+   * What `when creating it` sets its properties to, by Spell's name, when that's all it does:
+   * `set its region to "Europe"`, its state's `useState("Europe")`;  `undefined` for none, or one that does more.
+   */
+  protected startsSetBy(actions: P.ASTPropertyDefinition[]): Map<string, P.ASTExpression> | undefined {
+    const create = actions.find((it) => this.nameOf(it.property.value) === "create")
+    if (!create || create.method?.args?.length) return undefined
+    const starts = new Map<string, P.ASTExpression>()
+    for (const statement of create.method!.body.statements ?? []) {
+      if (statement instanceof P.ASTBlankLine || statement instanceof P.ASTComment) continue
+      const thing = statement instanceof P.ASTAssignmentStatement ? unwrapped(statement.thing) : undefined
+      if (
+        !(thing instanceof P.ASTPropertyExpression) ||
+        !isSelf(thing.object) ||
+        (statement as P.ASTAssignmentStatement).isNewVariable
+      )
+        return undefined
+      starts.set(thing.property.value, (statement as P.ASTAssignmentStatement).value)
+    }
+    return starts.size ? starts : undefined
   }
 
   /**
@@ -1453,7 +1498,11 @@ export class ReactWriter extends TSWriter {
     const read = this.readOf(inner, false)
     if (read) return read.itemType
     if (inner instanceof P.ASTPropertyExpression) {
-      const owner = isSelf(inner.object) ? this.frame?.typeName : this.kindOf(inner.object)
+      const object = unwrapped(inner.object)
+      const owner = isSelf(object)
+        ? this.frame?.typeName
+        : ((object instanceof P.ASTVariableExpression ? this.drawingAt.loops.get(object.name) : undefined) ??
+          this.kindOf(inner.object))
       const property = this.project.propertyOf(owner, inner.property.value)
       const item = property?.check && objectText(property.check, "itemType")
       if (item) return item
@@ -1562,6 +1611,7 @@ export class ReactWriter extends TSWriter {
       this.drawingAt.loops.delete(variable)
     }
     const props = [
+      ...(table.label ? [`${table.label}=${this.quoted(this.tableLabelOf(said.get("items"), list))}`] : []),
       `${table.columns}={[\n${indented(columns.join(",\n"))}\n]}`,
       `${table.rows}={${list}${read ? " ?? []" : ""}}`
     ]
@@ -1580,6 +1630,20 @@ export class ReactWriter extends TSWriter {
     const empty = said.get("empty")
     if (empty && table.empty) props.push(`${table.empty}={${this.drawn(empty)}}`)
     return this.jsxTag(name, props, [])
+  }
+
+  /** A table's name for a screen reader:  its own `aria-label`, else its list's, `countries` => `Countries`. */
+  protected tableLabelOf(shownIn: P.ASTExpression | undefined, list: string): string {
+    const element = shownIn && unwrapped(shownIn)
+    const label =
+      element instanceof P.ASTJSXElement
+        ? this.attributesOf(element)
+            .filter((it) => it.name === "aria-label")
+            .map((it) => textValue(it.value))[0]
+        : undefined
+    if (label) return label
+    const words = /^[A-Za-z_$][\w$]*$/.test(list) ? list.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase() : ""
+    return upperFirst(words || "rows")
   }
 
   /**
@@ -1643,8 +1707,10 @@ export class ReactWriter extends TSWriter {
    * - any other read:  noted
    */
   protected readGetter(declaration: P.ASTClassDeclaration, getter: P.ASTPropertyDefinition, frame: Frame): void {
-    const call = readCallOf(getter.get!)
     const spellName = getter.property.value
+    const looked = readLookedThrough(getter.get!)
+    if (looked) return this.readLookedThrough(declaration, getter, frame, looked)
+    const call = readCallOf(getter.get!)
     const name = frame.members.get(spellName)!.name
     const args = (call?.args.args ?? []) as P.ASTExpression[]
     const typeName = args[0] && typeNameIn(args[0])
@@ -1710,6 +1776,56 @@ export class ReactWriter extends TSWriter {
       const test = here.map((it) => `${item}.${it.name} === ${it.value}`).join(" && ")
       frame.readDerived!.push(`const ${name} = useMemo(() => ${dataName}?.filter((${item}) => ${test}), [${dataName}])`)
     }
+  }
+
+  /**
+   * A read of every thing, looked through here (`every country where ..., sorted by ..., filtered here`):
+   * the list's hook, `allCountries`, then the looking through in a `useMemo()`, as Spell's helpers write it.
+   */
+  protected readLookedThrough(
+    declaration: P.ASTClassDeclaration,
+    getter: P.ASTPropertyDefinition,
+    frame: Frame,
+    { call, value }: { call: P.ASTScopedMethodInvocation; value: P.ASTExpression }
+  ): void {
+    const spellName = getter.property.value
+    const name = frame.members.get(spellName)!.name
+    const typeName = typeNameIn(call.args.args![0] as P.ASTExpression)
+    const saved = typeName && this.savedOf(typeName)
+    if (!saved) return this.noteCantWrite(`'${spellName}', read from a place`, getter, READ_WHY)
+    const hook = this.data?.readList(saved, [])
+    if (!hook) return this.noteCantWrite(`the place '${saved.place}'`, getter, PLACE_WHY)
+    const dataName = `all${upperFirst(name)}`
+    frame.reads!.set(spellName, {
+      name: dataName,
+      hook,
+      args: "",
+      place: saved.place,
+      itemType: typeName,
+      comment: this.commentAbove(declaration, getter),
+      shownAs: name
+    })
+    this.readsWritten.set(call, `(${dataName} ?? [])`)
+    try {
+      const deps = [dataName, ...this.depsOf(getter.get!, frame)]
+      frame.readDerived!.push(`const ${name} = useMemo(() => ${this.bare(value)}, [${deps.join(", ")}])`)
+    } finally {
+      this.readsWritten.delete(call)
+    }
+  }
+
+  /** A read of a place written as its hook's data, while what looks through it is written:  `readLookedThrough()`. */
+  protected readonly readsWritten = new Map<P.ASTNode, string>()
+
+  /** A call;  a read written as its hook's data (`readsWritten`) is there already, and waits for nothing. */
+  override ASTScopedMethodInvocation(node: P.ASTScopedMethodInvocation): string {
+    return this.readsWritten.get(node) ?? super.ASTScopedMethodInvocation(node)
+  }
+
+  /** `await x`;  a read written as its hook's data (`readsWritten`) is there already, and waits for nothing. */
+  override ASTAwaitExpression(node: P.ASTAwaitExpression): string {
+    const read = this.readsWritten.get(unwrapped(node.expression))
+    return read ?? super.ASTAwaitExpression(node)
   }
 
   /**
@@ -1800,7 +1916,46 @@ export class ReactWriter extends TSWriter {
   /** Where type `typeName` is saved, as the data adapter takes it;  `undefined` when it isn't. */
   protected savedOf(typeName: string): ReactSaved | undefined {
     const saved = this.reads?.savedTypeFor(typeName)
-    return saved && { place: saved.place, collection: saved.collection, typeName: this.typeNameOf(typeName) }
+    if (!saved) return undefined
+    const fromWire = this.fromWireOf(typeName, "row")
+    return {
+      place: saved.place,
+      collection: saved.collection,
+      typeName: this.typeNameOf(typeName),
+      ...(fromWire && { fromWire: `(row: ${this.typeNameOf(typeName)}) => (${fromWire})` })
+    }
+  }
+
+  /**
+   * `row`, a thing of `typeName` as its place sends it, as the core reads it;  `undefined` when that's the same:
+   * - a list of things with a `code` (or a `key`) sent as a map by it (`"currencies": { "EUR": { ... } }`):
+   *   `listByCode(row.currencies, "code")`, as the core's `rowsOfMapByKey()` reads one
+   * - a thing held inside, read the same way:  `row.name && { ...row.name, native: ... }`
+   */
+  protected fromWireOf(typeName: string, row: string, depth = 0): string | undefined {
+    const type = this.dataTypes.get(typeName)
+    if (!type || depth > 4) return undefined
+    const changes: string[] = []
+    for (const field of type.fields) {
+      const inner = field.typeName && this.dataTypes.get(field.typeName)
+      if (!inner) continue
+      const read = /^[A-Za-z_$][\w$]*$/.test(field.wireName)
+        ? `${row}.${field.wireName}`
+        : `${row}[${JSON.stringify(field.wireName)}]`
+      if (field.type.endsWith("[]")) {
+        const key = MAP_KEY_FIELDS.map((name) => inner.fields.find((it) => it.spellName === name)).find(Boolean)
+        if (!key) continue
+        const others = inner.fields.filter((it) => it !== key)
+        const only = others.length === 1 ? `, ${JSON.stringify(others[0]!.wireName)}` : ""
+        const list = `listByCode(${read}, ${JSON.stringify(key.wireName)}${only})`
+        const each = this.fromWireOf(inner.name, "item", depth + 1)
+        changes.push(`${quotedKey(field.wireName)}: ${list}${each ? `.map((item) => (${each}))` : ""}`)
+      } else {
+        const each = this.fromWireOf(inner.name, read, depth + 1)
+        if (each) changes.push(`${quotedKey(field.wireName)}: ${read} && ${each}`)
+      }
+    }
+    return changes.length ? `{ ...${row}, ${changes.join(", ")} }` : undefined
   }
 
   /** SIDE EFFECT:  notes `name`, from `module`, for the file being written's imports (`withImports()`). */
@@ -1883,6 +2038,11 @@ export class ReactWriter extends TSWriter {
       const member = this.frame.members.get(spellName)
       if (member) return member.name
     }
+    // the page being written, reached another way (`the public servers' atlas's language`):  one of a kind, so itself
+    if (this.frame?.kind === "page" && !isSelf(object) && this.kindOf(node.object) === this.frame.typeName) {
+      const member = this.frame.members.get(spellName)
+      if (member) return member.name
+    }
     const kind = this.kindOf(node.object)
     const type = kind ? this.dataTypes.get(kind) : undefined
     if (type) {
@@ -1936,6 +2096,8 @@ export class ReactWriter extends TSWriter {
 
   /** `node`'s call, as React has it:  a page's own action, `handleClear()`;  a core helper, `coreCall()`'s. */
   protected call(node: P.ASTScopedMethodInvocation): string {
+    const read = this.readsWritten.get(node)
+    if (read) return read
     const thing = unwrapped(node.thing)
     if (isSelf(thing) && this.frame && !this.frame.self) {
       const member = this.frame.members.get(node.methodName)
@@ -1993,12 +2155,13 @@ export class ReactWriter extends TSWriter {
    * and a property's declared kind where `kindOf()` can't tell (`its cards`, a list of cards).
    */
   protected valueKind(node: P.ASTExpression): string | undefined {
+    const called = unwrapped(node)
+    if (isCoreCall(called) && LIST_RESULTS.has((called as P.ASTScopedMethodInvocation).methodName)) return "list"
     const kind = this.kindOf(node)
     if (kind === "List" || (kind && this.project.isListClass(kind))) return "list"
     if (kind) return kind
     if (this.isList(node)) return "list"
     const inner = unwrapped(node)
-    if (isCoreCall(inner) && LIST_RESULTS.has((inner as P.ASTScopedMethodInvocation).methodName)) return "list"
     const datatype = inner.match?.datatype
     if (typeof datatype === "string" && datatype.startsWith("list")) return "list"
     if (inner instanceof P.ASTPropertyExpression) {
@@ -2444,6 +2607,8 @@ type Frame = {
   drawings?: Map<string, P.ASTPropertyDefinition>
   /** A view's slots (`<children name="actions"/>`), each a prop:  `actions`, `children`. */
   slots?: Set<string>
+  /** What `when creating it` sets its properties to, by Spell's name:  their state starts there (`startsSetBy()`). */
+  starts?: Map<string, P.ASTExpression>
 }
 
 /** A component's read of a place, as one of its data hooks:  see `ReactWriter.dataHooks()`. */
@@ -2527,6 +2692,9 @@ type DataField = {
   typeName?: string
 }
 
+/** The fields a list sent as a map by a key can go in, in each thing it makes:  the core's own (`rowsOfMapByKey()`). */
+const MAP_KEY_FIELDS = ["code", "key"]
+
 /** Why a core helper isn't written:  its group in the list says more (`CantWrite.helper`). */
 const NOT_PORTED_WHY = "not written as plain TypeScript yet (reactNotPortedYet.json5)"
 
@@ -2543,6 +2711,12 @@ const PLACE_WHY =
 
 /** Why something of Spell's own page isn't written:  React has none. */
 const NO_REACT_WHY = "Spell's actions and menus:  React has none, so not written yet"
+
+/**
+ * How a Spell UI control's value is shown and changed, through its wrapper:  `value`, and its `ui-changed` event,
+ * whose `detail.value` is the new one (a controlled `value`:  `UISelect`, in Spell UI).
+ */
+const UI_BIND = { value: "value", onChange: "onUiChanged", parameter: "event", read: "event.detail.value" }
 
 /** Spell's layout words:  plain elements with the profile's classes, never a component (`ReactWriter.layoutDrawn()`). */
 const LAYOUT_TAGS = new Set(["stack", "text", "header", "link", "container"])
@@ -2775,6 +2949,33 @@ function readCallOf(method: P.ASTMethodDefinition): P.ASTScopedMethodInvocation 
   if (!value || !isCoreCall(value)) return undefined
   const call = value as P.ASTScopedMethodInvocation
   return call.methodName === "savedThings" || call.methodName === "savedThingWithId" ? call : undefined
+}
+
+/**
+ * A read of every thing of a type, looked through here, that `method` returns:
+ * `core.sortedBy(core.filter(core.savedThings(Country, {}, "looks through"), ...), ...)`.
+ * - `call`:  the read, every thing, with no filter of the place's;  `value`:  what looks through it
+ * - `undefined` for any other shape, a bare read included (`readCallOf()`'s)
+ */
+function readLookedThrough(
+  method: P.ASTMethodDefinition
+): { call: P.ASTScopedMethodInvocation; value: P.ASTExpression } | undefined {
+  let value = returnedBy(method)
+  while (value instanceof P.ASTParenthesizedExpression) value = value.expression
+  if (!value || !isCoreCall(value) || !LIST_RESULTS.has((value as P.ASTScopedMethodInvocation).methodName))
+    return undefined
+  let inner: P.ASTExpression | undefined = value
+  while (inner && isCoreCall(inner) && LIST_RESULTS.has((inner as P.ASTScopedMethodInvocation).methodName)) {
+    inner = unwrapped((inner as P.ASTScopedMethodInvocation).args.args?.[0] as P.ASTExpression)
+    while (inner instanceof P.ASTAwaitExpression || inner instanceof P.ASTParenthesizedExpression)
+      inner = unwrapped(inner.expression)
+  }
+  if (!inner || !isCoreCall(inner)) return undefined
+  const call = inner as P.ASTScopedMethodInvocation
+  if (call.methodName !== "savedThings") return undefined
+  const query = call.args.args?.[1] && unwrapped(call.args.args[1] as P.ASTExpression)
+  const isPlain = !query || (query instanceof P.ASTObjectLiteral && !query.properties?.length)
+  return isPlain ? { call, value } : undefined
 }
 
 /** The type a read names, `Todo`, from its first value. */

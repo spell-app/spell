@@ -48,7 +48,9 @@ const MANIFEST = {
         { tagName: "ui-description" },
         { tagName: "ui-rating", attributes: [{ name: "value" }], events: [{ name: "ui-changed" }] },
         { tagName: "ui-button", attributes: [{ name: "color" }, { name: "icon" }] },
-        { tagName: "ui-loader", attributes: [{ name: "inline" }] }
+        { tagName: "ui-loader", attributes: [{ name: "inline" }] },
+        { tagName: "ui-select", attributes: [{ name: "value" }], events: [{ name: "ui-changed" }] },
+        { tagName: "ui-item", attributes: [{ name: "value" }] }
       ]
     }
   ]
@@ -515,6 +517,20 @@ a "notes page" is a thing
   )`)
   })
 
+  test("a Spell UI control in a form on the page itself:  its state, changed by its `ui-changed`", () => {
+    const page = exported(`a "notes page" is a thing
+	its "language" is text
+
+	to draw it
+		<form value={it}>
+			<select name="language">
+				<item value="fra">Français</item>
+			</select>
+		</form>
+`).files.get("features/cards/pages/Notes.tsx")!
+    expect(page).toContain(`<UiSelect value={language} onUiChanged={(event) => setLanguage(event.detail.value)}>`)
+  })
+
   test('a view of ours with a slot, `<children name="actions"/>`:  a prop;  `in="actions"` fills it', () => {
     const { files, cantWrite } = exported(`a "pill" is a thing
 	its "label" is text
@@ -768,6 +784,7 @@ const POLLING = { pollingInterval: 30_000, skipPollingIfUnfocused: true }`)
       `  const { data: products, isLoading: productsLoading, error: productsError } = useGetProductsQuery()`
     )
     expect(page).toContain(`    <DataTable
+      ariaLabel="Products"
       columns={[
         { id: "Name", header: "Name", cell: (product: Product) => product.name },
         { id: "Maker", header: "Maker", cell: (product: Product) => product.makerId }
@@ -777,6 +794,57 @@ const POLLING = { pollingInterval: 30_000, skipPollingIfUnfocused: true }`)
       loading={productsLoading}
       error={productsError ? "Can't reach the shop." : undefined}
     />`)
+  })
+
+  test("a list of things by a code, sent as a map by it:  read as the list, as the core reads it", () => {
+    const { files, cantWrite } = exported(
+      `atlas is a web server at "https://atlas.example.com"
+
+a "country" is a thing
+	it is loaded from "/countries"
+	its "currencies" is a list of currencies
+	its "languages" is a list of languages
+
+a "currency" is a thing
+	its "code" is text
+	its "name" is text
+	its "symbol" is text
+
+a "language" is a thing
+	its "code" is text
+	its "name" is text
+
+an "atlas page" is a thing
+	its "countries" is every country
+	to draw it
+		for country in its countries
+			<cell "Money">{its currencies}</cell>
+		show them in: <table></table>
+`,
+      {
+        profile: {
+          ...SHOP_PROFILE,
+          data: { ...SHOP_PROFILE.data, places: { "@acme/shop#atlas": { base: "/atlas" } } }
+        }
+      }
+    )
+    const api = files.get("features/cards/api.ts") ?? ""
+    expect(cantWrite).toEqual([])
+    expect(api).toContain(
+      `transformResponse: (rows: Country[]) => rows.map((row: Country) => ({ ...row, currencies: listByCode(row.currencies, "code"), languages: listByCode(row.languages, "code", "name") })),`
+    )
+    expect(api).toContain("function listByCode<T>(map: T[] | undefined, key: string, only?: string): T[] {")
+  })
+
+  test("a table's name for a screen reader:  its own aria-label", () => {
+    const { page } = shop(`a "shop page" is a thing
+	its "products" is every product
+	to draw it
+		for product in its products
+			<cell "Name">{the name of the product}</cell>
+		show them in: <table aria-label="Stock"></table>
+`)
+    expect(page).toContain(`ariaLabel="Stock"`)
   })
 
   test("a place the profile doesn't map:  noted, never guessed", () => {

@@ -53,8 +53,17 @@ export type ComponentMap = ImportRef & {
   /**
    * A table component, for a read drawn `as a table` (`show them in: <table>`):  which prop takes what.
    * - Its columns, each `{ id, header, cell: (row) => ... }`, and its rows;  the rest optional.
+   * - `label`:  the prop naming it for a screen reader:  the table's `aria-label`, else its list's name, `Countries`
    */
-  table?: { columns: string; rows: string; rowId?: string; loading?: string; error?: string; empty?: string }
+  table?: {
+    columns: string
+    rows: string
+    rowId?: string
+    loading?: string
+    error?: string
+    empty?: string
+    label?: string
+  }
 }
 
 /** A Spell UI tag the app has no component for:  Spell UI's own element, through a generated wrapper. */

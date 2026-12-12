@@ -75,7 +75,15 @@ export const SAMPLE_REACT_PROFILE = defineReactProfile({
     table: {
       component: "DataTable",
       from: "@/shared/components",
-      table: { columns: "columns", rows: "rows", rowId: "getRowId", loading: "loading", error: "error", empty: "empty" }
+      table: {
+        columns: "columns",
+        rows: "rows",
+        rowId: "getRowId",
+        loading: "loading",
+        error: "error",
+        empty: "empty",
+        label: "ariaLabel"
+      }
     },
     tree: { element: "ui-tree", wrapper: "@/components/spell-ui/UiTree" }
   },

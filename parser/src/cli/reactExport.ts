@@ -106,6 +106,7 @@ export async function exportToReact(
   const endpoints = endpointsIn(src, profile, layout)
   const exported = ReactWriter.exportProject({
     parts: partsFor(source),
+    known: source.files.map((file) => file.part),
     scope: source.scope,
     profile,
     feature,

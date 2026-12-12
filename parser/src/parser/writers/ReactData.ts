@@ -106,7 +106,7 @@ export class ReactData {
    * - `undefined` when the profile doesn't say, or says it's a file:  the writer stops, naming it.
    */
   appPath(placeName: string, path: string): string | undefined {
-    const map = this.profile.data.places[placeName]
+    const map = this.profile.data.places[placeName] ?? this.placeMapLike(placeName)
     if (!map) return this.preview ? `/${slugOf(placeName.split("#").pop()!)}${path}` : undefined
     if ("base" in map) return `${map.base.replace(/\/$/, "")}${path}`
     if ("paths" in map) {
@@ -114,6 +114,13 @@ export class ReactData {
       return typeof mapped === "string" ? mapped : undefined
     }
     return undefined
+  }
+
+  /** The profile's map of place `placeName`, its name said with spaces or `_`, in any case:  `#rest countries`. */
+  private placeMapLike(placeName: string) {
+    const said = (name: string) => name.replace(/[_\s]+/g, " ").toLowerCase()
+    const key = Object.keys(this.profile.data.places).find((it) => said(it) === said(placeName))
+    return key ? this.profile.data.places[key] : undefined
   }
 
   /**
@@ -181,6 +188,7 @@ export class ReactData {
       code: [
         `builder.query<${type}, ${this.idType}>({`,
         `  query: (id) => \`${appPath}/\${id}\`,`,
+        ...this.transformed(saved, "row"),
         `  providesTags: (_result, _error, id) => [{ type: "${type}", id }]${this.held(saved)}`,
         "})"
       ],
@@ -221,6 +229,7 @@ export class ReactData {
       code: [
         `builder.query<${type}[], ${paramsType}>({`,
         params.length ? `  query: (params) => ({ url: "${appPath}", params }),` : `  query: () => "${appPath}",`,
+        ...this.transformed(saved, "rows"),
         "  providesTags: (result) => [",
         `    { type: "${type}", id: "LIST" },`,
         `    ...(result ?? []).map(({ id }) => ({ type: "${type}" as const, id }))`,
@@ -292,6 +301,23 @@ export class ReactData {
   }
 
   /** `keepUnusedDataFor`, when `saved`'s place says how long it holds what it read. */
+  /**
+   * Its `transformResponse`, when its things come from their place in another shape (`ReactSaved.fromWire`):
+   * one thing, `"row"`, or a list, `"rows"`;  none when they don't.
+   * - SIDE EFFECT:  notes the api file needs `listByCode()`
+   */
+  private transformed(saved: ReactSaved, read: "row" | "rows"): string[] {
+    if (!saved.fromWire) return []
+    this.needsListByCode = true
+    const type = saved.typeName
+    return read === "row"
+      ? [`  transformResponse: (row: ${type}) => (${saved.fromWire})(row),`]
+      : [`  transformResponse: (rows: ${type}[]) => rows.map(${saved.fromWire}),`]
+  }
+
+  /** A read's things come by a code (`transformed()`):  the api file writes `listByCode()`. */
+  private needsListByCode = false
+
   private held(saved: ReactSaved): string {
     const place = this.places.get(saved.place)
     const seconds = place?.neverChanges ? NEVER_CHANGES_HOLD : place?.holdFor
@@ -352,6 +378,7 @@ export class ReactData {
       "})",
       "",
       `export const {\n${hooks.join(",\n")}\n} = ${this.apiName}`,
+      ...(this.needsListByCode ? ["", LIST_BY_CODE] : []),
       ""
     ].join("\n")
   }
@@ -387,6 +414,12 @@ export type ReactSaved = {
   collection: string
   /** Its TypeScript name:  `Todo`. */
   typeName: string
+  /**
+   * How a thing of it is read from what its place sends, when that differs:
+   * `(row: Country) => ({ ...row, currencies: listByCode(row.currencies, "code") })`,
+   * a list of things by a code sent as a map, `"currencies": { "EUR": { ... } }`, as the core reads it.
+   */
+  fromWire?: string
 }
 
 /**
@@ -428,6 +461,25 @@ type Endpoint = {
 ////////////////
 // ## Helpers
 ////////////////
+
+/**
+ * `listByCode()`, as an api file writes it:  a map by a code, as a place sends it, read as the list of things it makes,
+ * as the core reads one (its `rowsOfMapByKey()`).
+ */
+const LIST_BY_CODE = `/**
+ * A list of things sent as a map by their code (\`"currencies": { "EUR": { "name": "Euro" } }\`):  each thing with its code.
+ * - \`key\`:  the field its code goes in;  \`only\`:  the one other field, for a map of plain values (\`{ "fra": "French" }\`)
+ * - typed as the list it's read as:  what came is only that once it's been through here
+ */
+function listByCode<T>(map: T[] | undefined, key: string, only?: string): T[] {
+  if (Array.isArray(map)) return map as T[]
+  if (!map || typeof map !== "object") return []
+  return Object.entries(map).map(([code, held]) =>
+    held && typeof held === "object"
+      ? ({ [key]: code, ...held } as T)
+      : ({ [key]: code, ...(only && { [only]: held }) } as T)
+  )
+}`
 
 /** An object literal's entries, each property's name and value. */
 function entriesOf(object: P.ASTObjectLiteral): Array<[string, P.ASTExpression | undefined]> {
