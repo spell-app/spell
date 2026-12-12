@@ -79,11 +79,15 @@ export type ElementMap = {
  * - `base`:  the same paths, under this prefix of the app's server
  * - `paths`:  path by path
  * - `file`:  rows shipped with the page as a JSON import
+ * - `keepsNothing`:  its server answers a write as if it saved it, and keeps nothing (JSONPlaceholder):
+ *   a write puts its change into the lists already read (RTK Query's `updateQueryData`), never reading them again,
+ *   so what was added, changed or removed stays on screen
  */
-export type PlaceMap =
+export type PlaceMap = (
   | { base: string }
   | { paths: Record<string, string | { use: string; from: string } | { route: string }> }
   | { file: string }
+) & { keepsNothing?: boolean }
 
 /** One of the app's own helpers, used for a value helper of Spell's:  see `ReactProfile.helpers`. */
 export type HelperMap = ImportRef & {
@@ -147,6 +151,12 @@ export type ReactDataProfile = {
   idType?: "number" | "string"
   /** Pause polling while the tab is hidden. */
   pauseHiddenPolling: boolean
+  /**
+   * The app's own tag type for a type's endpoints, when it has one:  `{ PlaceholderUser: "Person" }`.
+   * - Keyed by the type's name as `types.ts` writes it (after `names.types`).
+   * - A type it doesn't name is its own tag type.
+   */
+  tags?: Record<string, string>
 }
 
 /**

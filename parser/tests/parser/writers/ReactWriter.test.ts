@@ -744,6 +744,48 @@ a review
     expect(strings.api).toContain("getProduct: builder.query<Product, string>")
   })
 
+  test("the profile's tag types (J17):  a type mapped to the app's own tag, which api.ts needn't add", () => {
+    const { api, tagTypes } = shop(SHOP_PAGE, {
+      profile: { ...SHOP_PROFILE, data: { ...SHOP_PROFILE.data, tags: { Product: "Ticket" } } }
+    })
+    expect(api).toContain(
+      `export const cardsApi = deskApi.enhanceEndpoints({ addTagTypes: ["Review"] }).injectEndpoints({`
+    )
+    expect(api).toContain(`providesTags: (_result, _error, id) => [{ type: "Ticket", id }]`)
+    expect(api).toContain(`invalidatesTags: [{ type: "Ticket", id: "LIST" }]`)
+    expect(tagTypes).toEqual(["Ticket", "Review"])
+  })
+
+  test("a place that keeps nothing (J14):  a write puts its change into the lists read, never reading them again", () => {
+    const { api } = shop(SHOP_PAGE, {
+      profile: {
+        ...SHOP_PROFILE,
+        data: { ...SHOP_PROFILE.data, places: { "@acme/shop#shop": { base: "/shop", keepsNothing: true } } }
+      }
+    })
+    expect(api).not.toContain("invalidatesTags")
+    expect(api).toContain(`    addProduct: builder.mutation<Product, Omit<Product, "id">>({
+      query: (body) => ({ url: "/shop/products", method: "POST", body }),
+      // shop keeps nothing:  the change goes into what was read, never read again
+      async onQueryStarted(_body, { dispatch, getState, queryFulfilled }) {
+        try {
+          const { data: added } = await queryFulfilled
+          for (const args of cardsApi.util.selectCachedArgsForQuery(getState(), "getProducts"))
+            dispatch(cardsApi.util.updateQueryData("getProducts", args, (products) => {
+              products.push(added)
+            }))
+        } catch {
+          // the write failed:  what was read stays as it was
+        }
+      }
+    })`)
+    expect(api).toContain(`      async onQueryStarted(id, { dispatch, getState, queryFulfilled }) {
+        try {
+          await queryFulfilled
+          for (const args of cardsApi.util.selectCachedArgsForQuery(getState(), "getProducts"))
+            dispatch(cardsApi.util.updateQueryData("getProducts", args, (products) => products.filter((it) => it.id !== id)))`)
+  })
+
   test("the app's own endpoint, for the same method and path:  its hook, not a new one", () => {
     const { page, api } = shop(SHOP_PAGE, {
       endpoints: [
