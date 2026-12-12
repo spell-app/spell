@@ -20549,10 +20549,11 @@
           "values": [
             "fa7-free",
             "fa7-brands",
-            "fomantic"
+            "fomantic",
+            "lucide"
           ],
           "default": "fa7-free",
-          "description": "The pack it starts on:  `fa7-free` (the default), `fa7-brands` or `fomantic`.  Its buttons switch to another;  each is loaded on its own, so the page's own icons never change."
+          "description": "The pack it starts on:  `fa7-free` (the default), `fa7-brands`, `fomantic` or `lucide`.  Its buttons switch to another;  each is loaded on its own, so the page's own icons never change."
         },
         {
           "name": "query",
@@ -20878,6 +20879,11 @@
           "description": "The `fomantic` pack's button."
         },
         {
+          "key": "packLucide",
+          "text": "Lucide",
+          "description": "The `lucide` pack's button."
+        },
+        {
           "key": "searchLabel",
           "text": "Search icons",
           "description": "The search box's accessible name."
@@ -20901,6 +20907,11 @@
           "key": "usageFomantic",
           "text": "To use it on a page, add {markup}.  A few names, like {examples}, are in both sets:  that page gets this set's icon.",
           "description": "Under the switch, while `fomantic` shows;  the `{...}` parts are drawn as code."
+        },
+        {
+          "key": "usageLucide",
+          "text": "To use it on a page, add {markup}, or name an icon {example}.",
+          "description": "Under the switch, while `lucide` shows;  the `{...}` parts are drawn as code."
         },
         {
           "key": "loading",
@@ -30671,7 +30682,7 @@
         {
           "name": "icons",
           "kind": "string",
-          "description": "Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's)."
+          "description": "Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`, `lucide`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's)."
         },
         {
           "name": "emoji",
@@ -39558,7 +39569,7 @@
         {
           "name": "icons",
           "kind": "string",
-          "description": "Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's)."
+          "description": "Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`, `lucide`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's)."
         },
         {
           "name": "emoji",
