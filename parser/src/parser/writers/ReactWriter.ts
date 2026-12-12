@@ -7,6 +7,7 @@ import { forEachNode } from "./WriterProject"
 import { isCoreCall, kindFromDatatype, objectText, textValue, topLevelOf, unwrapped } from "./jsShapes"
 import { ReactData, plural, type ReactEndpoint, type ReactHook, type ReactSaved, type WriteKind } from "./ReactData"
 import type { ReactElements } from "./ReactElements"
+import type { ComponentFacts, PersonDoes } from "./ReactExportFiles"
 import type { ComponentMap, ElementMap, ReactProfile } from "./ReactProfile"
 import { HELPER_FUNCTIONS, HELPER_WORDS, VALUE_HELPERS, tight } from "./ReactValues"
 
@@ -289,7 +290,8 @@ export class ReactWriter extends TSWriter {
     for (const [path, code] of written) written.set(path, code.replace(/\n*$/, "\n"))
     return new ReactExport(written, this.cantWrite, {
       warnings: this.warnings,
-      tagTypes: [...(this.data?.tagTypes ?? [])]
+      tagTypes: [...(this.data?.tagTypes ?? [])],
+      facts: this.facts
     })
   }
 
@@ -572,6 +574,9 @@ export class ReactWriter extends TSWriter {
       reads: new Map(),
       mutations: new Map(),
       constants: new Map(),
+      locals: new Map(),
+      does: [],
+      shows: new Set(),
       readDerived: [],
       drawings: new Map(),
       ...(kind === "item" && { self: this.selfName(typeName) })
@@ -629,6 +634,13 @@ export class ReactWriter extends TSWriter {
         kind: "handler",
         name: `handle${upperFirst(this.nameOf(action.property.value))}`
       })
+    // a new thing a form fills in:  only the fields it changes are state (J19)
+    for (const property of properties) {
+      const member = frame.members.get(property.property.value)!
+      if (member.kind === "state") this.splitDraft(declaration, property, member, frame)
+    }
+    // values written more than once:  named, above the component (J19)
+    frame.literals = { nodes: literalsNamedIn(declaration), written: [] }
 
     return this.inFrame(frame, () => {
       const name = this.componentName(typeName, kind, declaration)
@@ -662,7 +674,7 @@ export class ReactWriter extends TSWriter {
       const reload = reloads.map((read) => `${read.shownAs ?? read.name}Refetch()`)
       const body = [
         state.join("\n"),
-        hooks.join("\n"),
+        [...hooks, ...frame.locals!.values()].join("\n"),
         [...frame.readDerived!, ...derived].join("\n"),
         handlers.join("\n\n"),
         `return ${drawing}`
@@ -673,11 +685,14 @@ export class ReactWriter extends TSWriter {
         kind === "page" && this.profile?.app.page.export !== "named function"
           ? "export default function"
           : "export function"
-      const constants = [...frame.constants!.values()].join("\n")
-      const filled = body.replaceAll(
-        RELOAD_MARK,
-        reload.length > 1 ? `Promise.all([${reload.join(", ")}])` : (reload[0] ?? "")
+      const named = this.namedLiterals(frame)
+      const constants = [named.constants.join("\n"), [...frame.constants!.values()].join("\n")]
+        .filter(Boolean)
+        .join("\n\n")
+      const filled = named.filled(
+        body.replaceAll(RELOAD_MARK, reload.length > 1 ? `Promise.all([${reload.join(", ")}])` : (reload[0] ?? ""))
       )
+      this.noteFacts(name, frame, handlers)
       const code = `${exported} ${name}(${this.propsOf(properties, frame)}) {\n${indented(filled)}\n}\n`
       return constants ? `${constants}\n\n${code}` : code
     })
@@ -719,6 +734,18 @@ export class ReactWriter extends TSWriter {
   /** A page's property as its state:  `const [search, setSearch] = useState("")`. */
   protected useState(declaration: P.ASTClassDeclaration, property: P.ASTReactiveProperty, frame: Frame): string {
     const member = frame.members.get(property.property.value)!
+    if (member.fields) {
+      const comment = this.commentAbove(declaration, property)
+      return (
+        comment +
+        [...member.fields.values()]
+          .map((field) => {
+            const typed = /^(?:string|number|boolean)$/.test(field.type) ? "" : `<${field.type}>`
+            return `const [${field.name}, ${field.setter}] = useState${typed}(${this.draftFieldValue(member.fixed!, field.spellName, field)})`
+          })
+          .join("\n")
+      )
+    }
     const type = this.fieldType(property, true)
     const started = frame.starts?.get(property.property.value)
     const given = (started ?? property.initializer) && unwrapped(started ?? property.initializer!)
@@ -740,6 +767,133 @@ export class ReactWriter extends TSWriter {
           : `<${type}>`
     const comment = this.commentAbove(declaration, property)
     return `${comment}const [${member.name}, ${member.setter}] = useState${typed}(${initial === "undefined" ? "" : initial})`
+  }
+
+  /**
+   * SIDE EFFECT:  page state `member`, a new saved thing (`"new todo" is a new todo with user id = 1`), split into a state
+   * for each field its forms change (`newTitle`), when every other field stays as it started (J19):
+   * - its forms' controls (`<form value={its new todo}>`, `name="title"`) say which fields change
+   * - each time it's set again, `set its new todo to a new todo ...`, its other fields must be what they started as
+   * - read whole (`add its new todo to ...`), it's built where it's read:  `{ userId: 1, title: newTitle, completed: false }`
+   */
+  protected splitDraft(
+    declaration: P.ASTClassDeclaration,
+    property: P.ASTReactiveProperty,
+    member: Member,
+    frame: Frame
+  ): void {
+    const started = frame.starts?.get(property.property.value) ?? property.initializer
+    const made = started && unwrapped(started)
+    if (!(made instanceof P.ASTNewInstanceExpression)) return
+    const type = this.dataTypes.get(made.type.name)
+    if (!type?.isSaved) return
+    const spellName = property.property.value
+    const isIt = (node: P.ASTExpression | undefined) => {
+      const inner = node && unwrapped(node)
+      return inner instanceof P.ASTPropertyExpression && isSelf(inner.object) && inner.property.value === spellName
+    }
+    // the fields its forms change
+    const changed = new Set<string>()
+    forEachNode(declaration, (node) => {
+      if (!(node instanceof P.ASTJSXElement) || node.tagName.replace(/^ui-/, "") !== "form") return
+      if (!isIt(node.attrs?.find((it) => it.name === "value")?.value)) return
+      forEachNode(node.children ?? [], (inner) => {
+        if (!(inner instanceof P.ASTJSXElement)) return
+        const name = textValue(inner.attrs?.find((it) => it.name === "name")?.value)
+        if (name) changed.add(name)
+      })
+    })
+    // set again:  each field its forms don't change as it started;  a field set by itself is changed
+    let fits = true
+    forEachNode(declaration, (node) => {
+      if (!(node instanceof P.ASTAssignmentStatement)) return
+      const thing = unwrapped(node.thing)
+      if (thing instanceof P.ASTPropertyExpression && isIt(thing.object)) changed.add(thing.property.value)
+      if (!isIt(thing)) return
+      const value = unwrapped(node.value)
+      if (!(value instanceof P.ASTNewInstanceExpression) || value.type.name !== made.type.name) fits = false
+      else
+        for (const field of type.fields) {
+          if (changed.has(field.spellName) || changed.has(field.name)) continue
+          const before = literalOf(givenIn(made, field))
+          const after = literalOf(givenIn(value, field))
+          if (before !== after || before === "?") fits = false
+        }
+    })
+    const fields = type.fields.filter((field) => changed.has(field.spellName) || changed.has(field.name))
+    if (!fits || !fields.length) return
+    const prefix = member.name.endsWith(type.typeName) ? member.name.slice(0, -type.typeName.length) : member.name
+    member.fixed = made
+    member.fields = new Map(
+      fields.map((field) => {
+        const name = prefix ? `${prefix}${upperFirst(field.name)}` : field.name
+        return [
+          field.spellName,
+          { name, setter: `set${upperFirst(name)}`, spellName: field.spellName, type: field.type }
+        ]
+      })
+    )
+  }
+
+  /** Field `spellName` of new thing `made`, as written:  given, else its empty value. */
+  protected draftFieldValue(made: P.ASTNewInstanceExpression, spellName: string, field: { type: string }): string {
+    const type = this.dataTypes.get(made.type.name)
+    const known = type?.fields.find((it) => it.spellName === spellName)
+    const given = known && givenIn(made, known)
+    return given ? this.bare(given) : defaultFor(field.type)
+  }
+
+  /**
+   * The values of the component written more than once, each a constant above it (J19):  `const USER_ID = 1`;
+   * those written once, as they are.
+   * - Each value written marked (`ASTNumericLiteral()`, `failedDrawn()`);  `filled()` takes the marks out.
+   * - A number's name, the field it fills (`userId: 1` => `USER_ID`);  one only ever an id stays as it is.
+   * - A read's failed words:  `FAILED_MESSAGE`.
+   */
+  protected namedLiterals(frame: Frame): { constants: string[]; filled: (code: string) => string } {
+    const written = frame.literals?.written ?? []
+    const names = new Set<string>()
+    const constants: string[] = []
+    const replacements = written.map((literal) => {
+      const hint = literal.hints.find((it) => !/^id$/i.test(it))
+      const base = literal.text !== undefined ? "FAILED_MESSAGE" : hint && constantName(hint)
+      if (literal.count < 2 || !base) return undefined
+      let name = base
+      for (let n = 2; names.has(name); n++) name = `${base}_${n}`
+      names.add(name)
+      constants.push(`const ${name} = ${literal.value}`)
+      return name
+    })
+    return {
+      constants,
+      filled: (code) =>
+        // oxlint-disable-next-line no-control-regex -- the marks are control characters on purpose:  no code writes one
+        code.replace(/(\{?)\u0001(\d+)\u0001(\}?)/g, (_all, open: string, at: string, close: string) => {
+          const literal = written[Number(at)]!
+          const name = replacements[Number(at)]
+          if (name) return `${open}${name}${close}`
+          return literal.text !== undefined && open ? jsxText(literal.text) : `${open}${literal.value}${close}`
+        })
+    }
+  }
+
+  /** A mark for literal `value`, written in the component:  `namedLiterals()` names or restores it. */
+  protected literalMark(key: string, value: string, hint: string | undefined, text?: string): string {
+    const written = this.frame?.literals?.written
+    if (!written) return value
+    let at = written.findIndex((it) => it.key === key)
+    if (at < 0) at = written.push({ key, value, hints: [], count: 0, ...(text !== undefined && { text }) }) - 1
+    const literal = written[at]!
+    literal.count++
+    if (hint && !literal.hints.includes(hint)) literal.hints.push(hint)
+    return `\u0001${at}\u0001`
+  }
+
+  /** A number:  marked, when it fills a field or names an id (`literalsNamedIn()`), to be named if written twice. */
+  ASTNumericLiteral(node: P.ASTNumericLiteral): string {
+    const written = this.ASTLiteral(node)
+    const hint = this.frame?.literals?.nodes.get(node)
+    return hint === undefined ? String(written) : this.literalMark(`n:${written}`, String(written), hint)
   }
 
   /**
@@ -810,8 +964,14 @@ export class ReactWriter extends TSWriter {
     const draw = drawings.find((it) => it.property.value === "draw")
     if (!draw) return "null"
     this.drawingAt = { conditions: [], loops: new Map() }
-    const drawn = this.methodDrawn(draw.method!, declaration)
-    void frame
+    this.onItsOwnLine = true
+    let drawn = this.methodDrawn(draw.method!, declaration)
+    // a thing's several elements, with no stack around them:  one block of its own (J16)
+    if (frame.kind === "item" && drawn.startsWith("<>") && drawn.endsWith("</>")) {
+      const layout = this.profile!.layout
+      const classes = layout.article ?? `flex flex-col ${layout.spacing.sm ?? ""}`.trim()
+      drawn = `<article${classProp(classes)}>${drawn.slice(2, -3)}</article>`
+    }
     return drawn.includes("\n") ? `(\n${indented(drawn)}\n)` : drawn
   }
 
@@ -941,7 +1101,14 @@ export class ReactWriter extends TSWriter {
 
   /** `children` as an element's children, one a line;  short text and values inline. */
   protected childrenDrawn(children: P.ASTExpression[]): string[] {
-    return children.map((child) => this.childDrawn(child)).filter(Boolean)
+    const outer = this.onItsOwnLine
+    // text beside them:  they're part of a line of text
+    if (children.some((child) => child instanceof P.ASTJSXText && child.value.trim())) this.onItsOwnLine = false
+    try {
+      return children.map((child) => this.childDrawn(child)).filter(Boolean)
+    } finally {
+      this.onItsOwnLine = outer
+    }
   }
 
   /** `children` in a fragment, `<>...</>`:  the one child alone, when it's JSX. */
@@ -971,6 +1138,9 @@ export class ReactWriter extends TSWriter {
   protected element(node: P.ASTJSXElement): string {
     const touched = this.readsTouched
     this.readsTouched = new Set()
+    const onItsOwnLine = (this.elementOnItsOwnLine = this.onItsOwnLine)
+    const word = this.tagOf(node).replace(/^ui-/, "")
+    this.onItsOwnLine = BLOCK_TAGS.has(word) || (word === "form" && onItsOwnLine)
     try {
       const drawn = this.elementItself(node)
       const reads = this.readsTouched
@@ -978,11 +1148,21 @@ export class ReactWriter extends TSWriter {
     } finally {
       for (const read of this.readsTouched) touched?.add(read)
       this.readsTouched = touched
+      this.onItsOwnLine = onItsOwnLine
     }
   }
 
   /** The reads drawn inside the element being written:  for its `<failed>`, `withLooking()`. */
   protected readsTouched: Set<ReadHook> | undefined
+
+  /**
+   * Is what's drawn here on a line of its own:  a drawing's step, a stack's child, not inside a line of text, a heading
+   * or a control?  `element()` sets it for each element's children.
+   */
+  protected onItsOwnLine = true
+
+  /** `onItsOwnLine`, for the element being written itself:  `<text>` there is a `<p>` (J16). */
+  protected elementOnItsOwnLine = true
 
   /** `element()`, without its waiting and failing. */
   protected elementItself(node: P.ASTJSXElement): string {
@@ -1086,8 +1266,10 @@ export class ReactWriter extends TSWriter {
 
   /**
    * Layout words as plain elements with the profile's classes (decision 5:  never a component):
-   * - `<stack spacing="sm" direction="horizontal" align="center" justify="between" wrap>`:  a flex `<div>`
-   * - `<text color="grey" size="small" bold>`:  a `<span>`, a `<p>` with `paragraph`
+   * - `<stack spacing="sm" direction="horizontal" align="center" justify="between" wrap>`:  a flex `<div>`;
+   *   a `<section>` when it starts with a header below the page's title (an `h2`, `h3` ...)
+   * - `<text color="grey" size="small" bold>`:  a `<p>` alone on its line (`onItsOwnLine`) or with `paragraph`,
+   *   else a `<span>`;  with the classes the profile's `textAlso` adds when it says no colour
    * - `<header size="large">`:  the profile's heading tag and classes
    * - `<link link="...">`:  an `<a>`, opening another site in a new tab
    * - A word the profile has no class for:  noted, the export stops naming it.
@@ -1107,6 +1289,7 @@ export class ReactWriter extends TSWriter {
     let element = "div"
     const used = new Set<string>()
     if (tag === "stack") {
+      if (said("direction") !== "horizontal" && this.startsWithAHeader(node)) element = "section"
       classes.push(said("direction") === "horizontal" ? "flex" : "flex flex-col")
       if (has("wrap")) classes.push("flex-wrap")
       const align = said("align")
@@ -1116,10 +1299,17 @@ export class ReactWriter extends TSWriter {
       classFor(layout.spacing, said("spacing"), "spacing")
       for (const name of ["direction", "wrap", "align", "justify", "spacing"]) used.add(name)
     } else if (tag === "text") {
-      element = has("paragraph") ? "p" : "span"
+      element = has("paragraph") || this.elementOnItsOwnLine ? "p" : "span"
       classFor(layout.text, said("size"), "size")
       classFor(layout.text, said("color"), "color")
-      for (const word of ["bold", "italic", "all-caps"]) if (has(word)) classFor(layout.text, word, "style")
+      const styles = ["bold", "italic", "all-caps"].filter(has)
+      for (const word of styles) classFor(layout.text, word, "style")
+      // the app's habit for a word, when the text says no colour of its own:  small print is grey
+      if (!has("color"))
+        for (const word of [said("size"), ...styles]) {
+          const also = word === undefined ? undefined : layout.textAlso?.[word]
+          if (also) classes.push(also)
+        }
       for (const name of ["paragraph", "size", "color", "bold", "italic", "all-caps"]) used.add(name)
     } else if (tag === "header") {
       const size = said("size") ?? HEADER_LEVELS[said("level") ?? ""] ?? "medium"
@@ -1148,6 +1338,18 @@ export class ReactWriter extends TSWriter {
     }
     props.push(...this.htmlProps(attributes.filter((it) => !used.has(it.name))))
     return this.jsxTag(element, [...withClasses(props, classes)], this.childrenDrawn(node.children ?? []))
+  }
+
+  /** Does stack `node` start with a header below the page's title (the profile's `h2` ... `h4`)? */
+  protected startsWithAHeader(node: P.ASTJSXElement): boolean {
+    const first = (node.children ?? []).find(
+      (child) => !(child instanceof P.ASTJSXEndTag) && !(child instanceof P.ASTJSXText && !child.value.trim())
+    )
+    if (!(first instanceof P.ASTJSXElement) || this.tagOf(first).replace(/^ui-/, "") !== "header") return false
+    const said = (name: string) => textValue(this.attributesOf(first).find((it) => it.name === name)?.value)
+    const size = said("size") ?? HEADER_LEVELS[said("level") ?? ""] ?? "medium"
+    const heading = this.profile!.layout.headers[size]?.tag
+    return !!heading && heading !== "h1"
   }
 
   /** A view of ours, `<status-pill status="done">`:  its component, its slots (`in="actions"`) as props. */
@@ -1184,6 +1386,7 @@ export class ReactWriter extends TSWriter {
     const props: string[] = []
     const children: string[] = []
     let label: string | undefined
+    let field: string | undefined
     for (const attribute of this.attributesOf(node)) {
       const { name: attributeName, value } = attribute
       if (attributeName === "icon") {
@@ -1191,11 +1394,12 @@ export class ReactWriter extends TSWriter {
         if (icon) children.push(icon)
         continue
       }
-      if (attributeName === "label" && map.label === "wrap" && value) {
+      if (attributeName === "label" && map.label && value) {
         label = this.childDrawn(value)
         continue
       }
       if (attributeName === "name" && this.drawingAt.form && map.bind) {
+        field = textValue(attribute.value)
         const bound = this.boundControl(attribute, map.bind, node)
         if (bound) props.push(...bound)
         continue
@@ -1236,11 +1440,121 @@ export class ReactWriter extends TSWriter {
       props.push(`${textProp}=${this.textProp(rest)}`)
     } else if (map.children === "after") after.push(...this.childrenDrawn(rest))
     else children.push(...this.childrenDrawn(rest))
+    this.noteWhatPeopleDo(node, map, [...props, ...extra.props], { field, label, rest })
+    // a label of its own, beside it, naming it by its id (J20)
+    const id = label !== undefined && map.label === "for" ? this.controlId(field) : undefined
+    if (id) props.unshift(`id={${id}}`)
     let drawn = this.jsxTag(name, [...props, ...extra.props], [...children, ...extra.children])
-    if (label !== undefined)
+    if (id) {
+      const { row, label: labelClasses } = this.profile!.layout.labelFor ?? {}
+      const labelled = this.jsxTag(
+        "label",
+        [`htmlFor={${id}}`, ...withClasses([], labelClasses ? [labelClasses] : [])],
+        [label!]
+      )
+      drawn = wrapped(`<div${classProp(row)}>`, [drawn, labelled], "</div>")
+    } else if (label !== undefined)
       drawn = wrapped(`<label${classProp(this.profile!.layout.label)}>`, [drawn, label], "</label>")
     if (after.length) drawn = wrapped(`<div${classProp(this.profile!.layout.row)}>`, [drawn, ...after], "</div>")
     return drawn
+  }
+
+  /**
+   * SIDE EFFECT:  notes what a person does with control `node`, for the page's test (`ComponentFacts`, J22):
+   * - a checkbox in an item, named by a field of its thing, whose change writes the thing:  a tick
+   * - a text box on a page, named by its `aria-label`:  something to fill in before a click
+   * - a button, named by its `aria-label` or its words:  a click, its write found once the handlers are written
+   */
+  protected noteWhatPeopleDo(
+    node: P.ASTJSXElement,
+    map: ComponentMap,
+    props: string[],
+    { field, label, rest }: { field: string | undefined; label: string | undefined; rest: P.ASTExpression[] }
+  ): void {
+    const frame = this.frame
+    if (!frame?.does) return
+    const tag = this.tagOf(node).replace(/^ui-/, "")
+    const said = (name: string) => textValue(this.attributesOf(node).find((it) => it.name === name)?.value)
+    const self = frame.self
+    if (tag === "checkbox" && field && self && map.bind) {
+      const nameField = label && new RegExp(`^\\{${self}\\.(\\w+)\\}$`).exec(label)?.[1]
+      const change = props.find((it) => it.startsWith(`${map.bind!.onChange}=`))
+      if (nameField && change)
+        frame.does.push({
+          raw: change,
+          act: {
+            kind: "tick",
+            type: this.typeNameOf(frame.typeName),
+            nameField,
+            field: this.fieldNameFor(this.drawingAt.form!, field)
+          }
+        })
+      return
+    }
+    if (tag === "input" && field && !self) {
+      const name = said("aria-label")
+      if (name) frame.does.push({ act: { kind: "fill", name } })
+      return
+    }
+    if (tag === "button") {
+      const words = rest
+        .map((it) => (it instanceof P.ASTJSXText ? it.value : ""))
+        .join("")
+        .trim()
+      const name = said("aria-label") ?? (words || undefined)
+      const click = props.find((it) => it.startsWith("onClick="))
+      if (name && click)
+        frame.does.push({
+          raw: click,
+          act: { kind: "click", name, ...(self && { type: this.typeNameOf(frame.typeName) }) }
+        })
+    }
+  }
+
+  /**
+   * SIDE EFFECT:  the facts of component `name` for the page's test (`facts`):  what it draws, and what a person does
+   * with it, each act's write found in its handler (`handlers`, the component's own, written).
+   */
+  protected noteFacts(name: string, frame: Frame, handlers: string[]): void {
+    const writes = [...(frame.mutations ?? [])].map(([hook, { name: variable }]) => ({ hook, variable }))
+    const writeIn = (code: string) => writes.find((it) => new RegExp(`\\b${it.variable}\\(`).test(code))
+    const does: PersonDoes[] = []
+    for (const { raw, act } of frame.does ?? []) {
+      if (act.kind === "fill") {
+        does.push(act)
+        continue
+      }
+      const handler = /=\{(\w+)\}$/.exec(raw ?? "")?.[1]
+      const code = handler ? (handlers.find((it) => it.includes(`function ${handler}`)) ?? "") : (raw ?? "")
+      const write = writeIn(code)
+      if (!write) continue
+      const withId = !!frame.self && new RegExp(`\\b${write.variable}\\(${frame.self}\\.id\\)`).test(code)
+      does.push({ ...act, write: write.hook, withId } as PersonDoes)
+    }
+    this.facts.set(name, {
+      uses: [...this.drawingImports.keys()].filter((it) => it.startsWith("@component:")).map((it) => it.slice(11)),
+      shows: [...(frame.shows ?? [])],
+      does
+    })
+  }
+
+  /** What each component draws, and what a person does with it, by its name:  `ReactExport.facts`. */
+  protected readonly facts = new Map<string, ComponentFacts>()
+
+  /**
+   * SIDE EFFECT:  a control's id, a value of the component's (`Frame.locals`), for its `<label htmlFor>`:  its name.
+   * - In an item:  its thing's type and id, `const id = \`todo-\${todo.id}\``;  elsewhere one of React's, `useId()`.
+   * - `id` for the first;  another, by its field:  `titleId`.
+   */
+  protected controlId(field: string | undefined): string {
+    const locals = this.frame!.locals!
+    const name = !locals.has("id") ? "id" : `${this.nameOf(field ?? "control", "property")}Id`
+    const self = this.frame!.self
+    const value = self
+      ? `\`${kebab(this.typeNameOf(this.frame!.typeName))}-\${${self}.id}${name === "id" ? "" : `-${kebab(name)}`}\``
+      : "useId()"
+    locals.set(name, `const ${name} = ${value}`)
+    return name
   }
 
   /**
@@ -1449,6 +1763,8 @@ export class ReactWriter extends TSWriter {
     const inner = unwrapped(form)
     if (inner instanceof P.ASTPropertyExpression) {
       const state = this.stateOf(inner)
+      const split = state?.fields?.get(field)
+      if (split) return shown(split.name, `${split.setter}(${read})`)
       if (state) {
         const wire = this.fieldNameFor(inner, field)
         return shown(`${state.name}.${wire}`, `${state.setter}({ ...${state.name}, ${quotedKey(wire)}: ${read} })`)
@@ -1496,7 +1812,16 @@ export class ReactWriter extends TSWriter {
     const values = children.filter((it) => !(it instanceof P.ASTJSXEndTag))
     const isText = values.every((it) => !(it instanceof P.ASTJSXElement))
     if (!isText) return this.fragment(values)
-    return wrapped(`<p${classProp(this.profile!.layout.failed)}>`, this.childrenDrawn(values), "</p>")
+    const only = values.length === 1 ? values[0]! : undefined
+    const text =
+      only instanceof P.ASTJSXText
+        ? only.value.trim()
+        : textValue(only instanceof P.ASTJSXExpression ? only.output : only)
+    const drawn =
+      text !== undefined && this.frame?.literals
+        ? [`{${this.literalMark(`t:${text}`, JSON.stringify(text), undefined, text)}}`]
+        : this.childrenDrawn(values)
+    return wrapped(`<p${classProp(this.profile!.layout.failed)}>`, drawn, "</p>")
   }
 
   ////////////////
@@ -1693,6 +2018,8 @@ export class ReactWriter extends TSWriter {
     const value = returnedBy(each)
     if (!value) return "null"
     if (itemType) this.drawingAt.loops.set(variable, itemType)
+    const shown = itemType && this.dataTypes.get(itemType)
+    if (shown) this.frame?.shows?.add(shown.typeName)
     try {
       const drawn = this.drawn(value)
       const key = this.keyOf(name, itemType)
@@ -2519,8 +2846,15 @@ export class ReactWriter extends TSWriter {
   ASTPropertyExpression(node: P.ASTPropertyExpression): string {
     const object = unwrapped(node.object)
     const spellName = node.property.value
+    // a draft split into its fields' states (`splitDraft()`):  a field, its state or what it started as;  whole, built here
+    const split = object instanceof P.ASTPropertyExpression ? this.stateOf(object) : undefined
+    if (split?.fields) {
+      const field = split.fields.get(spellName)
+      return field ? field.name : this.draftFieldValue(split.fixed!, spellName, { type: "string" })
+    }
     if (isSelf(object) && this.frame && !this.frame.self) {
       const member = this.frame.members.get(spellName)
+      if (member?.fields) return this.wholeDraft(member)
       if (member) return member.name
     }
     // the page being written, reached another way (`the public servers' atlas's language`):  one of a kind, so itself
@@ -2566,9 +2900,17 @@ export class ReactWriter extends TSWriter {
     const thing = unwrapped(node.thing)
     if (!node.isNewVariable && thing instanceof P.ASTPropertyExpression && this.frame && !this.frame.self) {
       const state = this.stateOf(thing)
+      if (state?.fields) {
+        const value = unwrapped(node.value) as P.ASTNewInstanceExpression
+        return [...state.fields.values()]
+          .map((field) => `${field.setter}(${this.draftFieldValue(value, field.spellName, field)})`)
+          .join("\n")
+      }
       if (state) return `${state.setter}(${this.bare(node.value)})`
       const inner = unwrapped(thing.object)
       const held = inner instanceof P.ASTPropertyExpression ? this.stateOf(inner) : undefined
+      const split = held?.fields?.get(thing.property.value)
+      if (split) return `${split.setter}(${this.bare(node.value)})`
       if (held) {
         const field = this.fieldNameFor(inner as P.ASTPropertyExpression, thing.property.value)
         return `${held.setter}({ ...${held.name}, ${quotedKey(field)}: ${this.bare(node.value)} })`
@@ -2779,6 +3121,19 @@ export class ReactWriter extends TSWriter {
 
   /** A thing made:  a data type's as an object of its fields, `{ userId: 1, title: "", completed: false }`. */
   ASTNewInstanceExpression(node: P.ASTNewInstanceExpression): string {
+    return this.newThing(node)
+  }
+
+  /** A draft split into its fields' states (`splitDraft()`), whole:  `{ userId: 1, title: newTitle, completed: false }`. */
+  protected wholeDraft(member: Member): string {
+    return this.newThing(
+      member.fixed!,
+      new Map([...member.fields!].map(([spellName, field]) => [spellName, field.name]))
+    )
+  }
+
+  /** `ASTNewInstanceExpression()`, with `instead`'s values for its fields, by Spell's name. */
+  protected newThing(node: P.ASTNewInstanceExpression, instead = new Map<string, string>()): string {
     const type = this.dataTypes.get(node.type.name)
     // a new list (`a new list of facts`):  an array, typed by what it holds;  a new date:  now
     if (!type && node.type.name === "List") {
@@ -2799,7 +3154,7 @@ export class ReactWriter extends TSWriter {
     // each field given, else its empty value;  a thing of ours (`its address`) only when given
     const fields = type.fields.flatMap((field) => {
       if (field.name === "id") return []
-      const value = given.get(field.spellName) ?? given.get(field.name)
+      const value = instead.get(field.spellName) ?? given.get(field.spellName) ?? given.get(field.name)
       const empty = field.type.endsWith("[]") ? "[]" : field.typeName ? undefined : defaultFor(field.type)
       return (value ?? empty) ? [`${quotedKey(field.wireName)}: ${value ?? empty}`] : []
     })
@@ -2861,7 +3216,8 @@ export class ReactWriter extends TSWriter {
     forEachNode(method.body, (node) => {
       if (node instanceof P.ASTPropertyExpression && isSelf(node.object)) {
         const member = frame.members.get(node.property.value)
-        if (member && member.kind !== "handler") read.add(member.name)
+        if (member?.fields) for (const field of member.fields.values()) read.add(field.name)
+        else if (member && member.kind !== "handler") read.add(member.name)
       }
     })
     return [...read]
@@ -2955,7 +3311,7 @@ export class ReactWriter extends TSWriter {
   protected withImports(code: string, path: string, paths: ReactPaths): string {
     const modules = new Map<string, Set<string>>()
     const add = (module: string, name: string) => modules.set(module, (modules.get(module) ?? new Set()).add(name))
-    for (const hook of ["useMemo", "useState"]) if (new RegExp(`\\b${hook}\\b`).test(code)) add("react", hook)
+    for (const hook of ["useId", "useMemo", "useState"]) if (new RegExp(`\\b${hook}\\b`).test(code)) add("react", hook)
     if (/\bReactNode\b/.test(code)) add("react", "type ReactNode")
     if (path.endsWith(".test.ts")) for (const name of ["expect", "test"]) add("vitest", name)
     for (const [module, names] of this.drawingImports) {
@@ -3027,15 +3383,23 @@ export class ReactExport {
    */
   readonly tagTypes: readonly string[]
 
+  /** What each component draws and what a person does with it, by its name:  for each page's test (`ComponentFacts`). */
+  readonly facts: ReadonlyMap<string, ComponentFacts>
+
   constructor(
     /** Each file's code, by its path under the app's source folder. */
     readonly files: Map<string, string>,
     /** What the writer couldn't write:  each stops the export (`check()`). */
     readonly cantWrite: readonly CantWrite[],
-    { warnings = [], tagTypes = [] }: { warnings?: readonly string[]; tagTypes?: readonly string[] } = {}
+    {
+      warnings = [],
+      tagTypes = [],
+      facts = new Map()
+    }: { warnings?: readonly string[]; tagTypes?: readonly string[]; facts?: ReadonlyMap<string, ComponentFacts> } = {}
   ) {
     this.warnings = [...new Set(warnings)]
     this.tagTypes = tagTypes
+    this.facts = facts
   }
 
   /**
@@ -3159,6 +3523,21 @@ type Frame = {
   mutations?: Map<string, { name: string; from?: string }>
   /** Constants written above a component, by name:  `POLLING`. */
   constants?: Map<string, string>
+  /**
+   * Its values that may be named, and those written (`ReactWriter.namedLiterals()`):
+   * - `nodes`:  each number that fills a field or names an id, with that field's name (`literalsNamedIn()`)
+   * - `written`:  each value written, marked, with how often and the fields it filled
+   */
+  literals?: {
+    nodes: Map<P.ASTNode, string>
+    written: Array<{ key: string; value: string; text?: string; hints: string[]; count: number }>
+  }
+  /** What a person does with its controls, as drawn (`noteWhatPeopleDo()`):  its write found by `noteFacts()`. */
+  does?: Array<{ raw?: string; act: DistributiveOmit<PersonDoes, "write" | "withId"> }>
+  /** The things it draws from a list, by their type's name:  `Todo`. */
+  shows?: Set<string>
+  /** Values the drawing names, by name, each a line written before it:  a control's id, `const id = \`todo-\${todo.id}\``. */
+  locals?: Map<string, string>
   /** Lines of derived values from reads, filtered here:  written first among the derived values. */
   readDerived?: string[]
   /** A component's drawing methods, by name:  `drawChecklist`. */
@@ -3226,7 +3605,14 @@ type Member = {
   draftOf?: P.ASTExpression
   /** A view a page holds, made as it starts (`"counter" is a new counter`):  drawn as its component. */
   held?: P.ASTNewInstanceExpression
+  /** A draft split into a state for each field its forms change, by Spell's name (`ReactWriter.splitDraft()`). */
+  fields?: Map<string, { name: string; setter: string; spellName: string; type: string }>
+  /** A split draft's new thing, as it starts:  its other fields' values. */
+  fixed?: P.ASTNewInstanceExpression
 }
+
+/** `Omit` over each member of a union. */
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
 /** A type written to `types.ts`. */
 type DataType = {
@@ -3298,6 +3684,9 @@ const UI_BIND = { value: "value", onChange: "onUiChanged", parameter: "event", r
 
 /** Spell's layout words:  plain elements with the profile's classes, never a component (`ReactWriter.layoutDrawn()`). */
 const LAYOUT_TAGS = new Set(["stack", "text", "header", "link", "container"])
+
+/** The layout words whose children are each on a line of their own (`ReactWriter.onItsOwnLine`). */
+const BLOCK_TAGS = new Set(["stack", "container"])
 
 /** A header's `level`, when it says no `size`:  the size of heading it is. */
 const HEADER_LEVELS: Record<string, string> = { "1": "large", "2": "medium", "3": "small" }
@@ -3480,6 +3869,57 @@ function kebab(name: string): string {
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
     .toLowerCase()
+}
+
+/**
+ * The numbers in `declaration` that could be named (`ReactWriter.namedLiterals()`), each with the field it fills:
+ * a field given (`with user id = 1`, `where its user id is 1`), or an id (`whose id is 1`).
+ */
+function literalsNamedIn(declaration: P.ASTClassDeclaration): Map<P.ASTNode, string> {
+  const found = new Map<P.ASTNode, string>()
+  forEachNode(declaration, (node) => {
+    if (node instanceof P.ASTObjectLiteralProperty && node.value) {
+      const value = unwrapped(node.value)
+      if (value instanceof P.ASTNumericLiteral && Number(value.value) !== 0) found.set(value, node.property.value)
+    }
+    if (isCoreCall(node) && (node as P.ASTScopedMethodInvocation).methodName === "savedThingWithId") {
+      const id = (node as P.ASTScopedMethodInvocation).args.args?.[1]
+      const value = id && unwrapped(id)
+      if (value instanceof P.ASTNumericLiteral) found.set(value, "id")
+    }
+  })
+  return found
+}
+
+/** A field's name as a constant's:  `userId`, `user id` => `USER_ID`. */
+function constantName(name: string): string {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "")
+    .toUpperCase()
+}
+
+/** The value `field` is given in new thing `made`, by its Spell or its own name;  none when it isn't. */
+function givenIn(
+  made: P.ASTNewInstanceExpression,
+  field: { spellName: string; name: string }
+): P.ASTExpression | undefined {
+  for (const property of made.props?.properties ?? [])
+    if (
+      property instanceof P.ASTObjectLiteralProperty &&
+      (property.property.value === field.spellName || property.property.value === field.name)
+    )
+      return property.value
+  return undefined
+}
+
+/** A literal's value, to tell two apart:  `undefined` for nothing, `"?"` for anything but a number or text. */
+function literalOf(node: P.ASTExpression | undefined): string | undefined {
+  const inner = node && unwrapped(node)
+  if (!inner) return undefined
+  if (inner instanceof P.ASTNumericLiteral || inner instanceof P.ASTStringLiteral) return String(inner.value)
+  return "?"
 }
 
 /** `open`, `children` one a line, indented, `close`;  on one line when short and plain (`inline` for any short). */

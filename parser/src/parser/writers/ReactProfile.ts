@@ -42,9 +42,10 @@ export type ComponentMap = ImportRef & {
   bind?: { value: string; onChange: string; parameter: string; read: string }
   /**
    * Where the component's `label="..."` goes, when it has no prop for it:
-   * `"wrap"`, in a `<label>` around it (`layout.label`'s classes).
+   * - `"wrap"`:  in a `<label>` around it (`layout.label`'s classes)
+   * - `"for"`:  in a `<label htmlFor>` beside it, naming it by its `id`, the two in a row (`layout.labelFor`)
    */
-  label?: "wrap"
+  label?: "wrap" | "for"
   /**
    * The component takes no children (an input):  Spell's children of it (an input's action button) are drawn after it,
    * the two in a row (`layout.row`).
@@ -79,11 +80,15 @@ export type ElementMap = {
  * - `base`:  the same paths, under this prefix of the app's server
  * - `paths`:  path by path
  * - `file`:  rows shipped with the page as a JSON import
+ * - `keepsNothing`:  its server answers a write as if it saved it, and keeps nothing (JSONPlaceholder):
+ *   a write puts its change into the lists already read (RTK Query's `updateQueryData`), never reading them again,
+ *   so what was added, changed or removed stays on screen
  */
-export type PlaceMap =
+export type PlaceMap = (
   | { base: string }
   | { paths: Record<string, string | { use: string; from: string } | { route: string }> }
   | { file: string }
+) & { keepsNothing?: boolean }
 
 /** One of the app's own helpers, used for a value helper of Spell's:  see `ReactProfile.helpers`. */
 export type HelperMap = ImportRef & {
@@ -147,6 +152,12 @@ export type ReactDataProfile = {
   idType?: "number" | "string"
   /** Pause polling while the tab is hidden. */
   pauseHiddenPolling: boolean
+  /**
+   * The app's own tag type for a type's endpoints, when it has one:  `{ PlaceholderUser: "Person" }`.
+   * - Keyed by the type's name as `types.ts` writes it (after `names.types`).
+   * - A type it doesn't name is its own tag type.
+   */
+  tags?: Record<string, string>
 }
 
 /**
@@ -194,6 +205,13 @@ export type ReactLayoutProfile = {
   spacing: Record<string, string>
   /** A text's `color`, `size` and switches (`bold`, `all-caps`) as classes:  `grey` => `text-muted-foreground`. */
   text: Record<string, string>
+  /**
+   * Classes a text word brings with it, the app's habit, when the text says no `color` of its own:
+   * `{ small: "text-muted-foreground" }`, small print is grey.
+   */
+  textAlso?: Record<string, string>
+  /** The classes of an `<article>` holding a thing's drawing of several elements, with no stack:  `flex flex-col gap-2`. */
+  article?: string
   /** A header's `size` as a heading tag and its classes. */
   headers: Record<string, { tag: "h1" | "h2" | "h3" | "h4"; className: string }>
   /** A link's classes. */
@@ -204,6 +222,8 @@ export type ReactLayoutProfile = {
   failed?: string
   /** The classes of a `<label>` wrapped around a control (`ComponentMap.label`). */
   label?: string
+  /** The classes of a control's own label beside it (`ComponentMap.label`, `"for"`), and of the row holding the two. */
+  labelFor?: { row?: string; label?: string }
   /** The classes of a row holding a control and what's drawn after it (`ComponentMap.children`). */
   row?: string
 }

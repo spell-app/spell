@@ -2,7 +2,7 @@ import { describe, expect, test } from "vite-plus/test"
 
 import { ReactElements } from "spell/parser/parser/writers/ReactElements"
 import type { ReactEndpoint } from "spell/parser/parser/writers/ReactData"
-import type { ReactProfile } from "spell/parser/parser/writers/ReactProfile"
+import type { ComponentMap, ReactProfile } from "spell/parser/parser/writers/ReactProfile"
 import { ReactWriter, lucideComponentName, type ReactExport } from "spell/parser/parser/writers/ReactWriter"
 import { SAMPLE_REACT_PROFILE } from "spell/parser/parser/writers/SampleReactProfile"
 import { parseSpellProject } from "spell/parser/spell/test"
@@ -357,7 +357,7 @@ ${drawing
     expect(cantWrite).toEqual([])
     expect(returned).toBe(`  return (
     <div className="flex items-center gap-1">
-      <span>Hi</span>
+      <p>Hi</p>
     </div>
   )
 }
@@ -376,14 +376,74 @@ ${drawing
 	<text paragraph>Words</text>
 </stack>`)
     expect(returned).toContain(`<h1 className="text-2xl font-semibold tracking-tight">Shelf</h1>`)
-    expect(returned).toContain(`<span className="text-xs text-muted-foreground font-semibold">{picked}</span>`)
+    expect(returned).toContain(`<p className="text-xs text-muted-foreground font-semibold">{picked}</p>`)
     expect(returned).toContain(`<p>Words</p>`)
+  })
+
+  test("block elements guessed (J16):  text alone on its line a <p>, a stack starting with a header a <section>", () => {
+    const { returned } = drawn(`<stack>
+	<header size="large">Shelf</header>
+	<stack>
+		<header size="medium">Picked</header>
+		<text>{its picked}</text>
+	</stack>
+	<text>From <text bold>here</text>, and <link link="/x">there</link></text>
+</stack>`)
+    expect(returned).toContain(`<div className="flex flex-col">
+      <h1 className="text-2xl font-semibold tracking-tight">Shelf</h1>
+      <section className="flex flex-col">
+        <h2 className="text-lg font-semibold">Picked</h2>
+        <p>{picked}</p>
+      </section>
+      <p>`)
+    expect(returned).toContain(`<span className="font-semibold">here</span>`)
+  })
+
+  test("the profile's textAlso (J16):  small print grey, unless the text says its colour", () => {
+    const profile: ReactProfile = {
+      ...SAMPLE_REACT_PROFILE,
+      layout: { ...SAMPLE_REACT_PROFILE.layout, textAlso: { small: "text-muted-foreground" } }
+    }
+    const page = exported(
+      `a "shelf page" is a thing
+	to draw it
+		<stack>
+			<text size="small">Small</text>
+			<text size="small" color="red">Red</text>
+		</stack>
+`,
+      { profile }
+    ).files.get("features/cards/pages/Shelf.tsx")!
+    expect(page).toContain(`<p className="text-xs text-muted-foreground">Small</p>`)
+    expect(page).toContain(`<p className="text-xs text-destructive">Red</p>`)
+  })
+
+  test("a thing's several elements with no stack (J16):  an <article>, the profile's classes or a column", () => {
+    const contents = `a "shop page" is a thing
+	its "products" is every product
+	to draw it
+		<stack>{draw each product in its products}</stack>
+
+a product
+	to draw it
+		<header size="small">{its name}</header>
+		<text>{its maker id}</text>
+`
+    const item = shop(contents).files.get("features/cards/components/ProductItem.tsx")!
+    expect(item).toContain(`<article className="flex flex-col gap-2">
+      <h3 className="text-base font-medium">{product.name}</h3>
+      <p>{product.makerId}</p>
+    </article>`)
+    const profile: ReactProfile = { ...SHOP_PROFILE, layout: { ...SHOP_PROFILE.layout, article: "grid" } }
+    expect(shop(contents, { profile }).files.get("features/cards/components/ProductItem.tsx")).toContain(
+      `<article className="grid">`
+    )
   })
 
   test("a layout word the profile has no class for:  left out, never guessed, with a warning", () => {
     const { cantWrite, warnings, returned } = drawn(`<text color="chartreuse">Hi</text>`)
     expect(cantWrite).toEqual([])
-    expect(returned).toContain("<span>Hi</span>")
+    expect(returned).toContain("<p>Hi</p>")
     expect(warnings).toContain(`<text color="chartreuse">:  the profile's layout has no class for it, so it's left out`)
   })
 
@@ -406,11 +466,11 @@ ${drawing
 	</if>
 </stack>`)
     expect(returned).toContain(`      {picked === "" ? (
-        <span>Nothing picked</span>
+        <p>Nothing picked</p>
       ) : (
-        <span>{picked}</span>
+        <p>{picked}</p>
       )}`)
-    expect(returned).toContain(`{picked === "all" && <span>Everything</span>}`)
+    expect(returned).toContain(`{picked === "all" && <p>Everything</p>}`)
   })
 
   test("<for word in its words>:  a .map(), each with a key", () => {
@@ -419,7 +479,7 @@ ${drawing
 		<text>{word}</text>
 	</for>
 </stack>`)
-    expect(returned).toContain(`{words.map((word) => <span key={word}>{word}</span>)}`)
+    expect(returned).toContain(`{words.map((word) => <p key={word}>{word}</p>)}`)
   })
 
   test("a link:  an <a>, another site's in a new tab, with the profile's classes", () => {
@@ -553,7 +613,7 @@ a "board page" is a thing
 export function Pill({ label, actions }: { label: string; actions?: ReactNode }) {
   return (
     <div className="flex">
-      <span>{label}</span>
+      <p>{label}</p>
       {actions}
     </div>
   )
@@ -682,12 +742,12 @@ a review
     const { page, cantWrite } = shop(SHOP_PAGE)
     expect(cantWrite).toEqual([])
     expect(page).toContain(`  const { data: featured } = useGetProductQuery(7)
-  const { data: products, isLoading: productsLoading, error: productsError } = useGetProductsQuery({ makerId: 1 })
+  const { data: products, isLoading: productsLoading, error: productsError } = useGetProductsQuery({ makerId: MAKER_ID })
   const { data: allInStock } = useGetProductsQuery()`)
     expect(page).toContain(
       `const inStock = useMemo(() => allInStock?.filter((product) => product.inStock === true), [allInStock])`
     )
-    expect(page).toContain(`{inStock?.map((product) => <span key={product.id}>{product.name}</span>)}`)
+    expect(page).toContain(`{inStock?.map((product) => <p key={product.id}>{product.name}</p>)}`)
     expect(page).toContain(`<h2 className="text-lg font-semibold">{featured?.name}</h2>`)
   })
 
@@ -708,7 +768,7 @@ a review
     expect(page).toContain(`  async function handleAddTheNewProduct() {
     await addProduct(newProduct).unwrap()
   }`)
-    expect(page).toContain(`useState<Omit<Product, "id">>({ name: "", makerId: 1, inStock: false })`)
+    expect(page).toContain(`useState<Omit<Product, "id">>({ name: "", makerId: MAKER_ID, inStock: false })`)
     const item = files.get("features/cards/components/ProductItem.tsx")!
     expect(item).toContain(`  const { data: reviews } = useGetProductReviewsQuery(product.id)
   const [removeProduct] = useRemoveProductMutation()`)
@@ -742,6 +802,121 @@ a review
     })
     expect(strings.files.get("features/cards/types.ts")).toContain("  id: string")
     expect(strings.api).toContain("getProduct: builder.query<Product, string>")
+  })
+
+  test("the profile's tag types (J17):  a type mapped to the app's own tag, which api.ts needn't add", () => {
+    const { api, tagTypes } = shop(SHOP_PAGE, {
+      profile: { ...SHOP_PROFILE, data: { ...SHOP_PROFILE.data, tags: { Product: "Ticket" } } }
+    })
+    expect(api).toContain(
+      `export const cardsApi = deskApi.enhanceEndpoints({ addTagTypes: ["Review"] }).injectEndpoints({`
+    )
+    expect(api).toContain(`providesTags: (_result, _error, id) => [{ type: "Ticket", id }]`)
+    expect(api).toContain(`invalidatesTags: [{ type: "Ticket", id: "LIST" }]`)
+    expect(tagTypes).toEqual(["Ticket", "Review"])
+  })
+
+  test('a checkbox\'s label:  around it ("wrap"), or its own <label htmlFor> beside it, by its id ("for", J20)', () => {
+    const contents = `a "shop page" is a thing
+	its "products" is every product
+	to draw it
+		<stack>{draw each product in its products}</stack>
+
+a product
+	to draw it
+		<form value={it}>
+			<ui-checkbox name="in stock" label={its name} />
+		</form>
+`
+    const wrapped = shop(contents).files.get("features/cards/components/ProductItem.tsx")!
+    expect(wrapped).toContain(`<label className="flex items-center gap-2 text-sm">`)
+    const ui = SHOP_PROFILE.ui as Record<string, ComponentMap>
+    const profile: ReactProfile = {
+      ...SHOP_PROFILE,
+      ui: { ...SHOP_PROFILE.ui, checkbox: { ...ui.checkbox!, label: "for" } },
+      layout: { ...SHOP_PROFILE.layout, labelFor: { row: "flex items-center gap-2", label: "text-sm" } }
+    }
+    const item = shop(contents, { profile }).files.get("features/cards/components/ProductItem.tsx")!
+    expect(item).toContain(`  const [updateProduct] = useUpdateProductMutation()
+  const id = \`product-\${product.id}\``)
+    expect(item).toContain(`<div className="flex items-center gap-2">
+      <Checkbox
+        id={id}`)
+    expect(item).toContain(`<label htmlFor={id} className="text-sm">{product.name}</label>`)
+  })
+
+  test("a place that keeps nothing (J14):  a write puts its change into the lists read, never reading them again", () => {
+    const { api } = shop(SHOP_PAGE, {
+      profile: {
+        ...SHOP_PROFILE,
+        data: { ...SHOP_PROFILE.data, places: { "@acme/shop#shop": { base: "/shop", keepsNothing: true } } }
+      }
+    })
+    expect(api).not.toContain("invalidatesTags")
+    expect(api).toContain(`    addProduct: builder.mutation<Product, Omit<Product, "id">>({
+      query: (body) => ({ url: "/shop/products", method: "POST", body }),
+      // shop keeps nothing:  the change goes into what was read, never read again
+      async onQueryStarted(_body, { dispatch, getState, queryFulfilled }) {
+        try {
+          const { data: added } = await queryFulfilled
+          for (const args of cardsApi.util.selectCachedArgsForQuery(getState(), "getProducts"))
+            dispatch(cardsApi.util.updateQueryData("getProducts", args, (products) => {
+              products.push(added)
+            }))
+        } catch {
+          // the write failed:  what was read stays as it was
+        }
+      }
+    })`)
+    expect(api).toContain(`      async onQueryStarted(id, { dispatch, getState, queryFulfilled }) {
+        try {
+          await queryFulfilled
+          for (const args of cardsApi.util.selectCachedArgsForQuery(getState(), "getProducts"))
+            dispatch(cardsApi.util.updateQueryData("getProducts", args, (products) => products.filter((it) => it.id !== id)))`)
+  })
+
+  test("a new thing a form fills in (J19):  a state for each field it changes;  a value written twice, a constant", () => {
+    const { page, cantWrite } = shop(`a "shop page" is a thing
+	"new product" is a new product with maker id = 1
+	its "products" is every product where its maker id is 1
+
+	to add the new product
+		add its new product to the saved products
+		set its new product to a new product with maker id = 1
+
+	to draw it
+		<stack>
+			<form value={its new product}>
+				<input name="name" aria-label="Name" />
+			</form>
+			<button disabled={its new product's name is ""} onClick={add the new product}>Add</button>
+			{draw the list of it}
+			{draw the other list of it}
+		</stack>
+
+	to draw its list
+		for product in its products
+		if that fails say "Can't reach the shop."
+
+	to draw its other list
+		for product in its products
+		if that fails say "Can't reach the shop."
+
+a product
+	to draw it
+		<text>{its name}</text>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`const MAKER_ID = 1
+const FAILED_MESSAGE = "Can't reach the shop."`)
+    expect(page).toContain(`  const [newName, setNewName] = useState("")`)
+    expect(page).toContain(`useGetProductsQuery({ makerId: MAKER_ID })`)
+    expect(page).toContain(`    await addProduct({ name: newName, makerId: MAKER_ID, inStock: false }).unwrap()
+    setNewName("")`)
+    expect(page).toContain(`value={newName}`)
+    expect(page).toContain(`onChange={(event) => setNewName(event.target.value)}`)
+    expect(page).toContain(`disabled={newName === ""}`)
+    expect(page).toContain(`<p className="text-sm text-destructive">{FAILED_MESSAGE}</p>`)
   })
 
   test("the app's own endpoint, for the same method and path:  its hook, not a new one", () => {
@@ -908,7 +1083,7 @@ a "shop page" is a thing
   test("a list read where it's drawn:  the component's hook, named for the things", () => {
     const { page } = shop(RESTOCK)
     expect(page).toContain(`  const { data: products } = useGetProductsQuery()`)
-    expect(page).toContain(`{products?.map((product) => <span key={product.id}>{product.name}</span>)}`)
+    expect(page).toContain(`{products?.map((product) => <p key={product.id}>{product.name}</p>)}`)
   })
 
   test("a handler's read:  its lazy hook, asked when it runs;  each thing a loop changes, a copy", () => {
