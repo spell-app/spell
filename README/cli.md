@@ -1148,6 +1148,50 @@ without saying why.
 
 </details>
 
+### Exporting to a React app
+
+`spell react export` writes a page, or every page of a project, into a React 18 app, as its own developers write it:
+plain function components, its data through the app's RTK Query hooks, in the files and folders the app uses.
+- What belongs to the app (its folders, components, endpoints, routes, code style, checks) is in its PROFILE,
+  a `.ts` file kept in the app's folder:  `export default defineReactProfile({ ... })`.
+- It never guesses:  anything it can't write yet stops it before it writes a file, naming each line.
+
+| Command | What it does |
+| --- | --- |
+| `spell react export <page> --profile <file>` | writes one page (`@spell/examples/PublicServers/JSONPlaceholder.spell`) and what it needs:  its components, types, endpoints, and a test |
+| `spell react export <project> --profile <file>` | every page of the project |
+
+<details>
+<summary>Its options, and what it does each time</summary>
+
+| Option | What it does |
+| --- | --- |
+| `--profile <file>` | the app's profile (required) |
+| `--app <checkout>` | the folder the profile's `app.src` is under (default the current folder) |
+| `--out <folder>` | the export folder:  each file's last export, and the shell patch (default `~/.spell/react-exports/<app>-<hash>`, one per checkout, outside it) |
+| `--feature <name>` | the feature folder (default the project's name in kebab case, `public-servers`) |
+| `--no-checks` | skips the app's checks |
+
+1. Each file is formatted with the profile's quotes, semicolons and width.
+2. Each is written into the app, merged with the app's copy the way git merges two branches:
+   - the export folder keeps what it wrote last time, as the merge's base
+   - a hand edit survives the next export;  a clash is left as git's conflict markers, and the export exits 1
+   - a file the app deleted stays deleted
+3. The app's shell files (its routes, router, side menu and breadcrumbs) are NEVER written:
+   the edits a new page needs are printed as a patch, `shell.patch` in the export folder, for a person to apply
+   (`git apply`).
+   Each edit copies the app's own last line of its kind.
+4. The app's checks run in its checkout, each the command its profile names (`checks`:  `typecheck`, `lint`,
+   `test`, `build`);  `{files}` is the files just written (for `test`, the page tests).
+   A failing check makes it exit 1.
+
+- Spell UI's tags are checked against the element list of the app's pinned `spell-ui`, else Spell's own, with a note.
+- The app's own endpoints, in the files its profile's `data.reuse` names, are used for a read or write with the same
+  method and path.
+- Its work is spell-app's (it finds and compiles the project), then `spell-parser`'s `reactExport.ts`.
+
+</details>
+
 ### Looking at a data source
 
 `spell place ingest` looks at a data source for real, and writes down what it found:

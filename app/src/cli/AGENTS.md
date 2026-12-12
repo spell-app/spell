@@ -125,6 +125,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     P24-P29) do only what needs the app:  find and parse the projects, and hand over their declarations, imports,
     Spell UI's names and a checker that lints and tests the translation.
     - The translating is the parser folder's:  [its cli's AGENTS.md](../../../parser/src/cli/AGENTS.md).
+  - `reactExportCommand` (`spell react export`, epic `back2react` P5) the same way:  it finds the project, parses and
+    compiles it in memory, and hands its files' trees to the parser folder's `reactExport()`.
   - A mistake throws `CLI.CliError`:  the kit's class, re-exported by [cli.types.ts](cli.types.ts),
     so the kit's `runCommand()` prints just its message.
 - A new or renamed command:

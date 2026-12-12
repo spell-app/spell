@@ -14,6 +14,7 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   ```
   compile  lint  run  test  watch  format  describe  explain  parse  repl  speedtest
   translate  translate check  translate fix  translate speedtest
+  react export
   place ingest  place update  place nerd
   ```
 
@@ -84,6 +85,19 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - [translateTimes.ts](translateTimes.ts), here, copies each project to a scratch folder (without its own lists),
     runs it in each mode (`cold`, `glossary`, `update`) and tier, prints a table of min, median and max, writes
     `--json`, and deletes every scratch folder, a failed run's too
+- `spell react export` (epic `back2react` P5) is half and half, as `spell translate` is:
+  - the app's `reactExportCommand` finds the project (a page's file, or a project), parses and compiles it in memory
+  - then [reactExport.ts](reactExport.ts), here, does the rest (`exportToReact()`):
+    - loads the app's profile, a `.ts` file kept in the app, bundled with esbuild, `spell/...` the kit's source
+    - one page:  its file and the files whose types it names, never the project's other pages (`partsFor()`)
+    - Spell UI's element list (the app's pinned `spell-ui`'s, else the kit's own) and the app's own endpoints
+      (a light scan of the files `data.reuse` names) handed to `ReactWriter.exportProject()`
+    - each page's test and the paths' aliases:  the writer's leaf `ReactExportFiles`
+    - each file formatted (`SRV.formatCode()`), then merged into the app from its last export
+      (`SRV.KeptBaseWriter`, the bases in the export folder, outside the app)
+    - the shell's edits made to copies and printed as a patch ([reactShellPatch.ts](reactShellPatch.ts),
+      `SRV.Git.diff()`), never written into the app
+    - the profile's checks, each in the app's checkout (`CLI.runChild()`);  tests hand in their own runner
 - `spell place ingest` and `spell place update` (epic `data` P18) need no project, so their work is here too:
   - [placeIngest.ts](placeIngest.ts):  the terminal, the disk, and the read through the Spell, `core` run in this process,
     with every request through `PoliteReader`, so it can't write
@@ -118,5 +132,8 @@ As WWOD §20, plus:
   the timing, with a fake translation, [translateTimes.test.ts](../../tests/cli/translateTimes.test.ts);
   the two runners, the API's with a fake `fetch`, [claudeRunners.test.ts](../../tests/cli/claudeRunners.test.ts);
   the command end to end, the app folder's [cli.test.ts](../../../app/tests/cli/cli.test.ts).
+- `spell react export`'s:  [reactExport.test.ts](../../tests/cli/reactExport.test.ts), the sample profile into a temp app:
+  exported twice with a hand edit between, a clash, a deleted file, one page of several, the shell patch, the checks
+  by a stand-in runner, a profile loaded from outside Spell.
 - `spell place ingest`'s and `update`'s:  [PlaceIngest.test.ts](../../tests/spell/ingest/PlaceIngest.test.ts), on a source it writes and the demo's real servers,
   with a stubbed agent and a real read through the Spell.
