@@ -39,8 +39,15 @@ function coloursOf(drawing: Element): Set<string> {
 
 /** The stand-ins as Plotly writes them, `rgb(254, 0, 1)`, and what paints nothing. */
 const ALLOWED = new Set([
-  ...[...ChartStandIns.series, ChartStandIns.ink, ChartStandIns.grid, ChartStandIns.background, ChartStandIns.single].map(
-    (hex) => `rgb(${Number.parseInt(hex.slice(1, 3), 16)}, ${Number.parseInt(hex.slice(3, 5), 16)}, ${Number.parseInt(hex.slice(5, 7), 16)})`
+  ...[
+    ...ChartStandIns.series,
+    ChartStandIns.ink,
+    ChartStandIns.grid,
+    ChartStandIns.background,
+    ChartStandIns.single
+  ].map(
+    (hex) =>
+      `rgb(${Number.parseInt(hex.slice(1, 3), 16)}, ${Number.parseInt(hex.slice(3, 5), 16)}, ${Number.parseInt(hex.slice(5, 7), 16)})`
   ),
   "none",
   "transparent",
@@ -75,7 +82,12 @@ describe("PlotlyEngine", () => {
   it("paints with the stand-in colours only:  its template's colours stand for the series'", async () => {
     const figures = [
       PYTHON_BARS,
-      { data: [{ type: "scatter", mode: "lines+markers", y: [3, 7, 4] }, { type: "scatter", y: [1, 2, 3] }] },
+      {
+        data: [
+          { type: "scatter", mode: "lines+markers", y: [3, 7, 4] },
+          { type: "scatter", y: [1, 2, 3] }
+        ]
+      },
       { data: [{ type: "pie", labels: ["a", "b", "c"], values: [5, 2, 3], textinfo: "label+percent" }] },
       { data: [{ type: "bar", orientation: "h", y: ["a", "b"], x: [2, 4], text: ["2", "4"] }], layout: {} }
     ]
@@ -144,7 +156,10 @@ describe("PlotlyEngine", () => {
   })
 
   it("reads Plotly.py's packed numbers as numbers", () => {
-    const packed = { dtype: "f8", bdata: btoa(String.fromCharCode(...new Uint8Array(new Float64Array([1.5, 2]).buffer))) }
+    const packed = {
+      dtype: "f8",
+      bdata: btoa(String.fromCharCode(...new Uint8Array(new Float64Array([1.5, 2]).buffer)))
+    }
     expect(PlotlyFigure.rowsOf({ data: [{ type: "bar", x: ["a", "b"], y: packed }] })).toEqual([
       { series: "trace 0", x: "a", y: 1.5 },
       { series: "trace 0", x: "b", y: 2 }

@@ -470,7 +470,9 @@ describe('<ui-chart engine="plotly">', () => {
   })
 
   it("adds rows that keep coming in place, with Plotly's own call", async () => {
-    const host = await drawn(markup({ data: [{ type: "scatter", name: "a", mode: "markers" }] }, ' engine="plotly" label="Live"'))
+    const host = await drawn(
+      markup({ data: [{ type: "scatter", name: "a", mode: "markers" }] }, ' engine="plotly" label="Live"')
+    )
     const engine = await UIChart.engines.plotly!()
     const add = vi.spyOn(engine, "add")
     let release!: () => void

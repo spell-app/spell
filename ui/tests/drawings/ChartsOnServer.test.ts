@@ -28,7 +28,8 @@ const PAGE = `<!doctype html><html><head></head><body>
 const FIGURE = { data: [{ type: "bar", name: "east", x: ["Jan", "Feb"], y: [3, 7] }], layout: {} }
 
 /** What the headless page draws, in this test. */
-const DRAWN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><path data-row="0" data-mark="0"></path></svg>'
+const DRAWN =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><path data-row="0" data-mark="0"></path></svg>'
 
 /** The headless page, with no browser:  it says what it was asked, and draws `DRAWN`. */
 class FakePage extends DrawingPage {

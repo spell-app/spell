@@ -21,7 +21,13 @@ export class PlotlyOnServer implements ChartEngine {
 
   /** The chart drawn in the headless page;  throws what the engine threw there (a figure it can't draw). */
   async draw({ spec, rows, width, height, colors, document }: ChartDrawRequest): Promise<DrawnChart> {
-    const { svg } = await this.page.run("plotly", { spec, rows, width, ...(height !== undefined && { height }), colors })
+    const { svg } = await this.page.run("plotly", {
+      spec,
+      rows,
+      width,
+      ...(height !== undefined && { height }),
+      colors
+    })
     const box = document.createElement("div")
     box.innerHTML = svg
     const drawing = box.firstElementChild

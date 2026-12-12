@@ -207,7 +207,13 @@ const LABEL = "label"
 const VALUE = "value"
 
 /** Plotly.py's packed number kinds, each its typed list. */
-const PACKED: Record<string, { new (buffer: ArrayBuffer, offset: number, length: number): ArrayLike<number> & Iterable<number>; BYTES_PER_ELEMENT: number }> = {
+const PACKED: Record<
+  string,
+  {
+    new (buffer: ArrayBuffer, offset: number, length: number): ArrayLike<number> & Iterable<number>
+    BYTES_PER_ELEMENT: number
+  }
+> = {
   i1: Int8Array,
   u1: Uint8Array,
   u1c: Uint8ClampedArray,
