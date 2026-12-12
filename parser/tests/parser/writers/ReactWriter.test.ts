@@ -263,7 +263,9 @@ test("test it", () => {
 	to draw it
 		<text>Hello {the name}</text>
 `)
-    expect(cantWrite.map(({ what, line }) => [what, line])).toEqual([["a line Spell can't read", 'text starting "world"']])
+    expect(cantWrite.map(({ what, line }) => [what, line])).toEqual([
+      ["a line Spell can't read", 'text starting "world"']
+    ])
     expect(files.get("features/cards/pages/Greeting.tsx")).not.toContain("(() => {})()")
   })
 
@@ -438,10 +440,13 @@ ${drawing
   })
 
   test("<action>, a button for the component's own action:  the app's button, the action's words, its handler", () => {
-    const { returned, cantWrite } = drawn(`<action "clear the shelf" appearance="transparent" />`, `
+    const { returned, cantWrite } = drawn(
+      `<action "clear the shelf" appearance="transparent" />`,
+      `
 	to clear the shelf
 		clear the picked
-`)
+`
+    )
     expect(cantWrite).toEqual([])
     expect(returned).toContain(`<Button variant="ghost" onClick={handleClearTheShelf}>Clear the shelf</Button>`)
   })

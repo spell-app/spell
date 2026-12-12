@@ -354,7 +354,9 @@ export class ReactWriter extends TSWriter {
       if (storedAs) named[this.propertyName(property.property)] = storedAs
     }
     const names = new FieldNames(named, type.style)
-    const fields: DataField[] = type.isSaved ? [{ name: "id", spellName: "id", wireName: "id", type: this.profile?.data.idType ?? "number" }] : []
+    const fields: DataField[] = type.isSaved
+      ? [{ name: "id", spellName: "id", wireName: "id", type: this.profile?.data.idType ?? "number" }]
+      : []
     for (const property of properties) {
       // a link, or a list loaded from an address of its own:  read by its own request, not on the wire
       if (property.linksTo || property.loadedBy) continue
@@ -430,9 +432,7 @@ export class ReactWriter extends TSWriter {
     if (!getters.length) return undefined
     const self = this.selfName(type.name)
     return this.inFrame({ kind: "lib", typeName: type.name, self, members: new Map() }, () =>
-      getters
-        .map((getter) => this.libFunction(declaration, type, getter, self))
-        .join("\n\n")
+      getters.map((getter) => this.libFunction(declaration, type, getter, self)).join("\n\n")
     )
   }
 
@@ -563,17 +563,17 @@ export class ReactWriter extends TSWriter {
     const slots = [...(frame.slots ?? [])]
     if (frame.kind !== "view") return ""
     // a prop each, and each state that starts as it's given:  `initialCount`
-    const given = properties.flatMap((property) => {
+    const given = properties.flatMap((property): Array<{ name: string; type: string; optional?: boolean }> => {
       const member = frame.members.get(property.property.value)!
       if (member.kind === "prop") return [{ name: member.name, type: this.fieldType(property, false) }]
       if (member.kind === "state" && !property.initializer)
-        return [{ name: initialName(member.name), type: `${this.fieldType(property, false)} | undefined`, optional: true }]
+        return [{ name: initialName(member.name), type: this.fieldType(property, false), optional: true }]
       return []
     })
     if (!given.length && !slots.length) return ""
     const names = [...given.map((it) => it.name), ...slots]
     const types = [
-      ...given.map((it) => `${it.name}${it.optional ? "?" : ""}: ${it.type.replace(/ \| undefined$/, "")}`),
+      ...given.map((it) => `${it.name}${it.optional ? "?" : ""}: ${it.type}`),
       ...slots.map((slot) => `${slot}?: ReactNode`)
     ]
     return `{ ${names.join(", ")} }: { ${types.join("; ")} }`
@@ -793,7 +793,11 @@ export class ReactWriter extends TSWriter {
    * - `undefined` when the action isn't the component's own:  noted by the caller.
    */
   protected actionDrawn(node: P.ASTJSXElement, action: string): string | undefined {
-    const said = (name: string) => name.replace(/[_\s]+/g, " ").trim().toLowerCase()
+    const said = (name: string) =>
+      name
+        .replace(/[_\s]+/g, " ")
+        .trim()
+        .toLowerCase()
     const member = [...(this.frame?.members ?? [])].find(
       ([name, it]) => it.kind === "handler" && said(name) === said(action)
     )?.[1]
@@ -1044,7 +1048,8 @@ export class ReactWriter extends TSWriter {
         if (child instanceof P.ASTJSXElement && !child.attrs?.length && !this.viewTags.has(child.tagName)) {
           const inner = (child.children ?? []).filter((it) => !(it instanceof P.ASTJSXEndTag))
           if (inner.length && inner.every((it) => it instanceof P.ASTJSXElement)) parts(inner)
-          else props.push(`${this.nameOf(this.tagOf(child).replace(/^ui-/, ""), "property")}={${this.asOneNode(inner)}}`)
+          else
+            props.push(`${this.nameOf(this.tagOf(child).replace(/^ui-/, ""), "property")}={${this.asOneNode(inner)}}`)
         } else children.push(child)
       }
     }
@@ -1298,9 +1303,10 @@ export class ReactWriter extends TSWriter {
   /** `draw it`, a thing drawn by its type's drawing (`core.drawThing(thing)`):  `<TodoItem todo={todo} />`. */
   protected thingDrawn(thing: P.ASTExpression): string {
     const inner = unwrapped(thing)
-    const held = inner instanceof P.ASTPropertyExpression && isSelf(inner.object) && this.frame && !this.frame.self
-      ? this.frame.members.get(inner.property.value)
-      : undefined
+    const held =
+      inner instanceof P.ASTPropertyExpression && isSelf(inner.object) && this.frame && !this.frame.self
+        ? this.frame.members.get(inner.property.value)
+        : undefined
     if (held?.kind === "view") return this.heldViewDrawn(held.held!)
     const typeName =
       (inner instanceof P.ASTVariableExpression && this.drawingAt.loops.get(inner.name)) || this.kindOf(thing)

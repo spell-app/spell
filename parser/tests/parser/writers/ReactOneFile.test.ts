@@ -79,7 +79,9 @@ a "deck page" is a thing
 `
     const { scope, files } = parseSpellProject([{ path: "/Dice.spell", contents: spell }])
     const code = ReactOneFile.instance.oneFile({ parts: files.map((file) => file.match?.AST), scope, feature: "dice" })
-    expect(code).toMatch(/^\/\/ Not written yet \(an export stops on these\):\n\/\/ - 'randomNumber', in "a random number between 1 and 6"/)
+    expect(code).toMatch(
+      /^\/\/ Not written yet \(an export stops on these\):\n\/\/ - 'randomNumber', in "a random number between 1 and 6"/
+    )
     expect(code).toContain("export default function Dice")
     expect(code).toContain('const label = "Roll"')
   })

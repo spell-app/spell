@@ -120,8 +120,8 @@ function marked(code: string, node: P.ASTNode): string {
  */
 export function cantWriteComment(cantWrite: readonly CantWrite[]): string {
   if (!cantWrite.length) return ""
-  const each = cantWrite.map(
-    ({ what, line, why }) => `// - ${what}${line ? `, in "${line}"` : ""}${why ? `:  ${why}` : ""}`.replace(/\s*\n\s*/g, " ")
+  const each = cantWrite.map(({ what, line, why }) =>
+    `// - ${what}${line ? `, in "${line}"` : ""}${why ? `:  ${why}` : ""}`.replace(/\s*\n\s*/g, " ")
   )
   return `// Not written yet (an export stops on these):\n${each.join("\n")}\n\n`
 }

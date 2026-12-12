@@ -45,7 +45,14 @@ describe("ReactValues", () => {
         ["", "x", " "]
       ]
     )
-    agrees("joined", [undefined, "number"], [[undefined, 3, " "], ["a", 1, ""]])
+    agrees(
+      "joined",
+      [undefined, "number"],
+      [
+        [undefined, 3, " "],
+        ["a", 1, ""]
+      ]
+    )
     expect(VALUE_HELPERS.joined!(['"Hello"', "name", '" "'], ["text", "text"])).toBe("`Hello ${name}`")
   })
 
