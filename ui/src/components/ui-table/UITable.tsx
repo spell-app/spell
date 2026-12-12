@@ -638,7 +638,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
       const lists = (this.dataRows ?? []).map((each) =>
         SparkValues.of(TableEditing.valueIn(each, column), settings.key)
       )
-      const range = settings.kind === "bars" ? BARS_RANGE : settings.kind === "win-loss" ? ZERO_RANGE : undefined
+      const range = settings.kind === "bars" || settings.kind === "win-loss" ? ZERO_RANGE : undefined
       ranges.set(column.key, SparkValues.sharedRangeOf(lists, range).join(" "))
     }
     this.sparkRangesFor = { rows, columns, ranges }
@@ -1602,9 +1602,6 @@ const SHARED_RANGE = "shared"
 
 /** `<ui-sparkline>`'s range from zero:  bars' and win and loss's. */
 const ZERO_RANGE = "zero"
-
-/** `SparkValues.rangeOf()`'s word for bars' own range:  a little under the lowest to the highest. */
-const BARS_RANGE = "bars"
 
 /** How many rows a long body draws at a time:  a table up to that is drawn whole, at once. */
 const ROWS_AT_ONCE = 200

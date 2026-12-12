@@ -50726,7 +50726,7 @@ export interface UISparklineAttributes {
    */
   "prop:normalRange"?: string
   /**
-   * How tall "high" is:  `own`, its lowest to its highest (a line's default);  `bars`, from a little under its lowest to its highest (bars' default, from zero when a value is zero or below);  `zero`, from zero (win and loss's default);  or two numbers (`"0 60"`), which several sparklines share so they can be compared.  A table column of sparklines shares one by itself.
+   * How tall "high" is:  `own`, its lowest to its highest (a line's default);  `bars`, from a little under its lowest to its highest (from zero when a value is zero or below);  `zero`, from zero (bars' and win and loss's default);  or two numbers (`"0 60"`), which several sparklines share so they can be compared.  A table column of sparklines shares one by itself.
    * - takes:  text
    */
   range?: string

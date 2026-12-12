@@ -2089,7 +2089,7 @@ export const HELP_TABLE: Readonly<
         "The points to mark, split by spaces or commas: `last` (a dot, and the number beside it), `first`, `highest`, `lowest` (every point that ties), or `none`.",
       "normal-range": 'A shaded band from one number to another (`"20 40"`), so values above or below it stand out.',
       range:
-        'How tall "high" is: `own`, its lowest to its highest (a line\'s default); `bars`, from a little under its lowest to its highest (bars\' default, from zero when a value is zero or below); `zero`, from zero (win and loss\'s default); or two numbers (`"0 60"`), which several sparklines share so they can be compared.',
+        'How tall "high" is: `own`, its lowest to its highest (a line\'s default); `bars`, from a little under its lowest to its highest (from zero when a value is zero or below); `zero`, from zero (bars\' and win and loss\'s default); or two numbers (`"0 60"`), which several sparklines share so they can be compared.',
       width: "Its width, in `em` (the text's size).",
       height: "Its height, in `em`: `1`, the default, is the height of the text around it.",
       label:

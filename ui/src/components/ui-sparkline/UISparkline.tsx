@@ -43,7 +43,8 @@ export class DOMSparklineElement extends E.DOMElement<UISparkline> {
  *   - a box per value over it, for pointing and the arrow keys (browser only)
  *   - the last value's number beside it (`part="value"`), in the last mark's colour, as Tufte draws it
  * - The numbers:  `values`, text or a list (`SparkValues.of()`);  with `key`, one number taken from each thing.
- * - The range:  `range`, else its own (a line), its own from a little under its lowest (bars), or from zero (win and loss).  A table column of sparklines
+ * - The range:  `range`, else its own (a line), or from zero (bars, win and loss:  a bar's height is its value, so a
+ *   drop looks as big as it is;  Owen, epic `ui-chart` Q29).  A table column of sparklines
  *   writes the one they share into each (`<ui-table>`).
  * - THE HOVER LAYER, as `<ui-chart>`'s:  each value's box carries its place (`data-row`), with a tip in the page's
  *   shared tooltip ("3 of 12:  15");  the box spans halfway to each neighbour, so the point nearest along the line is
@@ -400,8 +401,8 @@ export interface UISparkline extends E.AttributeValues<typeof sparklineVocabular
 const DEFAULT_KIND = "line"
 const DEFAULT_MARKS = "last"
 
-/** `range` when none is given, by kind:  a line's own;  bars' own, from a little under their lowest;  win and loss's from zero. */
-const DEFAULT_RANGES: Record<string, string | undefined> = { line: undefined, bars: "bars", "win-loss": "zero" }
+/** `range` when none is given, by kind:  a line's own;  bars' and win and loss's from zero. */
+const DEFAULT_RANGES: Record<string, string | undefined> = { line: undefined, bars: "zero", "win-loss": "zero" }
 
 /** Its size in `em`:  half an `em` a value, from 3 to 8 wide;  the text's height. */
 const WIDTH_PER_VALUE = 0.5

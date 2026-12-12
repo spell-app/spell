@@ -63,17 +63,18 @@ describe("<ui-sparkline> kinds", () => {
     expect([svg.getAttribute("width"), svg.getAttribute("height")]).toEqual(["6em", "1em"])
   })
 
-  it("draws bars from a little under their lowest (from zero when asked), and win and loss up and down from the middle", async () => {
+  it("draws bars from zero (from a little under their lowest when asked), and win and loss up and down from the middle", async () => {
     const heightsOf = (host: DOMSparklineElement) =>
       all(host, "rect.bar").map((bar) => Number(bar.getAttribute("height")))
-    // 1 2 4:  from a quarter of the range under 1, 0.25, so heights of 0.75, 1.75 and 3.75
+    // 1 2 4, all above zero:  from zero all the same, so the last bar is 4 times the first (Owen, epic `ui-chart` Q29)
     const bars = await sparkline(`<ui-sparkline kind="bars" values="1 2 4"></ui-sparkline>`)
     const heights = heightsOf(bars)
     expect(heights).toHaveLength(3)
-    expect(heights[0]! * 5).toBeCloseTo(heights[2]!, 0)
+    expect(heights[0]! * 4).toBeCloseTo(heights[2]!, 0)
     expect(all(bars, "rect.bar.last")).toHaveLength(1)
-    const fromZero = heightsOf(await sparkline(`<ui-sparkline kind="bars" values="1 2 4" range="zero"></ui-sparkline>`))
-    expect(fromZero[0]! * 4).toBeCloseTo(fromZero[2]!, 0)
+    // `bars`:  from a quarter of the range under 1, 0.25, so heights of 0.75, 1.75 and 3.75
+    const ownRange = heightsOf(await sparkline(`<ui-sparkline kind="bars" values="1 2 4" range="bars"></ui-sparkline>`))
+    expect(ownRange[0]! * 5).toBeCloseTo(ownRange[2]!, 0)
 
     const results = await sparkline(`<ui-sparkline kind="win-loss" values="3 -1 0 7"></ui-sparkline>`)
     const rects = all(results, "rect.bar")
