@@ -103,6 +103,8 @@ describe("priority and precedence", () => {
         "does_not_include:  Precedence.comparison",
         "drag_and_drop:  Priority.declaration",
         "drag_handler:  Priority.declaration",
+        "draw_chart:  Priority.specific",
+        "draw_chart_type:  Priority.specific",
         "draw_it:  Priority.declaration",
         "draw_items:  Priority.specific",
         "draw_slot:  Priority.specific",

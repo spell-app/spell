@@ -194,7 +194,8 @@
         "valueShown",
         "propertyShown",
         "startDrawing",
-        "mountApp"
+        "mountApp",
+        "drawChart"
       ]
     },
     {

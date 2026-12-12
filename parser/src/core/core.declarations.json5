@@ -5465,6 +5465,21 @@
     },
     {
       "kind": "method",
+      "name": "drawChart",
+      "of": "core",
+      "module": "charts",
+      "params": [
+        {
+          "name": "rows"
+        },
+        {
+          "name": "description"
+        }
+      ],
+      "description": "A `<ui-chart>` drawing `rows` as `description` says:  what `draw a bar chart of the sales with ...` compiles to."
+    },
+    {
+      "kind": "method",
       "name": "driveEditor",
       "of": "core",
       "module": "editorDriving",

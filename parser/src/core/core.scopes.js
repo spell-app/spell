@@ -377,6 +377,58 @@
       description: "The picture a shared link shows:  a file of its project, `snapshots/galaxy.jpg`, or an address of its own.\n- On a page it's its own, over its site's;  it may read the page's things, `its film's title`.\n- None:  a site written out (`spell site write`) takes a picture of the page itself.\n- Say it in its body:  `its page picture is \"snapshots/galaxy.jpg\"`."
     },
     {
+      path: "type:Chart",
+      super: "type:View",
+      description: "Rows of data drawn as bars, lines, dots or areas, by Spell UI's `<ui-chart>` (epic `ui-chart` P2).\n- One line draws one:  `draw a bar chart of the sales with the total of amount for each month`;\n  `draw a chart of the sales` picks what to draw from the rows' columns.\n- Its kinds:  `bar chart`, `line chart`, `dot chart`, `area chart`;  a plain `chart` takes its kinds from its layers.\n- A kind of chart any rows can be fed into:  `a sales report is a bar chart`, then\n  `draw a sales report of its sales`.\n\n```spell\na sales report is a bar chart\n  its title is \"Sales\"\nthe shop is a page\n  to draw it\n    draw a sales report of its sales\n```",
+      rules: [
+        { name: "create_type", syntax: "(a|an) {type:type_words} (aka {aka:singular_type})? is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (with {defaults:object_literal_properties})? (, up to {size:number} {unit:size_unit})? (, aka {aka:quoted_type})? {with_nested_statements}?" },
+        { name: "create_type", syntax: "(a|an) {type:quoted_type} is (a|an) ([ability:{draggable_or_droppable} ,?] ,?)? {superType:type} (with {defaults:object_literal_properties})? (, up to {size:number} {unit:size_unit})? (, aka {aka:quoted_type})? {with_nested_statements}?" },
+        { name: "draw_chart", syntax: "draw (a|an) (stacked:stacked)? (horizontal:horizontal)? {kind:chart_kind} of {rows:expression} (with ((dots:a dot) (for each|per) {each:identifier}|{reduce:chart_reducer}? {field:identifier} (for each|per) {group:identifier} (and (a|one) (colour|color) (for each|per) {series:identifier})?))? (,? titled {title:text})?" },
+        { name: "draw_chart_type", syntax: "draw (a|an) {chartType:type} of {rows:expression}" }
+      ]
+    },
+    {
+      path: "type:Chart/property:data",
+      detail: "list",
+      description: "Its rows:  what `draw a sales report of its sales` hands it.\n- Read as it draws, so a changed list draws it again."
+    },
+    {
+      path: "type:Chart/property:title",
+      detail: "text",
+      description: "Its heading, over the chart:  `its title is \"Monthly sales\"`."
+    },
+    {
+      path: "type:Chart/property:subtitle",
+      detail: "text",
+      description: "A line under its heading:  `its subtitle is \"This year\"`."
+    },
+    {
+      path: "type:Chart/property:note",
+      detail: "text",
+      description: "A note under the chart:  `its note is \"Before tax\"`."
+    },
+    {
+      path: "type:Chart/property:source",
+      detail: "text",
+      description: "Where its numbers come from, under the chart:  `its source is \"Finance\"`."
+    },
+    {
+      path: "type:BarChart",
+      super: "type:Chart"
+    },
+    {
+      path: "type:LineChart",
+      super: "type:Chart"
+    },
+    {
+      path: "type:DotChart",
+      super: "type:Chart"
+    },
+    {
+      path: "type:AreaChart",
+      super: "type:Chart"
+    },
+    {
       path: "type:TwoSidedView", line: [4, 53],
       super: "type:View",
       uri: "templates/TwoSidedView.spell"

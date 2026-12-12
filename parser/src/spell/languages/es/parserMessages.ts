@@ -225,6 +225,13 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     'Las historias de una página son etiquetas:  <historia "H1">palabras</historia>, una por cada una;  esto no lo es:  {text}',
   "site-address-not-a-path":
     'La dirección de una página empieza con "/", desde la raíz del sitio:  "/{address}", no "{address}"',
+  "chart-column-unknown":
+    'Las filas no tienen "{column}":  nombra uno de sus campos, como en "el total de importe para cada mes"',
+  "chart-horizontal-bars-only":
+    'Solo un gráfico de barras puede ir tumbado:  "dibujar un gráfico de barras horizontales de ..."',
+  "chart-stacked-bars-only": 'Solo las barras y las áreas se apilan:  "dibujar un gráfico de barras apiladas de ..."',
+  "chart-stacked-needs-colour":
+    'Las barras apiladas necesitan algo que apilar:  añade "y un color para cada ...", p. ej. "y un color para cada región"',
   "site-link-not-outside":
     'Un enlace va fuera del sitio, a una dirección completa como "https://example.com";  "{address}" es del propio sitio:  lista su página, - tiene una página de ayuda en "{address}"',
   "site-param-not-on-page":

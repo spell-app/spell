@@ -2189,6 +2189,8 @@
             "site_card_color",
             "site_not_found_page",
             "site_error_page",
+            "chart_kind",
+            "chart_reducer",
             "spell_jsx_tag",
             "spell_jsx_attribute"
           ],
@@ -2403,6 +2405,12 @@
             },
             {
               "syntax": "(error page|failure page)"
+            },
+            {
+              "syntax": "((bar:bar chart)|(line:line chart)|(dot:dot chart)|(area:area chart)|(chart:chart))"
+            },
+            {
+              "syntax": "((sum:the total of|the sum of)|(count:the number of)|(mean:the average of)|(max:the biggest of)|(min:the smallest of))"
             },
             {
               "syntax": "((slot:children)|slot|(action:action)|(context_menu:context-menu)|(divider:divider|separator))"
@@ -14038,6 +14046,63 @@
             }
           ],
           "aliases": ["statement"]
+        }
+      ]
+    },
+    {
+      "module": "charts",
+      "rules": [
+        {
+          "className": "DrawChart",
+          "ruleNames": ["draw_chart"],
+          "internal": false,
+          "file": "src/spell/rules/charts/DrawChart.ts",
+          "line": 37,
+          "purpose": "Draw a chart of some rows in one line (epic `ui-chart` P2, Q16).",
+          "syntaxes": [
+            {
+              "syntax": "draw (a|an) (stacked:stacked)? (horizontal:horizontal)? {kind:chart_kind} of {rows:expression} (with ((dots:a dot) (for each|per) {each:identifier}|{reduce:chart_reducer}? {field:identifier} (for each|per) {group:identifier} (and (a|one) (colour|color) (for each|per) {series:identifier})?))? (,? titled {title:text})?",
+              "example": "draw a bar chart of sales with the total of amount for each month",
+              "outputs": {
+                "js": {
+                  "code": "core.drawChart(sales, { marks: [{\n  type: \"barY\",\n  x: \"month\",\n  y: \"amount\",\n  reduce: \"sum\"\n}] })"
+                },
+                "ts": {
+                  "code": "core.drawChart(sales, { marks: [{\n  type: \"barY\",\n  x: \"month\",\n  y: \"amount\",\n  reduce: \"sum\"\n}] })"
+                },
+                "py": {
+                  "code": "core.draw_chart(\n    sales,\n    {\"marks\": [{\"type\": \"barY\", \"x\": \"month\", \"y\": \"amount\", \"reduce\": \"sum\"}]},\n)"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement", "expression"]
+        },
+        {
+          "className": "DrawChartType",
+          "ruleNames": ["draw_chart_type"],
+          "internal": false,
+          "file": "src/spell/rules/charts/DrawChartType.ts",
+          "line": 18,
+          "purpose": "Feed rows into a chart type of the program's own, and draw it (epic `ui-chart` P2, Q18).",
+          "syntaxes": [
+            {
+              "syntax": "draw (a|an) {chartType:type} of {rows:expression}",
+              "example": "a sales report is a bar chart\n\tits title is \"Sales\"\nshop is a page\n\tits \"sales\" is a list of things\n\tto draw it\n\t\tdraw a sales report of its sales",
+              "outputs": {
+                "js": {
+                  "code": "export class SalesReport extends BarChart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  get title() {\n    return \"Sales\"\n  }\n}\nexport class Shop extends Page {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  static { this.declareProp(\"sales\", { itemType: \"Thing\", init: () => new List({ instanceType: \"Thing\" }) }) }\n  get sales() { return this.getProp(\"sales\") }\n  set sales(value) { this.setProp(\"sales\", value) }\n\n  draw() {\n    return core.drawThing(new SalesReport({ data: this.sales }))\n  }\n}\nexport const shop = new Shop()"
+                },
+                "ts": {
+                  "code": "export class SalesReport extends BarChart {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  get title(): string {\n    return \"Sales\"\n  }\n}\n\nexport class SalesReportElement extends SpellElement<SalesReport> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-sales-report\", \"sales report\", [])\n}\ncore.useElement(SalesReport, SalesReportElement)\nexport class Shop extends Page {\n  static elementTag = core.defineElement(this, \"syntax_block\")\n\n  @prop({ itemType: \"Thing\", init: () => new List<Thing>({ instanceType: \"Thing\" }) })\n  accessor sales!: List<Thing>\n\n  @drawn draw() {\n    return core.drawThing(new SalesReport({ data: this.sales }))\n  }\n}\n\nexport class ShopElement extends SpellElement<Shop> {\n  @E.proto static vocabulary = SpellElement.vocabularyFor(\"syntax-block-shop\", \"shop\", [\n    { name: \"sales\", kind: \"json\", description: \"Its sales.\" }\n  ])\n}\ncore.useElement(Shop, ShopElement)\nexport const shop = new Shop()"
+                },
+                "py": {
+                  "code": "class SalesReport(BarChart):\n    element_tag = \"syntax-block-sales-report\"\n\n    @property\n    def title(self) -> str:\n        return \"Sales\"\n\nclass Shop(Page):\n    element_tag = \"syntax-block-shop\"\n\n    sales = prop(item_type=\"Thing\", init=lambda: List(item_type=\"Thing\"))\n\n    def draw(self) -> Any:\n        return core.draw_thing(SalesReport(data=self.sales))\n\nshop = Shop()"
+                }
+              }
+            }
+          ],
+          "aliases": ["statement", "expression"]
         }
       ]
     },

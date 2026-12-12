@@ -31,6 +31,7 @@ import type { abilityMethods } from "./abilities"
 import type { dimensionMethods } from "./dimensions"
 import type { siteMethods } from "./sites"
 import type { tourMethods } from "./tours"
+import type { chartMethods } from "./charts"
 import type { editorDrivingMethods } from "./editorDriving"
 import type { PropRule } from "spell/util"
 
@@ -69,7 +70,12 @@ export const SPELL_CLASSES = [
   "Site",
   "PageLayout",
   "ViewableList",
-  "Place"
+  "Place",
+  "Chart",
+  "BarChart",
+  "LineChart",
+  "DotChart",
+  "AreaChart"
 ]
 
 /** Names every compiled project imports from `SPELL_CORE_MODULE`:  `core`, and spell's classes. */
@@ -135,6 +141,7 @@ export type Core = typeof coreMethods &
   typeof dimensionMethods &
   typeof siteMethods &
   typeof tourMethods &
+  typeof chartMethods &
   typeof editorDrivingMethods &
   typeof deprecatedMethods
 

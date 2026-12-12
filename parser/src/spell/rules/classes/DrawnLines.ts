@@ -2,6 +2,9 @@ import { P } from "spell/parser/parser"
 // Import directly to avoid circular import
 import { DrawnMarkup } from "./DrawnMarkup"
 
+/** The core calls that draw a whole thing on a line of their own:  `draw the card`, `draw a bar chart of ...`. */
+const DRAW_CALLS = new Set(["drawThing", "drawChart"])
+
 /**
  * A drawing's body, its DRAWN LINES gathered into what it returns (epic `elemental-spell` C28).
  * - Each drawn line compiles to `return <markup>` (`drawn_markup`):  alone, the first one reached is the drawing.
@@ -408,9 +411,9 @@ export class DrawnLines {
     return statement instanceof P.ASTReturnStatement && !!statement.match?.is?.(DrawnMarkup)
   }
 
-  /** Is `statement` `core.drawThing(card)`, on a line of its own? */
+  /** Is `statement` `core.drawThing(card)` or `core.drawChart(rows, description)`, on a line of its own? */
   private static isDrawCall(statement: Line | undefined): boolean {
-    return statement instanceof P.ASTCoreMethodInvocation && statement.methodName === "drawThing"
+    return statement instanceof P.ASTCoreMethodInvocation && DRAW_CALLS.has(statement.methodName)
   }
 
   /** Is `statement` a line `asRead()` has made? */

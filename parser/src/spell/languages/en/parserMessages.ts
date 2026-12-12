@@ -336,6 +336,16 @@ export const PARSER_MESSAGES = {
   "stories-not-tags": "A page's stories are tags:  <story \"S1\">words</story>, one for each;  this isn't one:  {text}",
   /** A site's page whose address doesn't start with `/`. */
   "site-address-not-a-path": 'A page\'s address starts with "/", from the site\'s root:  "/{address}", not "{address}"',
+  /** A chart's column the rows' kind of thing doesn't have:  `amout` in `the total of amout`. */
+  "chart-column-unknown":
+    'The rows have no "{column}":  name one of their fields, as in "the total of amount for each month"',
+  /** A chart sentence that lies down anything but bars:  `draw a horizontal line chart of ...`. */
+  "chart-horizontal-bars-only": 'Only a bar chart can lie down:  "draw a horizontal bar chart of ..."',
+  /** A chart sentence that piles up anything but bars or areas. */
+  "chart-stacked-bars-only": 'Only bars and areas pile up:  "draw a stacked bar chart of ..."',
+  /** `stacked` with no colour for each something:  nothing to pile up. */
+  "chart-stacked-needs-colour":
+    'Stacked bars need something to pile up:  add "and a colour for each ...", e.g. "and a colour for each region"',
   /** A site's link out whose address is one of the site's own, from its root. */
   "site-link-not-outside":
     'A link goes outside the site, to a whole address like "https://example.com";  "{address}" is the site\'s own:  list its page, - it has a help page at "{address}"',
