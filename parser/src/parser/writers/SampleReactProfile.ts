@@ -5,7 +5,6 @@ import { defineReactProfile } from "./ReactProfile"
  * with an RTK Query API object and shadcn-style components.
  * - What the React writer's tests export against, and what a real app's profile looks like.
  * - A real app's profile lives in that app's folder, never in Spell.
- * - TODO: P4 finishes it -- the stand-in console's profile, and the parts the writer core doesn't read yet.
  */
 export const SAMPLE_REACT_PROFILE = defineReactProfile({
   app: {

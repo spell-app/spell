@@ -315,6 +315,12 @@ export class ReactWriter extends TSWriter {
     }
   }
 
+  /** A type's name as TypeScript has it:  the profile's own name for it (`names.types`), else Spell's. */
+  override typeNameOf(name: string): string {
+    const written = super.typeNameOf(name)
+    return this.profile?.names?.types?.[written] ?? written
+  }
+
   /** The fields of data type `type`, declared by `declaration`, each as it's sent. */
   protected fieldsOf(declaration: P.ASTClassDeclaration, type: DataType): DataField[] {
     const properties = membersOf(declaration).filter(
@@ -326,7 +332,7 @@ export class ReactWriter extends TSWriter {
       if (storedAs) named[this.propertyName(property.property)] = storedAs
     }
     const names = new FieldNames(named, type.style)
-    const fields: DataField[] = type.isSaved ? [{ name: "id", spellName: "id", wireName: "id", type: "number" }] : []
+    const fields: DataField[] = type.isSaved ? [{ name: "id", spellName: "id", wireName: "id", type: this.profile?.data.idType ?? "number" }] : []
     for (const property of properties) {
       // a link, or a list loaded from an address of its own:  read by its own request, not on the wire
       if (property.linksTo || property.loadedBy) continue
@@ -403,14 +409,21 @@ export class ReactWriter extends TSWriter {
     const self = this.selfName(type.name)
     return this.inFrame({ kind: "lib", typeName: type.name, self, members: new Map() }, () =>
       getters
-        .map((getter) => {
-          const name = this.libFunctions.get(`${type.name}.${getter.property.value}`)!
-          const comment = this.commentAbove(declaration, getter)
-          const code = `export function ${name}(${self}: ${type.typeName}) ${this.functionBody(getter.get!)}`
-          return comment + code
-        })
+        .map((getter) => this.libFunction(declaration, type, getter, self))
         .join("\n\n")
     )
+  }
+
+  /** One derived value as its `lib/` function:  a hook for `ReactOneFile`'s source marks. */
+  protected libFunction(
+    declaration: P.ASTClassDeclaration,
+    type: DataType,
+    getter: P.ASTPropertyDefinition,
+    self: string
+  ): string {
+    const name = this.libFunctions.get(`${type.name}.${getter.property.value}`)!
+    const comment = this.commentAbove(declaration, getter)
+    return comment + `export function ${name}(${self}: ${type.typeName}) ${this.functionBody(getter.get!)}`
   }
 
   ////////////////

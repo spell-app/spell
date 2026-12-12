@@ -5,6 +5,8 @@
  * and `spell translate`, a project into another language (epic `spanish` P24):  its work behind the hook, as it
  * finds projects the app's way, then `translateProject.ts`;  `spell translate speedtest` times it (P29,
  * `translateTimes.ts`), the same way;
+ * and `spell react export`, a page or project into a React app (epic `back2react` P5):  its work behind the hook, then
+ * `reactExport.ts`;
  * and `spell place sign-in` / `read-page`, a site behind its own sign-in (epic `mockup` P12, `placeSignIn.ts`);
  * and `spell place ingest` / `update`, a data source looked at and described (epic `data` P18):  its work is here, `placeIngest.ts`,
  * as it needs no project.
@@ -275,6 +277,36 @@ export default function languageCommands(spell: Command): void {
     .addHelpText("after", PROJECT_HELP)
     .action((projects: string[], _options, command: Command) =>
       language("translateTime", projects, command, { needsTo: true })
+    )
+
+  // React:  a page or project written into a React app, as its developers write it (epic `back2react` P5)
+  // - its work behind the hook, as it finds and parses the project the app's way, then `reactExport.ts`
+  const react = spell.command("react").description("Spell pages written as React, into a React app")
+
+  react
+    .command("export")
+    .description(
+      "write a page, or every page of a project, into a React app, in the files and folders its profile names;  " +
+        "exporting again merges each file with the app's hand edits (a clash is left as a git conflict);  " +
+        "the routes, router, side menu and breadcrumbs it needs are printed as a patch, never written;  " +
+        "then runs the app's checks -- exits 1 if anything can't be written, clashes, or a check fails"
+    )
+    .argument("[target]", "a page's spell file (e.g. @spell/examples/PublicServers/JSONPlaceholder.spell) or a project")
+    .option(
+      "--profile <file>",
+      "the app's React profile, a .ts file whose default export is its ReactProfile -- required"
+    )
+    .option(
+      "--out <folder>",
+      "the export folder:  each file's last export, kept to merge with next time, and the shell patch -- " +
+        "default ~/.spell/react-exports/<app>-<hash>"
+    )
+    .option("--app <checkout>", "the folder the profile's app.src is under -- default the current folder")
+    .option("--feature <name>", "the feature folder its files go in -- default the project's name, e.g. public-servers")
+    .option("--no-checks", "skip the app's checks (type check, lint, tests, build)")
+    .addHelpText("after", PROJECT_HELP)
+    .action((target: string | undefined, _options, command: Command) =>
+      language("reactExport", listOf(target), command)
     )
 
   // a program's data sources:  looked at for real, and written up (epic `data` P18)

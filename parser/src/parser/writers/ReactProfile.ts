@@ -5,8 +5,12 @@
  *   `export default defineReactProfile({ ... })`.
  * - Spell's own example:  `SampleReactProfile`, beside this file.
  * - A LEAF:  imports nothing, so a profile in another repo type-checks with this file alone.
- * - TODO: P4 finishes it -- the shape is the design sketch's;  the writer reads `app`, `data`, `views`, `ui`, `icons`,
- *   `layout` and `helpers` so far, and the fields the drawing and data phase added are marked so.
+ * - Spell's example:  `SampleReactProfile`;  a real one, kept outside Spell, is the stand-in console's.
+ * - Who reads what:
+ *   - the writer (`ReactWriter`, `ReactData`):  `app` (paths, aliases, page export), `data`, `views`, `ui`, `icons`,
+ *     `layout`, `helpers`, `names`
+ *   - the export command:  `app.format` (how its code is formatted), `app.test`, `data.reuse` (which of the app's
+ *     files it reads for endpoints to reuse) and `shell` (the patch it prints)
  */
 
 /** Where an import comes from, and what it's called there. */
@@ -34,25 +38,21 @@ export type ComponentMap = ImportRef & {
    * the prop its value goes in, and the handler its change comes back by.
    * - `{ value: "value", onChange: "onChange", parameter: "event", read: "event.target.value" }` for an input
    * - `{ value: "checked", onChange: "onCheckedChange", parameter: "checked", read: "checked === true" }` for a checkbox
-   * - TODO: P4 finishes it
    */
   bind?: { value: string; onChange: string; parameter: string; read: string }
   /**
    * Where the component's `label="..."` goes, when it has no prop for it:
    * `"wrap"`, in a `<label>` around it (`layout.label`'s classes).
-   * - TODO: P4 finishes it
    */
   label?: "wrap"
   /**
    * The component takes no children (an input):  Spell's children of it (an input's action button) are drawn after it,
    * the two in a row (`layout.row`).
-   * - TODO: P4 finishes it
    */
   children?: "after"
   /**
    * A table component, for a read drawn `as a table` (`show them in: <table>`):  which prop takes what.
    * - Its columns, each `{ id, header, cell: (row) => ... }`, and its rows;  the rest optional.
-   * - TODO: P4 finishes it
    */
   table?: { columns: string; rows: string; rowId?: string; loading?: string; error?: string; empty?: string }
 }
@@ -103,33 +103,44 @@ export type ReactAppProfile = {
    * - `lib`:  the derived values of one type, `{name}` the type's:  `features/{feature}/lib/{name}.ts`
    */
   api: { file: string; types: string; lib: string }
-  /** A page's test, and how it runs. */
+  /**
+   * A page's test, and how it runs.
+   * - `file`:  under `src`, as `page.file`
+   * - `environment`:  the DOM the test runs in
+   * - `mockHooksFrom`:  whether the test mocks the feature's own `api.ts` hooks, or the app's shared API's
+   */
   test: { file: string; environment: "jsdom" | "happy-dom"; mockHooksFrom: "feature api" | "shared api" }
-  /** The box a page's drawing sits in.  TODO: P4 finishes it */
-  pageRoot?: { className: string; attributes?: Record<string, string> }
-  /** How its code is formatted. */
+  /** How its code is formatted:  quote marks, a `;` at each line's end, and the line width. */
   format: { quotes: "double" | "single"; semicolons: boolean; width: number }
 }
 
-/** How a project's places are read:  see `ReactProfile.data`.  TODO: P4 finishes it */
+/** How a project's places are read:  see `ReactProfile.data`. */
 export type ReactDataProfile = {
   /** How reads are written:  the only one so far, RTK Query's. */
   adapter: "rtk-query"
   /**
    * The app's one API object, which each feature adds its endpoints to.
    * - `tagTypes`:  the tag types it declares;  any other an endpoint needs, the feature adds itself.
-   *   TODO: P4 finishes it
    */
   api: { object: string; from: string; tagTypes?: string[] }
   /** Files whose endpoints are reused when a read's method and path match. */
   reuse?: string[]
   /** Each place, by its project and name (`@spell/examples/PublicServers#jsonplaceholder`). */
   places: Record<string, PlaceMap>
+  /**
+   * The type of a saved thing's `id`, as the app's server sends it.  Default:  `number`.
+   * - `"string"` for a server whose ids are text:  `id: string`, and `builder.query<Todo, string>`.
+   * - One for the whole app, every saved type.
+   */
+  idType?: "number" | "string"
   /** Pause polling while the tab is hidden. */
   pauseHiddenPolling: boolean
 }
 
-/** The app's shared files a new page touches:  printed as a patch, never written.  TODO: P4 finishes it */
+/**
+ * The app's shared files a new page touches:  the export command prints a patch to them, never writes them.
+ * - Each is a path under `app.src`.
+ */
 export type ReactShellProfile = {
   routes: { file: string; object: string }
   router: { file: string }
@@ -137,7 +148,7 @@ export type ReactShellProfile = {
   breadcrumbs: { file: string }
 }
 
-/** How drawing looks in the app:  layout words to its classes.  TODO: P4 finishes it */
+/** How drawing looks in the app:  layout words to its classes. */
 export type ReactLayoutProfile = {
   /** A stack's `spacing` words, `sm`, as a gap class:  `gap-2`. */
   spacing: Record<string, string>
@@ -145,13 +156,13 @@ export type ReactLayoutProfile = {
   text: Record<string, string>
   /** A header's `size` as a heading tag and its classes. */
   headers: Record<string, { tag: "h1" | "h2" | "h3" | "h4"; className: string }>
-  /** A link's classes.  TODO: P4 finishes it */
+  /** A link's classes. */
   link?: string
-  /** The classes of the words a read that failed says (`if that fails say "..."`).  TODO: P4 finishes it */
+  /** The classes of the words a read that failed says (`if that fails say "..."`). */
   failed?: string
-  /** The classes of a `<label>` wrapped around a control (`ComponentMap.label`).  TODO: P4 finishes it */
+  /** The classes of a `<label>` wrapped around a control (`ComponentMap.label`). */
   label?: string
-  /** The classes of a row holding a control and what's drawn after it (`ComponentMap.children`).  TODO: P4 finishes it */
+  /** The classes of a row holding a control and what's drawn after it (`ComponentMap.children`). */
   row?: string
 }
 
@@ -172,12 +183,11 @@ export type ReactProfile = {
    * - A Lucide name (`lucide:arrow-up-right`) needs none:  it's lucide-react's component of that name (`ArrowUpRight`).
    */
   icons: Record<string, string>
-  /** The module the icons come from.  Default:  `lucide-react`.  TODO: P4 finishes it */
+  /** The module the icons come from.  Default:  `lucide-react`. */
   iconsFrom?: string
   /**
    * Where Spell UI's wrapper for an element goes, `{Wrapper}` its name (`UiComment`), for an element `ui` names
    * without a `wrapper`, or doesn't name.  Default:  `@/components/spell-ui/{Wrapper}`.
-   * - TODO: P4 finishes it
    */
   wrappers?: string
   /** How drawing looks. */
@@ -189,6 +199,14 @@ export type ReactProfile = {
    * - Called with the core helper's values, in order:  `formatDate(post.created)`.
    */
   helpers: Record<string, HelperMap>
+  /**
+   * Names the app wants in place of the ones Spell makes.
+   * - `types`:  a type's name as Spell writes it (`Comment`) => the app's (`PostComment`), in `types.ts`, in
+   *   components and in the endpoints named after it
+   * - `endpoints`:  an endpoint's name as Spell makes it (`getJsonplaceholderUserPosts`) => the app's (`getUserPosts`);
+   *   its hook follows (`useGetUserPostsQuery`)
+   */
+  names?: { types?: Record<string, string>; endpoints?: Record<string, string> }
 }
 
 /** `profile`, checked against `ReactProfile`:  a profile file's default export. */

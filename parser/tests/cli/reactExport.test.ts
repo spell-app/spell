@@ -1,0 +1,300 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+
+import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test"
+
+import {
+  endpointsInText,
+  exportToReact,
+  loadProfile,
+  partsFor,
+  type ReactExportSource
+} from "spell/parser/cli/reactExport"
+import { ReactShellPatch, ShellPage } from "spell/parser/cli/reactShellPatch"
+import type { ReactProfile } from "spell/parser/parser/writers/ReactProfile"
+import { SAMPLE_REACT_PROFILE } from "spell/parser/parser/writers/SampleReactProfile"
+import { parseSpellProject } from "spell/parser/spell/test"
+
+/**
+ * `spell react export`'s work, on the sample profile, into a temp app folder:  written, exported again over a hand edit
+ * (merged), a clash, a deleted file;  one page of several;  the shell patch;  the checks, run by a stand-in.
+ */
+
+/** A thing, kept in a page. */
+const CARD = `a "card" is a thing
+	its "name" is text
+	its "score" is a number
+`
+
+/** A page that holds cards. */
+const DECK_PAGE = `a "deck page" is a thing
+	its "search" is text
+	its "cards" is a list of cards
+
+	to clear it
+		set its search to ""
+`
+
+/** Another page, in a file of its own. */
+const HAND_PAGE = `a "hand page" is a thing
+	its "card" is a card
+`
+
+/** The app's shell, as a small app writes it. */
+const SHELL = {
+  "app/routes.ts": `export const ROUTES = {
+  home: "/",
+  work: {
+    tickets: "/work/tickets",
+  },
+} as const;
+`,
+  "app/Router.tsx": `import { lazy } from "react";
+
+const Tickets = lazy(() => import("@/features/tickets/pages/Tickets"));
+
+export const routes = [
+  { path: ROUTES.work.tickets, element: page(<Tickets />) },
+];
+`,
+  "components/Layout/navSections.ts": `export const navSections = [
+  { title: "Work", items: [{ title: "Tickets", icon: Ticket, path: ROUTES.work.tickets }] },
+];
+`,
+  "components/Layout/breadcrumb.ts": `export const breadcrumbs = [
+  ["/work/tickets", "Work > Tickets"],
+];
+`
+}
+
+/** The sample profile, with the app's checks. */
+const PROFILE = {
+  ...SAMPLE_REACT_PROFILE,
+  checks: { typecheck: "tsc --noEmit", lint: "eslint {files}", test: "vitest run {files}" }
+} as ReactProfile
+
+let folder: string
+let app: string
+let out: string
+let src: string
+
+beforeEach(() => {
+  folder = mkdtempSync(join(tmpdir(), "react-export-"))
+  app = join(folder, "app")
+  out = join(folder, "out")
+  src = join(app, PROFILE.app.src)
+  for (const [path, text] of Object.entries(SHELL)) write(join(src, path), text)
+  write(join(app, "acme-desk", "package.json"), "{}")
+})
+
+afterEach(() => rmSync(folder, { recursive: true, force: true }))
+
+/** `text` into `file`, its folder made. */
+function write(file: string, text: string): void {
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, text)
+}
+
+/** The project `Cards`:  a thing, and two pages, each in its own file. */
+function source(page?: string): ReactExportSource {
+  const { scope, files } = parseSpellProject(
+    [
+      { path: "/Card.spell", contents: CARD },
+      { path: "/Deck.spell", contents: DECK_PAGE },
+      { path: "/Hand.spell", contents: HAND_PAGE }
+    ],
+    { projectPath: "@acme/cards" }
+  )
+  return {
+    projectName: "Cards",
+    files: files.map((file) => ({ path: file.path, part: file.match?.AST })),
+    scope,
+    page
+  }
+}
+
+/** Export `page` (default the whole project), printing into `printed`, each check's command into `ran`. */
+async function exported(
+  { page, checks = true, failing }: { page?: string; checks?: boolean; failing?: string } = {},
+  printed: string[] = [],
+  ran: string[] = []
+) {
+  return exportToReact(
+    source(page),
+    { app, out, checks },
+    {
+      profile: PROFILE,
+      print: (line) => printed.push(line),
+      runCheck: async (command, args, cwd) => {
+        ran.push(`${command} ${args.join(" ")} @ ${cwd}`)
+        return command === failing ? 1 : 0
+      }
+    }
+  )
+}
+
+const DECK = "features/cards/pages/Deck.tsx"
+
+describe("exportToReact", () => {
+  test("writes every file, formatted as the profile says, with each page's test, and keeps each as its base", async () => {
+    const result = await exported({ checks: false })
+    expect(result.code).toBe(0)
+    expect(result.written.map((done) => `${done.action} ${done.path}`)).toEqual([
+      "written features/cards/types.ts",
+      `written ${DECK}`,
+      "written features/cards/pages/Hand.tsx",
+      "written features/cards/pages/Deck.verify.test.tsx",
+      "written features/cards/pages/Hand.verify.test.tsx"
+    ])
+    const deck = readFileSync(join(src, DECK), "utf8")
+    // the sample's style:  semicolons
+    expect(deck).toContain(`const [search, setSearch] = useState("");`)
+    expect(readFileSync(join(out, "bases", DECK), "utf8")).toBe(deck)
+  })
+
+  test("exporting again keeps a hand edit;  a clash is left as a conflict and fails;  a deleted file stays deleted", async () => {
+    await exported({ checks: false })
+    const deck = join(src, DECK)
+    write(deck, `// a hand edit\n${readFileSync(deck, "utf8")}`)
+    unlinkSync(join(src, "features/cards/pages/Hand.tsx"))
+    const again = await exported({ checks: false })
+    expect(again.code).toBe(0)
+    expect(again.written.filter((done) => done.action !== "unchanged")).toEqual([
+      { path: DECK, action: "merged" },
+      { path: "features/cards/pages/Hand.tsx", action: "deleted" }
+    ])
+    expect(readFileSync(deck, "utf8")).toMatch(/^\/\/ a hand edit\n/)
+
+    // the same line changed by hand, and by the export
+    write(
+      join(out, "bases", DECK),
+      readFileSync(join(out, "bases", DECK), "utf8").replace('useState("")', 'useState("x")')
+    )
+    write(deck, readFileSync(deck, "utf8").replace('useState("")', 'useState("y")'))
+    const printed: string[] = []
+    const clashed = await exported({ checks: false }, printed)
+    expect(clashed.code).toBe(1)
+    expect(clashed.written.find((done) => done.path === DECK)?.action).toBe("clashed")
+    expect(readFileSync(deck, "utf8")).toContain("<<<<<<<")
+    expect(printed).toContain("1 file(s) clashed with hand edits:  resolve the conflict markers in each")
+  })
+
+  test("one page:  its own file and what it needs, never the project's other pages", async () => {
+    const parts = partsFor(source("/Deck.spell"))
+    expect(parts).toHaveLength(2)
+    const result = await exported({ page: "/Deck.spell", checks: false })
+    expect(result.written.map((done) => done.path)).not.toContain("features/cards/pages/Hand.tsx")
+    expect(() => partsFor(source("/Nowhere.spell"))).toThrow("/Nowhere.spell isn't a file of Cards")
+  })
+
+  test("prints the shell's edits as a patch, saved in the export folder, never written into the app", async () => {
+    const printed: string[] = []
+    const result = await exported({ page: "/Deck.spell", checks: false }, printed)
+    expect(result.patch).toContain("--- a/acme-desk/src/app/routes.ts")
+    expect(result.patch).toContain(`+  cards: {\n+    deck: "/cards/deck",\n+  },`)
+    expect(result.patch).toContain(`+const Deck = lazy(() => import("@/features/cards/pages/Deck"));`)
+    expect(result.patch).toContain("+  { path: ROUTES.cards.deck, element: page(<Deck />) },")
+    expect(result.patch).toContain(`{ title: "Deck", icon: Ticket, path: ROUTES.cards.deck }`)
+    expect(result.patch).toContain(`+  ["/cards/deck", "Cards > Deck"],`)
+    expect(readFileSync(join(out, "shell.patch"), "utf8")).toBe(result.patch)
+    expect(readFileSync(join(src, "app/routes.ts"), "utf8")).toBe(SHELL["app/routes.ts"])
+    expect(printed.join("\n")).toContain(result.patch.trimEnd())
+  })
+
+  test("runs the profile's checks in the app's checkout, {files} the files written;  a failing one fails the export", async () => {
+    const ran: string[] = []
+    const result = await exported({ page: "/Deck.spell", failing: "eslint" }, [], ran)
+    const checkout = join(app, "acme-desk")
+    expect(ran).toEqual([
+      `tsc --noEmit @ ${checkout}`,
+      `eslint src/features/cards/types.ts src/${DECK} src/features/cards/pages/Deck.verify.test.tsx @ ${checkout}`,
+      `vitest run src/features/cards/pages/Deck.verify.test.tsx @ ${checkout}`
+    ])
+    expect(result.checks).toEqual([
+      { name: "typecheck", code: 0 },
+      { name: "lint", code: 1 },
+      { name: "test", code: 0 }
+    ])
+    expect(result.code).toBe(1)
+  })
+
+  test("stops before writing anything, naming what it can't write", async () => {
+    const { scope, files } = parseSpellProject(
+      [{ path: "/Odd.spell", contents: `a "odd page" is a thing\n\tits "me" is it\n` }],
+      { projectPath: "@acme/odd" }
+    )
+    const odd = { projectName: "Odd", files: files.map((file) => ({ path: file.path, part: file.match?.AST })), scope }
+    await expect(exportToReact(odd, { app, out }, { profile: PROFILE, print: () => {} })).rejects.toThrow(
+      "The React export can't write these yet"
+    )
+  })
+})
+
+describe("loadProfile", () => {
+  test("loads a profile file kept outside Spell, its defineReactProfile() from the kit", async () => {
+    const file = join(folder, "app.profile.ts")
+    write(
+      file,
+      `import { defineReactProfile } from "spell/parser/parser/writers/ReactProfile"
+import { SAMPLE_REACT_PROFILE } from "spell/parser/parser/writers/SampleReactProfile"
+const width: number = 100
+export default defineReactProfile({ ...SAMPLE_REACT_PROFILE, app: { ...SAMPLE_REACT_PROFILE.app, src: "web" }, layout: { ...SAMPLE_REACT_PROFILE.layout }, helpers: {}, icons: {}, views: {}, ui: {}, data: SAMPLE_REACT_PROFILE.data, shell: SAMPLE_REACT_PROFILE.shell })
+export const style = { width }
+`
+    )
+    const profile = await loadProfile(file)
+    expect(profile.app.src).toBe("web")
+    await expect(loadProfile(undefined)).rejects.toThrow("--profile <file>")
+    await expect(loadProfile(join(folder, "none.ts"))).rejects.toThrow("no profile at")
+  })
+})
+
+describe("endpointsInText", () => {
+  test("reads each endpoint's method, path and hook off an RTK Query API file", () => {
+    const api = `export const ticketsApi = deskApi.injectEndpoints({
+  endpoints: (builder) => ({
+    getTicket: builder.query<Ticket, number>({
+      query: (id) => \`/tickets/\${id}\`,
+    }),
+    getTickets: builder.query<Ticket[], void>({
+      query: () => ({ url: "/tickets", params: {} }),
+    }),
+    closeTicket: builder.mutation<void, number>({
+      query: (id) => ({ url: \`/tickets/\${id}/close\`, method: "PUT" }),
+    }),
+  }),
+});
+`
+    expect(endpointsInText(api, "@/features/tickets/api")).toEqual([
+      { method: "GET", path: "/tickets/{id}", hook: "useGetTicketQuery", from: "@/features/tickets/api" },
+      { method: "GET", path: "/tickets", hook: "useGetTicketsQuery", from: "@/features/tickets/api" },
+      { method: "PUT", path: "/tickets/{id}/close", hook: "useCloseTicketMutation", from: "@/features/tickets/api" }
+    ])
+  })
+})
+
+describe("ReactShellPatch", () => {
+  const page = new ShellPage("Deck", "@/features/cards/pages/Deck", "Deck", "cards", "Cards")
+
+  test("adds a page under its feature's key, the feature's made when it's missing, in the app's comma style", () => {
+    const edits = new ReactShellPatch("ROUTES")
+    const once = edits.routes(`export const ROUTES = {\n  home: "/"\n}\n`, page)
+    expect(once).toBe(`export const ROUTES = {\n  home: "/",\n  cards: {\n    deck: "/cards/deck"\n  }\n}\n`)
+    const hand = new ShellPage("Hand", "@/features/cards/pages/Hand", "Hand", "cards", "Cards")
+    expect(edits.routes(once, hand)).toContain(`  cards: {\n    deck: "/cards/deck",\n    hand: "/cards/hand"\n  }`)
+  })
+
+  test("a file with no line of the kind to copy is left as it is, with a note", () => {
+    const edits = new ReactShellPatch("ROUTES")
+    expect(edits.breadcrumbs("export const breadcrumbs = []\n", page, "breadcrumb.ts")).toBe(
+      "export const breadcrumbs = []\n"
+    )
+    expect(edits.notes).toEqual(["breadcrumb.ts:  no breadcrumb line to copy;  add Deck's by hand"])
+  })
+
+  test("a page the router already loads isn't added again", () => {
+    const router = `const Deck = lazy(() => import("@/features/cards/pages/Deck"))\n`
+    expect(new ReactShellPatch("ROUTES").router(router, page)).toBe(router)
+  })
+})

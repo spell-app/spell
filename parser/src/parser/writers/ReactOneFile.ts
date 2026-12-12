@@ -62,6 +62,11 @@ export class ReactOneFile extends ReactWriter {
   // (a state, a derived value, a handler's head, a drawing) is marked here, so Follow Along reaches it.
   ////////////////
 
+  /** A page or view, marked at its declaration:  its `export function` line follows the type's line. */
+  protected override component(declaration: P.ASTClassDeclaration, kind: Parameters<ReactWriter["component"]>[1]) {
+    return marked(super.component(declaration, kind), declaration)
+  }
+
   /** A page's state, marked at its property. */
   protected override useState(declaration: P.ASTClassDeclaration, property: P.ASTReactiveProperty, frame: never) {
     return marked(super.useState(declaration, property, frame), property)
@@ -70,6 +75,27 @@ export class ReactOneFile extends ReactWriter {
   /** A derived value, marked at its getter. */
   protected override derivedValue(declaration: P.ASTClassDeclaration, getter: P.ASTPropertyDefinition, frame: never) {
     return marked(super.derivedValue(declaration, getter, frame), getter)
+  }
+
+  /** A type in `types.ts`, marked at its declaration. */
+  protected override typeDeclaration(type: Parameters<ReactWriter["typeDeclaration"]>[0]) {
+    const declaration = this.classes.get(type.name)
+    return declaration ? marked(super.typeDeclaration(type), declaration) : super.typeDeclaration(type)
+  }
+
+  /** A derived value of a data type as its `lib/` function, marked at its getter. */
+  protected override libFunction(
+    declaration: P.ASTClassDeclaration,
+    type: Parameters<ReactWriter["typeDeclaration"]>[0],
+    getter: P.ASTPropertyDefinition,
+    self: string
+  ) {
+    return marked(super.libFunction(declaration, type, getter, self), getter)
+  }
+
+  /** A component's data hooks, each line marked at the page or view that makes them. */
+  protected override dataHooks(declaration: P.ASTClassDeclaration, getters: P.ASTPropertyDefinition[], frame: never) {
+    return super.dataHooks(declaration, getters, frame).map((line) => marked(line, declaration))
   }
 
   /** A handler, marked at its action. */

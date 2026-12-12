@@ -32,6 +32,7 @@ export type LanguageCommands = {
   explain(word: string[], options: ExplainOptions): Promise<number>
   translate(project: string[], options: TranslateOptions): Promise<number>
   translateTime(projects: string[], options: TranslateTimeOptions): Promise<number>
+  reactExport(target: string[], options: ReactExportOptions): Promise<number>
 }
 
 /** One of the language's commands, by name:  `compile`, `lint` ... */
@@ -256,6 +257,23 @@ export type ParseOptions = GlobalOptions & {
 export type ExplainOptions = GlobalOptions & {
   in?: string
   json?: boolean
+}
+
+/**
+ * `spell react export` flags (epic `back2react` P5).
+ * - `profile`:  the app's React profile, a `.ts` file whose default export is a `ReactProfile` -- required
+ * - `out`:  the export folder, where each file's last export is kept and the shell patch written;
+ *   default `~/.spell/react-exports/<app>-<hash>/`, one per checkout
+ * - `app`:  the folder the profile's `app.src` is under -- default the current folder
+ * - `feature`:  the feature folder its files go in -- default the project's name in kebab case, `public-servers`
+ * - `checks`:  `false` (`--no-checks`) skips the app's checks
+ */
+export type ReactExportOptions = GlobalOptions & {
+  profile?: string
+  out?: string
+  app?: string
+  feature?: string
+  checks?: boolean
 }
 
 /**
