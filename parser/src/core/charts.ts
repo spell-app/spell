@@ -1,5 +1,5 @@
 /**
- * Charts (epic `ui-chart` P2):  what compiled spell calls to draw one, a `<ui-chart>` of Spell UI's.
+ * Charts:  what compiled spell calls to draw one, a `<ui-chart>` of Spell UI's.
  * - `draw a bar chart of the sales with the total of amount for each month` =>
  *   `core.drawChart(this.sales, { marks: [{ type: "barY", x: "month", y: "amount", transform: ... }] })`
  * - `draw a chart of the sales` => `core.drawChart(this.sales, { magic: true })`:  the element picks what to draw
@@ -16,8 +16,8 @@ import { Thing } from "./classes/Thing"
 import { h, type Drawing } from "./drawing"
 
 /**
- * A sparkline's settings, as `draw a sparkline of ...` says them:  `<ui-sparkline>`'s attributes (epic `ui-chart` P3).
- * - `key`:  each thing's number, when it draws one number from each of many things (Q12 B)
+ * A sparkline's settings, as `draw a sparkline of ...` says them:  `<ui-sparkline>`'s attributes.
+ * - `key`:  each thing's number, when it draws one number from each of many things
  */
 export type SparklineSettings = {
   /** `line` (none), `bars` or `win-loss` */
@@ -49,7 +49,7 @@ export const chartMethods = defineCoreModule({
   },
 
   /**
-   * A `<ui-sparkline>` of `values`:  what `draw a sparkline of its weekly visits` compiles to (epic `ui-chart` P3).
+   * A `<ui-sparkline>` of `values`:  what `draw a sparkline of its weekly visits` compiles to.
    * - `values`:  a spell list or an array of numbers;  with `settings.key`, of things, each one's `key` drawn.
    * - Its numbers are read here, as it draws (`SparkValues.of()`):  a changed list, or a changed number on one of
    *   its things, draws it again.
@@ -80,8 +80,8 @@ function chartRowsOf(rows: unknown): unknown[] {
 Object.assign(core, chartMethods)
 
 /**
- * One row for the chart:  a thing as its props, read as its JSON is (tracked), without our own keys (`$type` ...);
- *   anything else as it is.
+ * One row for the chart:  a thing as its props, read as its JSON is (tracked), without our own keys (`$type` ...).
+ * - Anything else as it is.
  * - Why:  a thing's props are getters on its class, so the element, reading a row's own keys, would find none:
  *   no date text turned into dates, no columns for the magic chart.
  */

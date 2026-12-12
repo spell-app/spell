@@ -3,16 +3,17 @@ import { D3Engine } from "spell/ui/components/ui-chart/D3Engine"
 
 /****************
  * ### `D3OnServer`
- * d3's SERVER HALF (epic `ui-chart` P6):  a `<ui-chart engine="d3" draw="./bars.js" render="server">` drawn ahead in
- * the page server's own process, by the SAME engine the page uses (`D3Engine`), as `ChartsOnServer`'s engine `d3`.
- * - Its module is read through the page server itself (`ChartsOnServer`'s reader):  only a JavaScript file the page
- *   server serves is ever run (`ServerCharts.isRunnable()`), never one from elsewhere on the web.
- * - Run from its text, as a `data:` module:  so it imports nothing of its own (d3 is handed to it), and the server
- *   runs what the page would.
- * - Each text is imported ONCE (`modules`, by its hash):  node keeps every module it imported, so a changed file is a
- *   new import, the same one never twice.
- * - Draws in the drawer's server-side document (linkedom):  a module that measures text (`getBBox()`) can't, and the
- *   page draws that chart itself, saying why.
+ * d3's SERVER HALF:  a `<ui-chart engine="d3" draw="./bars.js" render="server">` drawn ahead in the page server's own
+ * process, by the SAME engine the page uses (`D3Engine`), as `ChartsOnServer`'s engine `d3`.
+ * - Its module is read through the page server itself (`ChartsOnServer`'s reader):
+ *   only a JavaScript file the page server serves is ever run (`ServerCharts.isRunnable()`),
+ *   never one from elsewhere on the web.
+ * - Run from its text, as a `data:` module:
+ *   so it imports nothing of its own (d3 is handed to it), and the server runs what the page would.
+ * - Each text is imported ONCE (`modules`, by its hash):
+ *   node keeps every module it imported, so a changed file is a new import, the same one never twice.
+ * - Draws in the drawer's server-side document (linkedom):
+ *   a module that measures text (`getBBox()`) can't, and the page draws that chart itself, saying why.
  * - Node only.
  ****************/
 export class D3OnServer {

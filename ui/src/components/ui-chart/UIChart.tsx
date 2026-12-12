@@ -30,8 +30,8 @@ import chartCSS from "./UIChart.css?inline"
 
 /****************
  * ### `DOMChartElement`
- * The DOM element of `<ui-chart>`:  its read-only script API (`svg`, `error`, `rows`), and its menu's
- * (`addAction()`, `downloadCSV()`, `redraw()`).
+ * The DOM element of `<ui-chart>`:  its read-only script API (`svg`, `error`, `rows`),
+ * and its menu's (`addAction()`, `downloadCSV()`, `redraw()`).
  * - Above the component:  its `elementSetup` reads this class while the component is defined.
  ****************/
 export class DOMChartElement extends E.DOMElement<UIChart> {
@@ -73,35 +73,42 @@ export class DOMChartElement extends E.DOMElement<UIChart> {
  * ### `UIChart`
  * The component behind `<ui-chart>`:  a chart drawn from a description and rows, by a chart ENGINE.
  *
- * - Its shadow DOM:  `<div class="ui chart" part="chart">` holding the drawing (`part="drawing"`, `role="figure"`),
- *   the `...` menu in its upper-right corner (`part="controls"`), a message when there's nothing to draw or it
- *   couldn't (`part="message"`), and, after "Show the data", the rows as a table (`part="table"`).
- * - The description:  `spec`, else the `<script type="application/json">` inside (`JsonChild`), followed as the page
- *   changes it.
- * - The rows, first match wins:  `data` (a script's), `source` (a CSV or JSON file, through `UI.sources`), the
- *   description's own `data`.
- *   - Unlike the Mermaid element, a chart has BOTH a script and a file:  so it reads the two itself, rather than
- *     on `LoadableComponent`, which takes one or the other.
- * - The engine:  `engine`, an open list by name (`UIChart.engines`):  Plot, the default, Plotly (a figure as
- *   Python writes it), and d3 (a module of the page's own, `draw`;  its description optional).  Each in its own lazy chunk, loaded on the first draw, so a page with no chart pays nothing.
- *   The seam every engine meets:  `UIChart.types.ts`.
+ * - Its shadow DOM:  `<div class="ui chart" part="chart">`, holding
+ *   - the drawing (`part="drawing"`, `role="figure"`)
+ *   - the `...` menu in its upper-right corner (`part="controls"`)
+ *   - a message when there's nothing to draw, or it couldn't (`part="message"`)
+ *   - after "Show the data", the rows as a table (`part="table"`)
+ * - The description:  `spec`, else the `<script type="application/json">` inside (`JsonChild`),
+ *   followed as the page changes it.
+ * - The rows, first match wins:  `data` (a script's), `source` (a CSV or JSON file, through `UI.sources`),
+ *   the description's own `data`.
+ *   - Unlike the Mermaid element, a chart has BOTH a script and a file:
+ *     so it reads the two itself, rather than on `LoadableComponent`, which takes one or the other.
+ * - The engine:  `engine`, an open list by name (`UIChart.engines`):
+ *   - Plot, the default
+ *   - Plotly:  a figure as Python writes it
+ *   - d3:  a module of the page's own (`draw`), its description optional
+ *   - Each in its own lazy chunk, loaded on the first draw, so a page with no chart pays nothing.
+ *   - The seam every engine meets:  `UIChart.types.ts`.
  * - Its colours:  the engine draws with stand-ins (`ChartStandIns`), each then swapped for its token
  *   (`ChartColorTokens`), so ONE drawing follows light, dark and an edited theme with no redraw.
- *   - `scheme`:  `light` or `dark` hold its box in that scheme (`color-scheme`), and the tokens follow;  `auto`
- *     follows the page with nothing of its own.
- * - THE HOVER LAYER, the same for every engine:  the marks carry their rows (`data-row`);  the chart only finds the
- *   mark under the pointer, or the one the arrow keys reach (`UI.focus.roving()`), and shows its tip in the page's
- *   shared tooltip ("March:  1,240").  `ui-hovered` as one is reached;  a click, Enter or Space:  `ui-selecting`,
- *   then `ui-changed`.
- * - Spell's words (`ChartDescription`, `UIChart.types.ts`):  totals, running averages, dates by month, a right-hand
- *   axis, format words, the magic chart.  `ChartSteps` works them out before any engine draws;  the tips say values
- *   in the axes' format words, and a screen reader hears a description written from the layers
- *   (`writtenDescription`).
- * - DRAWN AHEAD with `render="server"` (epic `ui-chart` P4):  the page server's drawing (`GivenDrawings`, kind `chart`;
- *   Spell UI's `ChartsOnServer`), its rows with it, so no engine loads and no `source` is fetched here.
+ *   - `scheme`:  `light` or `dark` hold its box in that scheme (`color-scheme`), and the tokens follow;
+ *     `auto` follows the page with nothing of its own.
+ * - THE HOVER LAYER, the same for every engine:  the marks carry their rows (`data-row`).
+ *   - The chart only finds the mark under the pointer, or the one the arrow keys reach (`UI.focus.roving()`),
+ *     and shows its tip in the page's shared tooltip ("March:  1,240").
+ *   - `ui-hovered` as one is reached;  a click, Enter or Space:  `ui-selecting`, then `ui-changed`.
+ * - Spell's words (`ChartDescription`, `UIChart.types.ts`):
+ *   totals, running averages, dates by month, a right-hand axis, format words, the magic chart.
+ *   - `ChartSteps` works them out before any engine draws.
+ *   - The tips say values in the axes' format words.
+ *   - A screen reader hears a description written from the layers (`writtenDescription`).
+ * - DRAWN AHEAD with `render="server"`:  the page server's drawing (`GivenDrawings`, kind `chart`),
+ *   made by Spell UI's `ChartsOnServer`, its rows with it, so no engine loads and no `source` is fetched here.
  *   - none, or none in time:  it draws in the page, as any chart (`isOnOwn`);  given rows (`data`), too
- * - Live rows:  a `data` list followed as it changes, drawn again once for changes made together;  a `data` that
- *   keeps coming adds its rows as they come, at most once a frame, in place where its engine can (Plotly's).
+ * - Live rows:  a `data` list followed as it changes, drawn again once for changes made together.
+ *   - A `data` that keeps coming adds its rows as they come, at most once a frame,
+ *     in place where its engine can (Plotly's).
  * - Draws are numbered:  one finishing after a newer one started is thrown away.
  * - A bad description:  the message over the last good drawing, dimmed;  fixing it brings the drawing back.
  ****************/
@@ -116,7 +123,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
 
   /**
    * The chart engines, by name:  each a loader of its lazy chunk.
-   * - An open list:  Plot, Plotly (epic `ui-chart` P5) and d3 (P6);  a page may add its own.
+   * - An open list:  Plot, Plotly and d3;  a page may add its own.
    */
   static engines: Record<string, () => Promise<ChartEngine>> = {
     plot: () => import("./PlotEngine").then((module) => module.PlotEngine.instance),
@@ -194,8 +201,8 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
    * - The description's own:  Plot's `data`, a Plotly figure's points (`ChartRows.ownOf()`).
    * - `@derived`:  an iterable `data` is made a list.
    *   A place's list is followed as it changes:  however many rows change at once, it draws again once.
-   * - A `data` that keeps coming (an async iterable, of rows or of lists of rows):  the rows come so far
-   *   (`arrivedRows`).
+   * - A `data` that keeps coming (an async iterable, of rows or of lists of rows):
+   *   the rows come so far (`arrivedRows`).
    */
   @E.derived
   get rows(): ChartRow[] {
@@ -353,8 +360,8 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   }
 
   /**
-   * Draw when the description, the rows, the size or the engine change;  not while `source` loads, nor before a chart
-   * as wide as its box has measured it.
+   * Draw when the description, the rows, the size or the engine change.
+   * - Not while `source` loads, nor before a chart as wide as its box has measured it.
    */
   @E.onChange(
     "drawnSpec",
@@ -420,7 +427,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   ////////////////
 
   /**
-   * Is it drawn ahead, on the page server (`render="server"`;  epic `ui-chart` P4)?
+   * Is it drawn ahead, on the page server (`render="server"`)?
    * - Not once it's given rows (`data`), nor once the server had no drawing for it (`isOnOwn`):  it draws itself.
    */
   get isDrawnAhead(): boolean {
@@ -521,9 +528,11 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   }
 
   /**
-   * What the element reads off a drawing of `spec` with `rows`, without its engine:  the description as drawn, and
-   * each mark's rows.  A Plotly figure's, each trace a mark (`PlotlyFigure`);  a d3 chart's as it is (its module drew
-   * it);  any other's after Spell's steps.
+   * What the element reads off a drawing of `spec` with `rows`, without its engine:
+   * the description as drawn, and each mark's rows.
+   * - A Plotly figure's:  each trace a mark (`PlotlyFigure`).
+   * - A d3 chart's:  as it is, as its module drew it.
+   * - Any other's:  after Spell's steps.
    */
   private static prepared(
     engine: string,
@@ -552,8 +561,8 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   ////////////////
 
   /**
-   * The drawing shown, drawn in the page, and what it was drawn from:  rows that only came after it are added to it
-   * in place, by an engine that can (`ChartEngine.add()`).
+   * The drawing shown, drawn in the page, and what it was drawn from:
+   * rows that only came after it are added to it in place, by an engine that can (`ChartEngine.add()`).
    */
   private shown?: ShownChart
 
@@ -622,9 +631,10 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   }
 
   /**
-   * `drawing`'s stand-in colours swapped for their tokens:  each `fill`, `stroke` and `color` attribute moved into
-   * its style as `var(--_ui-chart-...)`, and each style (inline, or the drawing's `<style>`) rewritten.
-   * - Static:  plain DOM, so the page server's drawer can do the same (epic `ui-chart` P5).
+   * `drawing`'s stand-in colours swapped for their tokens.
+   * - Each `fill`, `stroke` and `color` attribute is moved into its style as `var(--_ui-chart-...)`.
+   * - Each style, inline or the drawing's `<style>`, is rewritten.
+   * - Static:  plain DOM, so the page server's drawer can do the same.
    */
   static swapColors(drawing: Element) {
     const tokenFor = (value: string | null) => (value ? ChartColorTokens[UIChart.hexOf(value)] : undefined)
@@ -732,8 +742,8 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   }
 
   /**
-   * A value as a tip says it:  in its axis' format word (`money`), else a number with the page's separators, a date
-   * as a day, else its text.
+   * A value as a tip says it:  in its axis' format word (`money`),
+   * else a number with the page's separators, a date as a day, else its text.
    */
   private static textOf(value: unknown, format?: unknown): string {
     const formatted = format === undefined ? undefined : ChartSteps.textFor(value, format)
@@ -881,8 +891,9 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   }
 
   /**
-   * The table's columns:  each one whose values are all numbers is a `number` column, so `<ui-table>` lines its
-   * figures up on the right (its cells are the tips' text, `"1,240"`, which it can't tell are numbers).
+   * The table's columns:  each one whose values are all numbers is a `number` column,
+   * so `<ui-table>` lines its figures up on the right.
+   * - Why:  its cells are the tips' text, `"1,240"`, which it can't tell are numbers.
    */
   get tableColumns(): UIT.TableColumn[] {
     const rows = this.rows
@@ -932,8 +943,9 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   }
 
   /**
-   * What a screen reader says the chart shows:  the description's own `description`, else written from its layers
-   * ("A bar chart of the total of amount for each month.");  `undefined` before it's drawn.
+   * What a screen reader says the chart shows:
+   * the description's own `description`, else written from its layers ("A bar chart of the total of amount for each month.").
+   * - `undefined` before it's drawn.
    * - The `description` attribute wins over it (`render()`).
    */
   get writtenDescription(): string | undefined {
@@ -1006,8 +1018,8 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   ////////////////
 
   /**
-   * The drawing box's own size, so nothing on the page jumps while it loads:  `width` and `height`'s shape, else the
-   * height it will likely be drawn at, until it's drawn.
+   * The drawing box's own size, so nothing on the page jumps while it loads:
+   * `width` and `height`'s shape, else the height it will likely be drawn at, until it's drawn.
    */
   private get boxStyle(): JSX.CSSProperties {
     if (this.width !== undefined && this.height !== undefined)
@@ -1076,8 +1088,8 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
 
   /**
    * The `...` menu in the upper-right corner:  "Show the data", "Download as CSV", then the page's own actions.
-   * - A `<ui-dropdown>` with an icon for its button, shown on hover after `--ui-hover-delay`, at once by keyboard
-   *   (`UIChart.css`).
+   * - A `<ui-dropdown>` with an icon for its button (`UIChart.css`):
+   *   shown on hover after `--ui-hover-delay`, at once by keyboard.
    * - Each pick is a value (`table`, `csv`, `page:0`, `added:0`);  the dropdown holds none, so any pick sends.
    */
   private menu(): JSX.Element {

@@ -2,7 +2,7 @@
 import { Chart } from "./Chart"
 
 /**
- * `AreaChart`:  a `Chart` of areas -- what `a sales report is a area chart` extends (epic `ui-chart` P2).
+ * `AreaChart`:  a `Chart` of areas -- what `a sales report is a area chart` extends.
  * - With no layers of its own, the magic chart, keeping its kind:  the columns picked from its rows,
  *   drawn as areas (`areaY`).
  */

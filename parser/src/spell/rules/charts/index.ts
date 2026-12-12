@@ -1,4 +1,4 @@
-/** The `charts` rule module (epic `ui-chart` P2):  a chart drawn in one line, chart types, and the lines under a chart. */
+/** The `charts` rule module:  a chart drawn in one line, chart types, and the lines under a chart. */
 export * from "./charts.parser"
 export * from "./charts.shared"
 export * from "./chartLines.shared"

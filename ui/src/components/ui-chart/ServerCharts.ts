@@ -1,11 +1,12 @@
 /****************
  * ### `ServerCharts`
- * What `<ui-chart>` and the page server's chart drawer (`ChartsOnServer`, epic `ui-chart` P4) agree on, so a chart
- * drawn ahead is found by the same key in the page and on the server (`GivenDrawings`, `SRV.Drawings.keyFor()`).
+ * What `<ui-chart>` and the page server's chart drawer (`ChartsOnServer`) agree on,
+ * so a chart drawn ahead is found by the same key in the page and on the server
+ * (`GivenDrawings`, `SRV.Drawings.keyFor()`).
  * - `isMarked()`:  drawn ahead only when the chart says so, `render="server"`
  * - `itemFor()`:  the drawing item, the same from the page's attributes and from the served HTML
- * - `addressOf()`:  its `source` as one address, wherever the page is:  `sales.csv` on `/reports/q1.html` is
- *   `/reports/sales.csv`;  a d3 chart's module (`draw`) the same way
+ * - `addressOf()`:  its `source` as one address, wherever the page is;  a d3 chart's module (`draw`) the same way
+ *   - `sales.csv` on `/reports/q1.html` is `/reports/sales.csv`
  * - `isRunnable()`:  a d3 module the server may run:  a JavaScript file the page server itself serves
  * - STATIC and pure data:  no DOM, no engine, so the element's chunk and node share it.
  ****************/
@@ -46,8 +47,9 @@ export class ServerCharts {
   }
 
   /**
-   * `source` as an address the server can read, from a page at `path`:  a path on the page's own server
-   * (`/reports/sales.csv`), or a web address (`https://...`);  `undefined` for any other kind.
+   * `source` as an address the server can read, from a page at `path`:
+   * a path on the page's own server (`/reports/sales.csv`), or a web address (`https://...`).
+   * - `undefined` for any other kind.
    */
   static addressOf(source: string, path = "/"): string | undefined {
     let url: URL
@@ -66,8 +68,8 @@ export class ServerCharts {
   }
 
   /**
-   * May the server run the d3 module at `address` (`addressOf()`'s)?  Only a JavaScript file on the page server
-   * itself (`/charts/bars.js`):  never one from elsewhere on the web.
+   * May the server run the d3 module at `address` (`addressOf()`'s)?
+   * - Only a JavaScript file on the page server itself (`/charts/bars.js`):  never one from elsewhere on the web.
    */
   static isRunnable(address: string): boolean {
     return address.startsWith("/") && !address.startsWith("//") && JS_MODULE.test(address)

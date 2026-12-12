@@ -2,7 +2,7 @@
  * The English vocabulary of `<ui-sparkline>`:  every name the tag uses.
  * - Its tag, attributes (each with its kind and allowed values), events, parts, states and texts.
  *   The shape is `E.ComponentVocabulary` (`spell/ui/vocabulary`).
- * - The word "sparkline" stays (epic `ui-chart` Q14), explained in plain words where a newcomer meets it:
+ * - The word "sparkline" stays, explained in plain words where a newcomer meets it:
  *   its `description`, its `aka`, and the spoken label's own name, "Tiny line chart".
  */
 

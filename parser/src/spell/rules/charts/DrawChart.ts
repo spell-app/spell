@@ -18,11 +18,11 @@ import {
 } from "./charts.shared"
 
 /**
- * `draw_chart` rule:  draw a chart of some rows in one line (epic `ui-chart` P2, Q16).
+ * `draw_chart` rule:  draw a chart of some rows in one line.
  * - e.g. `draw a bar chart of the sales with the total of amount for each month`
  * - e.g. `draw a stacked bar chart of the sales with the total of amount for each month and a colour for each region`
  * - e.g. `draw a horizontal bar chart of its sales with the number of sales for each region, titled "Regions"`
- * - e.g. `draw a chart of the sales`:  the MAGIC chart, what to draw picked from the rows' columns (Q20)
+ * - e.g. `draw a chart of the sales`:  the MAGIC chart, what to draw picked from the rows' columns
  * - e.g. `draw a chart of the sales with a dot for each sale`:  magic, one dot a row, nothing added up
  * - Always `a` (or `an`), never `the`:  `draw the bar chart of its sales` draws a drawing called "bar chart"
  *   (`draw_slot`), as it did before charts.

@@ -7,15 +7,15 @@ import { settingsOf } from "./ChartSettingWords"
 import type { ChartLinePlace, ChartLineSays } from "./chartLines.shared"
 
 /**
- * `chart_settings_line` rule:  settings on a line of their own, the verb carried along the list (epic `ui-chart` P2, Q15).
+ * `chart_settings_line` rule:  settings on a line of their own, the verb carried along the list.
  * - e.g. `it is dashed, smooth, shows dots and uses the right axis`, under a layer
  * - e.g. `it is on a log scale and shows grid lines`, under an axis
  * - e.g. `it shows no legend`, right under the chart
  * - Spanish leaves the subject out:  `es discontinua, suave y muestra puntos`.
- * - Dots are `it shows dots` (Q25):  `it has dots` keeps declaring a property, in a chart type too.
+ * - Dots are `it shows dots`:  `it has dots` keeps declaring a property, in a chart type too.
  * - What the place takes (`CHART_SETTING_PLACES`):  a setting anywhere else is refused, naming where it goes.
- * - `not` and `no` belong to their own item:  `it is not dashed, smooth` is smooth, and warns, suggesting
- *   `it is smooth and not dashed` (`chart-negative-carried`).
+ * - `not` and `no` belong to their own item:  `it is not dashed, smooth` is smooth, and warns,
+ *   suggesting `it is smooth and not dashed` (`chart-negative-carried`).
  * - An `its ...` setting inside the list is refused, with the fix:  its own line, as its value runs to the line's end
  *   (`chart-its-in-a-list`).
  */

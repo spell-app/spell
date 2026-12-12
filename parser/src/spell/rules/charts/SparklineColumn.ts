@@ -8,8 +8,7 @@ import { SpellStatement } from "spell/parser/spell/rules/Statement"
 import { sparklineKindOf } from "./DrawSparkline"
 
 /**
- * `sparkline_column` rule:  a type's list of numbers, shown as a sparkline in a table of its things
- * (epic `ui-chart` P3, Q13).
+ * `sparkline_column` rule:  a type's list of numbers, shown as a sparkline in a table of its things.
  *
  * ```spell
  * a "page" is a thing

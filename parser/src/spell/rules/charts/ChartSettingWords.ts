@@ -4,8 +4,9 @@ import { textIn } from "spell/parser/spell/rules/places"
 import type { ChartLook, ChartSetting, ChartShown } from "./chartLines.shared"
 
 /**
- * `chart_setting_words` rule:  one setting of a chart's layer, reference line or axis, in a list (epic `ui-chart` P2).
- * - e.g. `dashed`, `is smooth`, `not dashed`, `stacked to 100%`;  `in black`;  `titled "Average"`;  `on the right axis`, `uses the right axis`
+ * `chart_setting_words` rule:  one setting of a chart's layer, reference line or axis, in a list.
+ * - e.g. `dashed`, `is smooth`, `not dashed`, `stacked to 100%`
+ * - e.g. `in black`;  `titled "Average"`;  `on the right axis`, `uses the right axis`
  * - e.g. `shows dots`, `dots`, `shows no legend`;  `goes from 0 to 400000 in steps of 50000`
  * - Its verb may be left out, carried from the item before it:  `it is dashed, smooth, shows dots`.
  *   The words alone say which setting it is, so a carried verb never changes what an item means.

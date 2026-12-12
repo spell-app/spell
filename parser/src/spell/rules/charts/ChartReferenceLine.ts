@@ -4,7 +4,7 @@ import { settingsOf } from "./ChartSettingWords"
 import type { ChartLineSays } from "./chartLines.shared"
 
 /**
- * `chart_reference_line` rule:  a line across a chart at a value, or a band between two (epic `ui-chart` P2).
+ * `chart_reference_line` rule:  a line across a chart at a value, or a band between two.
  * - e.g. `a dashed line at 300000, titled "Goal"`:  a rule across, its name at its right end
  * - e.g. `a band from 50 to 80, titled "Normal"`:  a shaded band
  * - "line" is a reference line here, after `at`;  `a line with ...` is a layer (`chart_layer_line`).

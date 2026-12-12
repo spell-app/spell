@@ -9,14 +9,13 @@ import { SpellStatement } from "spell/parser/spell/rules/Statement"
 import { rowTypeOf } from "./charts.shared"
 
 /**
- * `draw_sparkline` rule:  draw a sparkline, a tiny chart the size of a word, of a list of numbers
- * (epic `ui-chart` P3, Q12, Q13).
+ * `draw_sparkline` rule:  draw a sparkline, a tiny chart the size of a word, of a list of numbers.
  * - e.g. `draw a sparkline of its weekly visits`:  one thing's own list of numbers
- * - e.g. `draw a sparkline of the sales with the amount of each`:  one number taken from each of many things (Q12 B)
+ * - e.g. `draw a sparkline of the sales with the amount of each`:  one number taken from each of many things
  * - e.g. `draw a bar sparkline of its weekly visits`, `draw a win and loss sparkline of its scores`
  * - e.g. `draw a sparkline of its weekly visits marking the highest and lowest, with a normal range from 20 to 40`
- * - Its settings, a list (`sparkline_settings`):  `marking the first and last`, `marking the highest and lowest`,
- *   `with its last value`, `with a normal range from 20 to 40`, `starting at zero`.
+ * - Its settings, a list (`sparkline_settings`):
+ *   `marking the first and last`, `marking the highest and lowest`, `with its last value`, `with a normal range from 20 to 40`, `starting at zero`.
  *   - The last value is ALWAYS marked, after Tufte:  `marking ...` adds to it, and `with its last value` says it.
  * - A list of things with no `with the ... of each`:  refused, saying to name the number.
  *   A number named that the things don't have:  refused, as a chart's column is.

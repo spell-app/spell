@@ -10,15 +10,16 @@ import sparklineCSS from "./UISparkline.css?inline"
 
 /****************
  * ### `DOMSparklineElement`
- * The DOM element of `<ui-sparkline>`:  its read-only script API, the drawing as SVG text (`svg`) and as plain text
- * (`text`).
+ * The DOM element of `<ui-sparkline>`:
+ * its read-only script API, the drawing as SVG text (`svg`) and as plain text (`text`).
  * - Above the component:  its `elementSetup` reads this class while the component is defined.
  ****************/
 export class DOMSparklineElement extends E.DOMElement<UISparkline> {
   /**
-   * The drawing as SVG text, for copying or saving;  `""` before it's drawn.  Untracked:  it's for scripts.
-   * - Serialized, not read as markup:  the family's sheet scan takes any markup read or written for markup it
-   *   didn't write.
+   * The drawing as SVG text, for copying or saving;  `""` before it's drawn.
+   * - Untracked:  it's for scripts.
+   * - Serialized, not read as markup:
+   *   the family's sheet scan takes any markup read or written for markup it didn't write.
    */
   @E.untracked
   get svg(): string {
@@ -38,24 +39,27 @@ export class DOMSparklineElement extends E.DOMElement<UISparkline> {
  * The component behind `<ui-sparkline>`:  a tiny chart the size of a word, in a sentence or a table cell.
  *
  * - Its shadow DOM:  `<span class="ui sparkline" part="sparkline">` holding
- *   - the drawing, an `<svg part="drawing">` sized in `em`, in the text's colour:  the line or bars, the shaded normal
- *     range, a hairline at zero, the marks (`SparkDrawing` works out where everything goes)
+ *   - the drawing, an `<svg part="drawing">` sized in `em`, in the text's colour:
+ *     the line or bars, the shaded normal range, a hairline at zero, the marks
+ *     (`SparkDrawing` works out where everything goes)
  *   - a box per value over it, for pointing and the arrow keys (browser only)
  *   - the last value's number beside it (`part="value"`), in the last mark's colour, as Tufte draws it
  * - The numbers:  `values`, text or a list (`SparkValues.of()`);  with `key`, one number taken from each thing.
- * - The range:  `range`, else its own (a line), or from zero (bars, win and loss:  a bar's height is its value, so a
- *   drop looks as big as it is;  Owen, epic `ui-chart` Q29).  A table column of sparklines
- *   writes the one they share into each (`<ui-table>`).
- * - THE HOVER LAYER, as `<ui-chart>`'s:  each value's box carries its place (`data-row`), with a tip in the page's
- *   shared tooltip ("3 of 12:  15");  the box spans halfway to each neighbour, so the point nearest along the line is
- *   the one, since an 18px line is too small to aim at.  The arrow keys step through them (`UI.focus.roving()`),
- *   one tab stop;  ⌘C / Ctrl+C there copies its values as text.
- * - A screen reader hears the facts in its own words ("Weekly visits:  12 values, first 12, last 49.  Highest 52,
- *   lowest 12."), never "rose" or "fell".
- * - Drawn the same in Spell UI's static server render:  the drawing is JSX from plain data, so a page served ahead
- *   shows it before any script runs.
- * - REFACTOR:  the hover layer repeats `UIChart`'s shape (tips, roving keys, `ui-hovered`);  one shared class once
- *   both settle.
+ * - The range:  `range`, else its own (a line), or from zero (bars, win and loss).
+ *   - From zero, a bar's height is its value, so a drop looks as big as it is (Owen's call).
+ *   - A table column of sparklines writes the one they share into each (`<ui-table>`).
+ * - THE HOVER LAYER, as `<ui-chart>`'s:
+ *   - each value's box carries its place (`data-row`), with a tip in the page's shared tooltip ("3 of 12:  15")
+ *   - the box spans halfway to each neighbour, so the point nearest along the line is the one:
+ *     an 18px line is too small to aim at
+ *   - the arrow keys step through them (`UI.focus.roving()`), one tab stop
+ *   - ⌘C / Ctrl+C there copies its values as text
+ * - A screen reader hears the facts in its own words, never "rose" or "fell":
+ *   "Weekly visits:  12 values, first 12, last 49.  Highest 52, lowest 12."
+ * - Drawn the same in Spell UI's static server render:
+ *   the drawing is JSX from plain data, so a page served ahead shows it before any script runs.
+ * - REFACTOR:  the hover layer repeats `UIChart`'s shape (tips, roving keys, `ui-hovered`);
+ *   one shared class once both settle.
  ****************/
 export class UISparkline extends E.UIComponent<typeof sparklineVocabulary> {
   @E.proto static vocabulary = sparklineVocabulary

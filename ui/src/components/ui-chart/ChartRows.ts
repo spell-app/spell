@@ -28,8 +28,8 @@ export class ChartRows {
   }
 
   /**
-   * The rows a description carries itself, in its engine's language:  Plot's `data`, a Plotly figure's traces'
-   * points (`PlotlyFigure.rowsOf()`);  `[]` for none.
+   * The rows a description carries itself, in its engine's language:
+   * Plot's `data`, a Plotly figure's traces' points (`PlotlyFigure.rowsOf()`);  `[]` for none.
    */
   static ownOf(spec: Record<string, unknown> | undefined, engine?: string | null): ChartRow[] {
     if (engine === PlotlyFigure.ENGINE) return PlotlyFigure.rowsOf(spec)

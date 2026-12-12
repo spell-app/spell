@@ -2,12 +2,12 @@ import type { SparkRange } from "spell/util/SparkValues"
 
 /****************
  * ### `SparkDrawing`
- * Where everything in a sparkline goes:  its line or bars, its marks, its shaded range and its line at zero, worked
- * out from the numbers alone, as plain data (`SparkShape`).
- * - No DOM and no Solid:  `<ui-sparkline>` draws the shape as SVG, in a page and in Spell UI's static server render
- *   alike, and tests check it in node.
- * - Sizes are in the drawing's own units, 16 to an `em` (the text's size at 16px):  the `<svg>` is sized in `em`, so
- *   it scales with the text around it.
+ * Where everything in a sparkline goes:  its line or bars, its marks, its shaded range and its line at zero,
+ * worked out from the numbers alone, as plain data (`SparkShape`).
+ * - No DOM and no Solid:  `<ui-sparkline>` draws the shape as SVG,
+ *   in a page and in Spell UI's static server render alike, and tests check it in node.
+ * - Sizes are in the drawing's own units, 16 to an `em` (the text's size at 16px):
+ *   the `<svg>` is sized in `em`, so it scales with the text around it.
  * - STATIC:  pure arithmetic.
  ****************/
 export class SparkDrawing {
@@ -194,8 +194,9 @@ const UNITS_PER_EM = 16
 const PAD = 2
 
 /**
- * Room at a line's edges:  its dots whole, rings and all, inside the drawing, so a box that clips (a table's cell)
- * never cuts one.  The dot a person points at is the biggest:  2.75 from its middle, and a ring of 0.5 (`UISparkline`).
+ * Room at a line's edges:  its dots whole, rings and all, inside the drawing,
+ * so a box that clips (a table's cell) never cuts one.
+ * - The dot a person points at is the biggest:  2.75 from its middle, and a ring of 0.5 (`UISparkline`).
  */
 const DOT_ROOM = 3.25
 

@@ -14073,7 +14073,7 @@
           "internal": true,
           "file": "src/spell/rules/charts/ChartLine.ts",
           "line": 34,
-          "purpose": "A line under a chart, saying one thing about it: the base of each chart line rule (epic `ui-chart` P2, chunk C).",
+          "purpose": "A line under a chart, saying one thing about it: the base of each chart line rule.",
           "syntaxes": [],
           "aliases": ["statement"]
         },
@@ -14083,7 +14083,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/DrawChart.ts",
           "line": 37,
-          "purpose": "Draw a chart of some rows in one line (epic `ui-chart` P2, Q16).",
+          "purpose": "Draw a chart of some rows in one line.",
           "syntaxes": [
             {
               "syntax": "dibujar (un|una) {kind:chart_kind} (stacked:apiladas|apilados|apilada|apilado)? (horizontal:horizontales|horizontal)? de {rows:expression} (con ((dots:un punto) (para cada|por) {each:identifier}|({running:chart_running} (de {field:identifier})?|{reduce:chart_reducer}? {field:identifier}) (para cada|por) {group:identifier} (y un color (para cada|por) {series:identifier})?))? (,? (titulado|titulada) {title:text})?",
@@ -14109,7 +14109,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/DrawChartType.ts",
           "line": 18,
-          "purpose": "Feed rows into a chart type of the program's own, and draw it (epic `ui-chart` P2, Q18).",
+          "purpose": "Feed rows into a chart type of the program's own, and draw it.",
           "syntaxes": [
             {
               "syntax": "dibujar (un|una) {chartType:type} de {rows:expression}",
@@ -14134,8 +14134,8 @@
           "ruleNames": ["draw_sparkline"],
           "internal": false,
           "file": "src/spell/rules/charts/DrawSparkline.ts",
-          "line": 26,
-          "purpose": "Draw a sparkline, a tiny chart the size of a word, of a list of numbers (epic `ui-chart` P3, Q12, Q13).",
+          "line": 25,
+          "purpose": "Draw a sparkline, a tiny chart the size of a word, of a list of numbers.",
           "syntaxes": [
             {
               "syntax": "dibujar (un|una) {kind:sparkline_kind} de {values:expression} (con (el|la|los|las) {key:identifier} de (cada uno|cada una))? (,? {settings:sparkline_settings})?",
@@ -14161,7 +14161,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/ChartLayerLine.ts",
           "line": 23,
-          "purpose": "One layer of a chart, as a sentence grown from the one-liner (epic `ui-chart` P2, Q15).",
+          "purpose": "One layer of a chart, as a sentence grown from the one-liner.",
           "syntaxes": [
             {
               "syntax": "(un|una)? {mark:chart_mark} (stacked:apiladas)? (horizontal:horizontales)? (dashed:discontinua|discontinuas)? con ({running:chart_running} (de {field:identifier})?|{reduce:chart_reducer}? {field:identifier}) ((para cada|por) {group:identifier})? (y un color (para cada|por) {series:identifier})? (, {settings:chart_settings})? {with_nested_statements}?",
@@ -14187,7 +14187,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/ChartReferenceLine.ts",
           "line": 14,
-          "purpose": "A line across a chart at a value, or a band between two (epic `ui-chart` P2).",
+          "purpose": "A line across a chart at a value, or a band between two.",
           "syntaxes": [
             {
               "syntax": "una (línea|linea) (dashed:discontinua)? en {at:number} (, {settings:chart_settings})? {with_nested_statements}?",
@@ -14228,7 +14228,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/ChartSettingsLine.ts",
           "line": 22,
-          "purpose": "Settings on a line of their own, the verb carried along the list (epic `ui-chart` P2, Q15).",
+          "purpose": "Settings on a line of their own, the verb carried along the list.",
           "syntaxes": [
             {
               "syntax": "{settings:chart_settings}",
@@ -14254,7 +14254,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/ChartPartLine.ts",
           "line": 17,
-          "purpose": "One of a chart's parts, an axis or its legend, and how it's shown (epic `ui-chart` P2, Q23).",
+          "purpose": "One of a chart's parts, an axis or its legend, and how it's shown.",
           "syntaxes": [
             {
               "syntax": "su {part:chart_part} (muestra ({decimals:number} (decimal|decimales)|{format:chart_format})|está {place:chart_place}|esta {place:chart_place})? {with_nested_statements}?",
@@ -14280,7 +14280,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/ChartWordsLine.ts",
           "line": 15,
-          "purpose": "The words around a chart, or around one of its parts (epic `ui-chart` P2).",
+          "purpose": "The words around a chart, or around one of its parts.",
           "syntaxes": [
             {
               "syntax": "su {words:chart_words} es {value:text}",
@@ -14309,7 +14309,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/ChartColoursLine.ts",
           "line": 14,
-          "purpose": "The colours a chart's series take (epic `ui-chart` P2).",
+          "purpose": "The colours a chart's series take.",
           "syntaxes": [
             {
               "syntax": "sus colores son ({scheme:chart_scheme}|{pairs:chart_colour_pairs})",
@@ -14335,7 +14335,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/ChartPanelsLine.ts",
           "line": 14,
-          "purpose": "The same chart repeated, one small chart for each value of a column (epic `ui-chart` P2).",
+          "purpose": "The same chart repeated, one small chart for each value of a column.",
           "syntaxes": [
             {
               "syntax": "un (gráfico|grafico) (para cada|por) {across:identifier} (y {down:identifier})?",
@@ -14360,8 +14360,8 @@
           "ruleNames": ["sparkline_column"],
           "internal": false,
           "file": "src/spell/rules/charts/SparklineColumn.ts",
-          "line": 25,
-          "purpose": "A type's list of numbers, shown as a sparkline in a table of its things (epic `ui-chart` P3, Q13).",
+          "line": 24,
+          "purpose": "A type's list of numbers, shown as a sparkline in a table of its things.",
           "syntaxes": [
             {
               "syntax": "{type:subject_its} {property:member_words} se (muestran|muestra) como (un|una) {kind:sparkline_kind}",
@@ -14387,7 +14387,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/ChartRunning.ts",
           "line": 12,
-          "purpose": "A running average or total, worked out along a chart's groups (epic `ui-chart` P2, Q24).",
+          "purpose": "A running average or total, worked out along a chart's groups.",
           "syntaxes": [
             {
               "syntax": "(la media|el promedio) de {k:number} {step:identifier}"
@@ -14403,8 +14403,8 @@
           "ruleNames": ["chart_setting_words"],
           "internal": false,
           "file": "src/spell/rules/charts/ChartSettingWords.ts",
-          "line": 15,
-          "purpose": "One setting of a chart's layer, reference line or axis, in a list (epic `ui-chart` P2).",
+          "line": 16,
+          "purpose": "One setting of a chart's layer, reference line or axis, in a list.",
           "syntaxes": [
             {
               "syntax": "(negated:no)? (verb:es|son|está|están|esta|estan)? {look:chart_look}"
@@ -14439,7 +14439,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/ChartSettings.ts",
           "line": 9,
-          "purpose": "A list of a chart's settings, joined by commas and `and` (epic `ui-chart` P2): `dashed, smooth, shows dots and uses the right axis`.",
+          "purpose": "A list of a chart's settings, joined by commas and `and`: `dashed, smooth, shows dots and uses the right axis`.",
           "syntaxes": [
             {
               "syntax": "[{chart_setting_words} (,|y)]"
@@ -14452,8 +14452,8 @@
           "ruleNames": ["chart_colour_pair"],
           "internal": false,
           "file": "src/spell/rules/charts/ChartColourPair.ts",
-          "line": 4,
-          "purpose": "One value and its colour, `east in blue`; read by `chart_colours_line`.",
+          "line": 7,
+          "purpose": "One value and its colour, `east in blue`.",
           "syntaxes": [
             {
               "syntax": "{value:identifier} en {colour:chart_colour}"
@@ -14466,8 +14466,8 @@
           "ruleNames": ["chart_colour_pairs"],
           "internal": false,
           "file": "src/spell/rules/charts/ChartColourPairs.ts",
-          "line": 4,
-          "purpose": "Values and their colours, `east in blue, west in orange`; read by `chart_colours_line`.",
+          "line": 7,
+          "purpose": "Values and their colours, `east in blue, west in orange`.",
           "syntaxes": [
             {
               "syntax": "[{chart_colour_pair} (,|y)]"
@@ -14481,7 +14481,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/SparklineSetting.ts",
           "line": 12,
-          "purpose": "One setting of a sparkline, in a list (epic `ui-chart` P3).",
+          "purpose": "One setting of a sparkline, in a list.",
           "syntaxes": [
             {
               "syntax": "marcando (el|la)? {mark:sparkline_mark}"
@@ -14507,7 +14507,7 @@
           "internal": false,
           "file": "src/spell/rules/charts/SparklineSettings.ts",
           "line": 8,
-          "purpose": "A sparkline's settings, joined by commas and `and` (epic `ui-chart` P3): `marking the highest and lowest, with a normal range from 20 to 40`.",
+          "purpose": "A sparkline's settings, joined by commas and `and`: `marking the highest and lowest, with a normal range from 20 to 40`.",
           "syntaxes": [
             {
               "syntax": "[{sparkline_setting} (,|y)]"

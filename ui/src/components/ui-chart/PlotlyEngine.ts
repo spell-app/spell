@@ -7,29 +7,30 @@ import type { ChartColors, ChartDrawRequest, ChartEngine, ChartRow, DrawnChart }
 
 /****************
  * ### `PlotlyEngine`
- * Plotly, in `<ui-chart engine="plotly">`'s LAZY chunk:  the ONLY file that imports Plotly, loaded on the first draw
- * of a Plotly chart (`UIChart.engines.plotly`), so a page with no Plotly chart pays nothing (epic `ui-chart` P5).
- * - Plotly's SMALLER build (`plotly.js-basic-dist-min`):  scatter, bar and pie, about 330 KB;  a figure of another
- *   kind is a `SourceError` saying so.
+ * Plotly, in `<ui-chart engine="plotly">`'s LAZY chunk:  the ONLY file that imports Plotly,
+ * loaded on the first draw of a Plotly chart (`UIChart.engines.plotly`), so a page with no Plotly chart pays nothing.
+ * - Plotly's SMALLER build (`plotly.js-basic-dist-min`):  scatter, bar and pie, about 330 KB.
+ *   A figure of another kind is a `SourceError` saying so.
  * - A `ChartEngine` (`UIChart.types.ts`, the engine seam):  a request in, an `<svg>` out, each point's row on it.
  * - The description is a figure as Python's `fig.to_json()` writes it, its rows its traces' points (`PlotlyFigure`).
- * - Plotly draws into a node of the request's document, out of sight (it needs a real page, to measure its text);
- *   the drawing handed back is a copy of what it drew, as ONE `<svg>`:
- *   - Plotly's own layers for hovering, dragging and zooming left out:  the chart's hover layer and keys are Spell
- *     UI's, the same for every engine (epic `ui-chart` Q4), so Plotly's hover is off
+ * - Plotly draws into a node of the request's document, out of sight:  it needs a real page, to measure its text.
+ *   The drawing handed back is a copy of what it drew, as ONE `<svg>`:
+ *   - Plotly's own layers for hovering, dragging and zooming left out:
+ *     the chart's hover layer and keys are Spell UI's, the same for every engine, so Plotly's hover is off
  *   - each point (a dot, a bar, a slice) carries `data-row`, its index in its trace's rows, and `data-mark`, its trace
  *   - a trace drawn as a line alone gets dots no one sees, one a point, so a person can point at each, as Plot's do
- * - Its colours are the stand-ins (`ChartColors`):  the series' colours as Plotly's `colorway`, the ink, grid and
- *   background as the layout's;  the element swaps them for tokens.
+ * - Its colours are the stand-ins (`ChartColors`):  the series' colours as Plotly's `colorway`,
+ *   the ink, grid and background as the layout's;  the element swaps them for tokens.
  *   - An edge drawn 0 wide loses its colour:  Plotly gives it its own grey, which paints nothing.
- *   - The template Python adds to every figure (`layout.template`, its own colours) is left out, and its colours,
- *     where a trace names one, stand for the series' (`themed()`):  so a figure from Python follows the page's theme.
+ *   - The template Python adds to every figure (`layout.template`, its own colours) is left out,
+ *     and its colours, where a trace names one, stand for the series' (`themed()`):
+ *     so a figure from Python follows the page's theme.
  *   - A colour the figure sets itself, anywhere else, is kept.
  * - A list of rows that keeps coming adds its points in place, with Plotly's own call (`add()`, `extendTraces()`):
  *   the graph Plotly drew is kept for that, beside its drawing (`LIVE`), and let go with it.
  * - Knows nothing of the element:  a request in, a drawing out.
- * - The docs pages' bundle and the built editor bundle no Plotly:  their builds send `plotly.js-basic-dist-min` to
- *   Spell UI's one build of the engines, `/_ui/engines/plotly.js` (`DiagramEngines`).
+ * - The docs pages' bundle and the built editor bundle no Plotly:
+ *   their builds send `plotly.js-basic-dist-min` to Spell UI's one build of the engines, `/_ui/engines/plotly.js` (`DiagramEngines`).
  * - On the page server:  drawn in the ONE headless page Mermaid draws in too (`PlotlyOnServer`, `DrawingPage`).
  ****************/
 export class PlotlyEngine implements ChartEngine {
@@ -58,8 +59,8 @@ export class PlotlyEngine implements ChartEngine {
   }
 
   /**
-   * `added`'s points put into `previous`'s graph with Plotly's own call (`extendTraces()`), not drawn again whole;
-   * `undefined` when `previous` isn't one of its drawings, or a row starts a series no trace has:  draw again.
+   * `added`'s points put into `previous`'s graph with Plotly's own call (`extendTraces()`), not drawn again whole.
+   * - `undefined` when `previous` isn't one of its drawings, or a row starts a series no trace has:  draw again.
    */
   async add(previous: DrawnChart, request: ChartDrawRequest, added: ChartRow[]): Promise<DrawnChart | undefined> {
     const graph = LIVE.get(previous.drawing)
@@ -97,8 +98,9 @@ export class PlotlyEngine implements ChartEngine {
   ////////////////
 
   /**
-   * `spec` as a figure;  throws a `SourceError` (`render`) when it isn't one Plotly's smaller build draws:
-   * no list of traces, or a trace of a kind it hasn't (`heatmap`, `scatter3d` ...).
+   * `spec` as a figure.
+   * - throws a `SourceError` (`render`) when it isn't one Plotly's smaller build draws:
+   *   no list of traces, or a trace of a kind it hasn't (`heatmap`, `scatter3d` ...)
    */
   static figureOf(spec: Record<string, unknown>): Figure {
     const { data, layout } = spec
@@ -117,8 +119,8 @@ export class PlotlyEngine implements ChartEngine {
   }
 
   /**
-   * The layout drawn:  the figure's, with the request's size and stand-in colours wherever it sets none, and
-   * Plotly's own hover, dragging and zooming off.
+   * The layout drawn:  the figure's, with the request's size and stand-in colours wherever it sets none,
+   * and Plotly's own hover, dragging and zooming off.
    * - Its template left out:  Python adds one to every figure, and its colours would win over the theme's.
    * - Margins Spell's, smaller than Plotly's:  each axis grows its own as its labels need (`automargin`).
    */
@@ -170,10 +172,11 @@ export class PlotlyEngine implements ChartEngine {
 
   /**
    * `traces` in the theme's colours:
-   * - each colour of the figure's template (or Plotly's own when it has none) a trace names stands for the series'
-   *   at the same place (`#636efa`, the template's first, is the first series' stand-in)
-   * - a bar's or a slice's text over it in white, beside it in the ink:  Plotly would pick black or white for each
-   *   (the background's colour is often `transparent`, which would hide it)
+   * - each colour of the figure's template (or Plotly's own when it has none) a trace names
+   *   stands for the series' at the same place:  `#636efa`, the template's first, is the first series' stand-in
+   * - a bar's or a slice's text over it in white, beside it in the ink:
+   *   Plotly would pick black or white for each,
+   *   and the background's colour is often `transparent`, which would hide it
    * - a slice's edge in the background's colour
    */
   static themed(traces: Trace[], layout: Record<string, unknown>, colors: ChartColors): Trace[] {
@@ -223,8 +226,10 @@ export class PlotlyEngine implements ChartEngine {
   }
 
   /**
-   * What `graph` drew, as the element's drawing:  its points marked with their rows, copied into ONE `<svg>` without
-   * Plotly's layers for hovering, dragging and zooming;  `graph` kept beside it, for `add()`.
+   * What `graph` drew, as the element's drawing:
+   * its points marked with their rows, copied into ONE `<svg>`,
+   * without Plotly's layers for hovering, dragging and zooming.
+   * - `graph` is kept beside it, for `add()`.
    */
   private static drawn(graph: PlotlyGraph, drawnWith: PlotlyDrawn, request: ChartDrawRequest): DrawnChart {
     PlotlyEngine.markPoints(graph)
@@ -240,7 +245,8 @@ export class PlotlyEngine implements ChartEngine {
       for (const child of paper.children) drawing.append(child.cloneNode(true))
     if (dots.childElementCount) drawing.append(dots)
     for (const left of drawing.querySelectorAll(LEFT_OUT)) left.remove()
-    // an edge drawn 0 wide keeps Plotly's own colour (a slice's, with no width set):  it paints nothing, so it goes
+    // an edge drawn 0 wide keeps Plotly's own colour (a slice's, with no width set):
+    // it paints nothing, so it goes
     for (const edge of drawing.querySelectorAll<SVGElement>('[style*="stroke-width: 0"]'))
       if (Number.parseFloat(edge.style.strokeWidth) === 0) edge.style.removeProperty("stroke")
     // Plotly's still picture lets a pointer through its slices:  the element's tips need it to stop on them
@@ -272,7 +278,8 @@ export class PlotlyEngine implements ChartEngine {
 
   /**
    * Dots no one sees over each point of a trace drawn as a line alone, one a point, marked as a point is:
-   * so a person can point at, and step to, each point on it.  Placed by the graph's own axes (`c2p()`).
+   * so a person can point at, and step to, each point on it.
+   * - Placed by the graph's own axes (`c2p()`).
    */
   private static hoverDots(graph: PlotlyGraph, document: Document): Element {
     const group = document.createElementNS(SVG, "g")

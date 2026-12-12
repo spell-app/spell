@@ -5,7 +5,7 @@ import { ChartLine } from "./ChartLine"
 import type { ChartLineSays } from "./chartLines.shared"
 
 /**
- * `chart_colours_line` rule:  the colours a chart's series take (epic `ui-chart` P2).
+ * `chart_colours_line` rule:  the colours a chart's series take.
  * - e.g. `its colours are blues` (`greens`, `reds`, `warm`, `cool`, `red to blue`, `red to green`):  a scheme
  * - e.g. `its colours are east in blue, west in orange`:  each value's colour, Spell's colour words
  * - No word on these lists holds "and":  `red to blue`, never "red and blue", so a list's `and` always joins two items.

@@ -15,32 +15,36 @@ import type {
 
 /****************
  * ### `PlotEngine`
- * Observable Plot, in `<ui-chart>`'s LAZY chunk:  the ONLY file that imports Plot, loaded on the first draw of a
- * chart in Plot's language (`UIChart.engines.plot`), so a page with no chart pays nothing.
+ * Observable Plot, in `<ui-chart>`'s LAZY chunk:  the ONLY file that imports Plot,
+ * loaded on the first draw of a chart in Plot's language (`UIChart.engines.plot`),
+ * so a page with no chart pays nothing.
  * - A `ChartEngine` (`UIChart.types.ts`, the engine seam):  a request in, an `<svg>` out, each mark's row on it.
- * - The description is Plot's, as JSON:  each mark a function call NAMED, `{ "type": "barY", "x": "month" }` is
- *   `Plot.barY(rows, { x: "month" })`;  `marksFor()` makes the calls.
+ * - The description is Plot's, as JSON:  each mark a function call NAMED, so `marksFor()` makes the calls.
+ *   - `{ "type": "barY", "x": "month" }` is `Plot.barY(rows, { x: "month" })`
  *   - a mark's own `data` wins over the chart's rows (`{ "type": "ruleY", "data": [0] }`)
- *   - a transform by name, its outputs then:  `"transform": { "groupX": { "y": "sum" } }` is
- *     `Plot.groupX({ y: "sum" }, options)`
+ *   - a transform by name, its outputs then:
+ *     `"transform": { "groupX": { "y": "sum" } }` is `Plot.groupX({ y: "sum" }, options)`
  *   - only Plot's marks and transforms are called (`MARKS`, `TRANSFORMS`):  never another of its functions
- *   - a setting that is itself a function can't be JSON:  a chart needing one is a module of its own (`d3`, P6)
- * - Its colours are the stand-ins (`ChartColors`):  the series' range, the ink, the grid and the background;
- *   a mark with no colour of its own is the first series'.  The element swaps them for tokens.
- * - Lines and areas draw one shape for all their rows:  each gets dots no one sees (`HOVER_DOTS`), one a row, so a
- *   person can point at, and step to, each point on them.
+ *   - a setting that is itself a function can't be JSON:  a chart needing one is a module of its own (`d3`)
+ * - Its colours are the stand-ins (`ChartColors`):  the series' range, the ink, the grid and the background.
+ *   - A mark with no colour of its own is the first series'.
+ *   - The element swaps them for tokens.
+ * - Lines and areas draw one shape for all their rows:  each gets dots no one sees (`HOVER_DOTS`), one a row,
+ *   so a person can point at, and step to, each point on them.
  * - The document is the request's:  the page's, or linkedom's on the page server (`ChartsOnServer`).
- * - Spell's steps first (`ChartSteps.prepare()`:  the magic pick, totals, running values), then Spell's look
- *   (`withLook()`), then the right-hand axis Plot hasn't (`rightAxis()`).
- * - Panels of their own dates (`one chart for each year`) each show their own months (`inPanels()`):  Plot's panels
- *   share one scale, so 2024's panel would hold 2025's months too, empty.
- * - Drawn twice when the first drawing doesn't fit (`fitted()`):  margins wide enough for the axes' labels and names,
- *   and labels across thinned until they don't print over each other.  Plot sizes neither by itself.
+ * - Spell's steps first (`ChartSteps.prepare()`:  the magic pick, totals, running values),
+ *   then Spell's look (`withLook()`), then the right-hand axis Plot hasn't (`rightAxis()`).
+ * - Panels of their own dates (`one chart for each year`) each show their own months (`inPanels()`):
+ *   Plot's panels share one scale, so 2024's panel would hold 2025's months too, empty.
+ * - Drawn twice when the first drawing doesn't fit (`fitted()`):  Plot sizes neither of these by itself.
+ *   - margins wide enough for the axes' labels and names
+ *   - labels across thinned until they don't print over each other
  * - With no height asked for, a chart of bars lying down is as tall as its bars need (`heightFor()`).
  * - Its legend names the lines and rules that have a label, beside the colours' series (`withLabelledSwatches()`).
  * - Knows nothing of the element:  a request in, a drawing out.
- * - The docs pages' bundle and the built editor bundle no Plot:  their builds send `@observablehq/plot` to Spell UI's
- *   one build of the engines, `/_ui/engines/plot.js` (`DiagramEngines`), beside Mermaid, with which it shares d3.
+ * - The docs pages' bundle and the built editor bundle no Plot:
+ *   their builds send `@observablehq/plot` to Spell UI's one build of the engines, `/_ui/engines/plot.js`
+ *   (`DiagramEngines`), beside Mermaid, with which it shares d3.
  ****************/
 export class PlotEngine implements ChartEngine {
   /** The one engine:  static, as it keeps nothing between draws. */
@@ -103,14 +107,14 @@ export class PlotEngine implements ChartEngine {
   ////////////////
 
   /**
-   * `settings` with Spell's look wherever the description says nothing (epic `ui-chart` Q22, Nivo's layout):
+   * `settings` with Spell's look, after Nivo's, wherever the description says nothing:
    * - grid lines along the value axis only, round numbers from 0 on it (not on a log scale, nor a domain of its own)
    * - no arrows on the axes' names
    * - each axis' format word as its `tickFormat` (`ChartSteps.axisFormatFor()`), unless it has one
-   * - an axis of bars' dates (`barY` by month) is a band scale, said outright:  Plot would warn, with a ⚠ on the chart,
-   *   that dates usually want a time scale
-   * - a time axis across `width` gets a tick every `TIME_TICK_SPACING` or so, not Plot's 80px:  on a wide chart those
-   *   fall on weeks, each a label of two lines
+   * - an axis of bars' dates (`barY` by month) is a band scale, said outright:
+   *   Plot would warn, with a ⚠ on the chart, that dates usually want a time scale
+   * - a time axis across `width` gets a tick every `TIME_TICK_SPACING` or so, not Plot's 80px:
+   *   on a wide chart those fall on weeks, each a label of two lines
    * - the name of the axis across centred under it:  Plot writes a number axis' name past its right end
    * - panels by a column (`fx`) unnamed:  their own labels ("2024") say it
    * - The value axis is `y`, or `x` when every bar lies down.
@@ -168,10 +172,11 @@ export class PlotEngine implements ChartEngine {
   ////////////////
 
   /**
-   * `marks` drawn so that panels of their own dates each show their own:  `one chart for each year` shows January to
-   * December in each, where Plot's one scale for every panel would show 2024's months in 2025's too, empty.
-   * - Only when every panel's dates along `x` lie in one year, and no two panels share a date:  each date is then
-   *   put at its day of a shared year, and the axis writes only months (and days), never that year.
+   * `marks` drawn so that panels of their own dates each show their own:
+   * `one chart for each year` shows January to December in each,
+   * where Plot's one scale for every panel would show 2024's months in 2025's too, empty.
+   * - Only when every panel's dates along `x` lie in one year, and no two panels share a date:
+   *   each date is then put at its day of a shared year, and the axis writes only months (and days), never that year.
    * - The rows keep their real dates:  the tips say "Mar 2025".
    * - Panels of one date range each (by region, say) share their dates:  left as they are.
    */
@@ -221,8 +226,9 @@ export class PlotEngine implements ChartEngine {
   ////////////////
 
   /**
-   * The height for `marks` when none is asked for:  a chart of bars lying down as tall as its bars need, a band each
-   * (`BAND_HEIGHT`);  any other chart `DEFAULT_HEIGHT`.
+   * The height for `marks` when none is asked for:
+   * - a chart of bars lying down:  as tall as its bars need, a band each (`BAND_HEIGHT`)
+   * - any other chart:  `DEFAULT_HEIGHT`
    */
   static heightFor(marks: ChartMark[], rows: ChartRow[]): number {
     const bars = marks.filter((mark) => mark && BARS.has(mark.type))
@@ -237,14 +243,15 @@ export class PlotEngine implements ChartEngine {
 
   /**
    * `settings` changed so the axes fit, when `drawing` (drawn with them) shows they don't;  `undefined` when they do.
-   * - The left margin as wide as the widest label up (`150,000`), and the axis' name beside them when it's written
-   *   up the side (a category axis').
+   * - The left margin as wide as the widest label up (`150,000`),
+   *   and the axis' name beside them when it's written up the side (a category axis').
    * - Labels across thinned to every 2nd, 3rd ... where they'd print over each other (`JanFebMar`).
    * - The bottom margin as tall as the labels across (`Jan` over `2024`) and, apart from them, the axis' name under.
-   * - The top margin just room for the top label's half, when nothing's written over the plot:  no axis' name, no
-   *   panels' names, no values over bars.  Plot keeps 20px there either way, a gap under the legend.
-   * - The right margin wide enough for values written after the ends of bars lying down (`shows the values`), and a
-   *   reference line's name after its end.
+   * - The top margin just room for the top label's half, when nothing's written over the plot:
+   *   no axis' name, no panels' names, no values over bars.
+   *   Plot keeps 20px there either way, a gap under the legend.
+   * - The right margin wide enough for values written after the ends of bars lying down (`shows the values`),
+   *   and a reference line's name after its end.
    * - Widths are guessed from the labels' letters, Plot's 10px text:  no page is needed to measure them.
    * - Margins and ticks the description sets are left as they are.
    */
@@ -304,8 +311,8 @@ export class PlotEngine implements ChartEngine {
   }
 
   /**
-   * How far past the right edge, about, the texts written from a point onwards reach:  a value after its bar, a
-   * reference line's name after its end.
+   * How far past the right edge, about, the texts written from a point onwards reach:
+   * a value after its bar, a reference line's name after its end.
    * - Each text's place across is its own `x` and every `translate()` above it, a panel's too.
    */
   private static rightOverflow(drawing: Element, width: number): number {
@@ -359,8 +366,8 @@ export class PlotEngine implements ChartEngine {
   }
 
   /**
-   * `marks` with each text that writes its value (`shows the values`) writing it in its axis' format word:  `$214,200`,
-   * as its tip says it, rather than `214,200`.
+   * `marks` with each text that writes its value (`shows the values`) writing it in its axis' format word:
+   * `$214,200`, as its tip says it, rather than `214,200`.
    */
   static withWrittenValues(marks: ChartMark[], settings: Record<string, unknown>): ChartMark[] {
     return marks.map((mark) => {
@@ -378,8 +385,8 @@ export class PlotEngine implements ChartEngine {
   ////////////////
 
   /**
-   * The lines and rules with a `label` and no column colouring them ("Average", "Goal") added to the legend of the
-   * colours' series, a short line each, drawn as the mark is (dashed for a dashed rule).
+   * The lines and rules with a `label` and no column colouring them ("Average", "Goal")
+   * added to the legend of the colours' series:  a short line each, drawn as the mark is (dashed for a dashed rule).
    * - Only where Plot drew a legend:  a chart of one series names its line in its tip alone.
    */
   private static withLabelledSwatches(
@@ -418,9 +425,9 @@ export class PlotEngine implements ChartEngine {
   ////////////////
 
   /**
-   * The marks with `"axis": "right"` drawn against a second axis on the right, which Plot hasn't (epic `ui-chart` Q21).
-   * - The left scale is Plot's, from a first drawing of the other marks;  the right one runs over the right marks'
-   *   values (round numbers, from 0), or `yRight.domain`.
+   * The marks with `"axis": "right"` drawn against a second axis on the right, which Plot hasn't.
+   * - The left scale is Plot's, from a first drawing of the other marks.
+   * - The right one runs over the right marks' values (round numbers, from 0), or `yRight.domain`.
    * - Each right mark's values are mapped onto the left scale, and an axis on the right shows what they stand for.
    * - Every mark on the right:  Plot's own axis, moved to the right.
    * - Only for marks whose values are in their rows (Spell's steps put them there):  a Plot transform's are not.
@@ -504,9 +511,9 @@ export class PlotEngine implements ChartEngine {
 
   /**
    * Plot's marks for `marks`, each a call to Plot named by its `type`, on its own `data` or `rows`.
-   * - Each mark drawn on `rows`, or on rows of its own (`markRows`, Spell's steps' totals), with no transform, tags its
-   *   shapes with their rows (`tagged()`):  a transform draws a shape per group, not per row.
-   *   A line or an area gets hover dots.
+   * - Each mark drawn on `rows`, or on rows of its own (`markRows`, Spell's steps' totals), with no transform,
+   *   tags its shapes with their rows (`tagged()`):  a transform draws a shape per group, not per row.
+   * - A line or an area gets hover dots.
    * - The element's own keys (`axis`, `label`, Spell's steps' `reduce`, `running`, `interval`) are taken out:
    *   Plot never sees them (its own `interval` means something else).
    * - throws a `SourceError` naming a mark Plot hasn't, or a transform
@@ -567,7 +574,8 @@ export class PlotEngine implements ChartEngine {
 
   /**
    * `options` with the single colour, for a mark that names none:  a bar's fill, a line's or a dot's stroke.
-   * - Not the first series' colour:  one chart's lone bars would look like the first series of the chart beside it,
+   * - Not the first series' colour:
+   *   one chart's lone bars would look like the first series of the chart beside it,
    *   and an average line like one of the series under it.
    * - A line or dots over series (`isOverSeries`, an average over bars coloured by region) take the ink instead:
    *   the single grey is as dark as the bars under it.

@@ -5,13 +5,13 @@ import type { Drawing } from "spell/parser/core/drawing"
 import { View } from "./View"
 
 /**
- * `Chart`:  a `View` that draws rows of data as a chart, Spell UI's `<ui-chart>` -- what `a sales report is a chart`
- * extends, and its kinds, `BarChart` ... (epic `ui-chart` P2).
+ * `Chart`:  a `View` that draws rows of data as a chart, Spell UI's `<ui-chart>`.
+ * - What `a sales report is a chart` extends;  so does each of its kinds (`BarChart` ...).
  * - Its type's description is `static chart`:  `<ui-chart>`'s JSON, as its type's lines say;
  *   none of its own, the magic chart, its marks picked from its rows' columns.
  * - Its rows are its `data`:  `draw a sales report of its sales` makes one with them.
- * - Its words around the chart are properties, so each chart may say its own:  `title`, `subtitle`, `note`, `source`
- *   (the detailed chart page's "Words around it");  each one set wins over its type's description.
+ * - Its words around the chart are properties, so each chart may say its own:
+ *   `title`, `subtitle`, `note`, `source` (the detailed chart page's "Words around it");  each one set wins over its type's description.
  * - Drawn as `core.drawChart()` draws:  a `<ui-chart>`, its rows and its description handed in.
  * - Made one of a kind by its name (`monthly sales is a bar chart`) once epic `language` T171 lets any kind be;
  *   until then a chart type, then a new one drawn.

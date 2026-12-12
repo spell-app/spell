@@ -3,13 +3,14 @@ import { Wording } from "spell/parser/spell/rules/expressions"
 import { fieldNamed, textIn } from "spell/parser/spell/rules/places"
 
 /**
- * What the chart rules share (epic `ui-chart` P2):  the words of a chart sentence, read into `<ui-chart>`'s description.
+ * What the chart rules share:  the words of a chart sentence, read into `<ui-chart>`'s description.
  * - The description is Observable Plot's own JSON, as `<ui-chart>` reads it (its `PlotEngine`):
  *   `{ marks: [{ type: "barY", x: "month", y: "amount", transform: { groupX: { y: "sum" } } }], title: "Sales" }`;
  *   plus the element's own `magic`, for a chart that names only its rows.
- * - The one-liner (`draw a bar chart of the sales with the total of amount for each month`) and, later, a chart's
- *   layer lines (`bars with the total of amount for each month`, chunk C) say the same words:  `CHART_MEASURE`, read by
- *   `chartLayerOf()` into a `ChartLayer`, and `markOf()` turns a layer into its mark.
+ * - The one-liner (`draw a bar chart of the sales with the total of amount for each month`)
+ *   and a chart's layer lines (`bars with the total of amount for each month`) say the same words:
+ *   `CHART_MEASURE`, read by `chartLayerOf()` into a `ChartLayer`.
+ * - `markOf()` turns a layer into its mark.
  * - Pure:  no rule here, so any rule file imports it without its siblings.
  */
 
@@ -18,18 +19,20 @@ import { fieldNamed, textIn } from "spell/parser/spell/rules/places"
 ////////////////
 
 /**
- * What a chart sentence says it measures, after its `with`, in English:  `the total of amount for each month and a colour
- * for each region`;  `degrees for each day` (no adding up);  `the number of sales for each month`.
+ * What a chart sentence says it measures, after its `with`, in English.
+ * - e.g. `the total of amount for each month and a colour for each region`, `the number of sales for each month`
+ * - e.g. `degrees for each day`:  no adding up
  * - Groups:  `reduce` (`chart_reducer`, absent for a bare field), `field`, `group`, `series`;
  *   `running` (`chart_running`) for a running average or total:  `the 3-month average of amount for each month`.
- * - `for each` or `per` groups;  never `by` (epic `ui-chart` Q10).
+ * - `for each` or `per` groups;  never `by`.
  */
 export const CHART_MEASURE_EN =
   "({running:chart_running} (of {field:identifier})?|{reduce:chart_reducer}? {field:identifier}) (for each|per) {group:identifier} (and (a|one) (colour|color) (for each|per) {series:identifier})?"
 
 /**
- * A LAYER's measure, in English:  the one-liner's, its `for each` left out when it takes the grouping of the layer
- * above (epic `ui-chart` P2, chunk C):  `the 3-month average of amount`, `the total of amount for each month`.
+ * A LAYER's measure, in English:
+ * the one-liner's, its `for each` left out when it takes the grouping of the layer above.
+ * - e.g. `the 3-month average of amount`, `the total of amount for each month`
  */
 export const CHART_LAYER_MEASURE_EN =
   "({running:chart_running} (of {field:identifier})?|{reduce:chart_reducer}? {field:identifier}) ((for each|per) {group:identifier})? (and (a|one) (colour|color) (for each|per) {series:identifier})?"
@@ -78,8 +81,9 @@ export type ChartLayer = {
   /** the column that picks each series' colour:  `region` in `and a colour for each region` */
   series?: string
   /**
-   * a running average or total along the groups, after each group's total:  `the 3-month average of amount` is
-   * `{ reduce: "mean", k: 3 }`, `the running total of amount` `{ reduce: "sum" }` (`<ui-chart>`'s `ChartMark.running`)
+   * a running average or total along the groups, after each group's total (`<ui-chart>`'s `ChartMark.running`)
+   * - `the 3-month average of amount` is `{ reduce: "mean", k: 3 }`
+   * - `the running total of amount` is `{ reduce: "sum" }`
    */
   running?: { reduce: "mean" | "sum"; k?: number }
 }
@@ -167,11 +171,12 @@ export function markOf(layer: ChartLayer): Record<string, unknown> {
 
 /**
  * The whole description of a chart of one layer:  what `<ui-chart>` is handed.
- * - A layer that groups nothing is the MAGIC chart, `{ magic: {} }`:  the element picks the marks from the rows'
- *   columns (epic `ui-chart` Q20);  `{ magic: { each: true } }` for one dot a row (`with a dot for each sale`).
+ * - A layer that groups nothing is the MAGIC chart, `{ magic: {} }`:
+ *   the element picks the marks from the rows' columns.
+ *   One dot a row (`with a dot for each sale`) is `{ magic: { each: true } }`.
  *   - `columns`, when the rows' kind of thing is declared:  its fields in its order, with their kinds (`chartColumnsOf()`).
- *   - A kind named with nothing grouped (`draw a bar chart of the sales`):  magic too, its mark's type for the element
- *     to keep, `{ magic: { type: "barY" } }`.
+ *   - A kind named with nothing grouped (`draw a bar chart of the sales`):
+ *     magic too, its mark's type for the element to keep, `{ magic: { type: "barY" } }`.
  * - A plain `chart` that groups:  its mark names no type, so the element picks one for those columns.
  */
 export function chartDescriptionOf(
@@ -206,8 +211,8 @@ export function rowTypeOf(rows: P.Match | undefined): P.TypeScope | undefined {
 /**
  * The columns of `type`'s rows, in the order it declares them, with their kinds:  for the magic chart.
  * - A number (or a measure) is a `number`, a date a `date`, anything else a `category`;  a list or a thing is no column.
- * - Spell's own times on a saved thing (`created`, `modified`) are no column:  every row has them, and they'd be the
- *   date the chart picks first.
+ * - Spell's own times on a saved thing (`created`, `modified`) are no column:
+ *   every row has them, and they'd be the date the chart picks first.
  * - A lookup:  call it WHILE PARSING.
  */
 export function chartColumnsOf(type: P.TypeScope): ChartColumn[] {

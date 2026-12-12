@@ -1,10 +1,10 @@
 /**
- * The `charts` rule module's Spanish:  the same classes as `charts.en.ts`, in the same order (epic `ui-chart` P2).
+ * The `charts` rule module's Spanish:  the same classes as `charts.en.ts`, in the same order.
  * - Each word through the glossary, `languages/es/GLOSSARY.md`;  a Spanish reader checks them later.
  * - `para cada` groups, or `por`:  never `por cada`, which starts a loop.
  * - `apiladas` and `horizontales` come after the kind:  `un gráfico de barras apiladas de sus ventas`.
- * - The lines under a chart say no subject:  `es discontinua, suave y muestra puntos`, English's
- *   `it is dashed, smooth and shows dots`.  An adjective takes each gender and number:  `discontinua`, `discontinuas` ...
+ * - The lines under a chart say no subject:
+ *   `es discontinua, suave y muestra puntos`, English's `it is dashed, smooth and shows dots`.  An adjective takes each gender and number:  `discontinua`, `discontinuas` ...
  */
 import { SPELL_COLORS } from "spell/util"
 import { Wording } from "spell/parser/spell/rules/expressions"
@@ -60,7 +60,7 @@ chartsEs.addRule(Wording.specialize({ ruleName: "chart_reducer", meanings: [...C
     "((sum:el total de|la suma de)|(count:el número de|el numero de)|(mean:el promedio de|la media de)|(max:el mayor de|el máximo de|el maximo de)|(min:el menor de|el mínimo de|el minimo de))"
 })
 
-// una media o un total acumulado:  `la media de 3 meses`, `el total acumulado` (epic `ui-chart` Q24)
+// una media o un total acumulado:  `la media de 3 meses`, `el total acumulado`
 chartsEs.addRule(Wording.specialize({ ruleName: "chart_running_kind", meanings: ["sum", "mean"] }), {
   syntax: "((sum:el total acumulado)|(mean:la media acumulada|el promedio acumulado))"
 })
@@ -208,7 +208,7 @@ chartsEs.addRule(DrawChartType, {
 })
 
 ////////////////
-// ## Las líneas bajo un gráfico (chunk C)
+// ## Las líneas bajo un gráfico
 ////////////////
 
 // lo que dibuja una capa:  `barras`, `una línea`, `puntos`, `un área`
@@ -1149,7 +1149,7 @@ chartsEs.addRule(ChartPanelsLine, {
 })
 
 ////////////////
-// ## Minigráficos (epic `ui-chart` P3)
+// ## Minigráficos
 ////////////////
 
 // las clases de minigráfico:  una línea, barras, o ganancias y pérdidas

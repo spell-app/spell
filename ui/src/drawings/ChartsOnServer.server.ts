@@ -18,27 +18,29 @@ import { DrawnItems } from "./DrawnItems.server"
 
 /****************
  * ### `ChartsOnServer`
- * `<ui-chart>`s drawn ahead, on the page server (`SRV.Drawings`, kind `chart`;  epic `ui-chart` P4):
+ * `<ui-chart>`s drawn ahead, on the page server (`SRV.Drawings`, kind `chart`):
  * the SAME engine code the page uses (`ChartEngine`), handed a server-side document (linkedom):
  * - Plot's in the server's own process:  no browser, a few milliseconds a chart
- * - Plotly's in the ONE headless page Mermaid draws in too (`PlotlyOnServer`, `DrawingPage`;  epic `ui-chart` P5),
+ * - Plotly's in the ONE headless page Mermaid draws in too (`PlotlyOnServer`, `DrawingPage`),
  *   as it can't draw without a real page:  the first one waits for that page to start, the page drawing it meanwhile
- * - d3's in the server's own process, as Plot's (`D3OnServer`;  epic `ui-chart` P6):  the page's own module (`draw`),
+ * - d3's in the server's own process, as Plot's (`D3OnServer`):  the page's own module (`draw`),
  *   read through the server like its rows, and run only when it's a JavaScript file the server serves
  * - ONLY a chart marked for it, `render="server"` (`ServerCharts.isMarked()`):  nothing is drawn ahead unmarked.
  * - Its rows:  written in its description, or from its `source`, a file or a web address the server reads.
  *   - a chart whose rows only a script has (`data`) is never found:  nothing here could read them
- *   - an address on this server is read through the server itself, so its own routes answer it (an authenticated
- *     place's secret, its shared answers);  a web address elsewhere is fetched as it is
- *   - read once per `rowsSeconds` (30) however many pages ask (`SharedAnswers`);  the drawing is kept under the rows'
- *     hash as well (`dataKey()`), so new rows draw again, and a page meanwhile gets the drawing of the rows before
- *   - the rows' text goes in the drawing (`data.rowsText`):  the element's tips, table and CSV read the same rows,
- *     with no second fetch
- * - The colours are the stand-ins:  the element swaps them for its tokens, so ONE drawing serves light, dark and an
- *   edited theme.
- * - The engines it draws with:  `engines`, each an engine's SERVER HALF by name, Plot's, Plotly's and d3's.  An engine
- *   with none, Plotly's with no headless page, or a d3 module from elsewhere, is left to the page (`takes()`).
- * - Not sparklines (`<ui-sparkline>`):  they draw their own small SVG in the page, no library (epic `ui-chart` Q28).
+ *   - an address on this server is read through the server itself,
+ *     so its own routes answer it (an authenticated place's secret, its shared answers)
+ *   - a web address elsewhere is fetched as it is
+ *   - read once per `rowsSeconds` (30) however many pages ask (`SharedAnswers`)
+ *   - the drawing is kept under the rows' hash as well (`dataKey()`),
+ *     so new rows draw again, and a page meanwhile gets the drawing of the rows before
+ *   - the rows' text goes in the drawing (`data.rowsText`):
+ *     the element's tips, table and CSV read the same rows, with no second fetch
+ * - The colours are the stand-ins:
+ *   the element swaps them for its tokens, so ONE drawing serves light, dark and an edited theme.
+ * - The engines it draws with:  `engines`, each an engine's SERVER HALF by name, Plot's, Plotly's and d3's.
+ *   Left to the page (`takes()`):  an engine with none, Plotly's with no headless page, a d3 module from elsewhere.
+ * - Not sparklines (`<ui-sparkline>`):  they draw their own small SVG in the page, no library.
  * - Node only:  the page server loads it through Spell UI's route module (`drawingRoutes.server.ts`).
  ****************/
 export class ChartsOnServer implements SRV.Drawer {
@@ -64,10 +66,10 @@ export class ChartsOnServer implements SRV.Drawer {
   }
 
   /**
-   * The engines' code, Spell's steps, the stand-in colours, the headless page's entry and this file:  a change to any
-   * draws everything again.
-   * - Not the site bundle's every build, which Mermaid's drawings follow:  the headless page opens again for that by
-   *   itself (`DrawingPage`), and a Plot chart has no need to draw again.
+   * The engines' code, Spell's steps, the stand-in colours, the headless page's entry and this file:
+   * a change to any draws everything again.
+   * - Not the site bundle's every build, which Mermaid's drawings follow:
+   *   the headless page opens again for that by itself (`DrawingPage`), and a Plot chart has no need to draw again.
    */
   readonly version = SRV.codeVersion([
     fileURLToPath(new URL("../components/ui-chart/PlotEngine.ts", import.meta.url)),
@@ -99,7 +101,10 @@ export class ChartsOnServer implements SRV.Drawer {
   /** The text each address gave last:  the text, its hash and when. */
   private readonly lastRows = new Map<string, LastRows>()
 
-  /** The headless page an engine that needs one draws in (`ServerChartEngine.isInPage`);  none:  the page draws them. */
+  /**
+   * The headless page an engine that needs one draws in (`ServerChartEngine.isInPage`).
+   * - none:  the page draws them
+   */
   private readonly page?: DrawingPage
 
   constructor({ serverUrl, page, rowsSeconds = ROWS_SECONDS }: ChartsOnServerProps) {
@@ -177,8 +182,8 @@ export class ChartsOnServer implements SRV.Drawer {
 
   /**
    * The chart drawn, its stand-in colours left for the element to swap;  `undefined` with no rows to draw.
-   * - throws when its description isn't JSON, its rows don't read, or the engine can't draw it (`SRV.Drawings` logs
-   *   it, and the page draws it itself, saying what's wrong)
+   * - throws when its description isn't JSON, its rows don't read, or the engine can't draw it:
+   *   `SRV.Drawings` logs it, and the page draws it itself, saying what's wrong
    */
   async draw(item: SRV.DrawingItem): Promise<SRV.Drawing | undefined> {
     const { engine: engineName, width, height, source, draw } = item.settings as ServerChartSettings
@@ -217,8 +222,8 @@ export class ChartsOnServer implements SRV.Drawer {
   ////////////////
 
   /**
-   * `address`' text (rows, or a d3 module):  read through the page server, or fetched;  shared, and remembered for
-   * `dataKey()`.
+   * `address`' text (rows, or a d3 module):  read through the page server, or fetched.
+   * - Shared, and remembered for `dataKey()`.
    */
   private async rowsText(address: string): Promise<string> {
     const text = await this.rowsAnswers.answer(address, address, () => this.read(address))
@@ -245,8 +250,8 @@ export class ChartsOnServer implements SRV.Drawer {
 
   /**
    * A server-side document to draw in (linkedom), which Plot writes as it would a page's.
-   * - Plot sets an element's `style` property to text;  linkedom's has no setter, so one is added once, writing the
-   *   `style` attribute, as a browser's does.
+   * - Plot sets an element's `style` property to text;
+   *   linkedom's has no setter, so one is added once, writing the `style` attribute, as a browser's does.
    */
   static document(): Document {
     const { document } = parseHTML("<!doctype html><html><body></body></html>")
@@ -276,8 +281,9 @@ export class ChartsOnServer implements SRV.Drawer {
 /** An engine's server half (`ChartsOnServer.engines`). */
 export type ServerChartEngine = {
   /**
-   * its engine, loaded each time it draws;  handed the headless page, for one that draws in it, and the drawer's read
-   * of an address (a d3 module's), shared and remembered as rows are
+   * its engine, loaded each time it draws
+   * - handed the headless page, for one that draws in it
+   * - handed the drawer's read of an address (a d3 module's), shared and remembered as rows are
    */
   load(context: { page: DrawingPage; read: (address: string) => Promise<string> }): Promise<ChartEngine>
   /** it draws in the headless page (`DrawingPage`):  a server with none leaves it to the page */

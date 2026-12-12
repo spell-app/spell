@@ -231,7 +231,7 @@ Every family, by group, A-Z inside each.
 
 <!-- components:start -->
 
-97 families, 150 tags;  0 families in progress.
+100 families, 153 tags;  0 families in progress.
 
 ### Elements
 
@@ -282,6 +282,7 @@ Ways to present a kind of content.
 | --- | --- | --- | --- | --- |
 |  | [Advertisement](../app/spaces/@spell/guides/SpellUI/Advertisement/Usage.spell) | `<ui-ad>` | An ad displays third-party promotional content. | advertisement, banner ad, ad slot |
 | <img src="docs/images/components/ui-card.png" alt="Card, its first example" width="61" height="96"> | [Card](../app/spaces/@spell/guides/SpellUI/Card/Usage.spell) | `<ui-card>` `<ui-cards>` | A card displays site content in a manner similar to a playing card. | tile, panel, profile card |
+|  | [Chart](../app/spaces/@spell/guides/SpellUI/Chart/Usage.spell) | `<ui-chart>` | A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like "money", and a chart picked for you);  or a Plotly figure, as Python writes it;  or a d3 module of your own.  Its rows come from the description, a CSV or JSON file, or a script. | chart, graph, plot, bar chart |
 | <img src="docs/images/components/ui-comment.png" alt="Comment, its first example" width="115" height="96"> | [Comment](../app/spaces/@spell/guides/SpellUI/Comment/Usage.spell) | `<ui-comment>` `<ui-comments>` | One comment:  who wrote it, when, what, and the replies to it. | reply, post, message |
 |  | [Diagram](../app/spaces/@spell/guides/SpellUI/Diagram/Usage.spell) | `<ui-diagram>` `<ui-diagram-node>` | A diagram draws boxes in columns and the links between them, solid for what a box contains and dashed for what it refers to.  Drag a box to move it. | graph, node graph, network diagram, boxes and lines |
 | <img src="docs/images/components/ui-feed.png" alt="Feed, its first example" width="96" height="96"> | [Feed](../app/spaces/@spell/guides/SpellUI/Feed/Usage.spell) | `<ui-feed>` `<ui-event>` | A feed presents people's activity chronologically. | activity feed, timeline, news feed, activity stream |
@@ -342,6 +343,7 @@ Elements with no Fomantic counterpart.
 | --- | --- | --- | --- | --- |
 |  | [Action](../app/spaces/@spell/guides/SpellUI/Action/Usage.spell) | `<ui-action>` | A menu item or toolbar button drawn from an action:  its title, icon and shortcut keys. | action, command, menu item, toolbar button |
 |  | [App menu](../app/spaces/@spell/guides/SpellUI/AppMenu/Usage.spell) | `<ui-app-menu>` | An app menu is an app's top bar, joined to the top of its window or page:  a start section (a menu or sidebar button, then a title or breadcrumb), a middle that stays on the bar's centre, and an end section for buttons.  It takes every `<ui-menu>` attribute. | app bar, top bar, title bar, header bar |
+|  | [Chip grid](../app/spaces/@spell/guides/SpellUI/ChipGrid/Usage.spell) | `<ui-chip-grid>` | A chip grid lines up the parts of the chips inside it in even columns, each as wide as its widest text. | aligned chips, pill grid, badge columns, tag columns |
 | <img src="docs/images/components/ui-code.png" alt="Code, its first example" width="200" height="17"> | [Code](../app/spaces/@spell/guides/SpellUI/Code/Usage.spell) | `<ui-code>` | Code shows a block of source code coloured by its language, from the element's own text or a file on this site. | code block, syntax highlighting, highlighter, pre |
 |  | [Device](../app/spaces/@spell/guides/SpellUI/Device/Usage.spell) | `<ui-device>` | A device draws a phone, tablet or desktop round what it holds, at that device's screen size, with buttons in its thick bottom edge. | device frame, phone frame, mockup, device mockup |
 |  | [Dimension](../app/spaces/@spell/guides/SpellUI/Dimension/Usage.spell) | `<ui-dimension>` | A dimension shows one measure in the reader's own units:  5 ft 8 in in the US, 172 cm elsewhere. | measure, measurement, unit, number with units |
@@ -363,6 +365,7 @@ Elements with no Fomantic counterpart.
 |  | [Site nav button](../app/spaces/@spell/guides/SpellUI/SiteNavButton/Usage.spell) | `<ui-site-nav-button>` | A site nav button shows or hides the side navigation of the page layout around it:  its icons only and back on a wide page, slid in and out on a narrow one;  or one of its side bars (`toggles`).  It's an item, for an app menu. | side bar button, drawer button, hamburger, menu button |
 |  | [Site tabs](../app/spaces/@spell/guides/SpellUI/SiteTabs/Usage.spell) | `<ui-site-tabs>` | Site tabs show the page's family as a row of tabs:  the parent page first, the page shown selected, each a link. | page tabs, section tabs, sub navigation, secondary navigation |
 |  | [Space](../app/spaces/@spell/guides/SpellUI/Space/Usage.spell) | `<ui-space>` | A space is a gap between things.  Bare, it is a line break;  `inline`, a gap inside the line;  `fluid`, it takes the room left in its row or column.  It has no look of its own. | spacer, gap, line break, br |
+|  | [Sparkline](../app/spaces/@spell/guides/SpellUI/Sparkline/Usage.spell) | `<ui-sparkline>` | A sparkline is a tiny chart the size of a word:  a line (or bars) showing how a list of numbers goes up and down, in a sentence or a table cell.  It takes the text's colour;  its last value is marked, and can mark the highest and lowest, and shade a normal range. | sparkline, tiny line chart, word-sized chart, inline chart |
 |  | [Split Panel](../app/spaces/@spell/guides/SpellUI/SplitPanel/Usage.spell) | `<ui-split-panel>` | A split panel lays its children out side by side or one above the other, with bars to resize them. | split view, split pane, resizable panes, panes |
 |  | [Stack](../app/spaces/@spell/guides/SpellUI/Stack/Usage.spell) | `<ui-stack>` | A stack lays its children out in a column, or a row that wraps, evenly spaced.  It has no look of its own. | stack, cluster, flex box, row |
 |  | [Table of contents](../app/spaces/@spell/guides/SpellUI/TableOfContents/Usage.spell) | `<ui-toc>` | A table of contents lists the page's sections and examples as links, opens the one in view and follows the scroll.  Each section folds and opens by its chevron, and one button in its header opens or folds them all;  the viewer's folds are kept. | table of contents, on this page, page index, scrollspy |

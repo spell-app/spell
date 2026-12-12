@@ -1,21 +1,23 @@
 /****************
  * ### `SparkValues`
- * The numbers a sparkline draws, and what's true of them:  read from what a page or a program gives, their range,
- * their facts (first, last, highest, lowest), and their plain-text twin in block characters (`▁▂▃▅▇`).
- * - ONE place for this, so `<ui-sparkline>` (Spell UI's), the `spell` command's output and the language server's hover
- *   read the same numbers the same way.
- * - Standalone:  no imports, so plain `node` loads it too (`spell/util/SparkValues.ts`), and Spell UI's chunk takes
- *   only this file.
+ * The numbers a sparkline draws, and what's true of them.
+ * - Read from what a page or a program gives.
+ * - Their range, their facts (first, last, highest, lowest),
+ *   and their plain-text twin in block characters (`▁▂▃▅▇`).
+ * - ONE place for this, so `<ui-sparkline>` (Spell UI's), the `spell` command's output
+ *   and the language server's hover read the same numbers the same way.
+ * - Standalone:  no imports, so plain `node` loads it too (`spell/util/SparkValues.ts`),
+ *   and Spell UI's chunk takes only this file.
  * - STATIC:  pure work on lists of numbers, no state.
- * - A missing value is `undefined`:  a GAP, never zero (a calm call of epic `ui-chart` P3:  a gap is more honest).
+ * - A missing value is `undefined`:  a GAP, never zero:  a gap is more honest.
  ****************/
 export class SparkValues {
   /**
    * The numbers in `given`, a gap (`undefined`) for each value that isn't one.
-   * - Text:  numbers split by commas or spaces (`"12 18 15"`, `"12, 18, 15"`);  a word that isn't a number (`-`,
-   *   `none`) is a gap.
-   * - A list (or any iterable, a program's list of things):  each number as it is;  with `key`, each thing's `key`
-   *   (one number taken from each of many things:  epic `ui-chart` Q12).
+   * - Text:  numbers split by commas or spaces (`"12 18 15"`, `"12, 18, 15"`);
+   *   a word that isn't a number (`-`, `none`) is a gap.
+   * - A list (or any iterable, a program's list of things):  each number as it is.
+   *   With `key`, each thing's `key`:  one number taken from each of many things.
    * - Anything else:  `[]`.
    * - NEVER throws.
    */
@@ -44,9 +46,10 @@ export class SparkValues {
    * The range a sparkline of `values` is drawn in, `[low, high]`:
    * - `"own"` (or nothing):  its own lowest to its highest
    * - `"zero"`:  from zero (or its lowest, when that's below zero) to its highest (or zero)
-   * - `"bars"`:  bars' own:  a little under its lowest to its highest, so the bars' differences show, not a block of
-   *   nearly equal bars;  from zero when a value is zero or below, where zero means something
-   * - two numbers, `"20 60"` or `[20, 60]`:  that range, written out (a table column's shared one, epic `ui-chart` Q13)
+   * - `"bars"`:  bars' own:  a little under its lowest to its highest,
+   *   so the bars' differences show, not a block of nearly equal bars;
+   *   from zero when a value is zero or below, where zero means something
+   * - two numbers, `"20 60"` or `[20, 60]`:  that range, written out (a table column's shared one)
    * - With no numbers at all:  `[0, 0]`.
    */
   static rangeOf(values: readonly (number | undefined)[], range?: string | readonly number[]): SparkRange {
@@ -63,14 +66,15 @@ export class SparkValues {
     return [low, high]
   }
 
-  /** One range covering every list in `lists`:  a table column's sparklines share it (epic `ui-chart` Q13). */
+  /** One range covering every list in `lists`:  a table column's sparklines share it. */
   static sharedRangeOf(lists: Iterable<readonly (number | undefined)[]>, range?: string): SparkRange {
     return SparkValues.rangeOf([...lists].flat(), range)
   }
 
   /**
-   * What's true of `values`, for the spoken label and the marks:  how many, how many missing, the first and last,
-   * the highest and lowest and EVERY place each is at (ties all count, as Excel marks them).
+   * What's true of `values`, for the spoken label and the marks.
+   * - How many, how many missing, the first and last.
+   * - The highest and lowest, and EVERY place each is at:  ties all count, as Excel marks them.
    * - `undefined` for each with no numbers at all.
    */
   static factsOf(values: readonly (number | undefined)[]): SparkFacts {
@@ -92,8 +96,8 @@ export class SparkValues {
   }
 
   /**
-   * `values` as block characters, lowest to highest (`▁▂▂▃▄▃▆▆▅▇█▇`):  the plain-text twin, for terminals, hovers and
-   * copying as text.
+   * `values` as block characters, lowest to highest (`▁▂▂▃▄▃▆▆▅▇█▇`):
+   * the plain-text twin, for terminals, hovers and copying as text.
    * - In `range` (`rangeOf()`'s), else its own;  a gap is a space;  all the same:  the middle block each.
    * - Eight levels only:  for text, never a page (a page draws `<ui-sparkline>`).
    */

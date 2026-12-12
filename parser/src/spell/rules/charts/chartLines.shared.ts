@@ -1,7 +1,7 @@
 import { markOf, type ChartKind, type ChartLayer } from "./charts.shared"
 
 /**
- * What the lines under a chart say, and the one description they add up to (epic `ui-chart` P2, chunk C).
+ * What the lines under a chart say, and the one description they add up to.
  * - Each chart line notes what it says while it parses (`ChartLineSays`, on its match's `data.says`);
  *   the chart's first line gathers them all into `<ui-chart>`'s description (`chartDescriptionFor()`).
  * - Pure:  no rule here, so any rule file imports it without its siblings.
@@ -35,7 +35,10 @@ export const CHART_SHOWN = ["dots", "values", "totals", "grid_lines", "legend", 
 /** What's shown:  see `CHART_SHOWN`. */
 export type ChartShown = (typeof CHART_SHOWN)[number]
 
-/** One setting in a list, on a layer's line after a comma or on an `it ...` line:  `dashed`, `shows dots`, `in black`. */
+/**
+ * One setting in a list, on a layer's line after a comma or on an `it ...` line.
+ * - e.g. `dashed`, `shows dots`, `in black`
+ */
 export type ChartSetting = {
   /** its words, as written:  for a message naming it */
   words: string
@@ -189,8 +192,10 @@ export function chartDescriptionFor(lines: GatheredLine[], kind: ChartKind): Rec
 }
 
 /**
- * `layer`, with what it leaves out taken from the layer above:  its grouping, and what a running value with no `of`
- * averages (`the 3-month average for each month` averages the amount the layer above measures).
+ * `layer`, with what it leaves out taken from the layer above:
+ * - its grouping
+ * - what a running value with no `of` averages:
+ *   `the 3-month average for each month` averages the amount the layer above measures
  */
 function withAbove(layer: ChartLayer, above: ChartLayer | undefined): ChartLayer {
   if (!above) return layer
@@ -207,8 +212,8 @@ function settingsUnder(under: GatheredLine[]): ChartSetting[] {
 }
 
 /**
- * The marks of a layer and its settings:  the layer's own mark, then a text mark for `it shows the values` or
- * `it shows the totals`.
+ * The marks of a layer and its settings:
+ * the layer's own mark, then a text mark for `it shows the values` or `it shows the totals`.
  */
 function layerMarksOf(layer: ChartLayer, settings: ChartSetting[]) {
   const mark = markOf(layer)
@@ -272,8 +277,8 @@ const LOOK_OPTIONS: Record<ChartLook, Record<string, unknown>> = {
 }
 
 /**
- * A reference line's or band's marks:  a rule across at its value (`ruleY`), or a band (`rectY`), on rows of its own;
- * its name as a text mark just past its right end, outside the plot, so it never sits on a bar or a line.
+ * A reference line's or band's marks:  a rule across at its value (`ruleY`), or a band (`rectY`), on rows of its own.
+ * - Its name:  a text mark just past its right end, outside the plot, so it never sits on a bar or a line.
  * - The chart widens its right margin to fit it (`<ui-chart>`'s `PlotEngine.fitted()`).
  */
 function referenceMarksOf(

@@ -5,12 +5,12 @@ import { Priority } from "spell/parser/spell/rules/rules.types"
 import { SpellStatement } from "spell/parser/spell/rules/Statement"
 
 /**
- * `draw_chart_type` rule:  feed rows into a chart type of the program's own, and draw it (epic `ui-chart` P2, Q18).
+ * `draw_chart_type` rule:  feed rows into a chart type of the program's own, and draw it.
  * - e.g. `draw a sales report of its sales`, after `a sales report is a bar chart`
  * - `a`, never `the`:  `draw the sales report of its sales` draws a drawing called "sales report" (`draw_slot`),
  *   as it did before charts.
- * - Its name is read whole, as declared:  Spanish's `dibujar un informe de ventas de sus ventas` reads
- *   `informe de ventas`, never splitting it at a `de`.
+ * - Its name is read whole, as declared:
+ *   Spanish's `dibujar un informe de ventas de sus ventas` reads `informe de ventas`, never splitting it at a `de`.
  * - Only a type made from `chart`, and not a kind of chart spell knows (`draw a bar chart of ...` is `draw_chart`'s).
  * - The same as `draw a new sales report with data its sales`:
  *   compiles to `core.drawThing(new SalesReport({ data: this.sales }))`.

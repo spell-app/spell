@@ -17,14 +17,14 @@ import {
 import type { ChartKind } from "./charts.shared"
 
 /**
- * A line under a chart, saying one thing about it:  the base of each chart line rule (epic `ui-chart` P2, chunk C).
+ * A line under a chart, saying one thing about it:  the base of each chart line rule.
  * - e.g. a layer, `stacked bars with the total of amount for each month and a colour for each region`;
  *   a reference line, `a dashed line at 300000, titled "Goal"`;  a part, `its y axis shows money`;
  *   a list of settings, `it is dashed, smooth, shows dots and uses the right axis`.
  * - Only in a chart's lines:  a chart type's body (`a sales report is a chart`), and the lines under one of these.
  *   Anywhere else its words are plain words, and other rules read them.
- * - Over every other reading of the same words there (`Priority.kindsOwnLine`):  in a chart type,
- *   `its title is "Sales"` is the chart's title, a default each chart may change, never a fixed getter.
+ * - Over every other reading of the same words there (`Priority.kindsOwnLine`):
+ *   in a chart type, `its title is "Sales"` is the chart's title, a default each chart may change, never a fixed getter.
  * - The chart's FIRST line compiles to its whole description, `static chart = { marks: [...], y: {...} }`
  *   (`Chart.chart`, in the core), gathered from every chart line in its body and the lines under them;
  *   the rest compile to nothing.
@@ -178,7 +178,10 @@ function kindOf(type: P.TypeScope): ChartKind {
   return "chart"
 }
 
-/** The place whose settings a line's own settings must fit:  a layer's line holds a layer's, an `it` line its place's. */
+/**
+ * The place whose settings a line's own settings must fit:
+ * a layer's line holds a layer's, an `it` line its place's.
+ */
 function settingsPlace(says: ChartLineSays, place: ChartLinePlace): ChartLinePlace {
   if (says.line === "layer") return "layer"
   if (says.line === "reference") return "reference"

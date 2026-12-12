@@ -1,5 +1,5 @@
 /**
- * The `charts` rule module's English:  every rule's syntax and tests, in tie-break order (epic `ui-chart` P2).
+ * The `charts` rule module's English:  every rule's syntax and tests, in tie-break order.
  * - `charts.es.ts` registers the same classes in the same order.
  */
 import { SPELL_COLORS } from "spell/util"
@@ -45,7 +45,7 @@ const WITH_MEASURE = `(with ((dots:a dot) (for each|per) {each:identifier}|${CHA
 // ## Word rules
 ////////////////
 
-// the kinds of chart:  `bar chart`, `line chart` ...;  a plain `chart` takes its kinds from its layers (epic `ui-chart` Q17)
+// the kinds of chart:  `bar chart`, `line chart` ...;  a plain `chart` takes its kinds from its layers
 charts.addRule(Wording.specialize({ ruleName: "chart_kind", meanings: [...CHART_KINDS] }), {
   syntax: "((bar:bar chart)|(line:line chart)|(dot:dot chart)|(area:area chart)|(chart:chart))"
 })
@@ -56,7 +56,7 @@ charts.addRule(Wording.specialize({ ruleName: "chart_reducer", meanings: [...CHA
     "((sum:the total of|the sum of)|(count:the number of)|(mean:the average of)|(max:the biggest of)|(min:the smallest of))"
 })
 
-// a running average or total:  `the 3-month average`, `the running total` (epic `ui-chart` Q24)
+// a running average or total:  `the 3-month average`, `the running total`
 charts.addRule(Wording.specialize({ ruleName: "chart_running_kind", meanings: ["sum", "mean"] }), {
   syntax: "((sum:total)|(mean:average))"
 })
@@ -502,7 +502,7 @@ charts.addRule(DrawChartType, {
 })
 
 ////////////////
-// ## The lines under a chart (chunk C)
+// ## The lines under a chart
 ////////////////
 
 // the marks a layer draws:  `bars`, `a line`, `dots`, `an area`
@@ -1948,7 +1948,7 @@ charts.addRule(ChartPanelsLine, {
 })
 
 ////////////////
-// ## Sparklines (epic `ui-chart` P3)
+// ## Sparklines
 ////////////////
 
 // the kinds of sparkline:  a line, bars, or win and loss

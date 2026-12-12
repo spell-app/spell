@@ -1,6 +1,6 @@
 /**
- * The few calls of Plotly's smaller build (`plotly.js-basic-dist-min`:  scatter, bar and pie) that `PlotlyEngine`
- * makes, typed:  the package ships no types of its own.
+ * The few calls `PlotlyEngine` makes, typed:  the package ships no types of its own.
+ * - Plotly's smaller build:  `plotly.js-basic-dist-min`, with scatter, bar and pie.
  * - Plotly's full types (`@types/plotly.js`) would be one more dependency, for five calls.
  */
 declare module "plotly.js-basic-dist-min" {

@@ -813,6 +813,23 @@ export class Tableau extends Pile {
 - A thing that moves from one list to another glides there on the page.
 - A viewable list's wrapper may have named places a child can fill,
   `<children name="header"/>`, filled by a child written `<h3 in="header">`.
+- A chart is one line, its kind first, then the list, then what each bar or point shows:
+  `{draw a bar chart of the sales with the total of amount for each region}`
+  ([the Sales Charts example](https://github.com/spell-app/spell/blob/main/app/spaces/@spell/examples/SalesCharts/SalesCharts.spell)).
+  - It compiles to a `<ui-chart>` and its description, Observable Plot's JSON:  the same chart a page writes by hand.
+  - `draw a chart of the sales`, with nothing more, picks one:  a number column added up for each category.
+  - A detailed chart is a kind of chart, written once and fed any list:  `a sales report is a chart`.
+    - Its lines are its layers and its reference lines:
+      `stacked bars with the total of amount for each month`, `a dashed line at 30000`.
+    - Its axes and small charts too:  `its y axis shows money`, `one chart for each year`.
+    - Then `draw a sales report of the sales` draws it
+      ([its Charts.spell](https://github.com/spell-app/spell/blob/main/app/spaces/@spell/examples/SalesCharts/Charts.spell)).
+  - A sparkline is a word-sized line of numbers in a sentence:
+    - a list each thing has:  `draw a sparkline of its weekly visits`
+    - one number from each thing:  `draw a sparkline of the sales with the amount of each`
+    - a table column of them, every row on one range:  `its weekly visits are shown as a sparkline`
+  - In Spanish:  `dibujar un gráfico de barras de ventas con el total de importe para cada mes`.
+  - Not yet:  a one-off chart (`monthly sales is a bar chart`) is refused;  a chart can be a kind, not a single thing.
 - An app says how its widgets look by default in a `<ui-defaults>` block, at a file's top:
   one sample tag per widget, each attribute a default.
 

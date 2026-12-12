@@ -6,5 +6,5 @@
 // Import directly to avoid circular import
 import { SpellParser } from "spell/parser/spell/SpellParser"
 
-/** Rule module for charts (epic `ui-chart` P2):  `draw a bar chart of the sales with ...`, one-off charts, chart types. */
+/** Rule module for charts:  `draw a bar chart of the sales with ...`, one-off charts, chart types. */
 export const charts = new SpellParser({ module: "charts" })

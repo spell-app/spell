@@ -5,26 +5,26 @@
  *
  * ## The engine seam
  *
- * A chart ENGINE is a chart language:  Observable Plot (`PlotEngine`), Plotly (`PlotlyEngine`, epic `ui-chart` P5),
- * d3, your own module (`D3Engine`, P6).
+ * A chart ENGINE is a chart language:
+ * Observable Plot (`PlotEngine`), Plotly (`PlotlyEngine`), or d3 with your own module (`D3Engine`).
  * - Engines are an open list by name (`engine="plot"`):  `UIChart.engines`, each a loader of its lazy chunk.
  * - Every engine meets ONE shape, `ChartEngine`:  it's handed a `ChartDrawRequest` and gives back a `DrawnChart`.
  *   - In:  the description (the engine's own JSON), the rows, the size, a document to draw in, the stand-in colours.
  *   - Out:  an `<svg>` whose marks carry their row numbers (`data-row`), so the element's own hover layer, arrow keys
  *     and table work the same for every engine.
- * - The document is the page's here;  on the server (P5) it's a server-side one (linkedom), so the same engine code
- *   draws a chart ahead.
- * - The colours:  an engine draws with `ChartStandIns` (the kit's `spell/util/diagram/MermaidThemes`), colours no
- *   chart would pick;  the element then swaps each for its token, so one drawing follows any theme.
+ * - The document is the page's here;  on the server it's a server-side one (linkedom),
+ *   so the same engine code draws a chart ahead.
+ * - The colours:  an engine draws with `ChartStandIns` (the kit's `spell/util/diagram/MermaidThemes`),
+ *   colours no chart would pick;  the element then swaps each for its token, so one drawing follows any theme.
  *   An engine must pass them through untouched.
  * - Plotly (`PlotlyEngine`):  `Plotly.newPlot()` draws into a node of the page, `extendTraces()` adds points
  *   (`ChartEngine.add()`);  its rows are its traces' points, one a row (`PlotlyFigure`).
- *   It needs a real page to measure text:  on the server it draws in the ONE headless page Mermaid draws in too
- *   (`DrawingPage`, `PlotlyOnServer`).
- * - d3 (`D3Engine`, epic `ui-chart` P6):  the page's own module (`draw="./bars.js"`), a function taking this same
- *   request, plus d3 and an empty `<svg>` to draw in (`D3DrawRequest`), and giving back the `<svg>`:  the request IS
- *   its API, so its marks carry `data-row` as Plot's do.  On the server it runs in the server's own process
- *   (`D3OnServer`), only a module the page server serves.
+ *   It needs a real page to measure text:
+ *   on the server it draws in the ONE headless page Mermaid draws in too (`DrawingPage`, `PlotlyOnServer`).
+ * - d3 (`D3Engine`):  the page's own module (`draw="./bars.js"`), a function giving back the `<svg>`.
+ *   - It's handed this same request, plus d3 and an empty `<svg>` to draw in (`D3DrawRequest`).
+ *   - The request IS its API, so its marks carry `data-row` as Plot's do.
+ *   - On the server it runs in the server's own process (`D3OnServer`), only a module the page server serves.
  */
 
 /** One row of a chart's data:  a column's name to its value. */
@@ -49,8 +49,8 @@ export type ChartDrawRequest = {
 }
 
 /**
- * What a d3 module's function is handed (`D3Engine`):  the request, its height always given, d3, and an empty
- * `<svg>` to draw in.
+ * What a d3 module's function is handed (`D3Engine`):
+ * the request, its height always given, d3, and an empty `<svg>` to draw in.
  */
 export type D3DrawRequest = ChartDrawRequest & {
   /** the height to draw at:  the chart's `height`, else 400 */
@@ -93,9 +93,10 @@ export type DrawnChart = {
    */
   drawing: Element
   /**
-   * the description as drawn, after Spell's steps (`ChartSteps.prepare()`):  the magic chart's marks picked, totals
-   * and running averages worked out into each mark's own `data`;  the element's tips and screen-reader description
-   * read it.  Left out:  the description as it was.
+   * the description as drawn, after Spell's steps (`ChartSteps.prepare()`)
+   * - the magic chart's marks picked, totals and running averages worked out into each mark's own `data`
+   * - the element's tips and screen-reader description read it
+   * - left out:  the description as it was
    */
   drawn?: ChartDescription
   /** each mark's rows, by mark:  what its shapes' `data-row` index;  a mark left out:  the chart's `rows` */
@@ -111,7 +112,8 @@ export type ChartEngine = {
   draw(request: ChartDrawRequest): DrawnChart | Promise<DrawnChart>
   /**
    * Add `added`, the rows that came after `previous`'s, to it in place, rather than drawing it again whole:
-   * for a list of rows that keeps coming.  `request` is the whole chart's, every row in it.
+   * for a list of rows that keeps coming.
+   * - `request` is the whole chart's, every row in it.
    * - Left out, or `undefined` back (a drawing it no longer holds, a new series):  the element calls `draw()`.
    * - Plotly's (`extendTraces()`);  Plot draws again whole, quick under about 10,000 points.
    */
@@ -154,7 +156,7 @@ export type ChartHit = {
 
 /**
  * A chart's description:  Observable Plot's own JSON, plus a few keys of the element's own.
- * - What a Spell program compiles to (epic `ui-chart` P2), and what a page may write by hand:
+ * - What a Spell program compiles to, and what a page may write by hand:
  *   every key below works in a `<script type="application/json">` inside `<ui-chart>` too.
  * - Plot's keys pass through untouched (`x`, `y`, `color`, `fx`, `title`, `subtitle`, `caption` ...);
  *   the element's own are read, then taken out before Plot sees them.
@@ -198,8 +200,9 @@ export type ChartDescription = Record<string, unknown> & {
    */
   yRight?: ChartAxis
   /**
-   * what a screen reader says the chart shows;  left out:  written from the layers
-   * ("A bar chart of the total of amount for each month").  The element's `description` attribute wins over both.
+   * what a screen reader says the chart shows
+   * - left out:  written from the layers ("A bar chart of the total of amount for each month")
+   * - the element's `description` attribute wins over both
    */
   description?: string
 }
@@ -209,16 +212,17 @@ export type ChartMark = Record<string, unknown> & {
   /** Plot's mark function:  `barY`, `barX`, `lineY`, `dot`, `areaY`, `ruleY`, `cell`, `text` ... */
   type: string
   /**
-   * add rows up first:  the rows grouped by each of the mark's columns but its value (`x` across, the series' `fill`,
-   * `stroke` or `z`, the panels' `fx` and `fy`), and its value column (`y`;  `x` for a mark lying down, `barX`;
-   * `fill` for a `cell`) worked out for each group.
+   * add rows up first:  the rows grouped by each of the mark's columns but its value,
+   * and its value column worked out for each group.
+   * - grouped by:  `x` across, the series' `fill`, `stroke` or `z`, the panels' `fx` and `fy`
+   * - the value column:  `y`;  `x` for a mark lying down (`barX`);  `fill` for a `cell`
    * - `"sum"`:  the total of;  `"count"`:  the number of rows (into `y`'s name, else `count`);
    *   `"mean"`:  the average of;  `"max"`:  the biggest of;  `"min"`:  the smallest of
    */
   reduce?: ChartReduce
   /**
-   * a running average or total of the value, after `reduce`:  worked out along `x`, within each panel and series, so
-   * a chart split into one for each year starts again each January.
+   * a running average or total of the value, after `reduce`:  worked out along `x`, within each panel and series,
+   * so a chart split into one for each year starts again each January.
    * - `k`:  how many steps back, this one included ("the 3-month average":  `k: 3`);  the first ones average fewer.
    *   Left out:  from the first one on (a running total).
    */
@@ -234,16 +238,18 @@ export type ChartMark = Record<string, unknown> & {
 /** What the magic chart is told, when only its rows are named (`draw a chart of the sales`). */
 export type ChartMagic = {
   /**
-   * the columns in the order their kind of thing declares them, with their kinds;  left out:  read from the rows
-   * (a number, a date or ISO date text, else a category)
+   * the columns in the order their kind of thing declares them, with their kinds
+   * - left out:  read from the rows (a number, a date or ISO date text, else a category)
    */
   columns?: ChartColumn[]
   /** `true`:  one dot a row, never added up (`... with a dot for each sale`) */
   each?: boolean
   /**
-   * the mark to draw, its columns still picked from their kinds:  `draw a bar chart of the sales` is
-   * `{ "type": "barY" }`.  A mark lying down (`barX`) takes them the other way round;  a line or dots colour their
-   * series by `stroke`, the rest by `fill`.  Left out:  the table picks the mark too.
+   * the mark to draw, its columns still picked from their kinds
+   * - `draw a bar chart of the sales` is `{ "type": "barY" }`
+   * - a mark lying down (`barX`) takes them the other way round
+   * - a line or dots colour their series by `stroke`, the rest by `fill`
+   * - left out:  the table picks the mark too
    */
   type?: string
 }
@@ -262,8 +268,9 @@ export type ChartColumnKind = "number" | "date" | "category"
 /** An axis' settings:  Plot's scale options, plus a format word. */
 export type ChartAxis = Record<string, unknown> & {
   /**
-   * how its values are written, as a word:  numbers `money`, `thousands`, `percents`, `1 decimal` (`2 decimals` ...);
-   * dates `abbreviated months`, `months and years`, `quarters` (`ChartFormatWord`):  the detailed chart page's words.
+   * how its values are written, as a word (`ChartFormatWord`):  the detailed chart page's words
+   * - numbers:  `money`, `thousands`, `percents`, `1 decimal` (`2 decimals` ...)
+   * - dates:  `abbreviated months`, `months and years`, `quarters`
    * - Turned into d3's format for Plot (`money` => `$~s`);  the tips say the full value the same way.
    * - Plot's own `tickFormat` wins over it.
    */

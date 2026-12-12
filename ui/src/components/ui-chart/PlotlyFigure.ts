@@ -2,18 +2,21 @@ import type { ChartDescription, ChartMark, ChartRow } from "./UIChart.types"
 
 /****************
  * ### `PlotlyFigure`
- * A Plotly figure as `<ui-chart engine="plotly">` reads it, WITHOUT Plotly:  its rows, the rows a page hands it put
- * into its traces, and what the hover layer and the table need (epic `ui-chart` P5).
+ * A Plotly figure as `<ui-chart engine="plotly">` reads it, WITHOUT Plotly:
+ * its rows, the rows a page hands it put into its traces, and what the hover layer and the table need.
  * - The figure is Python's `fig.to_json()`, as it writes it:  `{ "data": [traces], "layout": {...} }`.
  *   - Plotly.py's packed number lists (`{ "dtype": "f8", "bdata": "<base64>" }`) are read as numbers.
  * - Its ROWS are its traces' points, one a row, in trace order:
  *   - a scatter's or a bar's:  `{ series, x, y }`
  *   - a pie's slices:  `{ series, label, value }`
  *   - `series` is the trace's `name`, else Plotly's own (`trace 0`)
- * - Rows from elsewhere (`data`, `source`) are put into the traces by their `series`:  a trace's points become its
- *   rows';  a series no trace has gets a trace of its own, like the first;  a row with no `series` goes to the first.
- * - STATIC and pure data:  no DOM, no Plotly.  The element's chunk, the engine (`PlotlyEngine`) and the page
- *   server (`ChartsOnServer`) share it, so the tips, the table and the drawing agree on every row.
+ * - Rows from elsewhere (`data`, `source`) are put into the traces by their `series`:
+ *   - a trace's points become its rows'
+ *   - a series no trace has gets a trace of its own, like the first
+ *   - a row with no `series` goes to the first
+ * - STATIC and pure data:  no DOM, no Plotly.
+ *   The element's chunk, the engine (`PlotlyEngine`) and the page server (`ChartsOnServer`) share it,
+ *   so the tips, the table and the drawing agree on every row.
  ****************/
 export class PlotlyFigure {
   /** The engine's name, `engine="plotly"`. */
@@ -33,8 +36,8 @@ export class PlotlyFigure {
   /**
    * `figure` with `rows` as its points, and what the element reads off its drawing:
    * - `traces`:  each the rows of its series (the class's header);  the figure's own when `rows` are (`rowsOf()`)
-   * - `spec`:  each trace as a mark of a `ChartDescription` (`dot`, `lineY`, `areaY`, `barY`, `barX`, `pie`), naming
-   *   the columns its tips say, a trace's `name` its `label`;  the figure's title as `title`
+   * - `spec`:  each trace as a mark of a `ChartDescription` (`dot`, `lineY`, `areaY`, `barY`, `barX`, `pie`),
+   *   naming the columns its tips say, a trace's `name` its `label`;  the figure's title as `title`
    * - `markRows`:  each trace's rows, which its points' `data-row` index
    */
   static drawnWith(spec: Record<string, unknown>, figure: Figure, rows: ChartRow[]): PlotlyDrawn {
@@ -107,8 +110,8 @@ export class PlotlyFigure {
   }
 
   /**
-   * `rows` sorted into `traces` by their series:  each trace's rows in order, and `traces` with a trace added for each
-   * series none has (like the first trace, named for it).
+   * `rows` sorted into `traces` by their series:  each trace's rows in order,
+   * and `traces` with a trace added for each series none has (like the first trace, named for it).
    */
   private static grouped(traces: Trace[], rows: ChartRow[]): { traces: Trace[]; rowsByTrace: ChartRow[][] } {
     const all = [...traces]

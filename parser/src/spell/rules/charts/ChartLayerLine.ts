@@ -7,7 +7,7 @@ import type { ChartLineSays } from "./chartLines.shared"
 import { refuseChartWords } from "./DrawChart"
 
 /**
- * `chart_layer_line` rule:  one layer of a chart, as a sentence grown from the one-liner (epic `ui-chart` P2, Q15).
+ * `chart_layer_line` rule:  one layer of a chart, as a sentence grown from the one-liner.
  * - e.g. `stacked bars with the total of amount for each month and a colour for each region`
  * - e.g. `a line with the 3-month average for each month, in black, titled "Average"`
  * - e.g. `a dashed line with the average of amount`, `dots with the biggest of amount for each region`,
@@ -15,8 +15,8 @@ import { refuseChartWords } from "./DrawChart"
  * - The one-liner without its `draw a ... chart of`:  the same measure words (`CHART_LAYER_MEASURE_EN`).
  * - Any number of settings after commas (`chart_settings`):  `, in black, dashed, smooth, shows dots` (Owen:
  *   "don't limit the number");  and any of them on an `it ...` line under it (`chart_settings_line`).
- * - Left out, from the layer above (as ggplot2 does):  its `for each`;  and what a running average with no `of`
- *   averages (`chartDescriptionFor()`).
+ * - Left out, from the layer above (as ggplot2 does):  its `for each`;
+ *   and what a running average with no `of` averages (`chartDescriptionFor()`).
  * - "line" is data here, after `with`;  `a dashed line at 300000` is a reference line (`chart_reference_line`).
  * - Refused as the one-liner is:  `stacked` with no colour for each something, anything but bars lying down.
  */

@@ -1,7 +1,7 @@
 import { P } from "spell/parser/parser"
 
 /**
- * `sparkline_setting` rule:  one setting of a sparkline, in a list (epic `ui-chart` P3).
+ * `sparkline_setting` rule:  one setting of a sparkline, in a list.
  * - e.g. `marking the highest`, then `lowest`:  a mark alone carries the `marking` before it, so
  *   `marking the highest and lowest` is two items, never a list inside the list
  *   (a list inside took the `and` and `,` after its last item, and the settings after it were lost)

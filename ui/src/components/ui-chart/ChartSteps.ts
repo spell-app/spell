@@ -11,24 +11,27 @@ import type {
 
 /****************
  * ### `ChartSteps`
- * Spell's steps on a chart's description, before any engine draws it:  the element's own keys
- * (`ChartDescription`, in `UIChart.types.ts`) worked out into plain marks and rows.
+ * Spell's steps on a chart's description, before any engine draws it:
+ * the element's own keys (`ChartDescription`, in `UIChart.types.ts`) worked out into plain marks and rows.
  * - The magic chart:  marks picked from the kinds of the columns (`pick()`), as Tableau's "Show Me" does.
- * - For each mark:  its dates taken back to their `interval`, its rows added up (`reduce`), then its running
- *   average or total (`running`), within each panel and series.  The result is the mark's own `data`.
- * - Dates in ONE time zone, world time (UTC), throughout:  ISO date text in the rows becomes a `Date` read as UTC
- *   (`dateOf()`), so "2025-01-01" never lands in December, wherever the page is.
- * - The format words (`money` ...):  d3's format for an axis (`d3FormatFor()`), and the same look for a tip
- *   (`textFor()`), through the page's `Intl`.
- * - STATIC and pure data:  no DOM, no Plot, no d3, so the element, every engine and the page server's drawer
- *   (`ChartsOnServer`) share it.  The element's chunk holds it, as it's small.
+ * - For each mark:  its dates taken back to their `interval`, its rows added up (`reduce`),
+ *   then its running average or total (`running`), within each panel and series.
+ *   The result is the mark's own `data`.
+ * - Dates in ONE time zone, world time (UTC), throughout:
+ *   ISO date text in the rows becomes a `Date` read as UTC (`dateOf()`),
+ *   so "2025-01-01" never lands in December, wherever the page is.
+ * - The format words (`money` ...):  d3's format for an axis (`d3FormatFor()`),
+ *   and the same look for a tip (`textFor()`), through the page's `Intl`.
+ * - STATIC and pure data:  no DOM, no Plot, no d3,
+ *   so the element, every engine and the page server's drawer (`ChartsOnServer`) share it.
+ * - The element's chunk holds it, as it's small.
  ****************/
 export class ChartSteps {
   /**
    * `spec` and `rows` worked out:  the description to draw, every Spell key resolved, and each mark's rows.
    * - Each mark Spell's steps changed gets its own `data`;  `markRows` names it, by mark, for the hover layer.
-   * - Plot's own keys are left as they are, and so are the element's, but `magic`:  the screen-reader description and
-   *   the tips read them, and the engine takes them out (`PlotEngine.marksFor()`).
+   * - Plot's own keys are left as they are, and so are the element's, but `magic`:
+   *   the screen-reader description and the tips read them, and the engine takes them out (`PlotEngine.marksFor()`).
    * - `picked`, after a magic pick:  `"marks"`, or `"table"` when it found nothing to draw.
    * - NEVER throws:  a key it can't read is left for the engine to refuse.
    */
@@ -64,7 +67,7 @@ export class ChartSteps {
   ////////////////
 
   /**
-   * The marks the magic chart draws for `rows`, from the kinds of their columns (the epic page's table):
+   * The marks the magic chart draws for `rows`, from the kinds of their columns, by this table:
    * - a category and a number:  a bar for each category, its total;  a second category:  stacked, a colour each
    * - a date and a number:  a line, its total for each date;  a category:  a line for each
    * - two numbers:  a dot for each row (a scatter plot);  a third:  dots sized by it
@@ -72,8 +75,8 @@ export class ChartSteps {
    * - two categories:  a grid shaded by how many rows (a heatmap)
    * - one category:  a bar for each value, counting its rows
    * - nothing it can draw:  no marks, so the element shows the rows as a table
-   * - Which columns count:  the first category or date, and the first number, in `columns`' order (the order the
-   *   kind of thing declares them), else the rows'.
+   * - Which columns count:  the first category or date, and the first number,
+   *   in `columns`' order (the order the kind of thing declares them), else the rows'.
    * - `each`:  one dot a row, never added up.
    * - `type`:  that mark instead of the table's, on the columns the table picked (`ChartMagic.type`).
    */
@@ -86,7 +89,10 @@ export class ChartSteps {
     return type ? picked.slice(0, 1).map((mark) => ChartSteps.asType(mark, type)) : picked
   }
 
-  /** `mark` drawn as `type`:  its columns turned round for a mark lying down, its series' colour where `type` has it. */
+  /**
+   * `mark` drawn as `type`:
+   * its columns turned round for a mark lying down, its series' colour where `type` has it.
+   */
   private static asType(mark: ChartMark, type: string): ChartMark {
     const { fill, stroke, transform: _transform, ...rest } = mark
     const series = fill ?? stroke
@@ -239,8 +245,8 @@ export class ChartSteps {
   }
 
   /**
-   * `rows` with `column` made a running mean or sum of the last `k` rows (all before, without `k`), along `along`
-   * within each group of `within`'s values:  each panel and series starts again.
+   * `rows` with `column` made a running mean or sum of the last `k` rows (all before, without `k`),
+   * along `along` within each group of `within`'s values:  each panel and series starts again.
    * - Each group in order along `along`, when its values are dates or numbers;  else in the rows' order.
    */
   private static running(rows: ChartRow[], { within, along, column, reduce, k }: RunningOptions): ChartRow[] {
@@ -323,8 +329,8 @@ export class ChartSteps {
   }
 
   /**
-   * What an axis is handed for a format word:  d3's format, but for money and thousands, a function writing them short
-   * in the page's language ("$500", "$1.5K").
+   * What an axis is handed for a format word:
+   * d3's format, but for money and thousands, a function writing them short in the page's language ("$500", "$1.5K").
    * - Why:  Plot writes every tick of d3's `$~s` in the biggest one's unit, so "$0k" and "$0.5k".
    */
   static axisFormatFor(word: unknown, locale?: string): string | ((value: number) => string) | undefined {
@@ -335,8 +341,9 @@ export class ChartSteps {
   }
 
   /**
-   * `value` as a tip says it with the format word `word`:  in full, in the page's language (`locale`), dates in world
-   * time.  A word it doesn't know, or a value of another kind:  `undefined`.
+   * `value` as a tip says it with the format word `word`:
+   * in full, in the page's language (`locale`), dates in world time.
+   * - A word it doesn't know, or a value of another kind:  `undefined`.
    */
   static textFor(value: unknown, word: unknown, locale?: string): string | undefined {
     if (typeof word !== "string") return undefined

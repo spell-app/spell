@@ -5,7 +5,7 @@ import { ChartLine } from "./ChartLine"
 import type { ChartLinePlace, ChartLineSays, CHART_WORDS } from "./chartLines.shared"
 
 /**
- * `chart_words_line` rule:  the words around a chart, or around one of its parts (epic `ui-chart` P2).
+ * `chart_words_line` rule:  the words around a chart, or around one of its parts.
  * - e.g. `its title is "Monthly revenue"`, `its subtitle is "..."`, `its note is "Before tax"`,
  *   `its source is "Finance"`, `its description is "..."` (what a screen reader says, over the one written for it)
  * - Under an axis or the legend, `its title is "Revenue"` is that part's name;  `its labels are tilted` turns its ticks.

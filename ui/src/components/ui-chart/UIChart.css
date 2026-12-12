@@ -2,8 +2,8 @@
  * The style sheet of `<ui-chart>`:  ours, not Fomantic's.
  * - It styles the component's shadow DOM, in class names:
  *   `<div class="ui chart" part="chart">`, its `color-scheme` the one `scheme` holds it in
- *     `<div class="frame">`, as wide as the drawing (its box's width, or `width` at most), so the menu sits at the
- *     drawing's corner
+ *     `<div class="frame">`, as wide as the drawing (its box's width, or `width` at most),
+ *     so the menu sits at the drawing's corner
  *       `<div class="drawing [stale]" part="drawing" role="figure">` + the engine's `<svg>`
  *       `[<div class="message [empty]" part="message">]`, when there's no data yet or it couldn't draw
  *       `<ui-dropdown class="controls" part="controls">`, the `...` menu in the upper-right corner
@@ -28,8 +28,9 @@
 
   .ui.chart {
     /*
-     * The series' colours:  the chart's own, a light and a dark step of eight hues told apart at a glance, and by
-     * people who see red and green alike, beside each other in a stack (checked with the dataviz palette validator).
+     * The series' colours:  the chart's own, a light and a dark step of eight hues.
+     * - Told apart at a glance, and by people who see red and green alike, beside each other in a stack
+     *   (checked with the dataviz palette validator).
      * - Not Spell UI's named colours in their order:  its blue and teal looked alike in light mode, side by side.
      */
     --_ui-chart-series-1: var(--ui-chart-series-1, light-dark(#257de0, #338ced));
@@ -51,7 +52,10 @@
     color: var(--_ui-chart-ink);
   }
 
-  /* as wide as the drawing, from the start of the line as the text around it:  the menu and the table line up with it */
+  /*
+   * as wide as the drawing, from the start of the line as the text around it:
+   * the menu and the table line up with it
+   */
   .frame,
   .data {
     max-width: var(--_chart-width, none);
