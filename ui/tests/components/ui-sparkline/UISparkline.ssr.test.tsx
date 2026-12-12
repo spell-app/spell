@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vite-plus/test"
 
 import { StaticRender } from "spell/ui/static"
 import { UISparkline } from "spell/ui/components/ui-sparkline/UISparkline"
-import { SparkDrawing } from "spell/ui/components/ui-sparkline/SparkDrawing"
+import { SparkDrawing, type SparkSettings } from "spell/ui/components/ui-sparkline/SparkDrawing"
 
 /** `<ui-sparkline>` drawn on a server, with no browser:  the static render (`spell/ui/static`), and its shape. */
 describe("<ui-sparkline> on a server", () => {
@@ -18,7 +18,7 @@ describe("<ui-sparkline> on a server", () => {
     )
     expect(html).toContain(`aria-label="Visits:  12 values, first 12, last 49.  Highest 52, lowest 12."`)
     expect(html).toMatch(/<svg[^>]*viewBox="0 0 96 16"/)
-    expect(html).toMatch(/<path[^>]*class="line"[^>]*d="M2,14L/)
+    expect(html).toMatch(/<path[^>]*class="line"[^>]*d="M3.3,12.8L/)
     expect(html).toMatch(/<circle[^>]*class="mark last"/)
     expect(html).toContain(">49</span>")
     // no boxes to point at:  nothing points on a server
@@ -33,20 +33,20 @@ describe("<ui-sparkline> on a server", () => {
 })
 
 describe("SparkDrawing.shapeOf()", () => {
-  const settings = { kind: "line", range: [0, 10], marks: [], width: 3, height: 1 } as const
+  const settings: SparkSettings = { kind: "line", range: [0, 10], marks: [], width: 3, height: 1 }
 
   it("puts a line's points edge to edge, bottom to top in its range", () => {
     const shape = SparkDrawing.shapeOf([0, 5, 10], { ...settings, range: [0, 10] })
-    expect(shape.line).toBe("M2,14L24,8L46,2")
+    expect(shape.line).toBe("M3.3,12.8L24,8L44.8,3.3")
     expect(shape.hits.map((hit) => [hit.x, hit.width])).toEqual([
-      [0, 13],
-      [13, 22],
-      [35, 13]
+      [0, 13.625],
+      [13.625, 20.75],
+      [34.375, 13.625]
     ])
   })
 
   it("breaks the line at a gap, a lone point a dot", () => {
-    expect(SparkDrawing.shapeOf([1, undefined, 3, 4], settings).line).toBe("M2,12.8h0M31.3,10.4L46,9.2")
+    expect(SparkDrawing.shapeOf([1, undefined, 3, 4], settings).line).toBe("M3.3,11.8h0M30.9,9.9L44.8,9")
   })
 
   it("marks every tie, and keeps each point's marks together", () => {

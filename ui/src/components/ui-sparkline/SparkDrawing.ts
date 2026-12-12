@@ -22,15 +22,17 @@ export class SparkDrawing {
     const [low, high] = settings.kind === "win-loss" ? WIN_LOSS_RANGE : settings.range
     const isBars = settings.kind !== "line"
     const isWinLoss = settings.kind === "win-loss"
-    const top = PAD
+    // A line's ends keep room for a whole dot and its ring
+    const edge = isBars ? PAD : DOT_ROOM
+    const top = edge
     // Bars stand on the text's baseline;  a line dips under it, as a letter's descender
-    const bottom = settings.kind === "bars" ? height - BASELINE * UNITS_PER_EM : height - PAD
+    const bottom = settings.kind === "bars" ? height - BASELINE * UNITS_PER_EM : height - edge
     const yOf = (value: number) =>
       high === low ? (top + bottom) / 2 : bottom - ((value - low) / (high - low)) * (bottom - top)
     const count = values.length
     const slot = count ? width / count : width
     const xOf = (at: number) =>
-      isBars ? slot * (at + 0.5) : count > 1 ? PAD + (at * (width - 2 * PAD)) / (count - 1) : width / 2
+      isBars ? slot * (at + 0.5) : count > 1 ? edge + (at * (width - 2 * edge)) / (count - 1) : width / 2
     const points = values.flatMap((value, at) =>
       value === undefined ? [] : [{ x: xOf(at), y: yOf(SparkDrawing.winLoss(value, settings.kind)), at, value }]
     )
@@ -188,8 +190,14 @@ export type SparkShape = {
 /** Units to an `em`:  the drawing's units are pixels at 16px text. */
 const UNITS_PER_EM = 16
 
-/** Room at the edges, for the marks' dots. */
+/** Room over the bars. */
 const PAD = 2
+
+/**
+ * Room at a line's edges:  its dots whole, rings and all, inside the drawing, so a box that clips (a table's cell)
+ * never cuts one.  The dot a person points at is the biggest:  2.75 from its middle, and a ring of 0.5 (`UISparkline`).
+ */
+const DOT_ROOM = 3.25
 
 /** How much of its slot a bar fills. */
 const BAR_SHARE = 0.7

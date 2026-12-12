@@ -69,7 +69,7 @@ export type SparklineKind = (typeof SPARKLINE_KINDS)[number]
 export const SPARKLINE_MARKS = ["first", "last", "highest", "lowest"] as const
 
 /** What a sparkline's settings say, as `<ui-sparkline>` takes them. */
-export type SparklineSettings = {
+export type SparklineDrawSettings = {
   /** the points marked, `"last highest lowest"`:  always `last` first */
   marks: string
   /** a shaded band, `"20 40"` */
@@ -91,7 +91,7 @@ export function sparklineKindOf(kind: P.Match | undefined): SparklineKind {
  * The settings a `sparkline_settings` list says.
  * - The last value is always marked (Tufte's end dot):  the marks named add to it, in the order first said.
  */
-export function sparklineSettingsOf(list: P.Match | undefined): SparklineSettings {
+export function sparklineSettingsOf(list: P.Match | undefined): SparklineDrawSettings {
   const marks = new Set<string>(["last"])
   let normalRange: string | undefined
   let range: "zero" | undefined

@@ -73,8 +73,8 @@ export class SalesReport extends Chart {
       y: "y",
       text: "text",
       frameAnchor: "right",
-      textAnchor: "end",
-      dy: -6,
+      textAnchor: "start",
+      dx: 4,
       fill: "currentColor"
     }]
   }

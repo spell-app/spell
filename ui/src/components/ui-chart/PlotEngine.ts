@@ -111,6 +111,7 @@ export class PlotEngine implements ChartEngine {
    *   that dates usually want a time scale
    * - a time axis across `width` gets a tick every `TIME_TICK_SPACING` or so, not Plot's 80px:  on a wide chart those
    *   fall on weeks, each a label of two lines
+   * - the name of the axis across centred under it:  Plot writes a number axis' name past its right end
    * - panels by a column (`fx`) unnamed:  their own labels ("2024") say it
    * - The value axis is `y`, or `x` when every bar lies down.
    */
@@ -126,7 +127,8 @@ export class PlotEngine implements ChartEngine {
     for (const axis of ["x", "y"] as const) {
       const own = (settings[axis] && typeof settings[axis] === "object" ? settings[axis] : {}) as ChartAxis
       const { format, ...plotOwn } = own
-      const look: Record<string, unknown> = { labelArrow: "none" }
+      // the name across under the middle of its axis, not past its end
+      const look: Record<string, unknown> = { labelArrow: "none", ...(axis === "x" && { labelAnchor: "center" }) }
       const tickFormat = ChartSteps.axisFormatFor(format)
       if (tickFormat) look.tickFormat = tickFormat
       if (axis === valueAxis) {
@@ -239,7 +241,10 @@ export class PlotEngine implements ChartEngine {
    *   up the side (a category axis').
    * - Labels across thinned to every 2nd, 3rd ... where they'd print over each other (`JanFebMar`).
    * - The bottom margin as tall as the labels across (`Jan` over `2024`) and, apart from them, the axis' name under.
-   * - The right margin wide enough for values written after the ends of bars lying down (`shows the values`).
+   * - The top margin just room for the top label's half, when nothing's written over the plot:  no axis' name, no
+   *   panels' names, no values over bars.  Plot keeps 20px there either way, a gap under the legend.
+   * - The right margin wide enough for values written after the ends of bars lying down (`shows the values`), and a
+   *   reference line's name after its end.
    * - Widths are guessed from the labels' letters, Plot's 10px text:  no page is needed to measure them.
    * - Margins and ticks the description sets are left as they are.
    */
@@ -280,6 +285,16 @@ export class PlotEngine implements ChartEngine {
         isChanged = true
       }
     }
+    // a category axis' name is written up its side, a number axis' over its top
+    const isYNamedOnTop = PlotEngine.hasAxisName(drawing, "y") && !ORDINAL.has(scale("y")?.type ?? "")
+    const isTopEmpty =
+      !isYNamedOnTop &&
+      !drawing.querySelector('[aria-label="fx-axis tick label"], [aria-label="fx-axis label"]') &&
+      !PlotEngine.textsOf(drawing).some((text) => !PlotEngine.isWrittenOnwards(text))
+    if (isTopEmpty && yLabels.widest && !isSet("margin", "marginTop")) {
+      next.marginTop = TOP_ROOM
+      isChanged = true
+    }
     const overflow = PlotEngine.rightOverflow(drawing, width)
     if (overflow > 0 && !isSet("margin", "marginRight")) {
       next.marginRight = PlotEngine.round(PLOT_MARGIN_RIGHT + overflow)
@@ -288,17 +303,30 @@ export class PlotEngine implements ChartEngine {
     return isChanged ? next : undefined
   }
 
-  /** How far past the right edge, about, the texts written from a point onwards reach (a value after its bar). */
+  /**
+   * How far past the right edge, about, the texts written from a point onwards reach:  a value after its bar, a
+   * reference line's name after its end.
+   * - Each text's place across is its own `x` and every `translate()` above it, a panel's too.
+   */
   private static rightOverflow(drawing: Element, width: number): number {
     let furthest = 0
-    for (const group of drawing.querySelectorAll('g[aria-label="text"][text-anchor="start"]')) {
-      const shift = PlotEngine.shiftOf(group)
-      for (const text of group.querySelectorAll("text")) {
-        const x = Number(text.getAttribute("x") ?? 0) + PlotEngine.shiftOf(text) + shift
-        furthest = Math.max(furthest, x + (text.textContent ?? "").length * LETTER_WIDTH)
-      }
+    for (const text of PlotEngine.textsOf(drawing)) {
+      if (!PlotEngine.isWrittenOnwards(text)) continue
+      let x = Number(text.getAttribute("x") ?? 0)
+      for (let at: Element | null = text; at && at !== drawing; at = at.parentElement) x += PlotEngine.shiftOf(at)
+      furthest = Math.max(furthest, x + (text.textContent ?? "").length * LETTER_WIDTH)
     }
     return furthest ? furthest - width + LABEL_GAP : 0
+  }
+
+  /** The texts `drawing`'s text marks write:  values, a reference line's name. */
+  private static textsOf(drawing: Element): Element[] {
+    return [...drawing.querySelectorAll('g[aria-label="text"] text')]
+  }
+
+  /** Is `text` written from its point onwards (a value after a bar lying down), not centred on it (one over a bar)? */
+  private static isWrittenOnwards(text: Element): boolean {
+    return text.closest("[text-anchor]")?.getAttribute("text-anchor") === "start"
   }
 
   /** How far `element`'s `translate()` moves it across;  0 without one. */
@@ -815,6 +843,9 @@ const TRANSLATE = /translate\(\s*(-?[\d.]+)/
 
 /** About how wide a letter of Plot's 10px labels is;  a digit is a little less. */
 const LETTER_WIDTH = 6.2
+
+/** The top margin when nothing's written over the plot:  half a label, and a little. */
+const TOP_ROOM = 8
 
 /** Room for a tick and the gap to its label;  for an axis' name written beside its labels;  between two labels. */
 const TICK_ROOM = 12

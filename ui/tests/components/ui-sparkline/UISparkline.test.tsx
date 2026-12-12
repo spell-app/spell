@@ -109,9 +109,9 @@ describe("<ui-sparkline> marks and range", () => {
   it("shades a normal range", async () => {
     const host = await sparkline(`<ui-sparkline values="0 10" normal-range="2.5 7.5" height="2"></ui-sparkline>`)
     const band = all(host, "rect.band")[0]!
-    // 2em tall is 32 units, 2 at each edge:  7.5 is at 9, 2.5 at 23
-    expect(Number(band.getAttribute("y"))).toBeCloseTo(9, 1)
-    expect(Number(band.getAttribute("height"))).toBeCloseTo(14, 1)
+    // 2em tall is 32 units, 3.25 at each edge for a whole dot:  7.5 is at 9.6, 2.5 at 22.4
+    expect(Number(band.getAttribute("y"))).toBeCloseTo(9.6, 1)
+    expect(Number(band.getAttribute("height"))).toBeCloseTo(12.8, 1)
   })
 
   it("draws in a range written out, so sparklines sharing one compare", async () => {
@@ -121,8 +121,8 @@ describe("<ui-sparkline> marks and range", () => {
       all(host, "path.line")[0]!
         .getAttribute("d")!
         .match(/,([\d.]+)/g)
-    expect(ys(own)).toEqual([",14", ",2"])
-    expect(ys(shared)).toEqual([",11", ",8"])
+    expect(ys(own)).toEqual([",12.8", ",3.3"])
+    expect(ys(shared)).toEqual([",10.4", ",8"])
   })
 })
 

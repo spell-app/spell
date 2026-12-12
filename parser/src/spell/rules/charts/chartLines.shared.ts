@@ -273,7 +273,8 @@ const LOOK_OPTIONS: Record<ChartLook, Record<string, unknown>> = {
 
 /**
  * A reference line's or band's marks:  a rule across at its value (`ruleY`), or a band (`rectY`), on rows of its own;
- * its name as a text mark at its right end.
+ * its name as a text mark just past its right end, outside the plot, so it never sits on a bar or a line.
+ * - The chart widens its right margin to fit it (`<ui-chart>`'s `PlotEngine.fitted()`).
  */
 function referenceMarksOf(
   says: Extract<ChartLineSays, { line: "reference" }>,
@@ -311,8 +312,8 @@ function referenceMarksOf(
       y: "y",
       text: "text",
       frameAnchor: "right",
-      textAnchor: "end",
-      dy: -6,
+      textAnchor: "start",
+      dx: 4,
       fill: colour ?? "currentColor"
     })
   }
