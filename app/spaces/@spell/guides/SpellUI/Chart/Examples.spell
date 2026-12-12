@@ -57,7 +57,7 @@
 
 	<section label="Where it's drawn">
 		<section label="Drawn on the server" sticky="stack" collapsible dividing>
-			<example "Drawn on the server" description="Drawn on the page server before the page opens, so the chart shows up right away. To draw it in the browser instead, delete render=server from its tag.">
+			<example "Drawn on the server" description="Your page server draws this chart before the page opens, so it shows at once. To do this, add render=server to the first line of the chart's HTML, as here. Without it, the page opens with an empty space, and the chart appears a moment later.">
 				<html>
 					<ui-chart render="server" label="Sales by month" source="/components/ui/examples/sales.csv" height="300">
 						<script type="application/json">

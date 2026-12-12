@@ -20,6 +20,7 @@ const PAGE = `<!doctype html><html><head></head><body>
   <ui-chart render="page" source="sales.csv"><script type="application/json">{ "marks": [] }</script></ui-chart>
   <ui-chart render="server"></ui-chart>
   <ui-chart render="server" source="ftp://example.com/x.csv"><script type="application/json">{}</script></ui-chart>
+  <ui-chart render="server"><script type="application/json" source="spec.json"></script></ui-chart>
 </body></html>`
 
 describe("ChartsOnServer", () => {
@@ -52,6 +53,8 @@ describe("ChartsOnServer", () => {
       { engine: "plot", width: 480, height: 240, source: "/reports/sales.csv" }
     ])
     expect(items[0]?.text).toContain('"type": "barY"')
+    // not found:  unmarked, `render="page"`, no description, an address it can't read, a description in a file
+    expect(items).toHaveLength(2)
     // an address the server can't read, or an engine with no server half yet, is the page's
     expect(
       drawer.takes({ kind: "chart", settings: { engine: "plot", width: 640, source: "/x.csv" }, text: "{}" })
