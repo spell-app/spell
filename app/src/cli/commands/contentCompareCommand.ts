@@ -1,10 +1,11 @@
-import { spawn, spawnSync } from "child_process"
+import { spawn } from "child_process"
 import { copyFileSync, existsSync, mkdtempSync, readdirSync, rmSync } from "fs"
 import { tmpdir } from "os"
 import { dirname, join, resolve } from "path"
 import { fileURLToPath } from "url"
 
 // Import directly, not through `spell/app/cli`:  the barrel loads spell, and each side's child loads its own
+import { SRV } from "spell/server"
 import { CLI } from "spell/cli"
 import type { ContentCompareOptions } from "spell/app/cli/cli.types"
 import { addCheckout, linkInstall, removeCheckout } from "spell/app/cli/tempCheckout"
@@ -40,14 +41,9 @@ export async function contentCompareCommand({ against = "HEAD", target }: Conten
   } finally {
     if (checkout) removeCheckout(kit, checkout)
   }
-  // `git diff --no-index` exits 1 when the folders differ:  that's its answer here, not a failure
-  const diff = spawnSync("git", ["diff", "--no-index", "--no-color", "-U0", "--", "before", "after"], {
-    cwd: out,
-    encoding: "utf8",
-    maxBuffer: 1 << 30
-  })
-  const changed = (diff.stdout.match(/^diff --git /gm) ?? []).length
-  process.stdout.write(diff.stdout)
+  const diff = SRV.Git.diff("before", "after", { cwd: out, context: 0 })
+  const changed = (diff.text.match(/^diff --git /gm) ?? []).length
+  process.stdout.write(diff.text)
   const files = readdirSync(after, { recursive: true, withFileTypes: true }).filter((it) => it.isFile()).length
   process.stdout.write(`${changed} of ${files} files changed against ${against}\n`)
   rmSync(out, { recursive: true, force: true })

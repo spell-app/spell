@@ -349,7 +349,11 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - NEVER fails a page:  a drawer that throws is logged (`SPELL_DEBUG=server:drawings`), and the page draws as before
     - `SPELL_DRAWINGS=0` in the page server's environment turns it off:  every page draws as it did before
   - `Git` -- running git, for every tool in every repo (epic `coherence` P7, from spell-epic):
-    `run()` (never throws), `out()`, `lines()`, `mustRun()` (throws a `GitError`), `mainRoot()`
+    `run()` (never throws), `out()`, `lines()`, `mustRun()` (throws a `GitError`), `mainRoot()`,
+    `mergeFile(ours, base, theirs, { union })` (three texts merged as git merges files;  epic `back2react` P8)
+  - `KeptBaseWriter` -- writes generated files people edit by hand:  keeps each file's last written text as the base,
+    merges the next write into the file as it stands, reports `written` / `merged` / `clashed` / `deleted` /
+    `unchanged` (epic `back2react` P8);  uses `Git.mergeFile()`
   - `RealPath` -- comparing paths by where they really are, links followed (`of()`, `same()`, `isIn()`, `from()`;
     from spell-epic, epic `coherence` P7)
     - and `pathInside(folder, path)` beside it, the ONE inside check (epic `coherence` P29):  the path from the

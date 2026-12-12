@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process"
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs"
-import { dirname, resolve } from "node:path"
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join, resolve } from "node:path"
 
 // By its file, with its `.ts`:  plain `node` loads this file (above)
-import { GitError, type GitOptions, type GitResult } from "./server.types.ts"
+import { GitError, type GitDiffResult, type GitMergeResult, type GitOptions, type GitResult } from "./server.types.ts"
 
 /****************
  * ### `Git`
@@ -16,6 +17,8 @@ import { GitError, type GitOptions, type GitResult } from "./server.types.ts"
  * Git.mustRun(["merge", "--ff-only", "x"], root)  // => its output;  throws a `GitError`
  * Git.config("user.name")                         // => "Ana Lima", or undefined when git doesn't know it
  * Git.mainRoot(root)                              // => the MAIN checkout of the repo holding `root`
+ * Git.diff("before", "after", { cwd })           // => { text, changed }:  two files or folders, as `git diff --no-index`
+ * Git.mergeFile(ours, base, theirs)             // => { text, clashed }:  three texts merged, as git merges files
  * Git.exclude(["/epics"], "# epic init", root)   // => ["/epics"]:  the lines it added to the private ignore list
  * ```
  *
@@ -69,6 +72,62 @@ export class Git {
   }
 
   /**
+   * Merge three TEXTS the way git merges a file (`git merge-file -p`):  `ours` and `theirs`, both changed from `base`.
+   * - `{ text, clashed }`:  `text` is the merge;  where both sides changed the same lines and `clashed`, it holds
+   *   git's conflict markers
+   * - `union`:  keep both sides' lines instead of marking a clash, so `clashed` is always `false`
+   *   (for logs, which only ever grow)
+   * - throws a `GitError` when git can't merge at all (a missing `git`, a binary file)
+   * - SIDE EFFECT:  three temporary files, removed again
+   */
+  static mergeFile(ours: string, base: string, theirs: string, { union = false } = {}): GitMergeResult {
+    const temp = mkdtempSync(join(tmpdir(), "git-merge-file-"))
+    try {
+      const [a, b, c] = [join(temp, "ours"), join(temp, "base"), join(temp, "theirs")]
+      writeFileSync(a, ours)
+      writeFileSync(b, base)
+      writeFileSync(c, theirs)
+      const run = Git.run(["merge-file", ...(union ? ["--union"] : []), "-p", a, b, c], temp, { trim: false })
+      // exits with the number of clashes (up to 127);  anything else is git failing
+      if (run.code < 0 || run.code > MAX_CLASHES) {
+        throw new GitError(`git merge-file failed:  ${run.err || `exit ${run.code}`}`, { cause: run })
+      }
+      return { text: run.out, clashed: run.code > 0 }
+    } finally {
+      rmSync(temp, { recursive: true, force: true })
+    }
+  }
+
+  /**
+   * Compare two files or folders that needn't be in any repo (`git diff --no-index --no-color`):  `{ text, changed }`.
+   * - `before`, `after`:  paths, relative to `cwd` (so the diff's headers name them as given) or absolute
+   * - `context`:  unchanged lines kept around each change (git's default 3;  `0` for only the changed lines)
+   * - `text` is untrimmed, as a patch to apply
+   * - throws a `GitError` when git fails (a path that isn't there);  differing is its answer, not a failure
+   */
+  static diff(
+    before: string,
+    after: string,
+    { cwd = process.cwd(), context }: { cwd?: string; context?: number } = {}
+  ): GitDiffResult {
+    const args = [
+      "diff",
+      "--no-index",
+      "--no-color",
+      ...(context === undefined ? [] : [`-U${context}`]),
+      "--",
+      before,
+      after
+    ]
+    const run = Git.run(args, cwd, { trim: false, timeout: DIFF_TIMEOUT })
+    // exits 1 when they differ, and for a missing path too (then it has said so on stderr, with no patch)
+    if ((run.code !== 0 && run.code !== 1) || (run.code === 1 && run.err && !run.out)) {
+      throw new GitError(`git diff --no-index failed in ${cwd}:  ${run.err || `exit ${run.code}`}`, { cause: run })
+    }
+    return { text: run.out, changed: run.code === 1 }
+  }
+
+  /**
    * `git config <key>` as git reads it in `cwd` (the repo's, then the person's own, then the machine's):
    * e.g. `user.name`;  `undefined` when it's unset or empty.  NEVER throws.
    */
@@ -119,8 +178,14 @@ export class Git {
   }
 }
 
+/** Longest a diff of two folders may take, ms:  every built-in project compared is far more than a status. */
+const DIFF_TIMEOUT = 5 * 60_000
+
 /** Longest a git run may take, ms:  a hung one (a lock, a prompt) never holds a tool up for good. */
 const TIMEOUT = 15_000
 
 /** Most output kept, bytes:  `git log` of a big repo is well past node's 1MB default. */
 const MAX_BUFFER = 64 * 1024 * 1024
+
+/** Most clashes `git merge-file` reports as its exit code:  above it, git failed. */
+const MAX_CLASHES = 127

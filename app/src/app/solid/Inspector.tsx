@@ -264,6 +264,7 @@ export class Inspector {
     setSelectedParts(part ? [part] : [])
     setTrail(steps)
     clicks.pivot = element
+    selectedAt = performance.now()
     editorPrefs.set(Inspector.projectPref(TRAIL_PREF), steps)
     // a thing the trail leads to that nothing draws (the deck):  nothing outlined, never the part it's reached from
     const outlined = element && (part && steps.length ? Inspector.outlinedElement(steps, part) : element)
@@ -283,6 +284,7 @@ export class Inspector {
     if (parts.length && unfoldsViews && Inspector.isFolded("views")) Inspector.toggleFolded("views")
     setSelectedParts(parts)
     setTrail([])
+    selectedAt = performance.now()
     editorPrefs.set(Inspector.projectPref(TRAIL_PREF), [])
     PartSelector.markSelected(parts.map((part) => part.element))
     Inspector.rememberSelection(parts.map((part) => part.element))
@@ -736,6 +738,8 @@ export class Inspector {
    *   - A click inspecting takes is never the app's, so what's selected stays.
    *   - Nor is a click on the editor's own round it (`EDITOR_OWN`), so what's selected stays:
    *     opening Design's size menu keeps Design's card in the Inspector (epic `editor` P52).
+   *   - Nor a click whose own handler selected something (`selectedDuring()`):  a button whose Spell says
+   *     `inspect the plant` (epic `language` I207).
    *   - On a page that draws its body, a notebook among them, a click picks the cell it's on instead (`pagePartAt`):
    *     its controls still work as ever, as the click goes on to them (epic `notebook` P5).
    * - Returns the cleanup:  forget it, if it's still the one watched.
@@ -758,7 +762,7 @@ export class Inspector {
       if (cell) {
         if (!Inspector.isSelected(cell) || event.shiftKey || event.metaKey || event.ctrlKey)
           Inspector.clicked(cell, undefined, event)
-      } else if (Inspector.allSelected.length && !isEditorOwn(event)) Inspector.letGo()
+      } else if (Inspector.allSelected.length && !isEditorOwn(event) && !selectedDuring(event)) Inspector.letGo()
     }
     area.addEventListener("click", clicked)
     return () => {
@@ -1926,6 +1930,18 @@ const [isInspecting, setInspecting] = createSignal(false)
 const [selectedParts, setSelectedParts] = createSignal<readonly SelectedPart[]>([])
 /** Clicks in the app and the views tree:  the pivot, where a shift-click's range starts. */
 const clicks = new ListSelection<Element>()
+
+/** When the Inspector last selected (`performance.now()`):  a click that selected itself isn't let go of. */
+let selectedAt = -Infinity
+
+/**
+ * Did `event`'s own handling select something, before it reached the app's area?
+ * - e.g. an app's button whose Spell says `inspect the plant`:  the same click mustn't let go of it.
+ * - An event's `timeStamp` and `performance.now()` count from the same moment.
+ */
+function selectedDuring(event: Event): boolean {
+  return selectedAt >= event.timeStamp
+}
 
 /**
  * Marks a view drawn in Design (`<DesignStage>`, epic `editor` P35, P37):  the Inspector's parts are its own drawing's too,
