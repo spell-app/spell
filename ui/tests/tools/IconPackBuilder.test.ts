@@ -262,7 +262,8 @@ describe("src/icons/icon-packs/", () => {
   /** `src/icons/icon-packs/`. */
   const PACKS = path.resolve(import.meta.dirname, "../../src/icons/icon-packs")
 
-  it("every shipped SVG passes verify", () => {
+  // ~4,100 files since Lucide:  slow on a busy machine
+  it("every shipped SVG passes verify", { timeout: 60_000 }, () => {
     const files = readdirSync(PACKS, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".svg"))
     expect(files.length).toBeGreaterThan(2000)
     const failed = files.filter((file) => {
@@ -272,7 +273,7 @@ describe("src/icons/icon-packs/", () => {
     expect(failed).toEqual([])
   })
 
-  it.each(["fa7-free", "fa7-brands", "fomantic"])("every entry of %s points at an SVG", async (id) => {
+  it.each(["fa7-free", "fa7-brands", "fomantic", "lucide"])("every entry of %s points at an SVG", async (id) => {
     const index = await read(path.join(PACKS, id))
     expect(index.id).toBe(id)
     const missing = Object.keys(index.icons).filter((key) => !existsSync(path.join(PACKS, id, `${key}.svg`)))

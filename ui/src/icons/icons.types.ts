@@ -59,8 +59,10 @@ export type IconPackEntry = {
  * - `fa7-free`:  Font Awesome 7 Free solid + regular (`… outline`), plus a few extras;  the DEFAULT pack
  * - `fa7-brands`:  every Font Awesome 7 Free brand icon
  * - `fomantic`:  Fomantic-UI's icon names, pointing at the two FA folders
+ * - `lucide`:  every Lucide icon, byte for byte (`lucide:bell`);  NOT a default pack:  a page asks for it, or names
+ *   `lucide:<name>`
  */
-export const BuiltInIconPacks = ["fa7-free", "fa7-brands", "fomantic"] as const
+export const BuiltInIconPacks = ["fa7-free", "fa7-brands", "fomantic", "lucide"] as const
 
 /** Id of a pack `spell-ui` ships (`BuiltInIconPacks`). */
 export type BuiltInIconPack = (typeof BuiltInIconPacks)[number]

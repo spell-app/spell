@@ -24920,7 +24920,7 @@
           "name": "pack",
           "description": {
             "kind": "markdown",
-            "value": "The pack it starts on:  `fa7-free` (the default), `fa7-brands` or `fomantic`.  Its buttons switch to another;  each is loaded on its own, so the page's own icons never change.\n\nTakes:  `fa7-free` · `fa7-brands` · `fomantic`\nDefault:  `fa7-free`"
+            "value": "The pack it starts on:  `fa7-free` (the default), `fa7-brands`, `fomantic` or `lucide`.  Its buttons switch to another;  each is loaded on its own, so the page's own icons never change.\n\nTakes:  `fa7-free` · `fa7-brands` · `fomantic` · `lucide`\nDefault:  `fa7-free`"
           },
           "values": [
             {
@@ -24931,6 +24931,9 @@
             },
             {
               "name": "fomantic"
+            },
+            {
+              "name": "lucide"
             }
           ]
         },
@@ -36971,7 +36974,7 @@
           "name": "icons",
           "description": {
             "kind": "markdown",
-            "value": "Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's).\n\nTakes:  text"
+            "value": "Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`, `lucide`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's).\n\nTakes:  text"
           }
         },
         {
@@ -47091,7 +47094,7 @@
           "name": "icons",
           "description": {
             "kind": "markdown",
-            "value": "Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's).\n\nTakes:  text"
+            "value": "Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`, `lucide`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's).\n\nTakes:  text"
           }
         },
         {

@@ -70,6 +70,11 @@ export const environment = {
    */
   fontAwesomeDir: getPath("SPELL_UI_FA_PACKAGE_DIR"),
   /**
+   * Extracted lucide-static package `yarn gen:icons` reads (`<dir>/package/...`), resolved against `invocationDir`.
+   * - `SPELL_UI_LUCIDE_PACKAGE_DIR`, set by hand;  unset:  the script's own cache under the OS temp dir.
+   */
+  lucideDir: getPath("SPELL_UI_LUCIDE_PACKAGE_DIR"),
+  /**
    * Running on a shared CI runner:  tests skip their timing budgets (`inject("ci")`, `vitest.config.ts`).
    * - `CI`, set by the CI service (`true`, `1` ...);  `CI=false` / `CI=0` / unset:  not CI.
    */

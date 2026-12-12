@@ -313,7 +313,7 @@ it loads what's inside on demand, gives it a theme and a size, and decides what 
 | `timeout` | `5s` (the default), `500ms`, or milliseconds | the longest wait before showing the content anyway:  a component that didn't load fires `ui-error` and shows its native fallback |
 | `theme` | `light`, `dark` | the colour scheme of everything inside |
 | `size` | `mini`, `tiny`, `small`, `medium`, `large`, `big`, `huge`, `massive` | the size of everything inside |
-| `icons` | comma-separated ids or URLs | icon packs for everything inside:  `fa7-free` (the default), `fa7-brands`, `fomantic`, or `pack.js` URLs, the later winning;  added over the outer root's |
+| `icons` | comma-separated ids or URLs | icon packs for everything inside:  `fa7-free` (the default), `fa7-brands`, `fomantic`, `lucide`, or `pack.js` URLs, the later winning;  added over the outer root's |
 | `emoji` | `cldr` (the default), `fomantic` | the emoji names everything inside uses |
 | `width`, `height` | a CSS length, or `window` | a root with either is a box that scrolls its own content, in a region named by its `aria-label`;  `window` follows a phone's address bar |
 | `fixed` | present or not | fills the viewport and stays there:  the page never scrolls, the root does;  on iOS the keyboard can cover fields near the bottom |

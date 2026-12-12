@@ -53,3 +53,8 @@ src/components/ui-root/UIRoot.catalog.ts                      linguist-generated
 src/components/ui-root/UIRoot.sheets.ts                       linguist-generated merge=binary
 src/vocabulary/hooks.generated.ts                             linguist-generated merge=binary
 src/vocabulary/partsOfSpeech.generated.ts                     linguist-generated merge=binary
+
+# Lucide's icons and Spell UI's icon search data:  `yarn gen:icons` (epic `back2react` P9);  by hand, from a package
+# downloaded into the temp folder (not in `.epic/generators.json5`, like the other icon packs)
+src/icons/icon-packs/lucide/**                                linguist-generated merge=binary
+src/icons/data/search.json                                    linguist-generated merge=binary

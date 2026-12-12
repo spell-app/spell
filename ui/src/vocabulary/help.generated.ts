@@ -865,7 +865,7 @@ export const HELP_TABLE: Readonly<
       "An icon browser shows every icon of a pack, to search through: clicking one copies the name that draws it.",
     empty: true,
     attributes: {
-      pack: "The pack it starts on: `fa7-free` (the default), `fa7-brands` or `fomantic`.",
+      pack: "The pack it starts on: `fa7-free` (the default), `fa7-brands`, `fomantic` or `lucide`.",
       query:
         "What it starts searching for: a name or what an icon shows (`mail` finds `envelope`, by Font Awesome's terms).",
       address:
@@ -1321,7 +1321,7 @@ export const HELP_TABLE: Readonly<
       width: "Width as a CSS length (`600px`, `40em`, `50%`) or `window` (the viewport's).",
       height: "Height as a CSS length or `window` (the viewport's, following a phone's address bar).",
       icons:
-        "Icon packs for everything inside, comma-separated: built-in ids (`fa7-free`, `fa7-brands`, `fomantic`) or `pack.js` URLs, later wins.",
+        "Icon packs for everything inside, comma-separated: built-in ids (`fa7-free`, `fa7-brands`, `fomantic`, `lucide`) or `pack.js` URLs, later wins.",
       emoji: "Emoji names for everything inside: `cldr` (the default) or `fomantic`.",
       defaults:
         'PROPERTY: attribute values for the elements inside that don\'t set them, by tag: `{ "ui-button": { appearance: "pill" }, "ui-segment": { appearance: "raised" } }`.',
@@ -1725,7 +1725,7 @@ export const HELP_TABLE: Readonly<
       width: "Width as a CSS length (`600px`, `40em`, `50%`) or `window` (the viewport's).",
       height: "Height as a CSS length or `window` (the viewport's, following a phone's address bar).",
       icons:
-        "Icon packs for everything inside, comma-separated: built-in ids (`fa7-free`, `fa7-brands`, `fomantic`) or `pack.js` URLs, later wins.",
+        "Icon packs for everything inside, comma-separated: built-in ids (`fa7-free`, `fa7-brands`, `fomantic`, `lucide`) or `pack.js` URLs, later wins.",
       emoji: "Emoji names for everything inside: `cldr` (the default) or `fomantic`.",
       defaults:
         'PROPERTY: attribute values for the elements inside that don\'t set them, by tag: `{ "ui-button": { appearance: "pill" }, "ui-segment": { appearance: "raised" } }`.',

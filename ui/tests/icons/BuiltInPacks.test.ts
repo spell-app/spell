@@ -19,6 +19,7 @@ describe("BuiltInPacks.has()", () => {
     expect(BuiltInPacks.has("fa7-brands")).toBe(true)
     expect(BuiltInPacks.has("fomantic")).toBe(true)
     expect(BuiltInPacks.has("/icons/pack.js")).toBe(false)
-    expect(BuiltInPacks.has("lucide")).toBe(false)
+    expect(BuiltInPacks.has("lucide")).toBe(true)
+    expect(BuiltInPacks.has("lucide-react")).toBe(false)
   })
 })
