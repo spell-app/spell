@@ -135,7 +135,9 @@ function programFor(options: KeeperOptions): KeeperProgram {
   const kit = options.here ? CLI.KIT_ROOT : (SRV.checkoutOf(CLI.KIT_ROOT)?.main ?? CLI.KIT_ROOT)
   const command = [process.execPath, join(kit, "bin", "spell.mjs"), "keeper", "local"]
   if (options.port) command.push("--port", options.port)
-  return new KeeperProgram({ command, cwd: kit })
+  // so the keeper knows a worktree's code is meant, and doesn't hand over to main's
+  if (options.here) command.push("--here")
+  return new KeeperProgram({ command, kit })
 }
 
 /** `dir`'s main checkout (a worktree's main);  not in git:  `dir` itself */

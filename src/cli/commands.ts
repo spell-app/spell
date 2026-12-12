@@ -187,6 +187,7 @@ export default function kitCommands(spell: Command): void {
     .command("local")
     .description("run it in this terminal, until Ctrl-C:  what start runs in the background")
     .option("--port <n>", "its port (default 4949, else any free one)")
+    .option("--here", "on this checkout's code, not the main checkout's (start --here passes it)")
     .action(async (options: KeeperOptions) => (await keeperWork()).runKeeperHere(options))
 
   ////////////////
