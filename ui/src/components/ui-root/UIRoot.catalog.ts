@@ -248,6 +248,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
     attributes: [
       "engine",
       "source",
+      "draw",
       "data",
       "spec",
       "render",

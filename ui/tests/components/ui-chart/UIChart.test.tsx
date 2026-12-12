@@ -87,6 +87,16 @@ function marksOf(host: DOMChartElement): SVGElement[] {
   return [...host.shadowRoot!.querySelectorAll<SVGElement>(".drawing [data-row]")]
 }
 
+/** Put `drawing` in the page's table of drawings, as the page server would. */
+function given(item: { settings: Record<string, unknown>; text: string }, drawing: object) {
+  const key = GivenDrawings.keyFor({ kind: ServerCharts.KIND, ...item })
+  const table = document.createElement("script")
+  table.type = "application/json"
+  table.setAttribute("data-spell-drawings", "")
+  table.textContent = JSON.stringify({ drawings: { [key]: drawing }, sheets: {} })
+  document.head.append(table)
+}
+
 /** `host`'s message, or `undefined`. */
 function messageOf(host: DOMChartElement): string | undefined {
   return host.shadowRoot!.querySelector(".message")?.textContent ?? undefined
@@ -370,16 +380,6 @@ describe("<ui-chart> drawn ahead on the page server", () => {
     GivenDrawings.reset()
   })
 
-  /** Put `drawing` in the page's table of drawings, as the page server would, for the chart `html` holds. */
-  function given(item: { settings: Record<string, unknown>; text: string }, drawing: object) {
-    const key = GivenDrawings.keyFor({ kind: ServerCharts.KIND, ...item })
-    const table = document.createElement("script")
-    table.type = "application/json"
-    table.setAttribute("data-spell-drawings", "")
-    table.textContent = JSON.stringify({ drawings: { [key]: drawing }, sheets: {} })
-    document.head.append(table)
-  }
-
   /** `spec` drawn by Plot, as the page server's drawer does:  its stand-in colours left in. */
   async function drawnByServer(spec: Record<string, unknown>, rows: Record<string, unknown>[]): Promise<string> {
     const engine = await UIChart.engines.plot!()
@@ -511,14 +511,66 @@ describe('<ui-chart engine="plotly">', () => {
     expect(marksOf(host)[3]!.getAttribute("aria-label")).toBe("west -- Feb:  5")
     expect(host.svg).not.toMatch(/rgb\(254, 0,/i)
   })
+})
 
-  /** Put `drawing` in the page's table of drawings, as the page server would. */
-  function given(item: { settings: Record<string, unknown>; text: string }, drawing: object) {
-    const key = GivenDrawings.keyFor({ kind: ServerCharts.KIND, ...item })
-    const table = document.createElement("script")
-    table.type = "application/json"
-    table.setAttribute("data-spell-drawings", "")
-    table.textContent = JSON.stringify({ drawings: { [key]: drawing }, sheets: {} })
-    document.head.append(table)
-  }
+describe('<ui-chart engine="d3">', () => {
+  /** The chart pages' d3 example:  a bar chart, its columns named in the description. */
+  const BARS_MODULE = "/docs/examples/d3-bars.js"
+
+  /** Its description:  the columns it draws, and its rows. */
+  const FRUIT = { x: "fruit", y: "sold", data: BARS.data }
+
+  afterEach(() => {
+    document.querySelectorAll("script[data-spell-drawings]").forEach((table) => table.remove())
+    GivenDrawings.reset()
+  })
+
+  it("draws with the page's module, its bars tipped with their rows, the stand-ins swapped for tokens", async () => {
+    const host = await drawn(markup(FRUIT, ` engine="d3" draw="${BARS_MODULE}" label="Fruit"`))
+    const marks = marksOf(host)
+    expect(marks).toHaveLength(3)
+    expect(marks[2]!.getAttribute("aria-label")).toBe("fruit:  Plums, sold:  1,240")
+    expect(host.rows).toEqual(BARS.data)
+    expect(host.svg).not.toMatch(/#fe00|rgb\(254, 0,/i)
+    expect(host.svg).toContain("fill: var(--_ui-chart-series-1)")
+    // the token's colour, in the page's theme:  not the stand-in
+    expect(getComputedStyle(marks[0]!).fill).not.toBe("rgb(254, 0, 1)")
+  })
+
+  it("draws with no description:  the module draws the rows a script gives it", async () => {
+    const host = await ElementFixture.render<DOMChartElement>(
+      `<ui-chart engine="d3" draw="${BARS_MODULE}" label="Fruit"></ui-chart>`
+    )
+    const next = nextDraw(host)
+    host.data = [{ x: "Figs", y: 3 }]
+    await next
+    expect(marksOf(host)).toHaveLength(1)
+  })
+
+  it("says why a module can't draw, in its message", async () => {
+    const host = await drawn(markup(FRUIT, ' engine="d3" draw="/docs/examples/no-such-chart.js" label="Fruit"'))
+    expect(messageOf(host)).toContain("The d3 module /docs/examples/no-such-chart.js didn't load")
+    expect(host.error).toContain("didn't load")
+  })
+
+  it("shows the page server's drawing of a module, its bars tipped, and runs no module", async () => {
+    const text = JSON.stringify(FRUIT)
+    const engine = await UIChart.engines.d3!()
+    const { drawing } = await engine.draw({
+      spec: FRUIT,
+      rows: FRUIT.data,
+      width: 640,
+      document,
+      colors: ChartStandIns,
+      draw: BARS_MODULE
+    })
+    given({ settings: { engine: "d3", width: 640, draw: BARS_MODULE }, text }, { markup: drawing.outerHTML })
+    const draw = vi.spyOn(engine, "draw")
+    const host = await drawn(
+      `<ui-chart engine="d3" draw="${BARS_MODULE}" render="server" label="Fruit"><script type="application/json">${text}</script></ui-chart>`
+    )
+    expect(draw).not.toHaveBeenCalled()
+    expect(marksOf(host)[0]!.getAttribute("aria-label")).toBe("fruit:  Apples, sold:  42")
+    expect(host.svg).not.toMatch(/#fe00|rgb\(254, 0,/i)
+  })
 })

@@ -5,7 +5,8 @@
  * - `isMarked()`:  drawn ahead only when the chart says so, `render="server"`
  * - `itemFor()`:  the drawing item, the same from the page's attributes and from the served HTML
  * - `addressOf()`:  its `source` as one address, wherever the page is:  `sales.csv` on `/reports/q1.html` is
- *   `/reports/sales.csv`
+ *   `/reports/sales.csv`;  a d3 chart's module (`draw`) the same way
+ * - `isRunnable()`:  a d3 module the server may run:  a JavaScript file the page server itself serves
  * - STATIC and pure data:  no DOM, no engine, so the element's chunk and node share it.
  ****************/
 export class ServerCharts {
@@ -21,6 +22,9 @@ export class ServerCharts {
   /** The engine when none is named. */
   static readonly DEFAULT_ENGINE = "plot"
 
+  /** d3's engine name:  a module of the page's own draws the chart (`draw`;  `D3Engine`). */
+  static readonly D3_ENGINE = "d3"
+
   /** The width a chart is drawn at ahead, with no `width`:  the server can't measure its box. */
   static readonly DEFAULT_WIDTH = 640
 
@@ -30,12 +34,13 @@ export class ServerCharts {
   }
 
   /** The drawing item of a chart:  its engine, size and rows' address as settings, its description as the text. */
-  static itemFor({ engine, width, height, source, text }: ServerChartAttributes): ServerChartItem {
+  static itemFor({ engine, width, height, source, draw, text }: ServerChartAttributes): ServerChartItem {
     const settings: ServerChartSettings = {
       engine: engine || ServerCharts.DEFAULT_ENGINE,
       width: width ?? ServerCharts.DEFAULT_WIDTH,
       ...(height !== undefined && { height }),
-      ...(source !== undefined && { source })
+      ...(source !== undefined && { source }),
+      ...(draw !== undefined && { draw })
     }
     return { kind: ServerCharts.KIND, settings, text }
   }
@@ -60,6 +65,14 @@ export class ServerCharts {
     return (address.startsWith("/") && !address.startsWith("//")) || /^https?:\/\//i.test(address)
   }
 
+  /**
+   * May the server run the d3 module at `address` (`addressOf()`'s)?  Only a JavaScript file on the page server
+   * itself (`/charts/bars.js`):  never one from elsewhere on the web.
+   */
+  static isRunnable(address: string): boolean {
+    return address.startsWith("/") && !address.startsWith("//") && JS_MODULE.test(address)
+  }
+
   /** Does a mark of `spec` carry rows of its own (`{ "type": "ruleY", "data": [0] }`)? */
   static hasOwnRows(spec: Record<string, unknown>): boolean {
     const marks = spec.marks
@@ -77,7 +90,9 @@ export type ServerChartAttributes = {
   height?: number
   /** `source` as one address (`addressOf()`);  none:  the rows are in the description */
   source?: string
-  /** the description, as the JSON child's text */
+  /** a d3 chart's module (`draw`), as one address (`addressOf()`);  none:  not a d3 chart */
+  draw?: string
+  /** the description, as the JSON child's text;  `""` for a d3 chart with none */
   text: string
 }
 
@@ -91,6 +106,8 @@ export type ServerChartSettings = {
   height?: number
   /** where its rows are, when not in the description */
   source?: string
+  /** a d3 chart's module, the address the server reads it from */
+  draw?: string
 }
 
 /** A chart's drawing item:  the kit's `SRV.DrawingItem`. */
@@ -98,6 +115,9 @@ export type ServerChartItem = { kind: string; settings: ServerChartSettings; tex
 
 /** A stand-in origin for the page's own server:  an address on it is kept as its path. */
 const HERE = "http://page.invalid"
+
+/** A JavaScript module's address:  `.js` or `.mjs`. */
+const JS_MODULE = /\.m?js([?#]|$)/i
 
 /** The web's protocols. */
 const WEB = /^https?:$/i

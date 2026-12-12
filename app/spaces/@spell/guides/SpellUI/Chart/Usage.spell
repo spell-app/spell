@@ -1,7 +1,7 @@
 "chart usage" is a notebook page
 	<header level="1">
 		Chart
-		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, or a Plotly figure as Python writes it. Its rows come from the description, a CSV or JSON file, or a script.</>
+		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, a Plotly figure as Python writes it, or your own d3 code. Its rows come from the description, a CSV or JSON file, or a script.</>
 	</>
 
 	<!-- USAGE:  what to write, where the rows come from, the menu, the events, keyboard and accessibility. -->
@@ -61,10 +61,66 @@
 		</>
 	</>
 
+	<section label="Your own chart, drawn with d3">
+		<markdown>
+			You can draw a chart with your own code, using d3:  a free JavaScript library for drawing charts in the
+			browser.  The `<ui-chart>` element then shows it, with the same tips, keys, table and colours as any other chart.
+
+			Add two settings to the opening `<ui-chart>` tag:
+
+			```html
+			<ui-chart engine="d3" draw="/charts/bars.js" label="Fruit sold">
+			  <script type="application/json">
+			    { "x": "fruit", "y": "sold", "data": [{ "fruit": "Apples", "sold": 42 }, { "fruit": "Pears", "sold": 18 }] }
+			  </script>
+			</ui-chart>
+			```
+
+			- `engine="d3"` says your own code draws this chart.
+			- `draw="/charts/bars.js"` points to a JavaScript file you write and put on your own site.  The chart loads it.
+
+			Your file holds one function.  The chart runs it every time it draws, and hands it these things:
+
+			- `d3`:  the d3 library, ready to use.  Your file doesn't need to load it.
+			- `rows`:  the list of items from the chart's data.
+			- `width` and `height`:  the chart's size, in pixels.
+			- `svg`:  an empty drawing, that size.  Draw your chart in it, then end with `return svg`.
+			- `colors`:  the colours to draw with.  `colors.series` is a list of them, so `colors.series[0]` is the first;
+			  `colors.ink` is for text and axes, `colors.grid` for grid lines.  Don't change them:  the chart swaps in your
+			  page's light or dark colours for you.
+			- `spec`:  the settings you wrote inside the chart's script tag, such as `"x": "fruit"`.
+
+			```js
+			export default function draw({ d3, svg, rows, width, height, colors, spec }) {
+			  const x = d3.scaleBand(rows.map((row) => row[spec.x]), [0, width]).padding(0.2)
+			  const y = d3.scaleLinear([0, d3.max(rows, (row) => row[spec.y])], [height, 0])
+			  d3.select(svg).selectAll("rect").data(rows).join("rect")
+			    .attr("x", (row) => x(row[spec.x]))
+			    .attr("width", x.bandwidth())
+			    .attr("y", (row) => y(row[spec.y]))
+			    .attr("height", (row) => height - y(row[spec.y]))
+			    .attr("fill", colors.series[0])
+			    .attr("data-row", (row, index) => index)
+			  return svg
+			}
+			```
+
+			- Give each bar or dot a `data-row` attribute:  its place in `rows`, counting from 0.  The example does this on its
+			  last `.attr()` line.  With it, pointing at a bar shows its values, and the arrow keys move from one bar to the next.
+			- If your file has a mistake, the chart shows a message in place of the drawing, saying what went wrong.  Fix the
+			  file and reload the page.
+			- The d3 example on the Examples page draws axes and grid lines too:  its file is
+			  [/components/ui/examples/d3-bars.js](/components/ui/examples/d3-bars.js).
+			- Optional:  to have the chart already drawn when the page opens, add `render="server"`.  Your page server then runs
+			  your file itself, but only a file on your own site.  A file run on the server can't load other files, so keep
+			  everything it needs in that one file.
+		</>
+	</>
+
 	<section label="Loading">
 		<markdown>
 			Plot loads only the first time a page draws a chart, in a file of its own:  a page without one pays
-			nothing.  While a `source` loads, the chart keeps its shape (`width` by `height`), so nothing on the
+			nothing.  Plotly and d3 load the same way, only for a chart of theirs.  While a `source` loads, the chart keeps its shape (`width` by `height`), so nothing on the
 			page jumps.
 		</>
 	</>

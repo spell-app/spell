@@ -310,12 +310,13 @@ export const HELP_TABLE: Readonly<
   },
   "ui-chart": {
     description:
-      "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like \"money\", and a chart picked for you); or a Plotly figure, as Python writes it.",
+      "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like \"money\", and a chart picked for you); or a Plotly figure, as Python writes it; or a d3 module of your own.",
     empty: true,
     attributes: {
       engine: "Which chart language the description is in.",
       source:
         "A file on this site the rows come from: CSV (its first line names the columns) or JSON (a list of objects).",
+      draw: 'With `engine="d3"`: the JavaScript module that draws the chart, a file on this site (`./bars.js`).',
       data: "PROPERTY: the rows, a list of objects (or any iterable of them), set by a script.",
       spec: 'PROPERTY: the description as an object, instead of the `<script type="application/json">` inside.',
       render: "Where it's drawn.",

@@ -282,6 +282,7 @@ export const DEFAULTS_TABLE: Readonly<
   "ui-chart": [
     { name: "engine", kind: "string", group: "content" },
     { name: "source", kind: "string", group: "content" },
+    { name: "draw", kind: "string", group: "content" },
     { name: "data", kind: "json", group: "content" },
     { name: "spec", kind: "json", group: "content" },
     { name: "render", kind: "enum", group: "behaviour", values: ["page", "server"] },

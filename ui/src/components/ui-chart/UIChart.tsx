@@ -82,8 +82,8 @@ export class DOMChartElement extends E.DOMElement<UIChart> {
  *   description's own `data`.
  *   - Unlike the Mermaid element, a chart has BOTH a script and a file:  so it reads the two itself, rather than
  *     on `LoadableComponent`, which takes one or the other.
- * - The engine:  `engine`, an open list by name (`UIChart.engines`):  Plot, the default, and Plotly (a figure as
- *   Python writes it).  Each in its own lazy chunk, loaded on the first draw, so a page with no chart pays nothing.
+ * - The engine:  `engine`, an open list by name (`UIChart.engines`):  Plot, the default, Plotly (a figure as
+ *   Python writes it), and d3 (a module of the page's own, `draw`;  its description optional).  Each in its own lazy chunk, loaded on the first draw, so a page with no chart pays nothing.
  *   The seam every engine meets:  `UIChart.types.ts`.
  * - Its colours:  the engine draws with stand-ins (`ChartStandIns`), each then swapped for its token
  *   (`ChartColorTokens`), so ONE drawing follows light, dark and an edited theme with no redraw.
@@ -116,11 +116,12 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
 
   /**
    * The chart engines, by name:  each a loader of its lazy chunk.
-   * - An open list:  Plot and Plotly (epic `ui-chart` P5);  d3 joins it in P6;  a page may add its own.
+   * - An open list:  Plot, Plotly (epic `ui-chart` P5) and d3 (P6);  a page may add its own.
    */
   static engines: Record<string, () => Promise<ChartEngine>> = {
     plot: () => import("./PlotEngine").then((module) => module.PlotEngine.instance),
-    [PlotlyFigure.ENGINE]: () => import("./PlotlyEngine").then((module) => module.PlotlyEngine.instance)
+    [PlotlyFigure.ENGINE]: () => import("./PlotlyEngine").then((module) => module.PlotlyEngine.instance),
+    [ServerCharts.D3_ENGINE]: () => import("./D3Engine").then((module) => module.D3Engine.instance)
   }
 
   ////////////////
@@ -161,10 +162,14 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     }
   }
 
-  /** The description drawn:  `spec` when it's an object, else the JSON child's;  `undefined`:  none. */
+  /**
+   * The description drawn:  `spec` when it's an object, else the JSON child's;  `undefined`:  none.
+   * - A d3 chart with a module to draw it (`draw`) needs none:  `{}`, the one empty description.
+   */
   get drawnSpec(): Record<string, unknown> | undefined {
     const own = this.spec ?? this.childSpec.value
-    return own && typeof own === "object" ? (own as Record<string, unknown>) : undefined
+    if (own && typeof own === "object") return own as Record<string, unknown>
+    return this.engine === ServerCharts.D3_ENGINE && this.draw ? NO_DESCRIPTION : undefined
   }
 
   /** Why the JSON child isn't JSON;  `undefined` while it is, or `spec` is set. */
@@ -360,7 +365,8 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     "isLoading",
     "isConnected",
     "isDrawnAhead",
-    "source"
+    "source",
+    "draw"
   )
   protected onChartChanged() {
     if (isServer || !this.domElement.isConnected || !this.drawnSpec) return
@@ -370,7 +376,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     }
     if (this.isLoading || this.isEmpty) return
     if (this.isWaitingForWidth) return
-    void this.draw()
+    void this.drawInPage()
   }
 
   /** The drawing box's width on the page, in whole pixels;  0 until it's measured. */
@@ -441,15 +447,19 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
    */
   get serverItem(): ServerChartItem | undefined {
     const child = JsonChild.of(this.domElement)
-    if (this.spec || !child || child.hasAttribute("source")) return undefined
+    const isD3 = this.engine === ServerCharts.D3_ENGINE
+    if (this.spec || child?.hasAttribute("source") || (!child && !isD3)) return undefined
     const address = this.source === undefined ? undefined : ServerCharts.addressOf(this.source, location.pathname)
     if (this.source !== undefined && (address === undefined || !ServerCharts.isReadable(address))) return undefined
+    const module = isD3 && this.draw ? ServerCharts.addressOf(this.draw, location.pathname) : undefined
+    if (isD3 && (module === undefined || !ServerCharts.isRunnable(module))) return undefined
     return ServerCharts.itemFor({
       engine: this.engine,
       width: this.width,
       height: this.height,
       source: address,
-      text: child.textContent ?? ""
+      draw: module,
+      text: child?.textContent ?? ""
     })
   }
 
@@ -512,13 +522,15 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
 
   /**
    * What the element reads off a drawing of `spec` with `rows`, without its engine:  the description as drawn, and
-   * each mark's rows.  A Plotly figure's, each trace a mark (`PlotlyFigure`);  any other's after Spell's steps.
+   * each mark's rows.  A Plotly figure's, each trace a mark (`PlotlyFigure`);  a d3 chart's as it is (its module drew
+   * it);  any other's after Spell's steps.
    */
   private static prepared(
     engine: string,
     spec: Record<string, unknown>,
     rows: ChartRow[]
   ): { spec: ChartDescription; markRows: (ChartRow[] | undefined)[] } {
+    if (engine === ServerCharts.D3_ENGINE) return { spec, markRows: [] }
     if (engine !== PlotlyFigure.ENGINE) return ChartSteps.prepare(spec, rows)
     const figure = {
       data: Array.isArray(spec.data) ? (spec.data as Record<string, unknown>[]) : [],
@@ -551,7 +563,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
    *   added (`addedRows()`), not drawn again whole.
    */
   @E.untracked
-  private async draw() {
+  private async drawInPage() {
     const ticket = ++this.ticket
     const engineName = this.engine || DEFAULT_ENGINE
     const spec = this.drawnSpec!
@@ -572,15 +584,17 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
         rows,
         ...size,
         document: this.domElement.ownerDocument,
-        colors: ChartStandIns
+        colors: ChartStandIns,
+        ...(this.draw && { draw: this.draw })
       }
       const shown = this.shown
-      const isSameChart = shown?.engine === engineName && shown.spec === spec && shown.size === size
+      const isSameChart =
+        shown?.engine === engineName && shown.spec === spec && shown.size === size && shown.draw === request.draw
       const added = isSameChart && engine.add ? UIChart.addedRows(shown.rows, rows) : undefined
       const result = (added && (await engine.add!(shown!.drawn, request, added))) || (await engine.draw(request))
       if (ticket !== this.ticket) return
       const { drawing, drawn, markRows } = result
-      this.shown = { engine: engineName, spec, size, rows, drawn: result }
+      this.shown = { engine: engineName, spec, size, rows, draw: request.draw, drawn: result }
       UIChart.swapColors(drawing)
       this.drawnRows = rows
       this.drawnMarkRows = markRows ?? []
@@ -1127,6 +1141,8 @@ type ShownChart = {
   size: { width: number; height: number | undefined }
   /** the rows, in order */
   rows: ChartRow[]
+  /** with d3:  the module that drew it */
+  draw?: string
   /** what the engine gave back */
   drawn: DrawnChart
 }
@@ -1139,6 +1155,9 @@ type TipSetter = (element: Element, content: () => string, options: { position: 
 
 /** `engine` when none is given. */
 const DEFAULT_ENGINE = "plot"
+
+/** A d3 chart's description when it has none:  ONE object, so it never reads as a new description. */
+const NO_DESCRIPTION: Record<string, unknown> = Object.freeze({})
 
 /** The width drawn before its box is measured, or with nothing to measure it. */
 const DEFAULT_WIDTH = 640

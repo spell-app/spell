@@ -1,7 +1,7 @@
 "chart examples" is a notebook page
 	<header level="1">
 		Chart
-		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, or a Plotly figure as Python writes it. Its rows come from the description, a CSV or JSON file, or a script.</>
+		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, a Plotly figure as Python writes it, or your own d3 code. Its rows come from the description, a CSV or JSON file, or a script.</>
 	</>
 
 	<!-- EXAMPLES:  ours only, no Fomantic page.  A bar, a line and a dot chart, from rows inline and from a small CSV. -->
@@ -75,6 +75,25 @@
 				</html>
 			</example>
 		</>
+		<section label="Your own code, with d3" sticky="stack" collapsible dividing>
+			<example "Your own code, with d3" description="You can draw this chart with your own small program, written in JavaScript with d3, a free toolkit for drawing charts. To use it, add engine=d3 and draw=your-file.js to the line that starts the chart, as below. Your program can read the settings written inside the chart, such as which columns to draw. Point at a bar to read its value.">
+				<html>
+					<ui-chart engine="d3" draw="/components/ui/examples/d3-bars.js" label="Fruit sold" description="Apples sold most, pears least." height="300">
+						<script type="application/json">
+							{
+							  "x": "fruit",
+							  "y": "sold",
+							  "data": [
+							    { "fruit": "Apples", "sold": 42 },
+							    { "fruit": "Pears", "sold": 18 },
+							    { "fruit": "Plums", "sold": 27 }
+							  ]
+							}
+						</script>
+					</ui-chart>
+				</html>
+			</example>
+		</>
 	</>
 
 	<section label="Where it's drawn">
@@ -100,6 +119,25 @@
 					<ui-chart engine="plotly" render="server" label="Where sales came from" height="320">
 						<script type="application/json">
 							{ "data": [{ "type": "pie", "labels": ["Shop", "Web", "Phone"], "values": [55, 35, 10] }], "layout": {} }
+						</script>
+					</ui-chart>
+				</html>
+			</example>
+		</>
+		<section label="d3 on the server" sticky="stack" collapsible dividing>
+			<example "d3 on the server" description="You can also have a d3 chart drawn ahead of time, on the computer that hosts your site, so visitors' browsers load no d3 at all. To do this, add render=server. This works only if your program file is stored on your own site, not on someone else's.">
+				<html>
+					<ui-chart engine="d3" draw="/components/ui/examples/d3-bars.js" render="server" label="Vegetables sold" description="Carrots sold most, leeks least." height="300">
+						<script type="application/json">
+							{
+							  "x": "vegetable",
+							  "y": "sold",
+							  "data": [
+							    { "vegetable": "Carrots", "sold": 36 },
+							    { "vegetable": "Leeks", "sold": 12 },
+							    { "vegetable": "Peas", "sold": 24 }
+							  ]
+							}
 						</script>
 					</ui-chart>
 				</html>

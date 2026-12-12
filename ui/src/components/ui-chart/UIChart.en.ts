@@ -27,7 +27,8 @@ export const chartVocabulary = {
     "data visualization",
     "dataviz",
     "observable plot",
-    "plotly"
+    "plotly",
+    "d3"
   ],
   skeleton: "25 tall",
   noun: "chart",
@@ -35,8 +36,8 @@ export const chartVocabulary = {
   description:
     "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  " +
     "Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, " +
-    'format words like "money", and a chart picked for you);  or a Plotly figure, as Python writes it.  Its rows ' +
-    "come from the description, a CSV or JSON file, or a script.",
+    'format words like "money", and a chart picked for you);  or a Plotly figure, as Python writes it;  or a d3 ' +
+    "module of your own.  Its rows come from the description, a CSV or JSON file, or a script.",
   attributes: [
     {
       name: "engine",
@@ -47,7 +48,8 @@ export const chartVocabulary = {
         "Which chart language the description is in.  `plot`, the default:  Observable Plot's, as JSON " +
         '(`{ "marks": [{ "type": "barY", "x": "month", "y": "sales" }] }`).  `plotly`:  a Plotly figure as ' +
         "Python's `fig.to_json()` writes it, its scatter, bar and pie charts;  its rows are its points " +
-        "(`{ series, x, y }`, a pie's `{ series, label, value }`).  An open list:  more come later."
+        "(`{ series, x, y }`, a pie's `{ series, label, value }`).  `d3`:  a module of your own draws it (`draw`), " +
+        "the description, if any, handed to it.  An open list:  more come later."
     },
     {
       name: "source",
@@ -56,6 +58,16 @@ export const chartVocabulary = {
       description:
         "A file on this site the rows come from:  CSV (its first line names the columns) or JSON (a list of " +
         "objects).  The `data` property wins over it;  it wins over the description's own `data`."
+    },
+    {
+      name: "draw",
+      group: "content",
+      kind: "string",
+      description:
+        'With `engine="d3"`:  the JavaScript module that draws the chart, a file on this site (`./bars.js`).  ' +
+        "Its default export is handed d3, the rows, the size, the colours and an empty `<svg>`, and returns the " +
+        "`<svg>` it drew;  each bar or dot carries `data-row`, its row's number, so its tip, the arrow keys and " +
+        "the table work."
     },
     {
       name: "data",

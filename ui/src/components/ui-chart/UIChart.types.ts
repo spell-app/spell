@@ -5,8 +5,8 @@
  *
  * ## The engine seam
  *
- * A chart ENGINE is a chart language:  Observable Plot (`PlotEngine`), Plotly (`PlotlyEngine`, epic `ui-chart` P5);
- * d3 next (P6).
+ * A chart ENGINE is a chart language:  Observable Plot (`PlotEngine`), Plotly (`PlotlyEngine`, epic `ui-chart` P5),
+ * d3, your own module (`D3Engine`, P6).
  * - Engines are an open list by name (`engine="plot"`):  `UIChart.engines`, each a loader of its lazy chunk.
  * - Every engine meets ONE shape, `ChartEngine`:  it's handed a `ChartDrawRequest` and gives back a `DrawnChart`.
  *   - In:  the description (the engine's own JSON), the rows, the size, a document to draw in, the stand-in colours.
@@ -21,8 +21,10 @@
  *   (`ChartEngine.add()`);  its rows are its traces' points, one a row (`PlotlyFigure`).
  *   It needs a real page to measure text:  on the server it draws in the ONE headless page Mermaid draws in too
  *   (`DrawingPage`, `PlotlyOnServer`).
- * - d3 (P3):  the page's own module (`draw="./chart.ts"`), a function taking this same request and giving back an
- *   `<svg>`:  the request IS its API, so its marks carry `data-row` as Plot's do.
+ * - d3 (`D3Engine`, epic `ui-chart` P6):  the page's own module (`draw="./bars.js"`), a function taking this same
+ *   request, plus d3 and an empty `<svg>` to draw in (`D3DrawRequest`), and giving back the `<svg>`:  the request IS
+ *   its API, so its marks carry `data-row` as Plot's do.  On the server it runs in the server's own process
+ *   (`D3OnServer`), only a module the page server serves.
  */
 
 /** One row of a chart's data:  a column's name to its value. */
@@ -42,6 +44,31 @@ export type ChartDrawRequest = {
   document: Document
   /** the stand-in colours to draw with, swapped for tokens after (`ChartStandIns`) */
   colors: ChartColors
+  /** with d3:  the module that draws, its address as the chart's `draw` names it (`./bars.js`) */
+  draw?: string
+}
+
+/**
+ * What a d3 module's function is handed (`D3Engine`):  the request, its height always given, d3, and an empty
+ * `<svg>` to draw in.
+ */
+export type D3DrawRequest = ChartDrawRequest & {
+  /** the height to draw at:  the chart's `height`, else 400 */
+  height: number
+  /** an empty `<svg>` of `document`, `width` by `height`, its `viewBox` set:  draw in it, and return it */
+  svg: SVGSVGElement
+  /** d3 itself:  a page's module can't import it by name, and the server runs the same module */
+  d3: typeof import("d3")
+}
+
+/** A d3 chart's module, `<ui-chart engine="d3" draw="./bars.js">`:  its default export draws (or its `draw`). */
+export type D3ChartModule = {
+  /**
+   * Draw the chart, and return the `<svg>` drawn (or nothing:  the one handed in).
+   * - each mark a person can point at carries `data-row` (its row's index) and `data-mark` (`0`)
+   * - colours as handed (`colors.series[0]`), untouched:  the element swaps them for the theme's
+   */
+  default: (request: D3DrawRequest) => Element | void | Promise<Element | void>
 }
 
 /** The stand-in colours an engine draws with. */

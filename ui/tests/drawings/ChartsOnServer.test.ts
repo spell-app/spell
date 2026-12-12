@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
@@ -26,6 +26,9 @@ const PAGE = `<!doctype html><html><head></head><body>
 
 /** A Plotly figure as Python writes it. */
 const FIGURE = { data: [{ type: "bar", name: "east", x: ["Jan", "Feb"], y: [3, 7] }], layout: {} }
+
+/** The chart pages' d3 example, a bar chart:  served at `/charts/bars.js` in this test. */
+const BARS_MODULE = readFileSync(new URL("../../docs/examples/d3-bars.js", import.meta.url), "utf8")
 
 /** What the headless page draws, in this test. */
 const DRAWN =
@@ -56,6 +59,8 @@ describe("ChartsOnServer", () => {
   beforeAll(async () => {
     folder = mkdtempSync(join(tmpdir(), "charts-"))
     server = createServer((request, reply) => {
+      if (request.url === "/charts/bars.js")
+        return void reply.writeHead(200, { "content-type": "text/javascript" }).end(BARS_MODULE)
       if (request.url !== "/reports/sales.csv") return void reply.writeHead(404).end()
       reads += 1
       reply.writeHead(200, { "content-type": "text/csv" }).end(csv)
@@ -84,7 +89,15 @@ describe("ChartsOnServer", () => {
     ).toBe(true)
     // Plotly's draws in the headless page:  a server with none leaves it to the page
     expect(drawer.takes({ kind: "chart", settings: { engine: "plotly", width: 640 }, text: "{}" })).toBe(false)
+    // a d3 chart with no module, or one from elsewhere, is the page's
     expect(drawer.takes({ kind: "chart", settings: { engine: "d3", width: 640 }, text: "{}" })).toBe(false)
+    expect(
+      drawer.takes({
+        kind: "chart",
+        settings: { engine: "d3", width: 640, draw: "https://cdn.example/x.js" },
+        text: ""
+      })
+    ).toBe(false)
   })
 
   it("draws a Plotly chart in the ONE headless page, handed its figure's own rows and the stand-ins", async () => {
@@ -147,6 +160,40 @@ describe("ChartsOnServer", () => {
     expect(drawings.cached(item)).toBeUndefined()
     expect((await drawings.draw(item))?.data).toEqual({ rowsText: csv })
     expect(reads).toBeGreaterThanOrEqual(2)
+  })
+
+  it("draws a d3 chart with its own module, read through the server, in the server's process", async () => {
+    const drawer = new ChartsOnServer({ serverUrl: () => url })
+    const page = `<ui-chart engine="d3" draw="../charts/bars.js" render="server" source="sales.csv" label="Sales"></ui-chart>
+      <ui-chart engine="d3" draw="https://cdn.example/bars.js" render="server" source="sales.csv"></ui-chart>
+      <ui-chart engine="d3" render="server" source="sales.csv"></ui-chart>`
+    const items = drawer.find(page, "/reports/sales.html")
+    // no description needed;  its module's address as the page reads it
+    expect(items.map((item) => item.settings)).toEqual([
+      { engine: "d3", width: 640, source: "/reports/sales.csv", draw: "/charts/bars.js" },
+      { engine: "d3", width: 640, source: "/reports/sales.csv", draw: "https://cdn.example/bars.js" }
+    ])
+    // only a module this server serves is run
+    expect(items.map((item) => drawer.takes(item))).toEqual([true, false])
+    const item = { ...items[0]!, text: JSON.stringify({ x: "date", y: "sales" }) }
+    const drawing = await drawer.draw(item)
+    expect(drawing?.markup).toMatch(/^<svg [^>]*viewBox="0 0 640 400"/)
+    expect(drawing?.markup.match(/<rect [^>]*data-row="/g)).toHaveLength(3)
+    // its colours the stand-ins, untouched
+    expect(drawing?.markup).toContain('fill="#fe0001"')
+    expect(drawing?.data).toEqual({ rowsText: csv })
+    // kept under its rows' hash and its module's:  a changed module draws again
+    expect(drawer.dataKey(item)).toMatch(/^\w+:\w+$/)
+  })
+
+  it("says why a d3 module can't draw on the server:  the page then draws it, saying the same", async () => {
+    const drawer = new ChartsOnServer({ serverUrl: () => url })
+    const item = {
+      kind: "chart",
+      settings: { engine: "d3", width: 640, draw: "/charts/missing.js" },
+      text: JSON.stringify({ data: [{ x: 1 }] })
+    }
+    await expect(drawer.draw(item)).rejects.toThrow("The d3 module /charts/missing.js didn't load")
   })
 
   it("draws nothing for a chart with no rows:  the page says so itself", async () => {

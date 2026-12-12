@@ -23,6 +23,8 @@ import { DrawnItems } from "./DrawnItems.server"
  * - Plot's in the server's own process:  no browser, a few milliseconds a chart
  * - Plotly's in the ONE headless page Mermaid draws in too (`PlotlyOnServer`, `DrawingPage`;  epic `ui-chart` P5),
  *   as it can't draw without a real page:  the first one waits for that page to start, the page drawing it meanwhile
+ * - d3's in the server's own process, as Plot's (`D3OnServer`;  epic `ui-chart` P6):  the page's own module (`draw`),
+ *   read through the server like its rows, and run only when it's a JavaScript file the server serves
  * - ONLY a chart marked for it, `render="server"` (`ServerCharts.isMarked()`):  nothing is drawn ahead unmarked.
  * - Its rows:  written in its description, or from its `source`, a file or a web address the server reads.
  *   - a chart whose rows only a script has (`data`) is never found:  nothing here could read them
@@ -34,8 +36,8 @@ import { DrawnItems } from "./DrawnItems.server"
  *     with no second fetch
  * - The colours are the stand-ins:  the element swaps them for its tokens, so ONE drawing serves light, dark and an
  *   edited theme.
- * - The engines it draws with:  `engines`, each an engine's SERVER HALF by name, Plot's and Plotly's.  An engine with
- *   none (d3 until its phase adds its own), or Plotly's with no headless page, is left to the page (`takes()`).
+ * - The engines it draws with:  `engines`, each an engine's SERVER HALF by name, Plot's, Plotly's and d3's.  An engine
+ *   with none, Plotly's with no headless page, or a d3 module from elsewhere, is left to the page (`takes()`).
  * - Not sparklines (`<ui-sparkline>`):  they draw their own small SVG in the page, no library (epic `ui-chart` Q28).
  * - Node only:  the page server loads it through Spell UI's route module (`drawingRoutes.server.ts`).
  ****************/
@@ -46,7 +48,7 @@ export class ChartsOnServer implements SRV.Drawer {
   /**
    * Each engine's server half, by its name in `engine`:  a loader, as the element's `UIChart.engines` are.
    * - `isInPage`:  it draws in the headless page (`DrawingPage`), so only a server with one takes it.
-   * - d3's (in this process) joins in its own phase.
+   * - d3's (in this process) reads its module with the drawer's own read (`read`).
    */
   static engines: Record<string, ServerChartEngine> = {
     plot: {
@@ -55,6 +57,9 @@ export class ChartsOnServer implements SRV.Drawer {
     [PlotlyFigure.ENGINE]: {
       isInPage: true,
       load: ({ page }) => import("./PlotlyOnServer.server").then((module) => new module.PlotlyOnServer(page))
+    },
+    [ServerCharts.D3_ENGINE]: {
+      load: ({ read }) => import("./D3OnServer.server").then((module) => module.D3OnServer.engineFor(read))
     }
   }
 
@@ -70,25 +75,28 @@ export class ChartsOnServer implements SRV.Drawer {
     fileURLToPath(new URL("../components/ui-chart/PlotlyFigure.ts", import.meta.url)),
     fileURLToPath(new URL("../../site/_src/drawings.ts", import.meta.url)),
     fileURLToPath(new URL("./PlotlyOnServer.server.ts", import.meta.url)),
+    fileURLToPath(new URL("../components/ui-chart/D3Engine.ts", import.meta.url)),
+    fileURLToPath(new URL("./D3OnServer.server.ts", import.meta.url)),
     fileURLToPath(new URL("../components/ui-chart/ChartSteps.ts", import.meta.url)),
     fileURLToPath(new URL("../components/ui-chart/ChartRows.ts", import.meta.url)),
     fileURLToPath(new URL("../components/ui-chart/ServerCharts.ts", import.meta.url)),
     fileURLToPath(new URL("../../../src/util/diagram/MermaidThemes.ts", import.meta.url)),
     fileURLToPath(import.meta.url),
     fileURLToPath(import.meta.resolve("@observablehq/plot")),
-    fileURLToPath(import.meta.resolve("plotly.js-basic-dist-min"))
+    fileURLToPath(import.meta.resolve("plotly.js-basic-dist-min")),
+    fileURLToPath(import.meta.resolve("d3"))
   ])()
 
   /** Where the page server is:  an address on it is read through it. */
   private readonly serverUrl: () => string
 
-  /** How long an address' rows are kept before they're read again, in seconds. */
+  /** How long an address' rows (or a d3 module) are kept before they're read again, in seconds. */
   readonly rowsSeconds: number
 
-  /** Each address' rows as text, read at most once per `rowsSeconds`, however many ask. */
+  /** Each address' text (rows, a d3 module), read at most once per `rowsSeconds`, however many ask. */
   private readonly rowsAnswers: SharedAnswers<string>
 
-  /** The rows each address gave last:  their text, its hash and when. */
+  /** The text each address gave last:  the text, its hash and when. */
   private readonly lastRows = new Map<string, LastRows>()
 
   /** The headless page an engine that needs one draws in (`ServerChartEngine.isInPage`);  none:  the page draws them. */
@@ -101,9 +109,13 @@ export class ChartsOnServer implements SRV.Drawer {
     this.rowsAnswers = new SharedAnswers<string>({ seconds: rowsSeconds })
   }
 
-  /** A chart in an engine with a server half here, its rows written in it or at an address the server can read. */
+  /**
+   * A chart in an engine with a server half here, its rows written in it or at an address the server can read;
+   * a d3 chart's module a JavaScript file the server serves.
+   */
   takes(item: SRV.DrawingItem): boolean {
-    const { engine, source } = item.settings as ServerChartSettings
+    const { engine, source, draw } = item.settings as ServerChartSettings
+    if (engine === ServerCharts.D3_ENGINE && (draw === undefined || !ServerCharts.isRunnable(draw))) return false
     return !!this.engineFor(engine) && (source === undefined || ServerCharts.isReadable(source))
   }
 
@@ -113,22 +125,31 @@ export class ChartsOnServer implements SRV.Drawer {
     return engine && (!engine.isInPage || this.page) ? engine : undefined
   }
 
-  /** The `<ui-chart render="server">`s in `page` with a description written in them, as the element reads them. */
+  /**
+   * The `<ui-chart render="server">`s in `page` with a description written in them, as the element reads them;
+   * a d3 chart with its module (`draw`), its description optional.
+   */
   find(page: string, path?: string): SRV.DrawingItem[] {
     return DrawnItems.elementsIn(page, ServerCharts.TAG).flatMap((element) => {
       if (!ServerCharts.isMarked(element.getAttribute("render"))) return []
+      const engine = element.getAttribute("engine")
+      const isD3 = engine === ServerCharts.D3_ENGINE
       const child = JsonChild.of(element)
-      if (!child || child.hasAttribute("source")) return []
+      if (child?.hasAttribute("source") || (!child && !isD3)) return []
       const source = element.getAttribute("source") ?? undefined
       const address = source === undefined ? undefined : ServerCharts.addressOf(source, path)
       if (source !== undefined && address === undefined) return []
+      const draw = element.getAttribute("draw")
+      const module = isD3 && draw ? ServerCharts.addressOf(draw, path) : undefined
+      if (isD3 && module === undefined) return []
       return [
         ServerCharts.itemFor({
-          engine: element.getAttribute("engine"),
+          engine,
           width: numberOf(element.getAttribute("width")),
           height: numberOf(element.getAttribute("height")),
           source: address,
-          text: child.textContent ?? ""
+          draw: module,
+          text: child?.textContent ?? ""
         })
       ]
     })
@@ -136,13 +157,21 @@ export class ChartsOnServer implements SRV.Drawer {
 
   /**
    * The hash of the rows its `source` gave last, `""` for a chart with none;  `undefined` before they're read.
-   * - Rows older than `rowsSeconds` are read again meanwhile:  the next view gets the new ones.
+   * - A d3 chart's module's hash after it (`<rows>:<module>`):  a changed module draws again, as new rows do.
+   * - Text older than `rowsSeconds` is read again meanwhile:  the next view gets the new one.
    */
   dataKey(item: SRV.DrawingItem): string | undefined {
-    const { source } = item.settings as ServerChartSettings
-    if (source === undefined) return ""
-    const last = this.lastRows.get(source)
-    if (!last || Date.now() - last.at >= this.rowsSeconds * 1000) void this.rowsText(source).catch(() => undefined)
+    const { source, draw } = item.settings as ServerChartSettings
+    const rows = source === undefined ? "" : this.hashOf(source)
+    if (draw === undefined || rows === undefined) return rows
+    const module = this.hashOf(draw)
+    return module === undefined ? undefined : `${rows}:${module}`
+  }
+
+  /** The hash of what `address` gave last;  `undefined` before it's read.  Read again meanwhile, when old. */
+  private hashOf(address: string): string | undefined {
+    const last = this.lastRows.get(address)
+    if (!last || Date.now() - last.at >= this.rowsSeconds * 1000) void this.rowsText(address).catch(() => undefined)
     return last?.hash
   }
 
@@ -152,10 +181,11 @@ export class ChartsOnServer implements SRV.Drawer {
    *   it, and the page draws it itself, saying what's wrong)
    */
   async draw(item: SRV.DrawingItem): Promise<SRV.Drawing | undefined> {
-    const { engine: engineName, width, height, source } = item.settings as ServerChartSettings
+    const { engine: engineName, width, height, source, draw } = item.settings as ServerChartSettings
     const server = this.engineFor(engineName)
     if (!server) return undefined
-    const spec = JSON.parse(item.text) as unknown
+    // a d3 chart may have no description:  its module draws it
+    const spec = (item.text.trim() || engineName !== ServerCharts.D3_ENGINE ? JSON.parse(item.text) : {}) as unknown
     if (!spec || typeof spec !== "object" || Array.isArray(spec))
       throw new TypeError("ChartsOnServer.draw():  a chart's description isn't a JSON object")
     const rowsText = source === undefined ? undefined : await this.rowsText(source)
@@ -164,14 +194,15 @@ export class ChartsOnServer implements SRV.Drawer {
         ? ChartRows.ownOf(spec as Record<string, unknown>, engineName)
         : ChartRows.of(rowsText, source)
     if (!rows.length && !ServerCharts.hasOwnRows(spec as Record<string, unknown>)) return undefined
-    const engine = await server.load({ page: this.page! })
+    const engine = await server.load({ page: this.page!, read: (address) => this.rowsText(address) })
     const { drawing } = await engine.draw({
       spec: spec as Record<string, unknown>,
       rows,
       width,
       height,
       document: ChartsOnServer.document(),
-      colors: ChartStandIns
+      colors: ChartStandIns,
+      ...(draw !== undefined && { draw })
     })
     return { markup: drawing.outerHTML, ...(rowsText !== undefined && { data: { rowsText } }) }
   }
@@ -185,7 +216,10 @@ export class ChartsOnServer implements SRV.Drawer {
   // ## Rows
   ////////////////
 
-  /** `address`' rows as text:  read through the page server, or fetched;  shared, and remembered for `dataKey()`. */
+  /**
+   * `address`' text (rows, or a d3 module):  read through the page server, or fetched;  shared, and remembered for
+   * `dataKey()`.
+   */
   private async rowsText(address: string): Promise<string> {
     const text = await this.rowsAnswers.answer(address, address, () => this.read(address))
     const last = this.lastRows.get(address)
@@ -241,8 +275,11 @@ export class ChartsOnServer implements SRV.Drawer {
 
 /** An engine's server half (`ChartsOnServer.engines`). */
 export type ServerChartEngine = {
-  /** its engine, loaded the first time it draws;  handed the headless page, for one that draws in it */
-  load(context: { page: DrawingPage }): Promise<ChartEngine>
+  /**
+   * its engine, loaded each time it draws;  handed the headless page, for one that draws in it, and the drawer's read
+   * of an address (a d3 module's), shared and remembered as rows are
+   */
+  load(context: { page: DrawingPage; read: (address: string) => Promise<string> }): Promise<ChartEngine>
   /** it draws in the headless page (`DrawingPage`):  a server with none leaves it to the page */
   isInPage?: boolean
 }

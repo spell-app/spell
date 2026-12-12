@@ -7229,7 +7229,7 @@ export interface UIChartEventMap {
 /** `<ui-chart>`'s own attributes, from its vocabulary. */
 export interface UIChartAttributes {
   /**
-   * Which chart language the description is in.  `plot`, the default:  Observable Plot's, as JSON (`{ "marks": [{ "type": "barY", "x": "month", "y": "sales" }] }`).  `plotly`:  a Plotly figure as Python's `fig.to_json()` writes it, its scatter, bar and pie charts;  its rows are its points (`{ series, x, y }`, a pie's `{ series, label, value }`).  An open list:  more come later.
+   * Which chart language the description is in.  `plot`, the default:  Observable Plot's, as JSON (`{ "marks": [{ "type": "barY", "x": "month", "y": "sales" }] }`).  `plotly`:  a Plotly figure as Python's `fig.to_json()` writes it, its scatter, bar and pie charts;  its rows are its points (`{ series, x, y }`, a pie's `{ series, label, value }`).  `d3`:  a module of your own draws it (`draw`), the description, if any, handed to it.  An open list:  more come later.
    * - takes:  text
    * - default:  `plot`
    */
@@ -7249,6 +7249,16 @@ export interface UIChartAttributes {
    * @deprecated write `source` -- `prop:` stays only for compiled spell
    */
   "prop:source"?: string
+  /**
+   * With `engine="d3"`:  the JavaScript module that draws the chart, a file on this site (`./bars.js`).  Its default export is handed d3, the rows, the size, the colours and an empty `<svg>`, and returns the `<svg>` it drew;  each bar or dot carries `data-row`, its row's number, so its tip, the arrow keys and the table work.
+   * - takes:  text
+   */
+  draw?: string
+  /**
+   * `draw`, as the DOM element's property.
+   * @deprecated write `draw` -- `prop:` stays only for compiled spell
+   */
+  "prop:draw"?: string
   /**
    * PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again;  a place's list is followed as it changes.  A list that keeps coming (an async iterable, of rows or lists of rows) adds its rows as they come.
    * - a JS property (rich data):  an object, array or function, given as it is
@@ -65994,8 +66004,8 @@ declare module "@solidjs/web/types/jsx.js" {
        */
       "ui-cell": UICellJSXAttributes
       /**
-       * `<ui-chart>`:  A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like "money", and a chart picked for you);  or a Plotly figure, as Python writes it.  Its rows come from the description, a CSV or JSON file, or a script.
-       * - also known as:  chart, graph, plot, bar chart, line chart, scatter plot, area chart, data visualization, dataviz, observable plot, plotly
+       * `<ui-chart>`:  A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like "money", and a chart picked for you);  or a Plotly figure, as Python writes it;  or a d3 module of your own.  Its rows come from the description, a CSV or JSON file, or a script.
+       * - also known as:  chart, graph, plot, bar chart, line chart, scatter plot, area chart, data visualization, dataviz, observable plot, plotly, d3
        * - slots:
        *   - `actions`:  `<ui-item>`s added to the chart's menu, after its own:  a click on one in the menu clicks it.  Or add one from a script, `chart.addAction({ label, icon, run })`.
        * - events:  `ui-drawn`, `ui-error`, `ui-hovered`, `ui-selecting`, `ui-changed`

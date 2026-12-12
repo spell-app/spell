@@ -14,6 +14,7 @@ export const chartEs = {
   aka: ["gráfico", "gráfica", "diagrama de barras", "gráfico de líneas", "diagrama de dispersión", "visualización"],
   attributes: {
     engine: "motor",
+    draw: "dibuja",
     data: "datos",
     spec: "especificacion",
     scheme: "esquema",
