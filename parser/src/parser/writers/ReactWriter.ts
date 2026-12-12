@@ -101,6 +101,15 @@ export class ReactWriter extends TSWriter {
   /** `instance`, once made. */
   private static react: ReactWriter | undefined
 
+  /**
+   * Spell UI's words in other languages than English, read back to its own:  `<es-contenedor ancho="20em">` is
+   * `<ui-container width="20em">`.
+   * - Set by Spell's `react` target, from the component packs it registered (`SP.ComponentPacks`):
+   *   the parser knows no pack.
+   * - Unset, a tag and its attributes are taken as written.
+   */
+  static packWords: PackWords | undefined
+
   /** The app it writes for:  set by `exportProject()`. */
   profile: ReactProfile | undefined
 
@@ -187,6 +196,10 @@ export class ReactWriter extends TSWriter {
     const profile = this.profile!
     const classes = this.classesIn(files)
     this.classes = classes
+    forEachNode(files, (node) => {
+      if (node instanceof P.ASTParseError)
+        this.noteCantWrite(`a line Spell can't read`, node, `${node.value};  fix it in the Spell first`)
+    })
     this.noteDataTypes(files, classes)
     this.data?.notePlaces(files)
     const written = new Map<string, string>()
@@ -476,6 +489,10 @@ export class ReactWriter extends TSWriter {
     const placeReads = getters.filter((getter) => this.readsAPlace(getter.get!))
     for (const getter of getters)
       frame.members.set(getter.property.value, { kind: "derived", name: this.nameOf(getter.property.value) })
+    // a line Spell couldn't read, noted with its parse error:  still named where it's used
+    for (const member of members)
+      if (member instanceof P.ASTPropertyDefinition && member.get && !frame.members.has(member.property.value))
+        frame.members.set(member.property.value, { kind: "derived", name: this.nameOf(member.property.value) })
     for (const action of actions)
       frame.members.set(action.property.value, {
         kind: "handler",
@@ -710,14 +727,15 @@ export class ReactWriter extends TSWriter {
 
   /** `element()`, without its waiting and failing. */
   protected elementItself(node: P.ASTJSXElement): string {
-    const tag = node.tagName
+    const tag = this.tagOf(node)
     if (node.action || node.contextMenu) {
       this.noteCantWrite(node.action ? "an action's button" : "a right-click menu", node, NO_REACT_WHY)
       return "null"
     }
-    if (tag === "slot") return this.slotDrawn(node)
-    if (tag === "form") return this.formDrawn(node)
-    if (LAYOUT_TAGS.has(tag)) return this.layoutDrawn(node)
+    const word = tag.replace(/^ui-/, "")
+    if (word === "slot") return this.slotDrawn(node)
+    if (word === "form") return this.formDrawn(node)
+    if (LAYOUT_TAGS.has(word)) return this.layoutDrawn(node, word)
     const view = this.viewTags.get(tag)
     if (view) return this.viewDrawn(node, view)
     const mapped = this.profile?.views[tag.replace(/-/g, " ")] ?? this.uiMapOf(tag)
@@ -727,7 +745,7 @@ export class ReactWriter extends TSWriter {
       return this.wrapperDrawn(node, { element: `ui-${tag.replace(/^ui-/, "")}` })
     if (HTML_TAGS.has(tag)) return this.htmlDrawn(node)
     this.noteCantWrite(
-      `the tag <${tag}>`,
+      `the tag <${node.tagName}>`,
       node,
       "the profile names no component for it, and it isn't one of Spell UI's elements"
     )
@@ -751,7 +769,7 @@ export class ReactWriter extends TSWriter {
    * - On an item, editing its own thing:  its controls alone, each change written at once.
    */
   protected formDrawn(node: P.ASTJSXElement): string {
-    const value = attributesOf(node).find((it) => it.name === "value")?.value
+    const value = this.attributesOf(node).find((it) => it.name === "value")?.value
     const outer = this.drawingAt.form
     this.drawingAt.form = value
     try {
@@ -775,10 +793,9 @@ export class ReactWriter extends TSWriter {
    * - `<link link="...">`:  an `<a>`, opening another site in a new tab
    * - A word the profile has no class for:  noted, the export stops naming it.
    */
-  protected layoutDrawn(node: P.ASTJSXElement): string {
+  protected layoutDrawn(node: P.ASTJSXElement, tag: string): string {
     const layout = this.profile!.layout
-    const tag = node.tagName
-    const attributes = attributesOf(node)
+    const attributes = this.attributesOf(node)
     const said = (name: string) => textValue(attributes.find((it) => it.name === name)?.value)
     const has = (name: string) => attributes.some((it) => it.name === name)
     const classes: string[] = []
@@ -786,7 +803,7 @@ export class ReactWriter extends TSWriter {
       if (word === undefined) return
       const found = map[word]
       if (found) classes.push(found)
-      else this.noteCantWrite(`the ${tag}'s ${what} '${word}'`, node, "the profile's layout has no class for it")
+      else this.warnings.push(`<${tag} ${what}="${word}">:  the profile's layout has no class for it, so it's left out`)
     }
     let element = "div"
     const used = new Set<string>()
@@ -806,13 +823,18 @@ export class ReactWriter extends TSWriter {
       for (const word of ["bold", "italic", "all-caps"]) if (has(word)) classFor(layout.text, word, "style")
       for (const name of ["paragraph", "size", "color", "bold", "italic", "all-caps"]) used.add(name)
     } else if (tag === "header") {
-      const size = said("size") ?? "medium"
+      const size = said("size") ?? HEADER_LEVELS[said("level") ?? ""] ?? "medium"
       const header = layout.headers[size]
       if (header) {
         element = header.tag
         classes.push(header.className)
-      } else this.noteCantWrite(`the header's size '${size}'`, node, "the profile's layout has no heading for it")
+      } else this.warnings.push(`<header size="${size}">:  the profile's layout has no heading for it, so it's a <div>`)
       used.add("size")
+      used.add("level")
+    } else if (tag === "container") {
+      // a centred column of the page's width:  its own words (`text`, `width`) are Spell UI's, left out
+      if (layout.container) classes.push(layout.container)
+      for (const { name } of attributes) if (name !== "class") used.add(name)
     } else if (tag === "link") {
       element = "a"
       if (layout.link) classes.push(layout.link)
@@ -833,7 +855,7 @@ export class ReactWriter extends TSWriter {
   protected viewDrawn(node: P.ASTJSXElement, typeName: string): string {
     const name = this.componentName(typeName, "view")
     this.imported(`@component:${name}`, name)
-    const props = attributesOf(node)
+    const props = this.attributesOf(node)
       .filter((it) => it.name !== "class")
       .map((it) => {
         const prop = this.nameOf(it.name, "property")
@@ -859,7 +881,7 @@ export class ReactWriter extends TSWriter {
     const props: string[] = []
     const children: string[] = []
     let label: string | undefined
-    for (const attribute of attributesOf(node)) {
+    for (const attribute of this.attributesOf(node)) {
       const { name: attributeName, value } = attribute
       if (attributeName === "icon") {
         const icon = value && this.iconDrawn(value, node)
@@ -885,10 +907,8 @@ export class ReactWriter extends TSWriter {
         const word = textValue(value)
         const mapped = word !== undefined ? values[word] : undefined
         if (mapped === undefined) {
-          this.noteCantWrite(
-            `the ${node.tagName}'s ${attributeName} '${word ?? "..."}'`,
-            node,
-            "the profile's component has no value for it"
+          this.warnings.push(
+            `<${this.tagOf(node)} ${attributeName}="${word ?? "..."}">:  the profile's component has no value for it, so it's left out`
           )
           continue
         }
@@ -936,7 +956,7 @@ export class ReactWriter extends TSWriter {
     this.imported(module, name)
     const element = this.elements?.element(tag)
     const props: string[] = []
-    for (const { name: attributeName, value } of attributesOf(node)) {
+    for (const { name: attributeName, value } of this.attributesOf(node)) {
       if (attributeName === "class") {
         props.push(`className=${value ? this.attributeValue(value) : '""'}`)
         continue
@@ -961,7 +981,7 @@ export class ReactWriter extends TSWriter {
         if (child instanceof P.ASTJSXElement && !child.attrs?.length && !this.viewTags.has(child.tagName)) {
           const inner = (child.children ?? []).filter((it) => !(it instanceof P.ASTJSXEndTag))
           if (inner.length && inner.every((it) => it instanceof P.ASTJSXElement)) parts(inner)
-          else props.push(`${this.nameOf(child.tagName.replace(/^ui-/, ""), "property")}={${this.asOneNode(inner)}}`)
+          else props.push(`${this.nameOf(this.tagOf(child).replace(/^ui-/, ""), "property")}={${this.asOneNode(inner)}}`)
         } else children.push(child)
       }
     }
@@ -971,7 +991,7 @@ export class ReactWriter extends TSWriter {
 
   /** A plain HTML element, as it is:  `class` as `className`, `for` as `htmlFor`. */
   protected htmlDrawn(node: P.ASTJSXElement): string {
-    const props = this.htmlProps(attributesOf(node), true)
+    const props = this.htmlProps(this.attributesOf(node), true)
     return this.jsxTag(node.tagName, props, this.childrenDrawn(node.children ?? []))
   }
 
@@ -1315,7 +1335,7 @@ export class ReactWriter extends TSWriter {
       if (said.has("failedSay") || said.has("failed")) read.failsSaid = true
     }
     const table = said.get("items")
-    if (table instanceof P.ASTJSXElement && table.tagName === "table" && each)
+    if (table instanceof P.ASTJSXElement && this.tagOf(table).replace(/^ui-/, "") === "table" && each)
       return this.tableDrawn(call, listCode, read, each, itemType, said)
     const drawn = each ? this.mapped(read ? `${listCode}?` : listCode, each, itemType) : listCode
     const branches: Array<[string, string]> = []
@@ -1364,7 +1384,7 @@ export class ReactWriter extends TSWriter {
     const row = this.nameOf(variable, "variable")
     const cells = method instanceof P.ASTMethodDefinition ? returnedBy(method) : undefined
     const elements = (cells instanceof P.ASTJSXFragment ? (cells.children ?? []) : cells ? [cells] : []).filter(
-      (it): it is P.ASTJSXElement => it instanceof P.ASTJSXElement && it.tagName === "cell"
+      (it): it is P.ASTJSXElement => it instanceof P.ASTJSXElement && this.tagOf(it).replace(/^ui-/, "") === "cell"
     )
     const typed = itemType ? `: ${this.plainType(itemType)}` : ""
     if (itemType) this.drawingAt.loops.set(variable, itemType)
@@ -1372,7 +1392,7 @@ export class ReactWriter extends TSWriter {
     try {
       columns = elements.map((cell) => {
         const title =
-          attributesOf(cell)
+          this.attributesOf(cell)
             .map((it) => textValue(it.value))
             .find((it) => it !== undefined && it !== "") ?? ""
         const drawn = this.fragment(cell.children ?? [])
@@ -2002,6 +2022,38 @@ export class ReactWriter extends TSWriter {
     return lines.map((line) => `${line}\n`).join("")
   }
 
+  /**
+   * `node`'s tag in Spell UI's own words:  `ui-container` for `<es-contenedor>` (`packWords`);
+   * a view of ours, or a tag no pack knows, as written.
+   */
+  protected tagOf(node: P.ASTJSXElement): string {
+    const tag = node.tagName
+    if (tag.startsWith("ui-") || this.viewTags.has(tag) || !/^[a-z]{2}-/.test(tag)) return tag
+    return ReactWriter.packWords?.tagOf(tag) ?? tag
+  }
+
+  /**
+   * `node`'s attributes, but a part's and a slot's name and its style, in Spell UI's own words:
+   * `<es-boton tamano="grande">`'s `size="large"` (`packWords`).
+   */
+  protected attributesOf(node: P.ASTJSXElement): Attribute[] {
+    const tag = node.tagName
+    const words = tag === this.tagOf(node) ? undefined : ReactWriter.packWords
+    return (node.attrs ?? [])
+      .filter((it) => !it.error && !/^(?:part|in|slot|style)$/.test(it.name))
+      .map((it) => {
+        if (!words) return { name: it.name, value: it.value }
+        const said = textValue(it.value)
+        const read = words.attributeOf(tag, it.name, said ?? true)
+        if (!read) return { name: it.name, value: it.value }
+        const value =
+          said !== undefined && typeof read.value === "string" && read.value !== said
+            ? new P.ASTStringLiteral(it.value!.match, { value: read.value, quote: '"' })
+            : it.value
+        return { name: read.attribute, value }
+      })
+  }
+
   /** SIDE EFFECT:  notes `what`, at `node`'s line, as something it can't write:  see `ReactExport.cantWrite`. */
   noteCantWrite(what: string, node: P.ASTNode | undefined, why?: string, helper?: string): void {
     const line = node?.match?.inputText?.split(/\r?\n/)[0]?.trim()
@@ -2114,6 +2166,21 @@ export class ReactExport {
       params: { count: this.cantWrite.length }
     })
   }
+}
+
+/** Spell UI's words in another language, read back to its own:  see `ReactWriter.packWords`. */
+export type PackWords = {
+  /** The pack's own tag a page's tag stands for:  `es-contenedor` => `ui-container`;  `undefined` if none. */
+  tagOf(tag: string): string | undefined
+  /**
+   * An attribute of `tag`, as written, in the pack's own words:  `("es-boton", "tamano", "grande")` =>
+   * `{ attribute: "size", value: "large" }`;  `undefined` if the pack can't read it.
+   */
+  attributeOf(
+    tag: string,
+    attribute: string,
+    value: string | number | boolean
+  ): { attribute: string; value: string | number | boolean } | undefined
 }
 
 /** Something the React writer can't write:  see `ReactExport.cantWrite`. */
@@ -2310,7 +2377,10 @@ const PLACE_WHY =
 const NO_REACT_WHY = "Spell's actions and menus:  React has none, so not written yet"
 
 /** Spell's layout words:  plain elements with the profile's classes, never a component (`ReactWriter.layoutDrawn()`). */
-const LAYOUT_TAGS = new Set(["stack", "text", "header", "link"])
+const LAYOUT_TAGS = new Set(["stack", "text", "header", "link", "container"])
+
+/** A header's `level`, when it says no `size`:  the size of heading it is. */
+const HEADER_LEVELS: Record<string, string> = { "1": "large", "2": "medium", "3": "small" }
 
 /** Plain HTML's tags:  written as they are. */
 const HTML_TAGS = new Set(
@@ -2363,7 +2433,9 @@ function membersOf(declaration: P.ASTClassDeclaration): P.ASTNode[] {
 /** A class's getters, its derived values. */
 function gettersOf(declaration: P.ASTClassDeclaration): P.ASTPropertyDefinition[] {
   return membersOf(declaration).filter(
-    (it): it is P.ASTPropertyDefinition => it instanceof P.ASTPropertyDefinition && !!it.get
+    (it): it is P.ASTPropertyDefinition =>
+      // an empty one is a line Spell couldn't read:  noted with its parse error (`exportFiles()`), never written
+      it instanceof P.ASTPropertyDefinition && !!it.get && !!it.get.body?.statements?.length
   )
 }
 
@@ -2550,12 +2622,6 @@ function propertyOf(object: P.ASTObjectLiteral, name: string): P.ASTExpression |
 }
 
 /** An element's attributes, but those the drawing adds for Spell's page (`part`) and a child's slot (`in`, `slot`). */
-function attributesOf(node: P.ASTJSXElement): Attribute[] {
-  return (node.attrs ?? [])
-    .filter((it) => !it.error && !/^(?:part|in|slot|style)$/.test(it.name))
-    .map((it) => ({ name: it.name, value: it.value }))
-}
-
 /** A view's slot's name, `<children name="actions"/>`:  `actions`;  `children` for its default one. */
 function slotNameOf(node: P.ASTJSXElement): string {
   const name = textValue(node.attrs?.find((it) => it.name === "name")?.value)
@@ -2568,7 +2634,7 @@ function slotsIn(drawings: P.ASTPropertyDefinition[]): Set<string> {
   forEachNode(
     drawings.map((it) => [it]),
     (node) => {
-      if (node instanceof P.ASTJSXElement && node.tagName === "slot") slots.add(slotNameOf(node))
+      if (node instanceof P.ASTJSXElement && /^(?:ui-)?slot$/.test(node.tagName)) slots.add(slotNameOf(node))
     }
   )
   return slots

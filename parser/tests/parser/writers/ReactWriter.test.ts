@@ -256,6 +256,17 @@ test("test it", () => {
     )
   })
 
+  test("a line Spell can't read (I3):  noted with its parse error, never written as an empty value", () => {
+    const { files, cantWrite } = exported(`a "greeting page" is a thing
+	its "name" is text starting "world"
+
+	to draw it
+		<text>Hello {the name}</text>
+`)
+    expect(cantWrite.map(({ what, line }) => [what, line])).toEqual([["a line Spell can't read", 'text starting "world"']])
+    expect(files.get("features/cards/pages/Greeting.tsx")).not.toContain("(() => {})()")
+  })
+
   test("a value helper the profile names the app's own helper for:  called, and imported", () => {
     const { files, cantWrite } = exported(`a "post" is a thing
 	its "sent" is a date
@@ -324,9 +335,17 @@ ${drawing
     expect(returned).toContain(`<p>Words</p>`)
   })
 
-  test("a layout word the profile has no class for:  noted, never guessed", () => {
-    const { cantWrite } = drawn(`<text color="chartreuse">Hi</text>`)
-    expect(cantWrite.map((it) => it.what)).toEqual(["the text's color 'chartreuse'"])
+  test("a layout word the profile has no class for:  left out, never guessed, with a warning", () => {
+    const { cantWrite, warnings, returned } = drawn(`<text color="chartreuse">Hi</text>`)
+    expect(cantWrite).toEqual([])
+    expect(returned).toContain("<span>Hi</span>")
+    expect(warnings).toContain(`<text color="chartreuse">:  the profile's layout has no class for it, so it's left out`)
+  })
+
+  test("<container>:  a div with the profile's container classes;  Spell UI's own words for it left out", () => {
+    const { returned, cantWrite } = drawn(`<container text><text>Hi</text></container>`)
+    expect(cantWrite).toEqual([])
+    expect(returned).toContain(`<div className="mx-auto w-full max-w-5xl px-4">`)
   })
 
   test("<if> and <otherwise>:  a ternary;  <if> alone:  &&", () => {
