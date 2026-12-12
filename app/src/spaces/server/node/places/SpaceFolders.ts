@@ -39,7 +39,7 @@ import {
 } from "spell/server/places"
 import { ReadCredentials, type Mailer } from "spell/server/signIn"
 import { SP } from "spell/parser/spell"
-import { FEED_POSTS, FEED_SPACE, INBOX_SPACE, THREADS_SPACE, isSpaceName } from "spell/app/spaces/models/spaceNames"
+import { FEED_POSTS, FEED_SPACE, INBOX_SPACE, THREADS_SPACE, isPackagesFolder, isSpaceName } from "spell/app/spaces/models/spaceNames"
 import environment from "spell/app/spaces/server/node/environment"
 import { OrgRoles } from "spell/app/spaces/server/node/people/OrgRoles"
 import { OrgEvents, copyFolder } from "spell/app/spaces/server/node/people/OrgEvents"
@@ -1221,12 +1221,13 @@ type SpaceFolder = {
   members: SpaceMembers
 }
 
-/** How many bytes every file under `folder` holds:  `0` for a folder that isn't there.  - NEVER throws */
-async function bytesIn(folder: string): Promise<number> {
+/** How many bytes every file under `folder` holds, `node_modules` left out:  `0` for a folder that isn't there.  - NEVER throws */
+export async function bytesIn(folder: string): Promise<number> {
   let total = 0
   const entries = await readdir(folder, { withFileTypes: true }).catch(() => [])
   for (const entry of entries) {
     const path = join(folder, entry.name)
+    if (isPackagesFolder(entry.name)) continue
     if (entry.isDirectory()) total += await bytesIn(path)
     else total += (await stat(path).catch(() => undefined))?.size ?? 0
   }

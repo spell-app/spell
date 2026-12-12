@@ -15,7 +15,7 @@ import { SRV } from "spell/server"
 import { contentHash } from "spell/server/places"
 import { SP } from "spell/parser/spell"
 import { SpaceBackups } from "spell/app/spaces/server/node/places/SpaceBackups"
-import { SpaceFolders } from "spell/app/spaces/server/node/places/SpaceFolders"
+import { SpaceFolders, bytesIn } from "spell/app/spaces/server/node/places/SpaceFolders"
 import { PeopleStore } from "spell/app/spaces/server/node/people/PeopleStore"
 import { DiskStorage } from "spell/app/spaces/server/node/storage/DiskStorage"
 import { unzipped } from "spell/app/spaces/server/node/storage/zip"
@@ -1008,6 +1008,25 @@ describe("SpaceBackups (epic `atmosphere` P7)", () => {
     expect((await folderAt(ROUND, "ana@spell").list("recipes", {}, {})).rows.map(({ title }) => title)).toEqual([
       "Before"
     ])
+  })
+
+  test("every node_modules folder is left out of a backup, and out of the size limit's count;  dot folders out of the backup", async () => {
+    const root = join(spaces, "@family", "with-packages")
+    await folderAt("@family/with-packages", "ana@spell").apply([insertOf("n-1", "Kept")], {})
+    for (const folder of ["node_modules", join("app", "node_modules"), ".caught"]) {
+      mkdirSync(join(root, folder), { recursive: true })
+      writeFileSync(join(root, folder, "big.txt"), "x".repeat(5000))
+    }
+    const counted = await bytesIn(root)
+    expect(counted).toBeLessThan(5000 * 2)
+    now = new Date("2026-11-03T03:12:00Z")
+    const name = await backups.backUp()
+    const copy = join(backupsDir, name, "@family", "with-packages")
+    expect(existsSync(copy)).toBe(true)
+    expect(existsSync(join(copy, "node_modules"))).toBe(false)
+    expect(existsSync(join(copy, "app", "node_modules"))).toBe(false)
+    expect(existsSync(join(copy, ".caught"))).toBe(false)
+    now = new Date("2026-11-04T03:12:00Z")
   })
 
   test("a few kept:  the oldest goes;  a missed night is reported, and the next look backs up", async () => {
