@@ -9533,7 +9533,7 @@
               }
             },
             {
-              "syntax": "(un|una) {datatype:singular_type} (,)? empezando en {start:expression}",
+              "syntax": "(un|una) {datatype:singular_type} (,)? (empezando (en|con|como)|con valor inicial) {start:expression}",
               "example": "un número empezando en 0",
               "outputs": {
                 "js": {
@@ -9578,7 +9578,22 @@
               }
             },
             {
-              "syntax": "(un|una) {datatype:singular_type} (required:obligatorio|obligatoria)",
+              "syntax": "{datatype:known_type} (,)? (empezando (en|con|como)|con valor inicial) {start:expression}",
+              "example": "texto empezando con \"mundo\"",
+              "outputs": {
+                "js": {
+                  "code": "text"
+                },
+                "ts": {
+                  "code": "text"
+                },
+                "py": {
+                  "code": "text"
+                }
+              }
+            },
+            {
+              "syntax": "(un|una) {datatype:singular_type} (required:obligatorio|obligatoria) ((,)? (empezando (en|con|como)|con valor inicial) {start:expression})?",
               "example": "una fecha obligatoria",
               "outputs": {
                 "js": {
@@ -9593,7 +9608,7 @@
               }
             },
             {
-              "syntax": "{datatype:known_type} (required:obligatorio|obligatoria)",
+              "syntax": "{datatype:known_type} (required:obligatorio|obligatoria) ((,)? (empezando (en|con|como)|con valor inicial) {start:expression})?",
               "example": "texto obligatorio",
               "outputs": {
                 "js": {

@@ -127,6 +127,9 @@ const THE = "(el|la|los|las)"
 /** `of`, and `of the`. */
 const OF = "(de|del)"
 
+/** Where a property's value starts, a comma before it optional:  `empezando en 0`, `empezando con "mundo"`, `con valor inicial 3`. */
+const STARTING = "(,)? (empezando (en|con|como)|con valor inicial) {start:expression}"
+
 /** `is`, and `are`, in an outline body:  `- "palo" es ...`, `- fundaciones son ...`, `- sus "comodines" son ...`. */
 const IS_OR_ARE = "(es|son)"
 
@@ -2178,10 +2181,20 @@ classesEs.addRule(OutlineSpecifierDatatype, {
   tests: [{ tests: [["un número", "number"]] }]
 })
 
-// a stored value and where it starts:  `su "cuenta" es un número empezando en 0`
+// a stored value and where it starts:  `su "cuenta" es un número empezando en 0`, `... empezando con 1`,
+// `... empezando como 1`, `... con valor inicial 1` (epic `back2react` T3)
 classesEs.addRule(OutlineSpecifierDatatype, {
-  syntax: `${A} {datatype:singular_type} (,)? empezando en {start:expression}`,
-  tests: [{ tests: [["un número empezando en 0", "number"]] }]
+  syntax: `${A} {datatype:singular_type} ${STARTING}`,
+  tests: [
+    {
+      tests: [
+        ["un número empezando en 0", "number"],
+        ["un número, empezando con 1", "number"],
+        ["un número empezando como 2", "number"],
+        ["un número con valor inicial 3", "number"]
+      ]
+    }
+  ]
 })
 
 // `un palo de su mazo`:  a value kind, saying where its list is kept -- for the reader;  the kind says it already
@@ -2203,16 +2216,43 @@ classesEs.addRule(OutlineSpecifierDatatype, {
   ]
 })
 
+// ... and where it starts:  `su "nombre" es texto empezando con "mundo"` (epic `back2react` T3)
+classesEs.addRule(OutlineSpecifierDatatype, {
+  syntax: `{datatype:known_type} ${STARTING}`,
+  tests: [
+    {
+      tests: [
+        [`texto empezando con "mundo"`, "text"],
+        ["total empezando en 0", undefined]
+      ]
+    }
+  ]
+})
+
 // a value every one must have:  `su "creado en" es una fecha obligatoria`, `su "estado" es texto obligatorio`
 // -- English's `a required date`, `required text`
 classesEs.addRule(OutlineSpecifierDatatype, {
-  syntax: `${A} {datatype:singular_type} (required:obligatorio|obligatoria)`,
-  tests: [{ tests: [["una fecha obligatoria", "date"]] }]
+  syntax: `${A} {datatype:singular_type} (required:obligatorio|obligatoria) (${STARTING})?`,
+  tests: [
+    {
+      tests: [
+        ["una fecha obligatoria", "date"],
+        ["un número obligatorio empezando en 1", "number"]
+      ]
+    }
+  ]
 })
 
 classesEs.addRule(OutlineSpecifierDatatype, {
-  syntax: "{datatype:known_type} (required:obligatorio|obligatoria)",
-  tests: [{ tests: [["texto obligatorio", "text"]] }]
+  syntax: `{datatype:known_type} (required:obligatorio|obligatoria) (${STARTING})?`,
+  tests: [
+    {
+      tests: [
+        ["texto obligatorio", "text"],
+        [`texto obligatorio empezando como "x"`, "text"]
+      ]
+    }
+  ]
 })
 
 // una propiedad que mide algo, en una unidad:  `su "altura" es una longitud en cm` (épica `language` P23)

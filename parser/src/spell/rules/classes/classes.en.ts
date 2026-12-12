@@ -98,6 +98,9 @@ const UP_TO = "(, up to {size:number} {unit:size_unit})?"
 /** A viewable list's abilities AFTER `viewable`, a comma before each optional:  `a viewable, droppable list of cards`. */
 const MORE_ABILITIES = "(,? [ability:{draggable_or_droppable} ,?])?"
 
+/** Where a property's value starts, a comma before it optional:  `starting at 0`, `starting with "world"`. */
+const STARTING = "(,)? starting (at|as|with|value) {start:expression}"
+
 ////////////////
 // ## Word rules:  each language's words for one thing, and what each form means (`Wording`)
 ////////////////
@@ -2237,10 +2240,20 @@ classes.addRule(OutlineSpecifierDatatype, {
   tests: [{ tests: [["a number", "number"]] }]
 })
 
-// a stored value and where it starts:  `its "count" is a number starting at 0`
+// a stored value and where it starts:  `its "count" is a number starting at 0`, `... starting with 1`,
+// `... starting as 1`, `... starting value 1` (epic `back2react` T3)
 classes.addRule(OutlineSpecifierDatatype, {
-  syntax: "(a|an) {datatype:singular_type} (,)? starting at {start:expression}",
-  tests: [{ tests: [["a number starting at 0", "number"]] }]
+  syntax: `(a|an) {datatype:singular_type} ${STARTING}`,
+  tests: [
+    {
+      tests: [
+        ["a number starting at 0", "number"],
+        ["a number, starting with 1", "number"],
+        ["a number starting as 2", "number"],
+        ["a number starting value 3", "number"]
+      ]
+    }
+  ]
 })
 
 // `a suit of its deck`:  a value kind, saying where its list is kept -- for the reader;  the kind says it already
@@ -2262,16 +2275,44 @@ classes.addRule(OutlineSpecifierDatatype, {
   ]
 })
 
+// ... and where it starts:  `its "name" is text starting with "world"` (epic `back2react` T3)
+classes.addRule(OutlineSpecifierDatatype, {
+  syntax: `{datatype:known_type} ${STARTING}`,
+  tests: [
+    {
+      tests: [
+        [`text starting with "world"`, "text"],
+        ["number starting value 3", "number"],
+        ["total starting at 0", undefined]
+      ]
+    }
+  ]
+})
+
 // a value every one must have:  `its "created at" is a required date`, `its "status" is required text`
 // -- the same as `, which must not be empty` (`DefinePropertyHas.rulesOf()`;  Owen, 2026-11-04, epic `atmosphere`)
 classes.addRule(OutlineSpecifierDatatype, {
-  syntax: "(a|an) (required:required) {datatype:singular_type}",
-  tests: [{ tests: [["a required date", "date"]] }]
+  syntax: `(a|an) (required:required) {datatype:singular_type} (${STARTING})?`,
+  tests: [
+    {
+      tests: [
+        ["a required date", "date"],
+        ["a required number starting at 1", "number"]
+      ]
+    }
+  ]
 })
 
 classes.addRule(OutlineSpecifierDatatype, {
-  syntax: "(required:required) {datatype:known_type}",
-  tests: [{ tests: [["required text", "text"]] }]
+  syntax: `(required:required) {datatype:known_type} (${STARTING})?`,
+  tests: [
+    {
+      tests: [
+        ["required text", "text"],
+        [`required text starting as "x"`, "text"]
+      ]
+    }
+  ]
 })
 
 // a property that measures something, in a unit:  `its "height" is a length in cm` (epic `language` P23)
