@@ -892,6 +892,28 @@ function columnsFor(Class: Function): TableColumn[] {
     else if (type === "choice") columns.push({ key, header, type: "yes-no" })
     else if (!type || type === "text") columns.push({ key, header, type: "text" })
   }
+  columns.push(...sparklineColumnsOf(Class))
+  return columns
+}
+
+/**
+ * `Class`'s lists shown as sparklines, a column each (epic `ui-chart` P3):
+ * `its weekly visits are shown as a sparkline` compiles to `static weeklyVisitsShownAs = "line"`.
+ * - After its other columns, in the order declared;  read only, every row in ONE range (the table's own default).
+ */
+function sparklineColumnsOf(Class: Function): TableColumn[] {
+  const schemas: Schema[] = []
+  for (let schema = schemaOf(Class as never) as Schema | undefined; schema; schema = schema.parent)
+    schemas.unshift(schema)
+  const columns: TableColumn[] = []
+  for (const schema of schemas) {
+    for (const [key, info] of schema.declared) {
+      const kind = (Class as unknown as Record<string, unknown>)[`${key}ShownAs`]
+      if (!info.itemType || typeof kind !== "string" || columns.some((column) => column.key === key)) continue
+      const header = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
+      columns.push({ key, header, type: "text", readOnly: true, sparkline: kind === "line" ? true : { kind } })
+    }
+  }
   return columns
 }
 
@@ -953,8 +975,10 @@ type TableColumn = {
   choices?: { value: unknown }[]
   /** `link`:  the property holding its id, which its cells show */
   idKey?: string
-  /** `link`:  a person can't change it in the table */
+  /** `link`, a sparkline:  a person can't change it in the table */
   readOnly?: boolean
+  /** a list drawn as a sparkline a row:  `true`, or its kind (Spell UI's `TableSparkline`) */
+  sparkline?: true | { kind: string }
 }
 
 /** Does a table of `rows`, edited by `edits`, hold things, not plain data?  A list the core named does, empty too. */

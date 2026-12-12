@@ -5480,6 +5480,21 @@
     },
     {
       "kind": "method",
+      "name": "drawSparkline",
+      "of": "core",
+      "module": "charts",
+      "params": [
+        {
+          "name": "values"
+        },
+        {
+          "name": "settings"
+        }
+      ],
+      "description": "A `<ui-sparkline>` of `values`:  what `draw a sparkline of its weekly visits` compiles to (epic `ui-chart` P3)."
+    },
+    {
+      "kind": "method",
       "name": "driveEditor",
       "of": "core",
       "module": "editorDriving",
