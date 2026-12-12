@@ -7,6 +7,7 @@ import { forEachNode } from "./WriterProject"
 import { isCoreCall, kindFromDatatype, objectText, textValue, topLevelOf, unwrapped } from "./jsShapes"
 import { ReactData, plural, type ReactEndpoint, type ReactHook, type ReactSaved, type WriteKind } from "./ReactData"
 import type { ReactElements } from "./ReactElements"
+import type { ComponentFacts, PersonDoes } from "./ReactExportFiles"
 import type { ComponentMap, ElementMap, ReactProfile } from "./ReactProfile"
 import { HELPER_FUNCTIONS, HELPER_WORDS, VALUE_HELPERS, tight } from "./ReactValues"
 
@@ -289,7 +290,8 @@ export class ReactWriter extends TSWriter {
     for (const [path, code] of written) written.set(path, code.replace(/\n*$/, "\n"))
     return new ReactExport(written, this.cantWrite, {
       warnings: this.warnings,
-      tagTypes: [...(this.data?.tagTypes ?? [])]
+      tagTypes: [...(this.data?.tagTypes ?? [])],
+      facts: this.facts
     })
   }
 
@@ -573,6 +575,8 @@ export class ReactWriter extends TSWriter {
       mutations: new Map(),
       constants: new Map(),
       locals: new Map(),
+      does: [],
+      shows: new Set(),
       readDerived: [],
       drawings: new Map(),
       ...(kind === "item" && { self: this.selfName(typeName) })
@@ -688,6 +692,7 @@ export class ReactWriter extends TSWriter {
       const filled = named.filled(
         body.replaceAll(RELOAD_MARK, reload.length > 1 ? `Promise.all([${reload.join(", ")}])` : (reload[0] ?? ""))
       )
+      this.noteFacts(name, frame, handlers)
       const code = `${exported} ${name}(${this.propsOf(properties, frame)}) {\n${indented(filled)}\n}\n`
       return constants ? `${constants}\n\n${code}` : code
     })
@@ -1434,6 +1439,7 @@ export class ReactWriter extends TSWriter {
       props.push(`${textProp}=${this.textProp(rest)}`)
     } else if (map.children === "after") after.push(...this.childrenDrawn(rest))
     else children.push(...this.childrenDrawn(rest))
+    this.noteWhatPeopleDo(node, map, [...props, ...extra.props], { field, label, rest })
     // a label of its own, beside it, naming it by its id (J20)
     const id = label !== undefined && map.label === "for" ? this.controlId(field) : undefined
     if (id) props.unshift(`id={${id}}`)
@@ -1451,6 +1457,88 @@ export class ReactWriter extends TSWriter {
     if (after.length) drawn = wrapped(`<div${classProp(this.profile!.layout.row)}>`, [drawn, ...after], "</div>")
     return drawn
   }
+
+  /**
+   * SIDE EFFECT:  notes what a person does with control `node`, for the page's test (`ComponentFacts`, J22):
+   * - a checkbox in an item, named by a field of its thing, whose change writes the thing:  a tick
+   * - a text box on a page, named by its `aria-label`:  something to fill in before a click
+   * - a button, named by its `aria-label` or its words:  a click, its write found once the handlers are written
+   */
+  protected noteWhatPeopleDo(
+    node: P.ASTJSXElement,
+    map: ComponentMap,
+    props: string[],
+    { field, label, rest }: { field: string | undefined; label: string | undefined; rest: P.ASTExpression[] }
+  ): void {
+    const frame = this.frame
+    if (!frame?.does) return
+    const tag = this.tagOf(node).replace(/^ui-/, "")
+    const said = (name: string) => textValue(this.attributesOf(node).find((it) => it.name === name)?.value)
+    const self = frame.self
+    if (tag === "checkbox" && field && self && map.bind) {
+      const nameField = label && new RegExp(`^\\{${self}\\.(\\w+)\\}$`).exec(label)?.[1]
+      const change = props.find((it) => it.startsWith(`${map.bind!.onChange}=`))
+      if (nameField && change)
+        frame.does.push({
+          raw: change,
+          act: {
+            kind: "tick",
+            type: this.typeNameOf(frame.typeName),
+            nameField,
+            field: this.fieldNameFor(this.drawingAt.form!, field)
+          }
+        })
+      return
+    }
+    if (tag === "input" && field && !self) {
+      const name = said("aria-label")
+      if (name) frame.does.push({ act: { kind: "fill", name } })
+      return
+    }
+    if (tag === "button") {
+      const words = rest
+        .map((it) => (it instanceof P.ASTJSXText ? it.value : ""))
+        .join("")
+        .trim()
+      const name = said("aria-label") ?? (words || undefined)
+      const click = props.find((it) => it.startsWith("onClick="))
+      if (name && click)
+        frame.does.push({
+          raw: click,
+          act: { kind: "click", name, ...(self && { type: this.typeNameOf(frame.typeName) }) }
+        })
+    }
+  }
+
+  /**
+   * SIDE EFFECT:  the facts of component `name` for the page's test (`facts`):  what it draws, and what a person does
+   * with it, each act's write found in its handler (`handlers`, the component's own, written).
+   */
+  protected noteFacts(name: string, frame: Frame, handlers: string[]): void {
+    const writes = [...(frame.mutations ?? [])].map(([hook, { name: variable }]) => ({ hook, variable }))
+    const writeIn = (code: string) => writes.find((it) => new RegExp(`\\b${it.variable}\\(`).test(code))
+    const does: PersonDoes[] = []
+    for (const { raw, act } of frame.does ?? []) {
+      if (act.kind === "fill") {
+        does.push(act)
+        continue
+      }
+      const handler = /=\{(\w+)\}$/.exec(raw ?? "")?.[1]
+      const code = handler ? (handlers.find((it) => it.includes(`function ${handler}`)) ?? "") : (raw ?? "")
+      const write = writeIn(code)
+      if (!write) continue
+      const withId = !!frame.self && new RegExp(`\\b${write.variable}\\(${frame.self}\\.id\\)`).test(code)
+      does.push({ ...act, write: write.hook, withId } as PersonDoes)
+    }
+    this.facts.set(name, {
+      uses: [...this.drawingImports.keys()].filter((it) => it.startsWith("@component:")).map((it) => it.slice(11)),
+      shows: [...(frame.shows ?? [])],
+      does
+    })
+  }
+
+  /** What each component draws, and what a person does with it, by its name:  `ReactExport.facts`. */
+  protected readonly facts = new Map<string, ComponentFacts>()
 
   /**
    * SIDE EFFECT:  a control's id, a value of the component's (`Frame.locals`), for its `<label htmlFor>`:  its name.
@@ -1929,6 +2017,8 @@ export class ReactWriter extends TSWriter {
     const value = returnedBy(each)
     if (!value) return "null"
     if (itemType) this.drawingAt.loops.set(variable, itemType)
+    const shown = itemType && this.dataTypes.get(itemType)
+    if (shown) this.frame?.shows?.add(shown.typeName)
     try {
       const drawn = this.drawn(value)
       const key = this.keyOf(name, itemType)
@@ -3292,15 +3382,23 @@ export class ReactExport {
    */
   readonly tagTypes: readonly string[]
 
+  /** What each component draws and what a person does with it, by its name:  for each page's test (`ComponentFacts`). */
+  readonly facts: ReadonlyMap<string, ComponentFacts>
+
   constructor(
     /** Each file's code, by its path under the app's source folder. */
     readonly files: Map<string, string>,
     /** What the writer couldn't write:  each stops the export (`check()`). */
     readonly cantWrite: readonly CantWrite[],
-    { warnings = [], tagTypes = [] }: { warnings?: readonly string[]; tagTypes?: readonly string[] } = {}
+    {
+      warnings = [],
+      tagTypes = [],
+      facts = new Map()
+    }: { warnings?: readonly string[]; tagTypes?: readonly string[]; facts?: ReadonlyMap<string, ComponentFacts> } = {}
   ) {
     this.warnings = [...new Set(warnings)]
     this.tagTypes = tagTypes
+    this.facts = facts
   }
 
   /**
@@ -3433,6 +3531,10 @@ type Frame = {
     nodes: Map<P.ASTNode, string>
     written: Array<{ key: string; value: string; text?: string; hints: string[]; count: number }>
   }
+  /** What a person does with its controls, as drawn (`noteWhatPeopleDo()`):  its write found by `noteFacts()`. */
+  does?: Array<{ raw?: string; act: DistributiveOmit<PersonDoes, "write" | "withId"> }>
+  /** The things it draws from a list, by their type's name:  `Todo`. */
+  shows?: Set<string>
   /** Values the drawing names, by name, each a line written before it:  a control's id, `const id = \`todo-\${todo.id}\``. */
   locals?: Map<string, string>
   /** Lines of derived values from reads, filtered here:  written first among the derived values. */
@@ -3507,6 +3609,9 @@ type Member = {
   /** A split draft's new thing, as it starts:  its other fields' values. */
   fixed?: P.ASTNewInstanceExpression
 }
+
+/** `Omit` over each member of a union. */
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
 /** A type written to `types.ts`. */
 type DataType = {

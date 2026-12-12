@@ -118,7 +118,7 @@ export async function exportToReact(
   for (const warning of exported.warnings) print(`note:  ${warning}`)
   const files = new Map(exported.check())
   const pages = layout.pagesIn(files)
-  for (const page of pages) files.set(layout.testPathFor(page), layout.pageTest(page, files))
+  for (const page of pages) files.set(layout.testPathFor(page), layout.pageTest(page, files, exported.facts))
 
   // 2. formatted, then merged into the app's files
   const writer = new SRV.KeptBaseWriter({ target: src, basesFolder: join(out, "bases") })
