@@ -620,19 +620,47 @@ export class FileLockError extends Error {}
  * - `out`, `err`:  trimmed
  * - `code`:  git's exit status;  `-1` when it didn't run (no `git`, a timeout)
  */
-export type GitResult = { ok: boolean; out: string; err: string; code: number }
+export type GitResult = {
+  ok: boolean
+  out: string
+  /** git's words, its progress lines left out;  for a run stopped before git finished, why first (`stopped`) */
+  err: string
+  code: number
+  /** why git was stopped before it finished, in words (its time limit ...);  absent when it ended by itself */
+  stopped?: string
+}
 
 /**
  * `Git.run()` options.
  * - `input`:  written to git's stdin (`git apply`, `git hash-object --stdin`)
- * - `timeout`:  ms, default 15s;  `0`:  none (a clone, a fetch)
+ * - `timeout`:  ms, default 15s;  `Git.LONG_TIMEOUT` for a command that rewrites many files (a merge, a checkout);
+ *   `0`:  none (a clone, a fetch)
  * - `env`:  git's environment, default this process's
  * - `trim`:  `false` keeps `out` as git printed it (`git status --porcelain` starts with a space)
  */
 export type GitOptions = { input?: string; timeout?: number; env?: NodeJS.ProcessEnv; trim?: boolean }
+
+/** What `Git.diff()` returns:  the patch `text`, and whether the two sides `changed`. */
+export type GitDiffResult = { text: string; changed: boolean }
+
+/** What `Git.mergeFile()` returns:  the merged `text`, and whether the two sides `clashed` (its markers are in it). */
+export type GitMergeResult = { text: string; clashed: boolean }
 
 /** Thrown by `Git.mustRun()`:  git failed;  its message names the command, the folder and git's own words. */
 export class GitError extends Error {
   declare cause: GitResult | undefined
 }
 GitError.prototype.name = "GitError"
+
+/**
+ * What `KeptBaseWriter.write()` did with one file:
+ * - `written`:  a new file, or one nobody had changed since the last write
+ * - `merged`:  the file was edited, and the new text merged into it cleanly
+ * - `clashed`:  both changed the same lines;  the file holds git's conflict markers
+ * - `deleted`:  someone deleted it after the first write;  it stays deleted
+ * - `unchanged`:  the file already holds the new text
+ */
+export type KeptBaseAction = "written" | "merged" | "clashed" | "deleted" | "unchanged"
+
+/** One file's line of a `KeptBaseWriter` report:  its path (as given to `write()`) and what happened. */
+export type KeptBaseReport = { path: string; action: KeptBaseAction }

@@ -48,6 +48,7 @@ import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileS
 import { tmpdir } from "node:os"
 import { join, relative, resolve } from "node:path"
 
+import { Git } from "spell/server/Git.ts"
 import { ImportRenamer, renameImportsCommand } from "spell/cli/commands/renameImports.ts"
 
 /** The kit:  this file is in its `tools/one-repo/`. */
@@ -461,33 +462,20 @@ function ownCommits(source: string, branch: string, mapFile: string): boolean {
  */
 function mergeRenamed(renamer: ImportRenamer): boolean {
   const conflicted = git(KIT, ["diff", "--name-only", "--diff-filter=U"]).split("\n").filter(Boolean)
-  const scratch = mkdtempSync(join(tmpdir(), "spell-carry-merge-"))
   let left = 0
-  try {
-    for (const file of conflicted) {
-      const [base, ours, theirs] = [1, 2, 3].map((stage) => git(KIT, ["show", `:${stage}:${file}`], true))
-      if (base === "" || ours === "" || theirs === "") {
-        left++
-        continue
-      }
-      const paths = ["base", "ours", "theirs"].map((name) => join(scratch, name))
-      writeFileSync(paths[0]!, renamer.renameText(base!).text)
-      writeFileSync(paths[1]!, ours!)
-      writeFileSync(paths[2]!, theirs!)
-      const merged = spawnSync("git", ["merge-file", "-p", paths[1]!, paths[0]!, paths[2]!], {
-        cwd: scratch,
-        encoding: "utf8",
-        maxBuffer: 1 << 28
-      })
-      if (merged.status !== 0) {
-        left++
-        continue
-      }
-      writeFileSync(join(KIT, file), merged.stdout)
-      git(KIT, ["add", file])
+  for (const file of conflicted) {
+    const [base, ours, theirs] = [1, 2, 3].map((stage) => git(KIT, ["show", `:${stage}:${file}`], true))
+    if (base === "" || ours === "" || theirs === "") {
+      left++
+      continue
     }
-  } finally {
-    rmSync(scratch, { recursive: true, force: true })
+    const merged = Git.mergeFile(ours!, renamer.renameText(base!).text, theirs!)
+    if (merged.clashed) {
+      left++
+      continue
+    }
+    writeFileSync(join(KIT, file), merged.text)
+    git(KIT, ["add", file])
   }
   if (left) return false
   git(KIT, ["commit", "--quiet", "--no-verify", "--no-edit"])

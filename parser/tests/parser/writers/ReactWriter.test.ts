@@ -1,0 +1,713 @@
+import { describe, expect, test } from "vite-plus/test"
+
+import { ReactElements } from "spell/parser/parser/writers/ReactElements"
+import type { ReactEndpoint } from "spell/parser/parser/writers/ReactData"
+import type { ReactProfile } from "spell/parser/parser/writers/ReactProfile"
+import { ReactWriter, lucideComponentName, type ReactExport } from "spell/parser/parser/writers/ReactWriter"
+import { SAMPLE_REACT_PROFILE } from "spell/parser/parser/writers/SampleReactProfile"
+import { parseSpellProject } from "spell/parser/spell/test"
+
+/**
+ * `ReactWriter`:  small Spell projects in, the React app's files out, as `SAMPLE_REACT_PROFILE` lays them out.
+ * - Its value helpers, run against the core's own:  `ReactValues.test.ts`.
+ * - Drawing and data:  each row of the design's mapping tables (Spell constructs to React idioms) a test, below;
+ *   then the pilot, JSONPlaceholder's page, whole.
+ */
+
+/** `contents`, one file, exported into the feature folder `cards`. */
+function exported(
+  contents: string,
+  {
+    path = "/Cards.spell",
+    profile = SAMPLE_REACT_PROFILE,
+    endpoints,
+    ...given
+  }: { path?: string; profile?: ReactProfile; elements?: ReactElements | undefined; endpoints?: ReactEndpoint[] } = {}
+): ReactExport {
+  const elements = "elements" in given ? given.elements : ELEMENTS
+  const { scope, files } = parseSpellProject([{ path, contents }], { projectPath: "@acme/shop" })
+  return ReactWriter.exportProject({
+    parts: files.map((file) => file.match?.AST),
+    scope,
+    profile,
+    feature: "cards",
+    elements,
+    ...(endpoints && { endpoints })
+  })
+}
+
+/** A few of Spell UI's elements, as its element list (`custom-elements.json`) has them. */
+const MANIFEST = {
+  schemaVersion: "2.1.0",
+  modules: [
+    {
+      declarations: [
+        { tagName: "ui-comment", attributes: [{ name: "collapsed" }], slots: [{ name: "" }] },
+        { tagName: "ui-content" },
+        { tagName: "ui-author" },
+        { tagName: "ui-description" },
+        { tagName: "ui-rating", attributes: [{ name: "value" }], events: [{ name: "ui-changed" }] },
+        { tagName: "ui-button", attributes: [{ name: "color" }, { name: "icon" }] },
+        { tagName: "ui-loader", attributes: [{ name: "inline" }] }
+      ]
+    }
+  ]
+}
+
+/** Those elements, the app's pinned Spell UI's. */
+const ELEMENTS = ReactElements.fromManifest(MANIFEST, "app")
+
+/** A shop's server and what it sends, for the reads and writes below. */
+const SHOP = `shop is a web server at "https://shop.example.com"
+
+a "product" is a thing
+	it is loaded from "/products"
+	it filters by maker-id
+	its "name" is text
+	its "maker id" is a number
+	its "in stock" is yes or no
+	its "reviews" is a list of reviews, loaded from "/products/{id}/reviews"
+
+a "review" is a thing
+	it is loaded from "/reviews"
+	its "says" is text
+`
+
+/** The sample profile, the shop's place under the app's `/shop`. */
+const SHOP_PROFILE: ReactProfile = {
+  ...SAMPLE_REACT_PROFILE,
+  data: { ...SAMPLE_REACT_PROFILE.data, places: { "@acme/shop#shop": { base: "/shop" } } }
+}
+
+/** `contents` after `SHOP`, exported with `SHOP_PROFILE`:  its page's file, `pages/Shop.tsx`, and the rest. */
+function shop(contents: string, options: Parameters<typeof exported>[1] = {}) {
+  const result = exported(`${SHOP}\n${contents}`, { profile: SHOP_PROFILE, ...options })
+  return {
+    ...result,
+    page: result.files.get("features/cards/pages/Shop.tsx") ?? "",
+    api: result.files.get("features/cards/api.ts") ?? ""
+  }
+}
+
+/** A card, with derived values, for the tests below. */
+const CARD = `a "card" is a thing
+	its "name" is text
+	its "score" is a number
+	its "tags" is a list of text
+	its "short name" is its name before " "
+	its "shouted" is its name as upper case
+`
+
+/** A page that holds cards, and searches them. */
+const DECK_PAGE = `a "deck page" is a thing
+	its "search" is text
+	its "cards" is a list of cards
+	its "found" is the cards where its name includes the search
+	its "first" is the first card in its cards
+	its "label" is its first's name or "-"
+	its "count" is the number of cards in its cards
+
+	to clear it
+		set its search to ""
+`
+
+describe("ReactWriter", () => {
+  test("a page is a default-exported function:  state, derived values (useMemo over a list), handlers, then its drawing", () => {
+    const { files } = exported(CARD + "\n" + DECK_PAGE)
+    expect(files.get("features/cards/pages/Deck.tsx")).toBe(`import { useMemo, useState } from "react"
+
+import type { Card } from "../types"
+
+export default function Deck() {
+  const [search, setSearch] = useState("")
+  const [cards, setCards] = useState<Card[]>([])
+
+  const found = useMemo(() => cards.filter((card: Card) => card.name.toLocaleLowerCase().includes(search.toLocaleLowerCase())), [cards, search])
+  const first = cards[0]
+  const label = first?.name || "-"
+  const count = cards.length
+
+  function handleClear() {
+    setSearch("")
+  }
+
+  return null
+}
+`)
+  })
+
+  test("a thing's type in types.ts;  its derived values plain functions of it in lib/, each helper they call beside them", () => {
+    const { files } = exported(CARD)
+    expect(files.get("features/cards/types.ts")).toBe(`export type Card = {
+  name: string
+  score: number
+  tags: string[]
+}
+`)
+    expect(files.get("features/cards/lib/card.ts")).toBe(`import type { Card } from "../types"
+
+export function shortNameOf(card: Card) {
+  return textBefore(card.name, " ")
+}
+
+export function shoutedOf(card: Card) {
+  return card.name.toLocaleUpperCase()
+}
+
+function textBefore(text: string, mark: string): string {
+  const at = mark ? text.toLocaleLowerCase().indexOf(mark.toLocaleLowerCase()) : -1
+  return at < 0 ? text : text.slice(0, at)
+}
+`)
+  })
+
+  test("a page reads a thing's derived value through its lib/ function, imported", () => {
+    const { files } = exported(`${CARD}
+a "hand page" is a thing
+	its "card" is a card
+	its "title" is its card's shouted
+`)
+    const page = files.get("features/cards/pages/Hand.tsx")!
+    expect(page).toContain(`import { shoutedOf } from "../lib/card"`)
+    expect(page).toContain(`const [card, setCard] = useState<Card | undefined>()`)
+    expect(page).toContain("const title = shoutedOf(card)")
+  })
+
+  test("what a place sends:  its id, the server's names for each field, a date as text;  a list it loads apart left out", () => {
+    const { files } = exported(`shop is a web server at "https://shop.example.com"
+	it writes names like "hair_color"
+
+a "product" is a thing
+	it is loaded from "/products"
+	its "product name" is text
+	its "stock" is a number, stored as "qty"
+	its "added" is a date
+	its "on sale" is yes or no
+	its "label" is its product name or "-"
+`)
+    expect(files.get("features/cards/types.ts")).toBe(`export type Product = {
+  id: number
+  product_name: string
+  qty: number
+  added: string
+  on_sale: boolean
+}
+`)
+    expect(files.get("features/cards/lib/product.ts")).toContain(`return product.product_name || "-"`)
+  })
+
+  test("positions count from 1 in Spell:  item 3 is .at(2);  items 2 to 3 a slice", () => {
+    const { files } = exported(`a "list page" is a thing
+	its "words" is a list of text
+	its "third" is item 3 of its words
+	its "middle" is items 2 to 3 of its words
+`)
+    const page = files.get("features/cards/pages/List.tsx")!
+    expect(page).toContain("const third = words.at(2)")
+    expect(page).toContain("const middle = words.slice(1, 3)")
+  })
+
+  test("a page's list, added to:  its setter, handed a new array", () => {
+    const { files } = exported(`a "note page" is a thing
+	its "notes" is a list of text
+	its "draft" is text
+
+	to keep the draft
+		add its draft to its notes
+		set its draft to ""
+`)
+    expect(files.get("features/cards/pages/Note.tsx")).toContain(`function handleKeepTheDraft() {
+    setNotes([...notes, draft])
+    setDraft("")
+  }`)
+  })
+
+  test("a Spell test of a thing becomes a Vitest test beside its lib/ file", () => {
+    const { files, cantWrite } = exported(`${CARD}
+	to test it
+		set its name to "Ada Lovelace"
+		expect its short name to be "Ada"
+`)
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/lib/card.test.ts")).toBe(`import { expect, test } from "vitest"
+
+import { shortNameOf } from "./card"
+
+test("test it", () => {
+  const it = { name: "", score: 0, tags: [] }
+
+  it.name = "Ada Lovelace"
+  expect(shortNameOf(it)).toEqual("Ada")
+})
+`)
+  })
+
+  test("a value helper it can't write yet, a tag the profile doesn't map:  noted, and check() stops naming each", () => {
+    const result = exported(`a "dice page" is a thing
+	its "roll" is a random number between 1 and 6
+
+	to draw it
+		<dice-tray>{its roll}</dice-tray>
+`)
+    expect(result.cantWrite.map((it) => it.what)).toEqual(["'randomNumber'", "the tag <dice-tray>"])
+    expect(result.cantWrite[0]!.helper).toBe("randomNumber")
+    expect(() => result.check()).toThrow(
+      /can't write these yet:\n- 'randomNumber', in "a random number between 1 and 6"/
+    )
+  })
+
+  test("a value helper the profile names the app's own helper for:  called, and imported", () => {
+    const { files, cantWrite } = exported(`a "post" is a thing
+	its "sent" is a date
+	its "sent at" is its sent as a date and time
+`)
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/lib/post.ts")).toBe(`import { formatDate } from "@/lib/utils"
+import type { Post } from "../types"
+
+export function sentAtOf(post: Post) {
+  return formatDate(post.sent)
+}
+`)
+  })
+
+  test("everything written:  check() hands back the files", () => {
+    const result = exported(CARD)
+    expect(result.check()).toBe(result.files)
+  })
+})
+
+describe("ReactWriter:  drawing", () => {
+  /** The drawing of a page whose `to draw it` is `drawing`, its file's `return`, and every note. */
+  function drawn(drawing: string, more = "") {
+    const result = exported(`a "shelf page" is a thing
+	its "picked" is text
+	its "words" is a list of text
+${more}
+	to draw it
+${drawing
+  .split("\n")
+  .map((line) => `\t\t${line}`)
+  .join("\n")}
+`)
+    const page = result.files.get("features/cards/pages/Shelf.tsx") ?? ""
+    return { ...result, page, returned: page.slice(page.indexOf("  return ")) }
+  }
+
+  test('<stack direction="horizontal" spacing="xs" align="center">:  a flex div, the profile\'s gap', () => {
+    const { returned, cantWrite } = drawn(
+      `<stack direction="horizontal" spacing="xs" align="center"><text>Hi</text></stack>`
+    )
+    expect(cantWrite).toEqual([])
+    expect(returned).toBe(`  return (
+    <div className="flex items-center gap-1">
+      <span>Hi</span>
+    </div>
+  )
+}
+`)
+  })
+
+  test('<stack spacing="xl">:  a column, the profile\'s spacing map;  justify and wrap as their classes', () => {
+    const { returned } = drawn(`<stack spacing="xl" justify="between" wrap>{its picked}</stack>`)
+    expect(returned).toContain(`<div className="flex flex-col flex-wrap justify-between gap-8">{picked}</div>`)
+  })
+
+  test('<header size="large">:  the profile\'s heading tag and classes;  <text color="grey" size="small" bold>, classes', () => {
+    const { returned } = drawn(`<stack>
+	<header size="large">Shelf</header>
+	<text color="grey" size="small" bold>{its picked}</text>
+	<text paragraph>Words</text>
+</stack>`)
+    expect(returned).toContain(`<h1 className="text-2xl font-semibold tracking-tight">Shelf</h1>`)
+    expect(returned).toContain(`<span className="text-xs text-muted-foreground font-semibold">{picked}</span>`)
+    expect(returned).toContain(`<p>Words</p>`)
+  })
+
+  test("a layout word the profile has no class for:  noted, never guessed", () => {
+    const { cantWrite } = drawn(`<text color="chartreuse">Hi</text>`)
+    expect(cantWrite.map((it) => it.what)).toEqual(["the text's color 'chartreuse'"])
+  })
+
+  test("<if> and <otherwise>:  a ternary;  <if> alone:  &&", () => {
+    const { returned } = drawn(`<stack>
+	<if its picked is "">
+		<text>Nothing picked</text>
+	</if>
+	<otherwise>
+		<text>{its picked}</text>
+	</otherwise>
+	<if its picked is "all">
+		<text>Everything</text>
+	</if>
+</stack>`)
+    expect(returned).toContain(`      {picked === "" ? (
+        <span>Nothing picked</span>
+      ) : (
+        <span>{picked}</span>
+      )}`)
+    expect(returned).toContain(`{picked === "all" && <span>Everything</span>}`)
+  })
+
+  test("<for word in its words>:  a .map(), each with a key", () => {
+    const { returned } = drawn(`<stack>
+	<for word in its words>
+		<text>{word}</text>
+	</for>
+</stack>`)
+    expect(returned).toContain(`{words.map((word) => <span key={word}>{word}</span>)}`)
+  })
+
+  test("a link:  an <a>, another site's in a new tab, with the profile's classes", () => {
+    const { returned } = drawn(`<text>From <link link="https://example.com">Example</link>.</text>`)
+    expect(returned).toContain(`From{" "}`)
+    expect(returned).toContain(`      <a
+        className="text-primary underline-offset-4 hover:underline"
+        href="https://example.com"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Example
+      </a>`)
+  })
+
+  test("a drawing method of the page (`to draw its header`):  drawn where it's called, inline", () => {
+    const { returned } = drawn(
+      `<stack>{draw the title of it}</stack>`,
+      `
+	to draw its title
+		<header size="medium">Shelf</header>
+`
+    )
+    expect(returned).toContain(`    <div className="flex flex-col">
+      <h2 className="text-lg font-semibold">Shelf</h2>
+    </div>`)
+  })
+
+  test('<button icon="close" appearance="transparent">:  the app\'s Button, its values mapped, a lucide icon', () => {
+    const { returned, files } = drawn(
+      `<button icon="close" appearance="transparent" aria-label="Clear" onClick={clear it}/>`,
+      `
+	to clear it
+		set its picked to ""
+`
+    )
+    expect(returned).toContain(`<Button variant="ghost" aria-label="Clear" onClick={handleClear}>`)
+    expect(returned).toContain(`<X aria-hidden />`)
+    const page = files.get("features/cards/pages/Shelf.tsx")!
+    expect(page).toContain(`import { X } from "lucide-react"`)
+    expect(page).toContain(`import { Button } from "@/components/ui/button"`)
+  })
+
+  test("a Lucide name needs no map:  lucide-react's component of that name", () => {
+    expect(lucideComponentName("lucide:arrow-up-right")).toBe("ArrowUpRight")
+    expect(lucideComponentName("lucide:arrow-down-0-1")).toBe("ArrowDown01")
+    expect(lucideComponentName("lucide:axis-3d")).toBe("Axis3d")
+    expect(lucideComponentName("close")).toBeUndefined()
+    const { returned, cantWrite } = drawn(`<button icon="lucide:rocket">Go</button>`)
+    expect(cantWrite).toEqual([])
+    expect(returned).toContain(`<Rocket aria-hidden />`)
+  })
+
+  test("an icon neither mapped nor Lucide's:  noted", () => {
+    const { cantWrite } = drawn(`<button icon="unicorn">Go</button>`)
+    expect(cantWrite.map((it) => it.what)).toEqual(["the icon 'unicorn'"])
+  })
+
+  test("a form on a thing the page holds:  controlled inputs, an input's action button after it, in a row", () => {
+    const page = exported(`a "note" is a thing
+	its "title" is text
+
+a "notes page" is a thing
+	its "draft" is a new note
+
+	to draw it
+		<form value={its draft}>
+			<input name="title" placeholder="A note" fluid action>
+				<button slot="action" color="primary" disabled={its draft's title is ""}>Add</button>
+			</input>
+		</form>
+`).files.get("features/cards/pages/Notes.tsx")!
+    expect(page).toContain(`  return (
+    <form onSubmit={(event) => event.preventDefault()}>
+      <div className="flex gap-2">
+        <Input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="A note" />
+        <Button variant="default" disabled={draft.title === ""}>Add</Button>
+      </div>
+    </form>
+  )`)
+  })
+
+  test('a view of ours with a slot, `<children name="actions"/>`:  a prop;  `in="actions"` fills it', () => {
+    const { files, cantWrite } = exported(`a "pill" is a thing
+	its "label" is text
+	to draw it
+		<stack direction="horizontal">
+			<text>{its label}</text>
+			<children name="actions"/>
+		</stack>
+
+a "board page" is a thing
+	to draw it
+		<pill label="Open">
+			<button in="actions">Close</button>
+		</pill>
+`)
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/Pill.tsx")).toBe(`import { type ReactNode } from "react"
+
+export function Pill({ label, actions }: { label: string; actions?: ReactNode }) {
+  return (
+    <div className="flex">
+      <span>{label}</span>
+      {actions}
+    </div>
+  )
+}
+`)
+    const page = files.get("features/cards/pages/Board.tsx")!
+    expect(page).toContain(`import { Pill } from "../components/Pill"`)
+    expect(page).toContain(`return <Pill label="Open" actions={<Button>Close</Button>} />`)
+  })
+
+  test("Spell UI's element the app lacks:  its wrapper, its parts as props", () => {
+    const { files, cantWrite, warnings } = shop(`a review
+	to draw it
+		<ui-comment collapsed>
+			<content>
+				<author>A buyer</author>
+				<description>{its says}</description>
+			</content>
+		</ui-comment>
+
+a "shop page" is a thing
+	its "reviews" is every review
+	to draw it
+		<stack>{draw each review in its reviews}</stack>
+`)
+    expect(cantWrite).toEqual([])
+    expect(warnings).toEqual([])
+    expect(files.get("features/cards/components/ReviewItem.tsx"))
+      .toBe(`import { UiComment } from "@/components/spell-ui/UiComment"
+import type { Review } from "../types"
+
+export function ReviewItem({ review }: { review: Review }) {
+  return <UiComment collapsed author={<>A buyer</>} description={review.says} />
+}
+`)
+    expect(files.get("features/cards/pages/Shop.tsx")).toBe(`import { useGetReviewsQuery } from "../api"
+import { ReviewItem } from "../components/ReviewItem"
+
+export default function Shop() {
+  const { data: reviews } = useGetReviewsQuery()
+
+  return (
+    <div className="flex flex-col">
+      {reviews?.map((review) => <ReviewItem key={review.id} review={review} />)}
+    </div>
+  )
+}
+`)
+  })
+
+  test("an attribute Spell UI's element list doesn't have:  left out, with a warning;  its event as the wrapper's", () => {
+    const { returned, warnings } = drawn(
+      `<rating value={its picked} sparkly onChanged={clear it}/>`,
+      `
+	to clear it
+		set its picked to ""
+`
+    )
+    expect(returned).toContain(`<UiRating value={picked} onUiChanged={handleClear} />`)
+    expect(warnings).toEqual(["<ui-rating> has no attribute 'sparkly' in Spell UI's element list:  left out"])
+  })
+
+  test("Spell UI's element list:  none handed in, or Spell's own, warns", () => {
+    expect(exported(CARD, { elements: undefined }).warnings).toEqual([
+      "Spell UI's element list wasn't handed in:  its tags and attributes weren't checked"
+    ])
+    expect(exported(CARD, { elements: ReactElements.fromManifest(MANIFEST, "spell") }).warnings[0]).toMatch(
+      /checked against Spell's own element list/
+    )
+  })
+
+  test("a page named as its file is takes the file's capitals (J6):  JSONPlaceholder.spell's page is JsonPlaceholder", () => {
+    const { files } = exported(
+      `a "jsonplaceholder page" is a thing
+	its "picked" is text
+`,
+      {
+        path: "/JSONPlaceholder.spell"
+      }
+    )
+    expect([...files.keys()]).toEqual(["features/cards/pages/JsonPlaceholder.tsx"])
+    expect(files.get("features/cards/pages/JsonPlaceholder.tsx")).toContain("export default function JsonPlaceholder()")
+  })
+})
+
+describe("ReactWriter:  data", () => {
+  /** A shop page that reads one product, two lists of them, and adds one;  each product removes itself. */
+  const SHOP_PAGE = `a "shop page" is a thing
+	"new product" is a new product with maker id = 1
+	its "featured" is the product whose id is 7
+	its "products" is every product where its maker id is 1
+	its "in stock" is every product where its in stock is yes
+
+	to add the new product
+		add its new product to the saved products
+
+	to draw it
+		<stack>
+			<header>{its featured's name}</header>
+			<button onClick={add the new product}>Add</button>
+			{draw the list of it}
+			<for product in its in stock>
+				<text>{the name of the product}</text>
+			</for>
+		</stack>
+
+	to draw its list
+		for product in its products
+		while waiting: <loader visible inline text>{"Asking"}</loader>
+		if that fails say "Can't reach the shop."
+
+a product
+	to draw it
+		<stack>
+			<text>{its name}</text>
+			<button onClick={remove it from the saved products}>Remove</button>
+			<stack>{draw each review in its reviews}</stack>
+		</stack>
+
+a review
+	to draw it
+		<text>{its says}</text>
+`
+
+  test("reads:  one by its id, a list the server filters, a list filtered here", () => {
+    const { page, cantWrite } = shop(SHOP_PAGE)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`  const { data: featured } = useGetProductQuery(7)
+  const { data: products, isLoading: productsLoading, error: productsError } = useGetProductsQuery({ makerId: 1 })
+  const { data: allInStock } = useGetProductsQuery()`)
+    expect(page).toContain(
+      `const inStock = useMemo(() => allInStock?.filter((product) => product.inStock === true), [allInStock])`
+    )
+    expect(page).toContain(`{inStock?.map((product) => <span key={product.id}>{product.name}</span>)}`)
+    expect(page).toContain(`<h2 className="text-lg font-semibold">{featured?.name}</h2>`)
+  })
+
+  test("a read drawn while waiting, and failing:  a loader, its words, then the list", () => {
+    const { page } = shop(SHOP_PAGE)
+    expect(page).toContain(`      {productsLoading ? (
+        <LoadingText message="Asking" />
+      ) : productsError ? (
+        <p className="text-sm text-destructive">Can't reach the shop.</p>
+      ) : (
+        products?.map((product) => <ProductItem key={product.id} product={product} />)
+      )}`)
+  })
+
+  test("writes:  an add awaited in its handler, a remove called from the item's button", () => {
+    const { page, files } = shop(SHOP_PAGE)
+    expect(page).toContain(`  const [addProduct] = useAddProductMutation()`)
+    expect(page).toContain(`  async function handleAddTheNewProduct() {
+    await addProduct(newProduct).unwrap()
+  }`)
+    expect(page).toContain(`useState<Omit<Product, "id">>({ name: "", makerId: 1, inStock: false })`)
+    const item = files.get("features/cards/components/ProductItem.tsx")!
+    expect(item).toContain(`  const { data: reviews } = useGetProductReviewsQuery(product.id)
+  const [removeProduct] = useRemoveProductMutation()`)
+    expect(item).toContain(`<Button onClick={() => removeProduct(product.id)}>Remove</Button>`)
+  })
+
+  test("api.ts:  ONE endpoint for every read of a list, its filters optional;  the tag types it adds", () => {
+    const { api, tagTypes } = shop(SHOP_PAGE)
+    expect(api).toContain(
+      `export const cardsApi = deskApi.enhanceEndpoints({ addTagTypes: ["Product", "Review"] }).injectEndpoints({`
+    )
+    expect(api).toContain(`    getProducts: builder.query<Product[], { makerId?: number } | void>({
+      query: (params) => ({ url: "/shop/products", params }),`)
+    expect(api).toContain(`    getProduct: builder.query<Product, number>({
+      query: (id) => \`/shop/products/\${id}\`,`)
+    expect(api).toContain(`    getProductReviews: builder.query<Review[], number>({
+      query: (id) => \`/shop/products/\${id}/reviews\`,`)
+    expect(api).toContain(`    removeProduct: builder.mutation<void, number>({`)
+    expect(api).toContain(`    addProduct: builder.mutation<Product, Omit<Product, "id">>({`)
+    expect(tagTypes).toEqual(["Product", "Review"])
+  })
+
+  test("the app's own endpoint, for the same method and path:  its hook, not a new one", () => {
+    const { page, api } = shop(SHOP_PAGE, {
+      endpoints: [
+        { method: "GET", path: "/shop/products/:id", hook: "useProductQuery", from: "@/features/catalog/api" }
+      ]
+    })
+    expect(page).toContain(`import { useProductQuery } from "@/features/catalog/api"`)
+    expect(page).toContain(`const { data: featured } = useProductQuery(7)`)
+    expect(api).not.toContain("getProduct:")
+  })
+
+  test("a place checked every 30 seconds:  every hook polls", () => {
+    expect(shop(SHOP_PAGE).page).not.toContain("POLLING")
+    const polled = exported(
+      `${SHOP.replace(`"https://shop.example.com"`, `"https://shop.example.com"\n\tcheck it every 30 seconds`)}\n${SHOP_PAGE}`,
+      {
+        profile: SHOP_PROFILE
+      }
+    ).files.get("features/cards/pages/Shop.tsx")!
+    expect(polled).toContain(`// the place's "check it every 30 seconds"
+const POLLING = { pollingInterval: 30_000, skipPollingIfUnfocused: true }`)
+    expect(polled).toContain(`const { data: featured } = useGetProductQuery(7, POLLING)`)
+    expect(polled).toContain(`const { data: allInStock } = useGetProductsQuery(undefined, POLLING)`)
+  })
+
+  test("a list shown in a table:  the profile's table component, a column a cell", () => {
+    const { page, cantWrite } = shop(`a "shop page" is a thing
+	its "products" is every product
+	to draw it
+		for product in its products
+			<cell "Name">{the name of the product}</cell>
+			<cell "Maker">{the maker id of the product}</cell>
+		while waiting: <loader visible inline text>{"Asking"}</loader>
+		if that fails say "Can't reach the shop."
+		show them in: <table></table>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(
+      `  const { data: products, isLoading: productsLoading, error: productsError } = useGetProductsQuery()`
+    )
+    expect(page).toContain(`    <DataTable
+      columns={[
+        { id: "Name", header: "Name", cell: (product: Product) => product.name },
+        { id: "Maker", header: "Maker", cell: (product: Product) => product.makerId }
+      ]}
+      rows={products ?? []}
+      getRowId={(product) => String(product.id)}
+      loading={productsLoading}
+      error={productsError ? "Can't reach the shop." : undefined}
+    />`)
+  })
+
+  test("a place the profile doesn't map:  noted, never guessed", () => {
+    const { cantWrite } = shop(SHOP_PAGE, { profile: SAMPLE_REACT_PROFILE })
+    expect(cantWrite.map((it) => it.what)).toContain("the place '@acme/shop#shop'")
+  })
+
+  test("a list under a loop's thing, read inside the loop:  noted, as a hook can't run in a loop", () => {
+    const { cantWrite } = shop(`a "shop page" is a thing
+	its "products" is every product
+	to draw it
+		<stack>
+			<for product in its products>
+				<stack>{draw each review in the reviews of the product}</stack>
+			</for>
+		</stack>
+
+a review
+	to draw it
+		<text>{its says}</text>
+`)
+    expect(cantWrite.map((it) => it.what)).toEqual(["'reviews', read inside a loop"])
+  })
+})

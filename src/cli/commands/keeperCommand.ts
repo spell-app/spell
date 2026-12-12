@@ -127,12 +127,15 @@ async function keeperStatus(options: KeeperOptions): Promise<number> {
 // ## Helpers
 ////////////////
 
-/** the keeper's program, run by the main checkout's `spell` (or this one's, `--here`) */
+/**
+ * the keeper's program, run by the main checkout's `spell` (or this one's, `--here`)
+ * - in that checkout's folder:  run from a worktree's folder, its `spell` would hand off to the worktree's code
+ */
 function programFor(options: KeeperOptions): KeeperProgram {
   const kit = options.here ? CLI.KIT_ROOT : (SRV.checkoutOf(CLI.KIT_ROOT)?.main ?? CLI.KIT_ROOT)
   const command = [process.execPath, join(kit, "bin", "spell.mjs"), "keeper", "local"]
   if (options.port) command.push("--port", options.port)
-  return new KeeperProgram({ command })
+  return new KeeperProgram({ command, cwd: kit })
 }
 
 /** `dir`'s main checkout (a worktree's main);  not in git:  `dir` itself */

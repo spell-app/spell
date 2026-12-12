@@ -150,7 +150,7 @@ function fold(worktree: string, base: string, file: string, config: SharedConfig
   if (theirs === null) return { file, action: ours === baseText ? "delete" : "conflict" }
   if (ours === baseText) return { file, action: "take" }
   if (file.startsWith("agents/") && ours !== null) {
-    return { file, action: "union", text: unionMerge(ours, baseText ?? "", theirs) }
+    return { file, action: "union", text: Git.mergeFile(ours, baseText ?? "", theirs, { union: true }).text }
   }
   if (BUILT.has(file)) return { file, action: "rebuild" }
   return { file, action: "conflict" }
@@ -185,21 +185,6 @@ function apply(each: FoldReport, worktree: string, config: SharedConfig): void {
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, each.action === "union" ? (each.text ?? "") : readFileSync(join(worktree, each.file)))
   } else if (each.action === "delete") rmSync(target, { force: true })
-}
-
-/** `ours` and `theirs` merged against `base`, keeping both sides' lines (`git merge-file --union`). */
-function unionMerge(ours: string, base: string, theirs: string): string {
-  const temp = mkdtempSync(join(tmpdir(), "shared-merge-"))
-  try {
-    const [a, b, c] = [join(temp, "ours"), join(temp, "base"), join(temp, "theirs")]
-    writeFileSync(a, ours)
-    writeFileSync(b, base)
-    writeFileSync(c, theirs)
-    // exits with the number of conflicts:  its output is the merge either way
-    return Git.run(["merge-file", "--union", "-p", a, b, c], temp, { trim: false }).out
-  } finally {
-    rmSync(temp, { recursive: true, force: true })
-  }
 }
 
 ////////////////

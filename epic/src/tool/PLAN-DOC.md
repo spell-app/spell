@@ -1111,6 +1111,14 @@ text itself, where an `<epic-update>` only said a block changed.
   - or the COMMENT folded in (`item="c2"`, epic `epic-engine` T100;  r79:  a comment's changes went in unmarked, with an
     Update block):  `check` fails one naming a comment the epic's review inbox hasn't got (`PlanDoc.findComment()`,
     the inbox read only when a mark names one;  a page parsed off disk takes it as it is)
+    - but a mark stamped while its comment was there stays good once the comment is gone (epic `epic-engine` I514):
+      its `answer` holds the comment's words, which only the stamp writes
+      - why:  the person may clear a comment whatever its status, answered ones too (the thread's trash on the page).
+        `check` then failed forever, "names C2:  no such comment", and a session wrote the comments back by hand (r125)
+      - a comment that's gone is NEVER written back:  the page's log says who cleared it, and where it was
+        (`C3 removed, cleared on the page by Ana:  it was on O5#LIST-1 ("...")`;  `removedCommentLine()`:  the page's
+        clear, `epic inbox clear <epic>#C3`, `epic comments delete`, `links-agree`);  no line means it was lost:
+        its words are in the epic repo's history (`git log -p` on its comments file)
 - The tool STAMPS it on every edit (`PlanDoc.updateChanges()`, from `updateStates()`):
   - `id`:  the next free `ch<N>`, never reused;  its inbox key, and a link's target (`#ch3`)
   - `at`:  now;  `answer`:  the item's answer in short (its `<epic-answer title>`, 160 characters at most), once it

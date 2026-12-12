@@ -26,10 +26,10 @@ export const iconBrowserVocabulary = {
       name: "pack",
       group: "content",
       kind: "enum",
-      values: ["fa7-free", "fa7-brands", "fomantic"],
+      values: ["fa7-free", "fa7-brands", "fomantic", "lucide"],
       default: "fa7-free",
       description:
-        "The pack it starts on:  `fa7-free` (the default), `fa7-brands` or `fomantic`.  " +
+        "The pack it starts on:  `fa7-free` (the default), `fa7-brands`, `fomantic` or `lucide`.  " +
         "Its buttons switch to another;  each is loaded on its own, so the page's own icons never change."
     },
     {
@@ -91,6 +91,7 @@ export const iconBrowserVocabulary = {
     { key: "packFree", text: "FA7 Free", description: "The `fa7-free` pack's button." },
     { key: "packBrands", text: "FA7 Brands", description: "The `fa7-brands` pack's button." },
     { key: "packFomantic", text: "Fomantic", description: "The `fomantic` pack's button." },
+    { key: "packLucide", text: "Lucide", description: "The `lucide` pack's button." },
     { key: "searchLabel", text: "Search icons", description: "The search box's accessible name." },
     {
       key: "searchPlaceholder",
@@ -111,6 +112,11 @@ export const iconBrowserVocabulary = {
       key: "usageFomantic",
       text: "To use it on a page, add {markup}.  A few names, like {examples}, are in both sets:  that page gets this set's icon.",
       description: "Under the switch, while `fomantic` shows;  the `{...}` parts are drawn as code."
+    },
+    {
+      key: "usageLucide",
+      text: "To use it on a page, add {markup}, or name an icon {example}.",
+      description: "Under the switch, while `lucide` shows;  the `{...}` parts are drawn as code."
     },
     { key: "loading", text: "Loading icons…", description: "The count, while the pack loads." },
     {

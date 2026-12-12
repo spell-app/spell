@@ -590,8 +590,10 @@ export function solidFolders(scripts: string[]): Record<string, Set<string>> {
  *   (`ui/engines/`), no frozen test projects;  KEPT on purpose:  the declarations (`dist-types`, Spell UI's
  *   `jsx.d.ts`:  a TypeScript project importing `spell` needs them), the README pictures (the epic server shows the
  *   docs offline), and no source maps (none ship)
+ * - 175 MB since the Lucide icon pack (epic `back2react` P9):  its 2,506 SVGs add about 10 MB (`du`), so it measured
+ *   167 MB, 4% over;  raised with some room, a calm call
  */
-const LEAN_LIMITS = { packages: 32, megabytes: 160 }
+const LEAN_LIMITS = { packages: 32, megabytes: 175 }
 
 /**
  * A definition of the element base class in built JavaScript, as esbuild or Rolldown write it, minified or not:

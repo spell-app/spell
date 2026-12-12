@@ -1,6 +1,6 @@
 # Icon attribution
 
-The SVG files under `src/icons/icon-packs/fa7-free/` and `src/icons/icon-packs/fa7-brands/` (shipped as `dist/icon-packs/`) are
+The Font Awesome SVG files under `src/icons/icon-packs/fa7-free/` and `src/icons/icon-packs/fa7-brands/` (shipped as `dist/icon-packs/`) are
 [Font Awesome 7 Free](https://fontawesome.com) 7.3.1, by Fonticons, Inc., copied unchanged from its npm package
 (`@fortawesome/fontawesome-free`).  Each file keeps Font Awesome's own licence comment.  The names, aliases and
 search terms in the pack indexes and `src/icons/data/search.json` come from the same package's metadata.
@@ -16,6 +16,16 @@ Font Awesome's upstream attribution (required by CC BY 4.0), also in every SVG:
 
 > Font Awesome Free by @fontawesome — https://fontawesome.com
 > License — https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License)
+
+## Lucide
+
+The SVG files under `src/icons/icon-packs/lucide/icons/` are [Lucide](https://lucide.dev), from its npm package
+`lucide-static` (pinned in `scripts/gen-icons.ts`), copied unchanged, each with Lucide's own licence comment.
+Its `LICENSE`, beside them, is kept as shipped.
+Lucide's tags in `src/icons/data/search.json` come from the same package's `tags.json`.
+
+- Icons and code: [ISC License](https://opensource.org/license/isc-license-txt) -- Copyright (c) Lucide Icons and
+  Contributors;  some icons derive from Feather (MIT, Copyright (c) Cole Bemis), named in that file.
 
 ## Fomantic names
 

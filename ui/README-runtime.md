@@ -356,10 +356,17 @@ each asks `UI.icons` for a name, and it decides which file to fetch.
 | `fa7-free` | Font Awesome 7 Free, solid and regular (`bell outline`):  the default | 1,595 SVGs:  1,422 solid, 169 regular, four logos |
 | `fa7-brands` | Font Awesome's logos of companies and products, opt-in | 572 SVGs |
 | `fomantic` | Fomantic UI's icon names (`address book`) over the same files, opt-in | an index, no files of its own |
+| `lucide` | Lucide's icons, as it ships them (`lucide:bell`), opt-in | 2,506 SVGs, stroked, ISC licence |
 
 - One name per icon, words separated by spaces.
   What you type is normalized the same way, so `address-book`, pasted from Font Awesome's site, works.
 - Packs stack, and the LAST one added wins a name;  `fa7-brands:github` asks one pack.
+- `lucide` is no default pack:  a page adds it, `<ui-root icons="lucide">` or `UI.icons.use("lucide")`.
+  Then `lucide:bell` asks for Lucide's own `bell` (`lucide:arrow-up-right` too), and plain `bell` is Lucide's, being
+  the last pack added.
+  - Its files are Lucide's, byte for byte, so a Lucide icon in a Spell page is the one in a lucide app.
+  - Its names are Lucide's file names, words separated by spaces (`arrow up right`);  Lucide's tags are found by
+    `spell icon` and the icon browser.
 - For a part of the page, `<ui-root icons="fa7-brands, fomantic">`, over the outer root's packs;
   for the whole page, `UI.icons.use()`.
 - `spell icon <query>` finds an icon by name, alias or keyword, and `--open` shows them as pictures to click and copy:
@@ -447,13 +454,13 @@ export default {
 - Stroked sets stay stroked:  an SVG whose root sets its own `fill` (`fill="none"`, Lucide's style) keeps it.
   Tested with a Lucide-style pack in the tests, not with Lucide's own files.
 
-`spell icon` searches only the three built-in packs, though, and no set installs by name yet.
+`spell icon` searches the four built-in packs, though, and no other set installs by name yet.
 
 ### 🌱 Coming:  named icon sets
 
 What it will add:
-- packs for the popular sets, installed by name:  Material Symbols, Lucide, Heroicons and Phosphor,
-  so `icons="lucide"` works the way `icons="fa7-brands"` does today
+- packs for the other popular sets, installed by name:  Material Symbols, Heroicons and Phosphor,
+  so `icons="heroicons"` works the way `icons="lucide"` and `icons="fa7-brands"` do today
 - an icon browser that searches across every pack, yours included
 - a pack chosen per element, not only per root
 

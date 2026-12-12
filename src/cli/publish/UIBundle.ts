@@ -23,6 +23,7 @@ import {
  * - Its names:  `spell-ui` (every family), `spell-ui/core`, `spell-ui/ui-button` ...:  `exports` over `dist/`.
  * - Its dependencies:  the folder's own runtime ones but `spell` (built in);  Solid as a peer, as the build leaves it
  *   out (`SOLID_EXTERNAL`), at the kit's `"peerRanges"` (`^2.0.4`), so an app's own Solid 2 is the one it uses.
+ * - Its element list, `custom-elements.json`, named by `"customElements"`:  what each tag takes, for the React export.
  * - Its `LICENSE`:  the kit's, as the folder has none of its own (`docFiles()`).
  * - Built from the folder's `package.json` (its name, `spell-ui`) and `dist/`;  the checkout's files never change.
  ****************/
@@ -39,6 +40,10 @@ export class UIBundle extends PublishedPackage {
     if (!existsSync(join(built, "index.js"))) throw new Error(`UIBundle:  no ${built}/index.js after \`yarn build\``)
     cpSync(built, join(this.stageDir, DIST), { recursive: true, verbatimSymlinks: false, dereference: true })
     for (const [file, from] of this.docFiles()) cpSync(from, join(this.stageDir, file))
+    // The element list, for tools that read what the tags are (the React export):  the checkout's own, as generated
+    const elements = join(this.repo.root, ELEMENTS_SOURCE)
+    if (!existsSync(elements)) throw new Error(`UIBundle:  no ${elements}:  \`yarn site:data\` writes it`)
+    cpSync(elements, join(this.stageDir, ELEMENTS_FILE))
     writeFileSync(join(this.stageDir, "package.json"), `${JSON.stringify(this.manifest(), null, 2)}\n`)
     const files = readdirSync(join(this.stageDir, DIST), { recursive: true }).length
     this.built = { compiled: 0, modules: 0, copied: files, declarations: 0, warnings: [] }
@@ -61,6 +66,7 @@ export class UIBundle extends PublishedPackage {
       license: source.license,
       repository: kit.repository,
       type: "module",
+      customElements: `./${ELEMENTS_FILE}`,
       sideEffects: ["**/*.css", "./dist/index.js", "./dist/ui-*.js"],
       exports: {
         ".": withTypes("./dist/index", this.stageDir),
@@ -124,6 +130,12 @@ export class UIBundle extends PublishedPackage {
     return JSON.parse(readFileSync(join(this.kitRoot, "package.json"), "utf8")) as Record<string, unknown>
   }
 }
+
+/** The Custom Elements Manifest a checkout keeps, relative to the folder's root. */
+const ELEMENTS_SOURCE = "docs/__data/custom-elements.json"
+
+/** Where it sits in the published package, and what `"customElements"` names (the convention's own). */
+const ELEMENTS_FILE = "custom-elements.json"
 
 /** The kit's docs `spell-ui` ships when its folder has none of its own:  the licence, never the kit's READMEs. */
 const KIT_DOC_FILES = /^LICENSE(\.md|\.txt)?$/

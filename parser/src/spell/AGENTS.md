@@ -193,6 +193,10 @@ when working with code in this folder, `src/spell/` of the kit's parser folder (
     - checked by `tsc`, as `ts/solid` is
     - committed beside its source, and marked generated in the app folder's `.gitattributes`:
       a merge recompiles `@spell/library`
+  - `react` (epic `back2react` P6):  the project as React 18 and TypeScript, shown in the editor's React tab
+    - ONE file to read (`Target.readsAsOneFile`, writer `ReactOneFile`), with a source map:  Follow Along works there
+    - never run, never listed in a project file, and no file beside the project:  `spell react export` writes an app's files
+    - what the writer can't write yet shows as comments in the tab, a line each
   - What a target builds goes in the project's build folder, `build/` at the app folder's root, never committed.
     - That's its compiled code, the scope pack, `.scopes.js`, its declarations and its words (since epic
       `elemental-spell` P4):

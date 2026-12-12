@@ -497,6 +497,9 @@ The `epic/` folder holds TWO things (Q23 of epic `people-and-orgs`, 2026-10-13):
         - uncommitted files it doesn't change are left alone (`clearTheWay()`, epic `epic-engine` I406):  agents share
           a worktree;  a real merge then runs in a temporary worktree (`mergeAside()`), the branch fast-forwarded to it,
           and what it regenerates is rebuilt in the worktree and committed by path;  a dirty file it changes refuses
+        - every fast-forward, merge-main's and `epic merge`'s, is `MainMerge.fastForward()` (epic `epic-engine` I516):
+          git gets 10 minutes, and one stopped part way puts back the files it had rewritten (`putBack()`:  only those
+          exactly as the target has them), naming any it couldn't, and says why it stopped
         - then renames Spell UI's old names the branch still writes (`renameOldNames()`, epic `epic-engine` I143):
           the kit's `spell ui rename --write` over what the merged branch differs from `main` in, once every repo is
           merged, committed on its own;  generated files and links out of the checkout (the epic folder) left out;
@@ -1299,6 +1302,8 @@ In `tools/`:
     - It draws one table per core file, from two lists:
       - core's [core.declarations.json5](../../parser/src/core/core.declarations.json5)
       - py's [not_ported_yet.json5](../../parser/src/py/core/not_ported_yet.json5)
+      - the React writer's [reactNotPortedYet.json5](../../parser/src/parser/writers/reactNotPortedYet.json5)
+        (epic `back2react` P2):  its "in React" column, and its own list
     - Both are read from the checkout serving the page, so each branch shows its own core.
     - Built from elements, never markup in strings (epic `epic-engine` P3, J19):
       light-DOM `<ui-section>`s and `<ui-table>`s, as a page writes them;  each file's source link a `<ui-button link>`.

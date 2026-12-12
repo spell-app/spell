@@ -13,7 +13,7 @@ import iconBrowserCSS from "./UIIconBrowser.css?inline"
  * The component behind `<ui-icon-browser>`:  every icon of one of the packs Spell UI ships, in a grid.
  *
  * - Top to bottom, all Spell UI's own elements in its shadow root:
- *   - the pack switch, a `<ui-buttons>`:  FA7 Free, FA7 Brands, Fomantic;  the one shown is `primary`
+ *   - the pack switch, a `<ui-buttons>`:  FA7 Free, FA7 Brands, Fomantic, Lucide;  the one shown is `primary`
  *   - a search box (`<ui-input type=search>`), over the icons' names AND Font Awesome's search terms
  *     (`IconCatalog`:  `mail` finds `envelope`), best match first
  *   - what a page adds to use the pack (`<ui-message>`)
@@ -338,7 +338,8 @@ export class UIIconBrowser extends E.UIComponent<typeof iconBrowserVocabulary> {
     return {
       markup: code(`<ui-root icons="${pack}">`),
       script: code(`UI.icons.use("${pack}")`),
-      examples: `${code("x")}, ${code("warning")}`
+      examples: `${code("x")}, ${code("warning")}`,
+      example: code(`${pack}:bell`)
     }
   }
 
@@ -443,10 +444,20 @@ const PACKS = iconBrowserVocabulary.attributes[0].values
 const DEFAULT_PACK: BuiltInPack = iconBrowserVocabulary.attributes[0].default
 
 /** Each pack's button. */
-const PACK_TEXTS = { "fa7-free": "packFree", "fa7-brands": "packBrands", fomantic: "packFomantic" } as const
+const PACK_TEXTS = {
+  "fa7-free": "packFree",
+  "fa7-brands": "packBrands",
+  fomantic: "packFomantic",
+  lucide: "packLucide"
+} as const
 
 /** What each pack's usage line says. */
-const USAGE_TEXTS = { "fa7-free": "usageFree", "fa7-brands": "usageBrands", fomantic: "usageFomantic" } as const
+const USAGE_TEXTS = {
+  "fa7-free": "usageFree",
+  "fa7-brands": "usageBrands",
+  fomantic: "usageFomantic",
+  lucide: "usageLucide"
+} as const
 
 /** Marks the code in a usage line, around each piece, so `usage()` can split it out. */
 const CODE_MARK = "\u0001"

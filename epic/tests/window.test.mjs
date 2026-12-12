@@ -75,7 +75,8 @@ const {
   withLook,
   withoutStay,
   withStay,
-  worktreeOf
+  worktreeOf,
+  worktreeTitle
 } = await import("spell/epic/window.mjs")
 const { Processes } = await import("spell/server/Processes")
 const { SessionFolders } = await import("spell/epic/config/SessionFolders.ts")
@@ -229,6 +230,12 @@ test("a worktree's window:  the main root first, then the worktree's root, then 
   assert.equal(workspace.spell.package, "ui")
   assert.equal(workspace.settings["workbench.colorTheme"], Window.theme("ui"))
   assert.deepEqual(workspace.settings["workbench.colorCustomizations"], tint("seo"))
+  // titled for its worktree from the start (I513):  VS Code's own title was "seo (Workspace)"
+  assert.equal(
+    workspace.settings["window.title"],
+    "${dirty}${activeEditorShort}${separator}⎇ seo${separator}${appName}"
+  )
+  assert.equal(workspace.settings["window.title"], worktreeTitle("seo"))
   assert.match(Window.worktreeFile("seo"), /\/spell-app-dev\/windows\/ongoing\/seo\.code-workspace$/)
 })
 
@@ -271,10 +278,7 @@ test("stay:  titled ⎇ <name>, tinted in its theme's scope;  --end puts back ex
   }
   const workspace = structuredClone(before)
   withStay(workspace, "quick-open")
-  assert.equal(
-    workspace.settings["window.title"],
-    "${dirty}${activeEditorShort}${separator}⎇ quick-open${separator}${appName}"
-  )
+  assert.equal(workspace.settings["window.title"], worktreeTitle("quick-open"))
   assert.equal(
     workspace.settings["workbench.colorCustomizations"]["[Tomorrow Night Blue]"]["titleBar.activeBackground"],
     tint("quick-open")["titleBar.activeBackground"]
@@ -296,7 +300,7 @@ test("a worktree's window:  --color gives it that look;  else the look of the wi
   assert.deepEqual(inherited.settings["workbench.colorCustomizations"], {
     "[Tomorrow Night Blue]": look("purple").colors
   })
-  assert.equal(inherited.settings["window.title"], undefined)
+  assert.equal(inherited.settings["window.title"], worktreeTitle("seo"))
   assert.ok(from.spell.stay, "the source window's file is left as it was")
 })
 
@@ -375,14 +379,26 @@ test("a repo with no `packages/` (spell-epic, I15):  `open` writes the whole rep
     join(ongoing, "old.code-workspace"),
     JSON.stringify({ folders: [{ path: "../../../repo.worktrees/old", name: "⎇ old" }], settings: {} })
   )
+  // one titled by hand, and one a session stayed in before it had a title (I513)
+  writeFileSync(
+    join(ongoing, "mine.code-workspace"),
+    JSON.stringify({ folders: [{ path: "../../../repo.worktrees/mine" }], settings: { "window.title": "mine" } })
+  )
+  writeFileSync(
+    join(ongoing, "stayed.code-workspace"),
+    JSON.stringify(withStay({ folders: [{ path: "../../../repo.worktrees/stayed" }], settings: {} }, "stayed"))
+  )
   const code =
     "const { Window } = await import(process.env.WINDOW_SCRIPT);" +
     "const { readFileSync } = await import('node:fs');" +
+    "const { dirname, join } = await import('node:path');" +
     'const { file } = Window.open("seo", "repo", { fromCurrent: false, noOpen: true });' +
     "const read = (path) => JSON.parse(readFileSync(path, 'utf8'));" +
+    "const beside = (name) => read(join(dirname(process.env.OLD), name + '.code-workspace'));" +
     "const repoWindow = read(Window.file('repo'));" +
     "const written = Window.init();" +
-    "console.log(JSON.stringify({ seo: read(file), repoWindow, written, old: read(process.env.OLD) }))"
+    "console.log(JSON.stringify({ seo: read(file), repoWindow, written, old: read(process.env.OLD), " +
+    "mine: beside('mine'), stayed: beside('stayed') }))"
   const run = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
     encoding: "utf8",
     env: {
@@ -394,7 +410,15 @@ test("a repo with no `packages/` (spell-epic, I15):  `open` writes the whole rep
   })
   rmSync(top, { recursive: true, force: true })
   assert.equal(run.status, 0, run.stderr)
-  const { seo, repoWindow, written, old } = JSON.parse(run.stdout)
+  const { seo, repoWindow, written, old, mine, stayed } = JSON.parse(run.stdout)
+  // a worktree's window is titled for it (I513):  a new one as written, an old one by `init`;  a title set by hand
+  // is kept, and a stay that had none to put back gets the window's own, so `stay --end` never leaves it bare
+  assert.equal(seo.settings["window.title"], worktreeTitle("seo"))
+  assert.equal(old.settings["window.title"], worktreeTitle("old"))
+  assert.equal(mine.settings["window.title"], "mine")
+  assert.equal(stayed.settings["window.title"], worktreeTitle("stayed"))
+  assert.equal(stayed.spell.stay.title, worktreeTitle("stayed"))
+  assert.equal(repoWindow.settings["window.title"], undefined)
   // no "no package repo":  the whole repo's window written by `open`, the repo then the epic folder,
   // each relative to the file, in the epic folder's windows/
   assert.deepEqual(repoWindow.folders, [
@@ -1377,7 +1401,7 @@ function register(pid, folders) {
 }
 
 test("rewriting a window file keeps the settings added to it by hand (`withKept`, `init`, `open`)", () => {
-  assert.deepEqual(withKept({ ".spell-server*": true, "a": false }, { a: true, b: true }), {
+  assert.deepEqual(withKept({ ".spell-server*": true, a: false }, { a: true, b: true }), {
     ".spell-server*": true,
     a: true,
     b: true
@@ -1414,7 +1438,7 @@ test("rewriting a window file keeps the settings added to it by hand (`withKept`
     "const { Window } = await import(process.env.WINDOW_SCRIPT);" +
     "const { readFileSync, writeFileSync } = await import('node:fs');" +
     "const read = () => JSON.parse(readFileSync(process.env.FILE, 'utf8'));" +
-    "const put = () => writeFileSync(process.env.FILE, JSON.stringify({ folders: [], settings: { 'files.exclude': { '**/.spell-server.*': true }, 'editor.fontSize': 17 } }));" +
+    "const put = () => writeFileSync(process.env.FILE, JSON.stringify({ folders: [], settings: { 'files.exclude': { '**/.spell-server.*': true }, 'editor.fontSize': 17, 'window.title': 'mine' } }));" +
     "put(); Window.init(); const init = read();" +
     "put(); Window.open('seo', 'repo', { fromCurrent: false, noOpen: true }); const open = read();" +
     "console.log(JSON.stringify({ init, open }))"
@@ -1434,6 +1458,8 @@ test("rewriting a window file keeps the settings added to it by hand (`withKept`
   for (const workspace of [init, open]) {
     assert.equal(workspace.settings["files.exclude"]["**/.spell-server.*"], true)
     assert.equal(workspace.settings["editor.fontSize"], 17)
+    // a title set by hand too (I513):  only a window with none gets `⎇ <name>`
+    assert.equal(workspace.settings["window.title"], "mine")
     assert.equal(workspace.settings["files.exclude"][".claude/worktrees"], true)
   }
 })

@@ -4068,6 +4068,9 @@ export class PlanDoc extends PlanReader {
    * - one naming no item on the page (`item`)
    *   - or a comment (`c2`, epic `epic-engine` T100) the epic hasn't got;  taken as it is where the comments aren't
    *     known (`findComment()`)
+   *     - NOT a mark stamped while its comment was there (`hadItsComment()`), whose comment is gone since
+   *       (epic `epic-engine` I514):  its writer may clear a comment whatever its status (`CommentList.clear()`),
+   *       and the mark still says what changed, and why (`answer`)
    * - one not stamped yet (no id):  written by hand, with no `epic` command since (`epic change <name>` stamps it)
    */
   private changeProblems(): string[] {
@@ -4076,7 +4079,7 @@ export class PlanDoc extends PlanReader {
       const item = change.getAttribute("item")
       const words = PlanMarkup.squeeze(change.textContent ?? "").slice(0, 40)
       if (item && CommentList.isCommentId(item)) {
-        if (this.findComment(item) === undefined)
+        if (this.findComment(item) === undefined && !PlanDoc.hadItsComment(change))
           problems.push(`change "${words}" names ${CommentList.label(item)}:  no such comment`)
       } else if (item && !this.findItem(item))
         problems.push(`change "${words}" names ${item.toUpperCase()}:  no such item`)
@@ -4084,6 +4087,16 @@ export class PlanDoc extends PlanReader {
         problems.push(`change "${words}" has no id:  \`epic change <name>\` stamps it (any epic edit does)`)
     }
     return problems
+  }
+
+  /**
+   * Was change mark `change`, which names a comment, stamped while that comment was there?
+   * - it has its id and its `answer`:  the comment's own words, which only the stamp writes, and only from a comment
+   *   the epic has (`updateChanges()`, `answerOf()`)
+   * - so a mark typed with a wrong id (`c9`) never passes:  no comment, no `answer`
+   */
+  private static hadItsComment(change: Element): boolean {
+    return CHANGE_ID.test(change.id) && !!change.getAttribute("answer")
   }
 
   /**

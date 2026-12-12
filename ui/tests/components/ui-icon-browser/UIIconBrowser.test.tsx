@@ -85,6 +85,16 @@ describe("<ui-icon-browser>", () => {
     ])
   })
 
+  test('`pack="lucide"` shows Lucide\'s icons, its usage line naming `lucide:bell`', async () => {
+    const { chosenPack, names, usage } = await browser('<ui-icon-browser pack="lucide" query="bell"></ui-icon-browser>')
+    expect(chosenPack()).toBe("Lucide")
+    await expect.poll(() => names()[0], { timeout: 10_000 }).toBe("bell")
+    expect([...usage().querySelectorAll("code")].map((code) => code.textContent)).toEqual([
+      '<ui-root icons="lucide">',
+      "lucide:bell"
+    ])
+  })
+
   test("the switch shows another pack, in a set of its own:  the page's icons don't change", async () => {
     const { host, packButtons, chosenPack, names } = await browser("<ui-icon-browser></ui-icon-browser>")
     const ui = await UI.load()

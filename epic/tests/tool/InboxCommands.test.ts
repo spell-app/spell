@@ -968,11 +968,70 @@ test("a change mark may name a COMMENT:  stamped with its words, lint takes it, 
   expect(await owner.run(["change", "x", "--for", "C9"])).toBe(1)
   expect(warned.mock.calls.flat().join("\n")).toContain('no comment "C9"')
 
+  // typed with a wrong id:  stamped with its id, but no comment's words (`answer`), so it fails
+  const typed = docWithChange()
+  typed.document.querySelector("epic-change")!.setAttribute("item", "c9")
+  writeFileSync(file, typed.toString())
+  await commands().run(["change", "x"])
   after = commands().read(file)
-  after.document.querySelector("epic-change")!.setAttribute("item", "c9")
+  expect(after.document.querySelector("epic-change")!.getAttribute("answer")).toBeNull()
   expect(after.check()).toContain('change "one list, Caveats; todos fold into it" names C9:  no such comment')
   // parsed off disk, the comments aren't known:  taken as it is
   expect(PlanDoc.parse(after.toString()).check()).toEqual([])
+})
+
+// epic `epic-engine` I514 (r125:  three answered comments cleared on the page;  lint then failed on their change
+// marks, "names C2:  no such comment", and the session put the comments back by hand)
+test("a change mark stamped with its comment's words outlives the comment:  cleared since, lint still takes the mark", async () => {
+  const comment = ReviewInbox.update(inboxFile, (inbox) => {
+    inbox.commentList.add({ anchor: "o1", kind: "section" }, "Fold the todos into Caveats too", new Date(M1))
+  }).commentList.all[0]!
+  const plan = docWithChange()
+  plan.document.querySelector("epic-change")!.setAttribute("item", comment.id)
+  writeFileSync(file, plan.toString())
+  await commands().run(["change", "x"])
+  ReviewInbox.update(inboxFile, (inbox) => inbox.commentList.answer(comment.id, "<p>Folded in.</p>", new Date(M2)))
+  // its writer clears it, as the page's trash does once Claude has answered
+  ReviewInbox.update(inboxFile, (inbox) => inbox.commentList.clear(comment.id))
+  const after = commands().read(file)
+  expect(after.findComment(comment.id)).toBeUndefined()
+  expect(after.document.querySelector("epic-change")!.getAttribute("answer")).toBe("Fold the todos into Caveats too")
+  expect(after.check()).toEqual([])
+  const owner = commands()
+  expect(await owner.run(["lint", "x", "--no-browser"])).toBe(0)
+  expect(printed.join("\n")).not.toContain("no such comment")
+})
+
+// epic `epic-engine` I514:  every way a comment Claude had leaves an epic page is in its log
+test("`inbox clear <epic> C1`:  the comment gone from the inbox, the page's log saying who cleared it, where it was and its words", async () => {
+  const comment = ReviewInbox.update(inboxFile, (inbox) => {
+    inbox.commentList.add({ anchor: "o1", kind: "section" }, "Fold the todos into Caveats too", new Date(M1))
+  }).commentList.all[0]!
+  await commands().run(["inbox", "x", "clear", "C1"])
+  expect(printed.join("\n")).toContain("comments cleared:  C1")
+  expect(ReviewInbox.read(inboxFile).comments[comment.id]).toBeUndefined()
+  const lines = commands()
+    .read(file)
+    .reviewLines()
+    .map((line) => line.text)
+  expect(lines.filter((text) => text.startsWith("C1 "))).toEqual([
+    expect.stringMatching(
+      /^C1 removed, cleared from the inbox by \w+: it was on O1 \("Fold the todos into Caveats too"\)$/
+    )
+  ])
+  // answered, not cleared:  no line
+  ReviewInbox.update(inboxFile, (inbox) => {
+    inbox.commentList.add({ anchor: "o1", kind: "section" }, "And the calls", new Date(M2))
+  })
+  const answer = join(root, "answer.html")
+  writeFileSync(answer, "<p>Done.</p>")
+  await commands().run(["inbox", "x", "done", "C1", "--file", answer])
+  expect(
+    commands()
+      .read(file)
+      .reviewLines()
+      .filter((line) => line.text.startsWith("C1 "))
+  ).toHaveLength(1)
 })
 
 test("apply:  a change's sent Accept makes it accepted (no longer to accept), its chip's answer kept;  Reopen reopens its question", async () => {

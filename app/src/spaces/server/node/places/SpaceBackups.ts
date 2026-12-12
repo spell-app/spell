@@ -2,6 +2,7 @@ import { existsSync } from "fs"
 import { cp, mkdir, readdir, rename, rm } from "fs/promises"
 import { basename, join, relative } from "path"
 
+import { isLeftOutOfBackup } from "spell/app/spaces/models/spaceNames"
 import environment from "spell/app/spaces/server/node/environment"
 import { folderForPlace } from "spell/app/spaces/server/node/projects/project-utils"
 
@@ -31,7 +32,7 @@ const BACKUP_NAME = /^(\d{4})-(\d{2})-(\d{2})-(\d{2})(\d{2})(?:-\d+)?$/
  * - ON THE MACHINE YOU RUN (Q8 B):  each backup is a plain copy of spell.spaces, a folder named by when it was made.
  *   - In the backups folder (`environment.backupsDir`, `SPELL_BACKUPS_DIR`):  name a second disk.
  *   - Made in a folder of its own first, then named:  a backup half made is never one to restore from.
- *   - Dot files and folders are left out (a test's caught mail).
+ *   - Dot files and folders are left out (a test's caught mail), and every `node_modules` (`isLeftOutOfBackup()`).
  * - A week of them is kept (`BACKUPS_KEPT`):  the oldest goes as each new one is made.
  *   - So a space or an account deleted is gone from the backups a week later, as the terms say.
  * - NIGHTLY (`backUpIfDue()`):  a job of the server's daily round (the app's `DailyRound`, epic `atmosphere` P24),
@@ -83,8 +84,8 @@ export class SpaceBackups {
     const making = join(this.backupsDir, `.${name}.making`)
     await cp(this.spacesDir, making, {
       recursive: true,
-      // never a dot file, nor the backups themselves, if someone named a folder inside spell.spaces
-      filter: (source) => source === this.spacesDir || (!basename(source).startsWith(".") && source !== this.backupsDir)
+      // never a dot file or `node_modules`, nor the backups themselves, if someone named a folder inside spell.spaces
+      filter: (source) => source === this.spacesDir || (!isLeftOutOfBackup(basename(source)) && source !== this.backupsDir)
     })
     await rename(making, join(this.backupsDir, name))
     for (const old of (await this.list()).slice(this.keep)) {

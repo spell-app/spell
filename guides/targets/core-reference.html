@@ -19,6 +19,7 @@
     data-spell-needs-server
     data-core-declarations="/parser/src/core/core.declarations.json5"
     data-not-ported="/parser/src/py/core/not_ported_yet.json5"
+    data-react-not-ported="/parser/src/parser/writers/reactNotPortedYet.json5"
   >
     <spell-site-header></spell-site-header>
     <div class="spell-doc">
@@ -264,6 +265,23 @@
           </p>
           <p>A name comes out of it as it's ported: Python's test fails while a ported name is still listed.</p>
           <div data-core-not-ported></div>
+        </ui-section>
+
+        <ui-section id="5-not-in-react" label="5. Not in React yet" sticky collapsible dividing open="false">
+          <ui-icon slot="icon" name="seedling"></ui-icon>
+          <p>
+            What the React writer can't write yet, by why, from
+            <a
+              href="/parser/src/parser/writers/reactNotPortedYet.json5"
+              target="src-parser-src-parser-writers-reactnotportedyet-json5"
+              ><code title="parser/src/parser/writers/reactNotPortedYet.json5">reactNotPortedYet.json5</code></a
+            >.
+          </p>
+          <p>
+            An export that needs one of these stops, naming it. A name comes out of the list as it's written: its test
+            fails while a written name is still listed.
+          </p>
+          <div data-core-react-not-ported></div>
         </ui-section>
 
         <footer class="spell-doc-footer">

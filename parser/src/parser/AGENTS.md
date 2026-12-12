@@ -69,6 +69,22 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - One file, `<Project>.lib.ts`, its own types:  no `.d.ts` beside it.
     - `isDeclaration()` says what's kept:  classes, what's added to them, comments.
       Python's page writer keeps the same.
+  - `ReactWriter` (epic `back2react`):  a project as React 18 and TypeScript, in an app's own files and folders
+    - On `TSWriter`, as `LibraryWriter` is;  loaded by its file, never through the barrel.
+    - Handed a profile of the app (`ReactProfile`, a leaf importing nothing;  Spell's example:  `SampleReactProfile`).
+    - `ReactWriter.exportProject()`:  the files, by path, and what it couldn't write (`ReactExport`);
+      `check()` throws naming each.
+    - Its drawing:  layout words and Spell UI's elements as the profile's components;  one it has none for through
+      its React wrapper (`<UiComment>`), checked against Spell UI's element list, HANDED IN as data (`ReactElements`,
+      a leaf:  this folder never imports `ui/`).
+    - Its data:  `ReactData`, the places as RTK Query endpoints and hooks in the feature's `api.ts`;
+      an app's own endpoint for the same method and path is used instead (`exportProject()`'s `endpoints`).
+    - `ReactOneFile` (the `react` target's writer):  the same export joined into ONE file with source marks, for the editor's React tab.
+    - Spell's value helpers as plain TypeScript:  `ReactValues`, each tested against the core's own.
+    - What it can't write yet of the core:  [reactNotPortedYet.json5](writers/reactNotPortedYet.json5), checked
+      against the core's declarations as Python's list is, and shown on the core reference page.
+    - Reads the server's field names through the kit's `spell/places/FieldNames`:
+      the one import past `spell/util` in this folder, a leaf that imports nothing.
   - Python's writers are `spell/parser/py`'s ([py's AGENTS.md](../py/AGENTS.md)), built on these:
     - `PY.PyWriter`, on `P.ProgramWriter`
     - `PY.ElementsWriter`, on `P.JSWriter`

@@ -20,7 +20,10 @@ import { DEFAULT_KEEPER_PORT, KEEPER_LOG_FILE, SERVERS_PAGE, SPELL_KEEPER } from
  * - `ensure()`:  `start()` only when no keeper runs;  the epic hub's keeper counts, unless `takeOver`
  *   (`spell keeper ensure`, which every `spell` command runs, detached)
  * - It names no command line:  the caller hands the one that runs `spell keeper local` (`command`), since only the
- *   CLI knows where its bin is
+ *   CLI knows where its bin is;  and the folder it runs in (`cwd`), the bin's kit
+ *   - NEVER the caller's own folder:  the `spell` bin run inside a worktree hands off to that worktree's code, so a
+ *     keeper started from one ran its code for days, starting every page server the way that worktree's old code did
+ *     (epic `epic-engine` I515:  `--import tsx`, not the kit's loader, and the editor hung at "Loading editor...")
  ****************/
 export class KeeperProgram {
   /** the keeper's home:  its record's folder, its list, its log */
@@ -29,10 +32,17 @@ export class KeeperProgram {
   /** the command line that runs `spell keeper local`:  the program, then its arguments */
   readonly command: string[]
 
-  /** - `home`:  default `SRV.keeperHome()` */
-  constructor({ home = SRV.keeperHome(), command }: { home?: string; command: string[] }) {
+  /** the folder `command` runs in:  the kit whose code the keeper runs, never the caller's folder (above) */
+  readonly cwd: string
+
+  /**
+   * - `home`:  default `SRV.keeperHome()`
+   * - `cwd`:  default `home`, which is in no checkout
+   */
+  constructor({ home = SRV.keeperHome(), command, cwd = home }: { home?: string; command: string[]; cwd?: string }) {
     this.home = home
     this.command = command
+    this.cwd = cwd
   }
 
   /** the keeper in charge, from its record;  none:  `undefined` */
@@ -87,7 +97,12 @@ export class KeeperProgram {
     const log = join(this.home, KEEPER_LOG_FILE)
     const out = openSync(log, "a")
     const [program, ...args] = this.command
-    const child = spawn(program!, args, { detached: true, stdio: ["ignore", out, out], env: process.env })
+    const child = spawn(program!, args, {
+      cwd: this.cwd,
+      detached: true,
+      stdio: ["ignore", out, out],
+      env: process.env
+    })
     child.unref()
     const record = await waitUntil(
       () => {

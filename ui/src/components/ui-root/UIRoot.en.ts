@@ -102,7 +102,7 @@ export const rootVocabulary = {
       group: "content",
       kind: "string",
       description:
-        "Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`) or " +
+        "Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`, `lucide`) or " +
         "`pack.js` URLs, later wins.  Added over the outer root's packs (or the page's)."
     },
     {

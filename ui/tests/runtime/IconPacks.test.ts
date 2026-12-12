@@ -76,6 +76,19 @@ describe("IconPacks.use()", () => {
     expect(packs.resolve("stroke:gear")).toBeUndefined()
   })
 
+  it("ships Lucide:  `lucide:bell` draws Lucide's own stroked bell, and the default pack is untouched", async () => {
+    const packs = new IconPacks()
+    await packs.use("lucide")
+    expect(packs.resolve("lucide:bell")?.key).toBe("icons/bell")
+    expect(packs.resolve("bell")?.pack).toBe("lucide")
+    expect(packs.resolve("fa7-free:bell")?.key).toBe("solid/bell")
+    const bell = await packs.get("lucide:bell")
+    expect(bell).toBeInstanceOf(SVGSVGElement)
+    expect(bell?.getAttribute("fill")).toBe("none")
+    expect(bell?.getAttribute("stroke")).toBe("currentColor")
+    expect(await new IconPacks().get("lucide:bell")).toBeUndefined()
+  })
+
   it("re-points a pack's SVGs with `base`, relative to the page", async () => {
     const packs = new IconPacks()
     await packs.use(STROKE, { base: "/somewhere/else" })

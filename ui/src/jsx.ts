@@ -22306,16 +22306,16 @@ export interface UIIconBrowserEventMap {
 /** `<ui-icon-browser>`'s own attributes, from its vocabulary. */
 export interface UIIconBrowserAttributes {
   /**
-   * The pack it starts on:  `fa7-free` (the default), `fa7-brands` or `fomantic`.  Its buttons switch to another;  each is loaded on its own, so the page's own icons never change.
-   * - takes:  `fa7-free` · `fa7-brands` · `fomantic`
+   * The pack it starts on:  `fa7-free` (the default), `fa7-brands`, `fomantic` or `lucide`.  Its buttons switch to another;  each is loaded on its own, so the page's own icons never change.
+   * - takes:  `fa7-free` · `fa7-brands` · `fomantic` · `lucide`
    * - default:  `fa7-free`
    */
-  pack?: "fa7-free" | "fa7-brands" | "fomantic"
+  pack?: "fa7-free" | "fa7-brands" | "fomantic" | "lucide"
   /**
    * `pack`, as the DOM element's property.
    * @deprecated write `pack` -- `prop:` stays only for compiled spell
    */
-  "prop:pack"?: "fa7-free" | "fa7-brands" | "fomantic"
+  "prop:pack"?: "fa7-free" | "fa7-brands" | "fomantic" | "lucide"
   /**
    * What it starts searching for:  a name or what an icon shows (`mail` finds `envelope`, by Font Awesome's terms).
    * - takes:  text
@@ -33172,7 +33172,7 @@ export interface UIPageAttributes {
    */
   "prop:height"?: string
   /**
-   * Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's).
+   * Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`, `lucide`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's).
    * - takes:  text
    */
   icons?: string
@@ -42478,7 +42478,7 @@ export interface UIRootAttributes {
    */
   "prop:height"?: string
   /**
-   * Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's).
+   * Icon packs for everything inside, comma-separated:  built-in ids (`fa7-free`, `fa7-brands`, `fomantic`, `lucide`) or `pack.js` URLs, later wins.  Added over the outer root's packs (or the page's).
    * - takes:  text
    */
   icons?: string

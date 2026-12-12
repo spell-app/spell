@@ -1,0 +1,460 @@
+{
+  "about": "What the React writer (ReactWriter) can't write yet of the core's method list (src/core/core.declarations.json5), by the JavaScript name, grouped by why.  An export that needs one stops, naming it.  Read by tests/parser/writers/reactNotPortedYet.test.ts, and by the core reference page (guides/targets/core-reference.html).  Take a name out as it's written.",
+  "groups": [
+    {
+      "why": "Core helpers not written as plain TypeScript yet",
+      "names": [
+        "doNothing",
+        "flush",
+        "untracked",
+        "rememberGetter",
+        "checkProp",
+        "newThingLike",
+        "classToMake",
+        "registerClass",
+        "newScratch",
+        "TYPE_NAME_CONVERSIONS",
+        "typeOf",
+        "IS_OF_TYPE_SPECIALS",
+        "typesOf",
+        "isOfType",
+        "matchesType",
+        "isArrayLike",
+        "isTruthy",
+        "get",
+        "set",
+        "equals",
+        "seedRandom",
+        "random",
+        "randomNumber",
+        "shuffled",
+        "getRange",
+        "repeat"
+      ]
+    },
+    {
+      "why": "List helpers not written as plain TypeScript yet",
+      "names": ["keysOf", "valuesOf", "positionOf", "setItemAt", "addAtPosition", "removeItemAt", "getIteratorFor"]
+    },
+    {
+      "why": "List helpers not written as plain TypeScript yet:  ones that change a list in place, sorts and searches a page holds",
+      "names": [
+        "duplicateList",
+        "mergeListsInto",
+        "mergeLists",
+        "addBefore",
+        "addAfter",
+        "setItemsOf",
+        "reverse",
+        "removeRangeBetween",
+        "forEachSequential",
+        "pickFromEach",
+        "sortedByInTurn",
+        "descending",
+        "propertyNamed",
+        "sort",
+        "sortedByValue",
+        "search",
+        "matchingValue",
+        "searchShown",
+        "nextSearch",
+        "sortShown",
+        "nextSort",
+        "filterInTurn",
+        "itemWhereInTurn",
+        "removeItemsAt",
+        "removeWhere",
+        "move",
+        "canTake",
+        "canGiveUp",
+        "randomItemOf",
+        "randomItemsOf",
+        "randomize",
+        "smallestOf",
+        "largestOf"
+      ]
+    },
+    {
+      "why": "Text helpers not written as plain TypeScript yet:  dates shown as text need the app's own helper, named in the profile",
+      "names": [
+        "doubleQuote",
+        "backTickQuote",
+        "dateShown",
+        "showDatesAs",
+        "dateAs",
+        "joined",
+        "shortDate",
+        "longDate",
+        "abbreviatedDate",
+        "shortTime",
+        "longTime",
+        "timestamp",
+        "titleCase",
+        "unicode"
+      ]
+    },
+    {
+      "why": "Date helpers not written as plain TypeScript yet",
+      "names": [
+        "shortYearOf",
+        "weekOf",
+        "weekdayNumberOf",
+        "monthOf",
+        "shortMonthOf",
+        "weekdayOf",
+        "shortWeekdayOf",
+        "meridiemOf",
+        "isAM",
+        "isPM",
+        "todayAt",
+        "isDayPart",
+        "timeZone",
+        "twoDigits",
+        "timeFromNow",
+        "durationText",
+        "addToDate",
+        "subtractFromDate",
+        "secondsBetween",
+        "durationPartOf",
+        "isWeekendDay",
+        "nextWeekend",
+        "isSameDay",
+        "isDaysFromToday",
+        "daysUntil",
+        "daysSince",
+        "startOfDay",
+        "endOfDay",
+        "daysInMonth",
+        "dateFrom",
+        "dateLocale",
+        "clockOptions"
+      ]
+    },
+    {
+      "why": "Dialogs, notices, styles and defaults of Spell's page:  the app's own components do these, through the profile",
+      "names": [
+        "scrollToTop",
+        "openPrinting",
+        "TIME_UNITS_MAP",
+        "pauseFor",
+        "notify",
+        "alert",
+        "warn",
+        "confirm",
+        "prompt",
+        "choose",
+        "chooseColor",
+        "choosePositions",
+        "showDrawn",
+        "hideDrawn",
+        "keepOpen",
+        "result",
+        "answered",
+        "resultIs",
+        "installStyles",
+        "projectSheet",
+        "useDefaults",
+        "uiDefaults",
+        "giveDefaults",
+        "handDefaultsTo"
+      ]
+    },
+    {
+      "why": "Sounds and videos:  not written for React yet",
+      "names": [
+        "media",
+        "mediaNamed",
+        "play",
+        "loadSound",
+        "stop",
+        "pause",
+        "resume",
+        "stopAll",
+        "isPlaying",
+        "isDone",
+        "mediaLength",
+        "drawMedia"
+      ]
+    },
+    {
+      "why": "A file dropped or picked on a page:  not written for React yet",
+      "names": ["readFile"]
+    },
+    {
+      "why": "Drawing:  not written as JSX yet -- parts drawn apart, shown values, actions' buttons, context menus",
+      "names": [
+        "drawPart",
+        "drawShown",
+        "drawAction",
+        "drawContextMenu",
+        "drawAgain",
+        "drawOwn",
+        "listDrawn",
+        "listShown",
+        "valueShown",
+        "propertyShown",
+        "startDrawing",
+        "mountApp"
+      ]
+    },
+    {
+      "why": "Spell's own elements and their running program:  React draws components, and runs no Spell program",
+      "names": [
+        "elementDefiner",
+        "beforeMove",
+        "remote",
+        "runHandler",
+        "moveBefore",
+        "startWhile",
+        "endWhile",
+        "defineElement",
+        "useElement",
+        "elementClassOf",
+        "uiElementOf",
+        "elementFor",
+        "elementApiOf",
+        "thingFor",
+        "elementTagOf",
+        "css"
+      ]
+    },
+    {
+      "why": "Things found by name or reference, across a running program:  React keeps no list of every thing",
+      "names": [
+        "searchThings",
+        "thingForReference",
+        "thingCalled",
+        "thingNamed",
+        "thingAtPlace",
+        "everyThing",
+        "isInA",
+        "referenceFor",
+        "elementIdFor"
+      ]
+    },
+    {
+      "why": "Values by a dotted path:  not written for React yet",
+      "names": ["getPath", "setPath", "splitPath"]
+    },
+    {
+      "why": "Text per language:  the app speaks one language",
+      "names": ["useMessages", "message"]
+    },
+    {
+      "why": "Spell's test runner:  React's tests are Vitest's, its expect() and test()",
+      "names": ["ACTIVE_TEST", "testResults", "runTests", "startTest", "echo", "echoTestAction", "endTest"]
+    },
+    {
+      "why": "Spell's console:  React logs with console itself",
+      "names": ["console"]
+    },
+    {
+      "why": "Spell's running program, its events and processes:  React has none",
+      "names": [
+        "DEBUG_RUNTIME",
+        "DEBUG_PROCESSES",
+        "on",
+        "off",
+        "once",
+        "trigger",
+        "deployment",
+        "RUNTIME",
+        "resetRuntime",
+        "remember",
+        "clearRuntime",
+        "getRuntimeState",
+        "clearRuntimeState",
+        "getProcessFlags",
+        "startProcess",
+        "processIsRunning",
+        "stopProcess"
+      ]
+    },
+    {
+      "why": "Every thing a running program made, and its headings:  React keeps no list of every thing",
+      "names": ["things", "heading"]
+    },
+    {
+      "why": "Things read back from JSON:  React's values are plain objects already",
+      "names": ["fromJSON"]
+    },
+    {
+      "why": "Carrying a running program over a recompile:  React has none",
+      "names": ["isCarryingOver", "carryOver", "carryProblems", "keptTopLevel", "loadOverRunning", "takeNewClasses"]
+    },
+    {
+      "why": "Spell's built-in classes and the page's root:  React writes plain types and function components",
+      "names": [
+        "BASE_TYPES",
+        "appLayout",
+        "REACT_APP_ROOT_ID",
+        "appRoot",
+        "appElement",
+        "domRoot",
+        "Thing",
+        "List",
+        "App",
+        "View",
+        "Page",
+        "TwoSidedView",
+        "SiteBase",
+        "Site",
+        "PageLayout",
+        "ViewableList"
+      ]
+    },
+    {
+      "why": "Actions and events described for Spell's editor and menus:  React has none of them",
+      "names": [
+        "describeAction",
+        "addAfterHook",
+        "addActionHook",
+        "addServerFailureStep",
+        "passTheError",
+        "errorIs",
+        "describeEvent",
+        "actionsOf",
+        "eventsOf"
+      ]
+    },
+    {
+      "why": "Events sent between things:  React passes callbacks as props",
+      "names": ["send", "takesEvent", "input"]
+    },
+    {
+      "why": "Actions, menus and undo, run through Spell's program:  React calls a handler, with no undo or menus of Spell's",
+      "names": [
+        "runAction",
+        "runPressed",
+        "pressed",
+        "steps",
+        "waitFor",
+        "meanwhile",
+        "together",
+        "eachTogether",
+        "holdWhile",
+        "runOpening",
+        "asAction",
+        "cancel",
+        "cancelActions",
+        "runningAction",
+        "actionFinishing",
+        "isActionEnabled",
+        "isActionSelected",
+        "actionTitle",
+        "useTitles",
+        "onActionRun",
+        "runShortcut",
+        "describeMenu",
+        "menusOf",
+        "menuOf",
+        "actionOf",
+        "menuItemsOf",
+        "menuBarOf"
+      ]
+    },
+    {
+      "why": "A value that waits, and what a page shows meanwhile:  not written yet, beyond a read's own waiting and failing (a data hook's isLoading and error)",
+      "names": [
+        "waitedValue",
+        "waitedSteps",
+        "drawnValue",
+        "waitedValueKeyFor",
+        "whileWaiting",
+        "isStillArriving",
+        "isStillWaiting",
+        "isComplete",
+        "answerOf",
+        "answerNamed"
+      ]
+    },
+    {
+      "why": "Timers and repeating:  not written for React yet (a useEffect with an interval)",
+      "names": ["addTimer", "every", "stopRepeating"]
+    },
+    {
+      "why": "Reading and writing a place:  not written as the app's data hooks and mutations yet -- sorts, searches, counts, drafts, sign-in, files",
+      "names": [
+        "collectionsIn",
+        "propertiesWhere",
+        "propertiesIn",
+        "collectionType",
+        "savedThingsSortedBy",
+        "savedThingsMatching",
+        "savedCount",
+        "placeTotalOf",
+        "savedThingAt",
+        "savedThingsWithIds",
+        "savedIdOf",
+        "linked",
+        "setLinkedId",
+        "readRider",
+        "draftOf",
+        "saveDraft",
+        "discardDraft",
+        "inOneGo",
+        "currentPerson",
+        "signInMenu",
+        "isCurrentPerson",
+        "peopleHere",
+        "reloadSaved",
+        "ownerOfSaved",
+        "savedWithOwner",
+        "callPlace",
+        "pickFileFor",
+        "savePickedFile",
+        "savedThingOrMissing",
+        "drawWaiting"
+      ]
+    },
+    {
+      "why": "A thing's abilities:  not written for React yet",
+      "names": ["isAble"]
+    },
+    {
+      "why": "Measures and their units:  not written for React yet",
+      "names": [
+        "defineDimension",
+        "defineUnit",
+        "dimensionNamed",
+        "convertMeasure",
+        "measureText",
+        "measureShown",
+        "useMeasureSystem"
+      ]
+    },
+    {
+      "why": "A site's pages by address:  React pages are the app's routes, which the export prints as a patch",
+      "names": ["siteHost", "projectFolder", "addressOfFile", "showSitePart", "closeSitePart", "siteAddressOf"]
+    },
+    {
+      "why": "A page's tour, Spell UI's <ui-tour>:  not written for React yet",
+      "names": ["startTour", "stopTour", "showTourStep", "nextTourStep", "previousTourStep"]
+    },
+    {
+      "why": "Driving Spell's editor:  only Spell's editor has one",
+      "names": ["driveEditor", "whenEditor"]
+    },
+    {
+      "why": "The browser's screen, clock, camera and clipboard:  not written for React yet",
+      "names": [
+        "screen",
+        "clock",
+        "device",
+        "camera",
+        "microphone",
+        "recordFromMicrophone",
+        "listenToBrowser",
+        "whenIdle",
+        "copyToClipboard",
+        "saveAsFile",
+        "share",
+        "sendSystemNotification"
+      ]
+    },
+    {
+      "why": "An answer drawn as it comes, from a model:  not written for React yet",
+      "names": ["answerAsItComes", "askModel"]
+    }
+  ]
+}

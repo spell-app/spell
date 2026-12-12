@@ -10,11 +10,25 @@ beforeAll(async () => {
 
 describe("loadIcons()", () => {
   test("every built-in pack, by the names the runtime knows them by", () => {
-    expect(new Set(icons.map((icon) => icon.pack))).toEqual(new Set(["fa7-free", "fa7-brands", "fomantic"]))
+    expect(new Set(icons.map((icon) => icon.pack))).toEqual(new Set(["fa7-free", "fa7-brands", "fomantic", "lucide"]))
     const bell = icons.find((icon) => icon.pack === "fomantic" && icon.name === "bell")!
     expect(bell.aliases).toContain("alarm")
     expect(bell.keywords).toContain("buzzer")
     expect(existsSync(bell.svg)).toBe(true)
+  })
+
+  test("`spell icon bell` lists Lucide's bell, with its own file and tags", () => {
+    const bell = searchIcons(icons, "bell").find((icon) => icon.pack === "lucide" && icon.name === "bell")!
+    expect(bell).toBeDefined()
+    expect(bell.svg.endsWith("lucide/icons/bell.svg")).toBe(true)
+    expect(existsSync(bell.svg)).toBe(true)
+    expect(bell.keywords.length).toBeGreaterThan(0)
+  })
+
+  test("a Lucide-only name is found by one of Lucide's tags", () => {
+    const lucideNames = icons.filter((icon) => icon.pack === "lucide").map((icon) => icon.name)
+    expect(lucideNames).toContain("a arrow down")
+    expect(lucideNames.length).toBeGreaterThan(2000)
   })
 
   test("an unknown pack", async () => {
