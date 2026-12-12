@@ -65,5 +65,6 @@ a "deck page" is a thing
     const libLine = lineOf("export function labelOf")
     expect(libLine).toBeGreaterThan(-1)
     expect(lines.placeOfLine(libLine)!.line).toBe(2)
+    expect(lines.placeOfLine(lineOf("export default function Deck"))!.line).toBe(4)
   })
 })

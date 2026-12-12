@@ -62,6 +62,11 @@ export class ReactOneFile extends ReactWriter {
   // (a state, a derived value, a handler's head, a drawing) is marked here, so Follow Along reaches it.
   ////////////////
 
+  /** A page or view, marked at its declaration:  its `export function` line follows the type's line. */
+  protected override component(declaration: P.ASTClassDeclaration, kind: Parameters<ReactWriter["component"]>[1]) {
+    return marked(super.component(declaration, kind), declaration)
+  }
+
   /** A page's state, marked at its property. */
   protected override useState(declaration: P.ASTClassDeclaration, property: P.ASTReactiveProperty, frame: never) {
     return marked(super.useState(declaration, property, frame), property)
