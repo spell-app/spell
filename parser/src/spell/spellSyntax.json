@@ -9569,7 +9569,7 @@
               }
             },
             {
-              "syntax": "(a|an) {datatype:singular_type} (,)? starting at {start:expression}",
+              "syntax": "(a|an) {datatype:singular_type} (,)? starting (at|as|with|value) {start:expression}",
               "example": "a number starting at 0",
               "outputs": {
                 "js": {
@@ -9614,7 +9614,22 @@
               }
             },
             {
-              "syntax": "(a|an) (required:required) {datatype:singular_type}",
+              "syntax": "{datatype:known_type} (,)? starting (at|as|with|value) {start:expression}",
+              "example": "text starting with \"world\"",
+              "outputs": {
+                "js": {
+                  "code": "text"
+                },
+                "ts": {
+                  "code": "text"
+                },
+                "py": {
+                  "code": "text"
+                }
+              }
+            },
+            {
+              "syntax": "(a|an) (required:required) {datatype:singular_type} ((,)? starting (at|as|with|value) {start:expression})?",
               "example": "a required date",
               "outputs": {
                 "js": {
@@ -9629,7 +9644,7 @@
               }
             },
             {
-              "syntax": "(required:required) {datatype:known_type}",
+              "syntax": "(required:required) {datatype:known_type} ((,)? starting (at|as|with|value) {start:expression})?",
               "example": "required text",
               "outputs": {
                 "js": {

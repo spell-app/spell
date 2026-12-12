@@ -1172,7 +1172,7 @@ plain function components, its data through the app's RTK Query hooks, in the fi
 | `--feature <name>` | the feature folder (default the project's name in kebab case, `public-servers`) |
 | `--no-checks` | skips the app's checks |
 
-1. Each file is formatted with the profile's quotes, semicolons and width.
+1. Each file is formatted with the profile's quotes, semicolons, width and trailing commas.
 2. Each is written into the app, merged with the app's copy the way git merges two branches:
    - the export folder keeps what it wrote last time, as the merge's base
    - a hand edit survives the next export;  a clash is left as git's conflict markers, and the export exits 1
@@ -1181,6 +1181,8 @@ plain function components, its data through the app's RTK Query hooks, in the fi
    the edits a new page needs are printed as a patch, `shell.patch` in the export folder, for a person to apply
    (`git apply`).
    Each edit copies the app's own last line of its kind.
+   A new page goes in the side menu's section the profile names (`shell.section`, its title and icon), which is
+   also its key in the routes object and the start of its address;  else its feature's.
 4. The app's checks run in its checkout, each the command its profile names (`checks`:  `typecheck`, `lint`,
    `test`, `build`);  `{files}` is the files just written (for `test`, the page tests).
    A failing check makes it exit 1.

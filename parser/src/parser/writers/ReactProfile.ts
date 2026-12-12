@@ -10,7 +10,7 @@
  *   - the writer (`ReactWriter`, `ReactData`):  `app` (paths, aliases, page export), `data`, `views`, `ui`, `icons`,
  *     `layout`, `helpers`, `names`
  *   - the export command:  `app.format` (how its code is formatted), `app.test`, `data.reuse` (which of the app's
- *     files it reads for endpoints to reuse) and `shell` (the patch it prints)
+ *     files it reads for endpoints to reuse), `shell` (the patch it prints) and `checks` (what it runs afterwards)
  */
 
 /** Where an import comes from, and what it's called there. */
@@ -53,8 +53,17 @@ export type ComponentMap = ImportRef & {
   /**
    * A table component, for a read drawn `as a table` (`show them in: <table>`):  which prop takes what.
    * - Its columns, each `{ id, header, cell: (row) => ... }`, and its rows;  the rest optional.
+   * - `label`:  the prop naming it for a screen reader:  the table's `aria-label`, else its list's name, `Countries`
    */
-  table?: { columns: string; rows: string; rowId?: string; loading?: string; error?: string; empty?: string }
+  table?: {
+    columns: string
+    rows: string
+    rowId?: string
+    loading?: string
+    error?: string
+    empty?: string
+    label?: string
+  }
 }
 
 /** A Spell UI tag the app has no component for:  Spell UI's own element, through a generated wrapper. */
@@ -110,8 +119,11 @@ export type ReactAppProfile = {
    * - `mockHooksFrom`:  whether the test mocks the feature's own `api.ts` hooks, or the app's shared API's
    */
   test: { file: string; environment: "jsdom" | "happy-dom"; mockHooksFrom: "feature api" | "shared api" }
-  /** How its code is formatted:  quote marks, a `;` at each line's end, and the line width. */
-  format: { quotes: "double" | "single"; semicolons: boolean; width: number }
+  /**
+   * How its code is formatted:  quote marks, a `;` at each line's end, the line width,
+   * and a comma after a list's last item when it spans lines (`"all"`;  default `"none"`).
+   */
+  format: { quotes: "double" | "single"; semicolons: boolean; width: number; trailingComma?: "all" | "es5" | "none" }
 }
 
 /** How a project's places are read:  see `ReactProfile.data`. */
@@ -142,10 +154,38 @@ export type ReactDataProfile = {
  * - Each is a path under `app.src`.
  */
 export type ReactShellProfile = {
+  /** The route constants, and the object holding them:  `{ file: "app/routes.ts", object: "ROUTES" }`. */
   routes: { file: string; object: string }
+  /** The router, which loads each page lazily. */
   router: { file: string }
+  /** The side menu's sections and items. */
   nav: { file: string }
+  /** The breadcrumb table:  each address's trail. */
   breadcrumbs: { file: string }
+  /**
+   * The side menu's section a new page goes in, which also names its key in the routes object and its address's
+   * start:  `{ title: "Explore", icon: "ListTodo" }` is `ROUTES.explore.jsonPlaceholder`, `/explore/jsonplaceholder`,
+   * the trail `Explore > JSONPlaceholder`.
+   * - `icon`:  the menu item's icon, one of the icon module's (`iconsFrom`);  default the section's last item's
+   * - None:  the page's feature is its section (`Public Servers`, `/public-servers/...`)
+   */
+  section?: { title: string; icon?: string }
+}
+
+/**
+ * The app's checks, each a command line run in the app's checkout, in this order;  any left out is skipped.
+ * - Split on spaces:  no shell quoting.
+ * - `{files}`, in `lint` and `test`:  the files written, relative to the checkout;  for `test`, the page tests only.
+ */
+export type ReactChecks = {
+  /** The type check:  `npx tsc -b --noEmit`. */
+  typecheck?: string
+  /** The linter:  `npx eslint {files}`. */
+  lint?: string
+  /** The tests:  `npx vitest run {files}`. */
+  test?: string
+  /** The build:  `npx vite build`. */
+  build?: string
 }
 
 /** How drawing looks in the app:  layout words to its classes. */
@@ -158,6 +198,8 @@ export type ReactLayoutProfile = {
   headers: Record<string, { tag: "h1" | "h2" | "h3" | "h4"; className: string }>
   /** A link's classes. */
   link?: string
+  /** A `<container>`'s classes, a centred column of the page's width:  `mx-auto w-full max-w-5xl`;  none, a plain `<div>`. */
+  container?: string
   /** The classes of the words a read that failed says (`if that fails say "..."`). */
   failed?: string
   /** The classes of a `<label>` wrapped around a control (`ComponentMap.label`). */
@@ -174,6 +216,8 @@ export type ReactProfile = {
   data: ReactDataProfile
   /** Its shared files a new page touches. */
   shell: ReactShellProfile
+  /** The checks the export command runs in the app's checkout once it has written:  none, none run. */
+  checks?: ReactChecks
   /** Spell views the app already has a component for, by the view's Spell name:  `"page head"`. */
   views: Record<string, ComponentMap>
   /** Spell UI tags, by tag:  the app's component first, else Spell UI's element through its wrapper. */

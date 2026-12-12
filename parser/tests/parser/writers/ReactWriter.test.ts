@@ -48,7 +48,9 @@ const MANIFEST = {
         { tagName: "ui-description" },
         { tagName: "ui-rating", attributes: [{ name: "value" }], events: [{ name: "ui-changed" }] },
         { tagName: "ui-button", attributes: [{ name: "color" }, { name: "icon" }] },
-        { tagName: "ui-loader", attributes: [{ name: "inline" }] }
+        { tagName: "ui-loader", attributes: [{ name: "inline" }] },
+        { tagName: "ui-select", attributes: [{ name: "value" }], events: [{ name: "ui-changed" }] },
+        { tagName: "ui-item", attributes: [{ name: "value" }] }
       ]
     }
   ]
@@ -63,6 +65,7 @@ const SHOP = `shop is a web server at "https://shop.example.com"
 a "product" is a thing
 	it is loaded from "/products"
 	it filters by maker-id
+	its "id" is a number
 	its "name" is text
 	its "maker id" is a number
 	its "in stock" is yes or no
@@ -70,6 +73,7 @@ a "product" is a thing
 
 a "review" is a thing
 	it is loaded from "/reviews"
+	its "id" is a number
 	its "says" is text
 `
 
@@ -179,6 +183,7 @@ a "hand page" is a thing
 
 a "product" is a thing
 	it is loaded from "/products"
+	its "id" is a number
 	its "product name" is text
 	its "stock" is a number, stored as "qty"
 	its "added" is a date
@@ -244,16 +249,27 @@ test("test it", () => {
 
   test("a value helper it can't write yet, a tag the profile doesn't map:  noted, and check() stops naming each", () => {
     const result = exported(`a "dice page" is a thing
-	its "roll" is a random number between 1 and 6
+	its "day" is the weekday number of now
 
 	to draw it
-		<dice-tray>{its roll}</dice-tray>
+		<dice-tray>{its day}</dice-tray>
 `)
-    expect(result.cantWrite.map((it) => it.what)).toEqual(["'randomNumber'", "the tag <dice-tray>"])
-    expect(result.cantWrite[0]!.helper).toBe("randomNumber")
-    expect(() => result.check()).toThrow(
-      /can't write these yet:\n- 'randomNumber', in "a random number between 1 and 6"/
-    )
+    expect(result.cantWrite.map((it) => it.what)).toEqual(["'weekdayNumberOf'", "the tag <dice-tray>"])
+    expect(result.cantWrite[0]!.helper).toBe("weekdayNumberOf")
+    expect(() => result.check()).toThrow(/can't write these yet:\n- 'weekdayNumberOf', in "the weekday number of now"/)
+  })
+
+  test("a line Spell can't read (I3):  noted with its parse error, never written as an empty value", () => {
+    const { files, cantWrite } = exported(`a "greeting page" is a thing
+	its "name" is text starting "world"
+
+	to draw it
+		<text>Hello {the name}</text>
+`)
+    expect(cantWrite.map(({ what, line }) => [what, line])).toEqual([
+      ["a line Spell can't read", 'text starting "world"']
+    ])
+    expect(files.get("features/cards/pages/Greeting.tsx")).not.toContain("(() => {})()")
   })
 
   test("a value helper the profile names the app's own helper for:  called, and imported", () => {
@@ -269,6 +285,46 @@ export function sentAtOf(post: Post) {
   return formatDate(post.sent)
 }
 `)
+  })
+
+  test("a thing that draws, made as a value:  a plain object, drawn by its item component", () => {
+    const { files, cantWrite } = exported(`a "fact" is a thing
+	its "label" is text
+	its "value" is text
+	to draw it
+		<text>{its label}:  {its value}</text>
+
+a "planet page" is a thing
+	its "fact" is a fact
+	to show the climate
+		set the fact to a new fact with label "Climate", value = "arid"
+	to draw it
+		<stack>{draw the fact}</stack>
+`)
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/types.ts")).toContain("export type Fact = {")
+    const page = files.get("features/cards/pages/Planet.tsx")!
+    expect(page).toContain(`setFact({ label: "Climate", value: "arid" })`)
+    expect(page).toContain("<FactItem fact={fact} />")
+  })
+
+  test("an app's view, changing itself:  its own state;  the app draws it as its component", () => {
+    const { files, cantWrite } = exported(`a "counter" is a view
+	its "count" is a number starting at 0
+	to count up
+		set the count to the count + 1
+	to draw it
+		<button onClick={count up}>{the count}</button>
+
+counter app is an app
+	"counter" is a new counter
+	to draw it
+		<stack>{draw the counter}</stack>
+`)
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/Counter.tsx")).toContain("const [count, setCount] = useState(0)")
+    expect(files.get("features/cards/components/Counter.tsx")).toContain("setCount(count + 1)")
+    expect(files.get("features/cards/pages/CounterApp.tsx")).toContain("<Counter />")
   })
 
   test("everything written:  check() hands back the files", () => {
@@ -324,9 +380,17 @@ ${drawing
     expect(returned).toContain(`<p>Words</p>`)
   })
 
-  test("a layout word the profile has no class for:  noted, never guessed", () => {
-    const { cantWrite } = drawn(`<text color="chartreuse">Hi</text>`)
-    expect(cantWrite.map((it) => it.what)).toEqual(["the text's color 'chartreuse'"])
+  test("a layout word the profile has no class for:  left out, never guessed, with a warning", () => {
+    const { cantWrite, warnings, returned } = drawn(`<text color="chartreuse">Hi</text>`)
+    expect(cantWrite).toEqual([])
+    expect(returned).toContain("<span>Hi</span>")
+    expect(warnings).toContain(`<text color="chartreuse">:  the profile's layout has no class for it, so it's left out`)
+  })
+
+  test("<container>:  a div with the profile's container classes;  Spell UI's own words for it left out", () => {
+    const { returned, cantWrite } = drawn(`<container text><text>Hi</text></container>`)
+    expect(cantWrite).toEqual([])
+    expect(returned).toContain(`<div className="mx-auto w-full max-w-5xl px-4">`)
   })
 
   test("<if> and <otherwise>:  a ternary;  <if> alone:  &&", () => {
@@ -409,9 +473,25 @@ ${drawing
     expect(returned).toContain(`<Rocket aria-hidden />`)
   })
 
-  test("an icon neither mapped nor Lucide's:  noted", () => {
-    const { cantWrite } = drawn(`<button icon="unicorn">Go</button>`)
-    expect(cantWrite.map((it) => it.what)).toEqual(["the icon 'unicorn'"])
+  test("an icon neither mapped nor Lucide's:  left out, with a warning", () => {
+    const { cantWrite, warnings, returned } = drawn(`<button icon="unicorn">Go</button>`)
+    expect(cantWrite).toEqual([])
+    expect(returned).toContain(`<Button>Go</Button>`)
+    expect(warnings).toContain(
+      "The icon 'unicorn' is left out:  the profile's icons don't name it, and it isn't a Lucide name"
+    )
+  })
+
+  test("<action>, a button for the component's own action:  the app's button, the action's words, its handler", () => {
+    const { returned, cantWrite } = drawn(
+      `<action "clear the shelf" appearance="transparent" />`,
+      `
+	to clear the shelf
+		clear the picked
+`
+    )
+    expect(cantWrite).toEqual([])
+    expect(returned).toContain(`<Button variant="ghost" onClick={handleClearTheShelf}>Clear the shelf</Button>`)
   })
 
   test("a form on a thing the page holds:  controlled inputs, an input's action button after it, in a row", () => {
@@ -436,6 +516,20 @@ a "notes page" is a thing
       </div>
     </form>
   )`)
+  })
+
+  test("a Spell UI control in a form on the page itself:  its state, changed by its `ui-changed`", () => {
+    const page = exported(`a "notes page" is a thing
+	its "language" is text
+
+	to draw it
+		<form value={it}>
+			<select name="language">
+				<item value="fra">Français</item>
+			</select>
+		</form>
+`).files.get("features/cards/pages/Notes.tsx")!
+    expect(page).toContain(`<UiSelect value={language} onUiChanged={(event) => setLanguage(event.detail.value)}>`)
   })
 
   test('a view of ours with a slot, `<children name="actions"/>`:  a prop;  `in="actions"` fills it', () => {
@@ -691,6 +785,7 @@ const POLLING = { pollingInterval: 30_000, skipPollingIfUnfocused: true }`)
       `  const { data: products, isLoading: productsLoading, error: productsError } = useGetProductsQuery()`
     )
     expect(page).toContain(`    <DataTable
+      ariaLabel="Products"
       columns={[
         { id: "Name", header: "Name", cell: (product: Product) => product.name },
         { id: "Maker", header: "Maker", cell: (product: Product) => product.makerId }
@@ -700,6 +795,57 @@ const POLLING = { pollingInterval: 30_000, skipPollingIfUnfocused: true }`)
       loading={productsLoading}
       error={productsError ? "Can't reach the shop." : undefined}
     />`)
+  })
+
+  test("a list of things by a code, sent as a map by it:  read as the list, as the core reads it", () => {
+    const { files, cantWrite } = exported(
+      `atlas is a web server at "https://atlas.example.com"
+
+a "country" is a thing
+	it is loaded from "/countries"
+	its "currencies" is a list of currencies
+	its "languages" is a list of languages
+
+a "currency" is a thing
+	its "code" is text
+	its "name" is text
+	its "symbol" is text
+
+a "language" is a thing
+	its "code" is text
+	its "name" is text
+
+an "atlas page" is a thing
+	its "countries" is every country
+	to draw it
+		for country in its countries
+			<cell "Money">{its currencies}</cell>
+		show them in: <table></table>
+`,
+      {
+        profile: {
+          ...SHOP_PROFILE,
+          data: { ...SHOP_PROFILE.data, places: { "@acme/shop#atlas": { base: "/atlas" } } }
+        }
+      }
+    )
+    const api = files.get("features/cards/api.ts") ?? ""
+    expect(cantWrite).toEqual([])
+    expect(api).toContain(
+      `transformResponse: (rows: Country[]) => rows.map((row: Country) => ({ ...row, currencies: listByCode(row.currencies, "code"), languages: listByCode(row.languages, "code", "name") })),`
+    )
+    expect(api).toContain("function listByCode<T>(map: T[] | undefined, key: string, only?: string): T[] {")
+  })
+
+  test("a table's name for a screen reader:  its own aria-label", () => {
+    const { page } = shop(`a "shop page" is a thing
+	its "products" is every product
+	to draw it
+		for product in its products
+			<cell "Name">{the name of the product}</cell>
+		show them in: <table aria-label="Stock"></table>
+`)
+    expect(page).toContain(`ariaLabel="Stock"`)
   })
 
   test("a place the profile doesn't map:  noted, never guessed", () => {
@@ -722,5 +868,203 @@ a review
 		<text>{its says}</text>
 `)
     expect(cantWrite.map((it) => it.what)).toEqual(["'reviews', read inside a loop"])
+  })
+})
+
+describe("ReactWriter:  steps and actions", () => {
+  /** A page that draws a view it makes, reads products as it draws, and restocks them in a handler. */
+  const RESTOCK = `a "page top" is a view
+	its "title" is text
+	to draw it
+		<header>{its title}</header>
+
+a "shop page" is a thing
+	its "picked" is text
+	to draw it
+		if its picked is ""
+			draw (a new page top with title = "Shop")
+		<stack>
+			<for product in every product>
+				<text>{its name}</text>
+			</for>
+		</stack>
+
+	to restock
+		for product in every product where its in stock is no
+			set the in stock of product to yes
+			add product to the products
+		add (a new product with name "Tea") to the products
+`
+
+  test("a view made as a value, drawn:  its component;  a drawing's steps before it:  its ifs, as JSX's", () => {
+    const { page, cantWrite } = shop(RESTOCK)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`import { PageTop } from "../components/PageTop"`)
+    expect(page).toContain(`    <>
+      {picked === "" && <PageTop title="Shop" />}
+      <div className="flex flex-col">`)
+  })
+
+  test("a list read where it's drawn:  the component's hook, named for the things", () => {
+    const { page } = shop(RESTOCK)
+    expect(page).toContain(`  const { data: products } = useGetProductsQuery()`)
+    expect(page).toContain(`{products?.map((product) => <span key={product.id}>{product.name}</span>)}`)
+  })
+
+  test("a handler's read:  its lazy hook, asked when it runs;  each thing a loop changes, a copy", () => {
+    const { page, api } = shop(RESTOCK)
+    expect(page).toContain(`  const [getProducts] = useLazyGetProductsQuery()`)
+    expect(page).toContain(`  async function handleRestock() {
+    for (const product of (await getProducts().unwrap()).filter((product) => product.inStock === false).map((thing) => ({ ...thing }))) {
+      product.inStock = true
+      await updateProduct(product).unwrap()
+    }
+    await addProduct({ name: "Tea", makerId: 0, inStock: false }).unwrap()
+  }`)
+    expect(api).toContain(`  useGetProductsQuery,\n  useLazyGetProductsQuery,`)
+  })
+
+  /** A view that edits a copy of a product, and a page that asks its place again. */
+  const EDITOR = `a "product editor" is a view
+	its "product" is a product
+	its "draft" is a draft of its product
+
+	to save it
+		save its draft
+
+	to cancel it
+		discard its draft
+
+	to draw it
+		<form value={its draft}>
+			<input name="name"/>
+			<button onClick={save it}>Save</button>
+			<button onClick={cancel it}>Cancel</button>
+		</form>
+
+a "shop page" is a thing
+	its "products" is every product
+	to retry
+		try again
+	to draw it
+		<stack>
+			<for product in its products>
+				<text>{its name}</text>
+			</for>
+			<button onClick={retry}>Try again</button>
+			<action "undo"/>
+		</stack>
+`
+
+  test("a draft:  a copy in its state;  saved, its update;  discarded, copied again", () => {
+    const { files, cantWrite } = shop(EDITOR)
+    expect(cantWrite).toEqual([])
+    const editor = files.get("features/cards/components/ProductEditor.tsx")!
+    expect(editor).toContain(`  const [draft, setDraft] = useState<Product>(() => ({ ...product }))`)
+    expect(editor).toContain(`    await updateProduct(draft).unwrap()`)
+    expect(editor).toContain(`    setDraft({ ...product })`)
+    expect(editor).toContain(
+      `<Input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />`
+    )
+  })
+
+  test("try again:  each of the component's reads asked again, its refetch", () => {
+    const { page } = shop(EDITOR)
+    expect(page).toContain(`  const { data: products, refetch: productsRefetch } = useGetProductsQuery()`)
+    expect(page).toContain(`  function handleRetry() {
+    productsRefetch()
+  }`)
+  })
+
+  test('<action "undo">, Spell\'s own undo:  left out, with a warning', () => {
+    const { page, warnings } = shop(EDITOR)
+    expect(page).not.toContain("undo")
+    expect(warnings).toContain(`<action "undo">, a button for Spell's own undo, is left out:  the app has none`)
+  })
+
+  test("a list made in a derived value, added to:  changed in place;  one a thing made there holds, too", () => {
+    const { page, cantWrite } = shop(`a "shelf" is a thing
+	its "name" is text
+	its "goods" is a list of products
+
+a "shop page" is a thing
+	its "shelves" is
+		set found to a new list of shelves
+		for product in every product
+			set shelf to the first shelf in found where its name is the product's name
+			if shelf does not exist
+				set shelf to a new shelf with name = the product's name
+				add shelf to found
+			add product to the shelf's goods
+		return found
+	to draw it
+		<text>{the number of shelves in its shelves}</text>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`        found.push(shelf)`)
+    expect(page).toContain(`        shelf = { name: product.name, goods: [] }`)
+    expect(page).toContain(`      shelf?.goods.push(product)`)
+  })
+
+  test("things a read-only server sends with no id (I5):  none in their type;  a table's rows keyed by place", () => {
+    const { files, cantWrite } = exported(
+      `atlas is a web server at "https://atlas.example.com"
+
+a "country" is a thing
+	it is loaded from "/countries"
+	its "name" is text
+
+an "atlas page" is a thing
+	its "countries" is every country
+	to draw it
+		for country in its countries
+			<cell "Name">{its name}</cell>
+		show them in: <table></table>
+`,
+      {
+        profile: {
+          ...SHOP_PROFILE,
+          data: { ...SHOP_PROFILE.data, places: { "@acme/shop#atlas": { base: "/atlas" } } }
+        }
+      }
+    )
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/types.ts")).toContain(`export type Country = {\n  name: string\n}`)
+    expect(files.get("features/cards/pages/Atlas.tsx")).toContain(
+      `getRowId={(country) => String((countries ?? []).indexOf(country))}`
+    )
+    expect(files.get("features/cards/api.ts")).toContain(`providesTags: [{ type: "Country", id: "LIST" }]`)
+  })
+
+  test("an attribute Spell UI's element list names as an alias (I6):  written as the attribute it stands for", () => {
+    const elements = ReactElements.fromManifest(
+      {
+        schemaVersion: "2.1.0",
+        modules: [
+          {
+            declarations: [
+              { tagName: "ui-menu" },
+              {
+                tagName: "ui-item",
+                attributes: [{ name: "selected", description: "Shown as picked.  Alias:  `active`" }]
+              }
+            ]
+          }
+        ]
+      },
+      "app"
+    )
+    const { files, warnings } = exported(
+      `a "menu page" is a thing
+	its "picked" is text
+	to draw it
+		<menu>
+			<item active={its picked is "a"}>A</item>
+		</menu>
+`,
+      { elements }
+    )
+    expect(warnings).toEqual([])
+    expect(files.get("features/cards/pages/Menu.tsx")).toContain(`<UiItem selected={picked === "a"}>A</UiItem>`)
   })
 })

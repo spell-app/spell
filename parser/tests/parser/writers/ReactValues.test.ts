@@ -1,3 +1,5 @@
+import { stripTypeScriptTypes } from "node:module"
+
 import { describe, expect, test } from "vite-plus/test"
 
 import { core } from "spell/parser/core/model"
@@ -10,10 +12,7 @@ import { HELPER_FUNCTIONS, VALUE_HELPERS } from "spell/parser/parser/writers/Rea
  */
 
 /** `HELPER_FUNCTIONS`, as javascript:  their TypeScript types taken out. */
-const FUNCTIONS = Object.values(HELPER_FUNCTIONS)
-  .join("\n")
-  .replace(/: (?:string|number|unknown)\b/g, "")
-  .replace(/ as number\b/g, "")
+const FUNCTIONS = stripTypeScriptTypes(Object.values(HELPER_FUNCTIONS).join("\n"))
 
 /** Run value helper `name`, written for `kinds`, on `values`. */
 function run(name: string, kinds: Array<string | undefined>, ...values: unknown[]): unknown {
@@ -36,6 +35,40 @@ function agrees(name: string, kinds: Array<string | undefined>, cases: unknown[]
 }
 
 describe("ReactValues", () => {
+  test("joined (`&`, `&&`):  one text, nothing said as empty;  a separator between", () => {
+    agrees(
+      "joined",
+      ["text", "text"],
+      [
+        ["Ada", "Lovelace", " "],
+        ["", "x", " "]
+      ]
+    )
+    agrees(
+      "joined",
+      [undefined, "number"],
+      [
+        [undefined, 3, " "],
+        ["a", 1, ""]
+      ]
+    )
+    expect(VALUE_HELPERS.joined!(['"Hello"', "name", '" "'], ["text", "text"])).toBe("`Hello ${name}`")
+  })
+
+  test("a date as a style:  the browser's words for it, the core's options;  a style it doesn't know, not written", () => {
+    expect(VALUE_HELPERS.dateAs!(["sent", '"short time"'], ["date"])).toBe(
+      'new Date(sent).toLocaleString(undefined, { hour: "numeric", minute: "2-digit" })'
+    )
+    expect(VALUE_HELPERS.dateAs!(["sent", '"timestamp"'], ["date"])).toBe("new Date(sent).toISOString()")
+    expect(VALUE_HELPERS.dateAs!(["sent", '"short"'], ["date"])).toBeUndefined()
+  })
+
+  test("two digits:  05, -05, 12;  a random item is one of the list's", () => {
+    agrees("twoDigits", ["number"], [[5], [-5], [12], [3.7]])
+    expect(["a", "b", "c"]).toContain(run("randomItemOf", ["list"], ["a", "b", "c"]))
+    expect(run("randomItemOf", ["list"], [])).toBeUndefined()
+  })
+
   test("text's includes, starts with and ends with ignore capitals, as Spell's do;  exactly, they count", () => {
     const cases = [
       ["Ada Lovelace", "ada"],
@@ -190,6 +223,144 @@ describe("ReactValues", () => {
     const when = new Date(2026, 2, 4, 9, 15, 30)
     for (const name of ["yearOf", "monthNumberOf", "dayOf", "hourOf", "minuteOf", "secondOf"])
       agrees(name, [], [[when]])
+  })
+
+  test("lists:  copies, merged, smallest and largest, a random few, a range of numbers", () => {
+    agrees("duplicateList", ["list"], [[["a", "b"]], [[]]])
+    agrees("valuesOf", ["list"], [[["a", "b"]]])
+    agrees("mergeLists", ["list"], [[[["a"], ["b", "c"]]], [[[], ["d"]]]])
+    agrees("smallestOf", ["list"], [[[3, 1, 2]], [["b", "a"]], [[]]])
+    agrees("largestOf", ["list"], [[[3, 1, 2]], [["b", "a"]], [[]]])
+    agrees(
+      "getRange",
+      [],
+      [
+        [1, 4],
+        [4, 1],
+        [3, 3],
+        [2, 5.5],
+        ["a", 3]
+      ]
+    )
+    const shuffled = run("shuffled", ["list"], [1, 2, 3, 4]) as number[]
+    expect([...shuffled].sort((one, other) => one - other)).toEqual([1, 2, 3, 4])
+    const few = run("randomItemsOf", ["list"], [1, 2, 3, 4], 2) as number[]
+    expect(few).toHaveLength(2)
+    expect(new Set(few).size).toBe(2)
+    expect(run("randomItemsOf", ["list"], [1, 2, 3])).toHaveLength(3)
+  })
+
+  test("in turn:  a function that doesn't wait is the list's own method;  one that waits isn't written", () => {
+    expect(VALUE_HELPERS.forEachSequential!(["cards", "(card) => show(card)"], ["list"])).toBe(
+      "cards.forEach((card) => show(card))"
+    )
+    expect(VALUE_HELPERS.filterInTurn!(["cards", "(card) => card.up"], ["list"])).toBe(
+      "cards.filter((card) => card.up)"
+    )
+    expect(VALUE_HELPERS.forEachSequential!(["cards", "async (card) => await show(card)"], ["list"])).toBeUndefined()
+    const lastOf = (column: number[]) => column.at(-1)
+    expect(run("pickFromEach", ["list"], [[1], [], [3]], lastOf)).toEqual([
+      ...(inCore("pickFromEach", [[1], [], [3]], lastOf) as Iterable<number>)
+    ])
+    expect(VALUE_HELPERS.pickFromEach!(["columns", "(column, position) => column"], ["list"])).toBeUndefined()
+  })
+
+  test("newest first:  a key read backwards, nothing still last", () => {
+    const rows = [{ sent: 2 }, { sent: undefined }, { sent: 9 }, { sent: 5 }]
+    // oxlint-disable-next-line typescript/no-implied-eval -- runs the TypeScript the writer wrote, as the app would
+    const written = new Function(
+      "rows",
+      `${FUNCTIONS}\nreturn ${VALUE_HELPERS.sortedBy!(["rows", "(row) => descending(row.sent)"], ["list"])}`
+    )(rows) as Array<{ sent?: number }>
+    const inTheCore = inCore("sortedBy", rows, (row: { sent?: number }) => inCore("descending", row.sent))
+    expect(written).toEqual(inTheCore)
+    expect(written.map((row) => row.sent)).toEqual([9, 5, 2, undefined])
+  })
+
+  test("text:  quoted, title case, a character from its number", () => {
+    agrees("doubleQuote", [], [["a"], ['"a"'], [3]])
+    agrees("backTickQuote", [], [["a"], ["`a`"], [3]])
+    agrees("titleCase", [], [["ace of spades"], ["NASA rocket"], ["jean-luc's"], [undefined], [3]])
+    agrees("unicode", [], [[0x1f0a0], [65], [-1], [1.5], [undefined], [0x110000]])
+  })
+
+  test("numbers:  a random one in its range, truthy as Spell says it", () => {
+    for (let roll = 0; roll < 50; roll++) {
+      expect([1, 2, 3, 4, 5, 6]).toContain(run("randomNumber", [], 6))
+      expect([3, 4, 5]).toContain(run("randomNumber", [], 5, 3))
+    }
+    agrees("isTruthy", [], [[0], [""], [false], [null], [undefined], ["a"]])
+    expect(VALUE_HELPERS.randomNumber!([], [])).toBeUndefined()
+    expect(VALUE_HELPERS.random!([], [])).toBe("Math.random()")
+  })
+
+  test("dates:  words, parts, days, durations, moved by an amount", () => {
+    const when = new Date(2026, 10, 17, 21, 5, 30)
+    const morning = new Date(2026, 0, 4, 9, 0)
+    for (const name of [
+      "shortYearOf",
+      "weekOf",
+      "monthOf",
+      "shortMonthOf",
+      "weekdayOf",
+      "shortWeekdayOf",
+      "isAM",
+      "isPM",
+      "startOfDay",
+      "endOfDay",
+      "daysInMonth",
+      "isWeekendDay"
+    ])
+      agrees(name, [], [[when], [morning], [new Date(2026, 1, 28, 23, 59)], [new Date(2025, 11, 29)]])
+    agrees(
+      "secondsBetween",
+      [],
+      [
+        [when, morning],
+        [morning, when]
+      ]
+    )
+    agrees(
+      "isSameDay",
+      [],
+      [
+        [when, new Date(2026, 10, 17, 1)],
+        [when, morning]
+      ]
+    )
+    agrees("daysSince", [], [[new Date(Date.now() - 3 * 86_400_000)], [new Date()]])
+    agrees("daysUntil", [], [[new Date(Date.now() + 3 * 86_400_000)], [new Date()]])
+    agrees("dateFrom", [], [["2026-12-25"], ["2026-12-25T10:00"], ["nonsense"], [undefined], [when]])
+    agrees(
+      "addToDate",
+      [],
+      [
+        [when, 2, "day"],
+        [when, 90, "minute"],
+        [when, 5]
+      ]
+    )
+    agrees(
+      "subtractFromDate",
+      [],
+      [
+        [when, 1, "hour"],
+        [when, 3, "day"]
+      ]
+    )
+    for (const part of ["days", "hours", "minutes", "seconds"])
+      agrees(
+        "durationPartOf",
+        [],
+        [
+          [200_000, part],
+          [-200_000, part],
+          [59.9, part]
+        ]
+      )
+    expect(run("nextWeekend", [])).toEqual(inCore("nextWeekend"))
+    expect((run("todayAt", [], 21, 30) as Date).getTime()).toBe((inCore("todayAt", 21, 30) as Date).getTime())
+    expect(run("todayAt", [], 12)).toEqual(inCore("todayAt", 12))
   })
 
   test("what it can't tell the kind of, it doesn't write", () => {
