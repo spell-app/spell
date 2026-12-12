@@ -284,6 +284,46 @@ export function sentAtOf(post: Post) {
 `)
   })
 
+  test("a thing that draws, made as a value:  a plain object, drawn by its item component", () => {
+    const { files, cantWrite } = exported(`a "fact" is a thing
+	its "label" is text
+	its "value" is text
+	to draw it
+		<text>{its label}:  {its value}</text>
+
+a "planet page" is a thing
+	its "fact" is a fact
+	to show the climate
+		set the fact to a new fact with label "Climate", value = "arid"
+	to draw it
+		<stack>{draw the fact}</stack>
+`)
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/types.ts")).toContain("export type Fact = {")
+    const page = files.get("features/cards/pages/Planet.tsx")!
+    expect(page).toContain(`setFact({ label: "Climate", value: "arid" })`)
+    expect(page).toContain("<FactItem fact={fact} />")
+  })
+
+  test("an app's view, changing itself:  its own state;  the app draws it as its component", () => {
+    const { files, cantWrite } = exported(`a "counter" is a view
+	its "count" is a number starting at 0
+	to count up
+		set the count to the count + 1
+	to draw it
+		<button onClick={count up}>{the count}</button>
+
+counter app is an app
+	"counter" is a new counter
+	to draw it
+		<stack>{draw the counter}</stack>
+`)
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/Counter.tsx")).toContain("const [count, setCount] = useState(0)")
+    expect(files.get("features/cards/components/Counter.tsx")).toContain("setCount(count + 1)")
+    expect(files.get("features/cards/pages/CounterApp.tsx")).toContain("<Counter />")
+  })
+
   test("everything written:  check() hands back the files", () => {
     const result = exported(CARD)
     expect(result.check()).toBe(result.files)

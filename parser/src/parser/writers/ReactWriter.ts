@@ -329,12 +329,37 @@ export class ReactWriter extends TSWriter {
         !declaration.superType || declaration.superType.name === "Thing" || classes.has(declaration.superType.name)
       if (isThing && !this.draws(declaration) && !this.isPage(declaration)) add(name, undefined, false)
     }
+    // a thing that draws, made as a value (`a new fact with label "Mass", ...`), that never changes itself:
+    // a plain object, drawn by its item component;  never a view of Spell's own kinds (`a clickable two sided view`)
+    for (const name of this.madeAsValues(files, classes)) {
+      const declaration = classes.get(name)!
+      const superType = declaration.superType?.name
+      const isThing = !superType || superType === "Thing" || classes.has(superType)
+      if (isThing && this.draws(declaration) && !this.isPage(declaration) && !this.changedBy(declaration).size)
+        add(name, undefined, false)
+    }
     // a type that draws, read from a place:  its type here, its component an item's
     for (const type of this.dataTypes.values()) {
       for (const getter of gettersOf(classes.get(type.name)!)) {
         this.libFunctions.set(`${type.name}.${getter.property.value}`, `${this.nameOf(getter.property.value)}Of`)
       }
     }
+  }
+
+  /** The types of ours made as values (`a new fact with ...`), but a page's own view, made as it starts. */
+  protected madeAsValues(files: P.ASTNode[][], classes: Map<string, P.ASTClassDeclaration>): Set<string> {
+    const held = new Set<P.ASTNode>()
+    for (const declaration of classes.values()) {
+      if (!this.isPage(declaration)) continue
+      for (const member of membersOf(declaration))
+        if (member instanceof P.ASTReactiveProperty && member.initializer) held.add(unwrapped(member.initializer))
+    }
+    const made = new Set<string>()
+    forEachNode(files, (node) => {
+      if (node instanceof P.ASTNewInstanceExpression && classes.has(node.type.name) && !held.has(node))
+        made.add(node.type.name)
+    })
+    return made
   }
 
   /** A type's name as TypeScript has it:  the profile's own name for it (`names.types`), else Spell's. */
