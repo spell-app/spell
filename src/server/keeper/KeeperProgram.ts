@@ -20,10 +20,12 @@ import { DEFAULT_KEEPER_PORT, KEEPER_LOG_FILE, SERVERS_PAGE, SPELL_KEEPER } from
  * - `ensure()`:  `start()` only when no keeper runs;  the epic hub's keeper counts, unless `takeOver`
  *   (`spell keeper ensure`, which every `spell` command runs, detached)
  * - It names no command line:  the caller hands the one that runs `spell keeper local` (`command`), since only the
- *   CLI knows where its bin is;  and the folder it runs in (`cwd`), the bin's kit
+ *   CLI knows where its bin is;  and the kit whose code it must run (`kit`), which it runs in
  *   - NEVER the caller's own folder:  the `spell` bin run inside a worktree hands off to that worktree's code, so a
  *     keeper started from one ran its code for days, starting every page server the way that worktree's old code did
  *     (epic `epic-engine` I515:  `--import tsx`, not the kit's loader, and the editor hung at "Loading editor...")
+ *   - a keeper that finds itself on any other kit's code anyway (one an older `spell` started) hands over to a fresh
+ *     one at once, as when its code changes
  ****************/
 export class KeeperProgram {
   /** the keeper's home:  its record's folder, its list, its log */
@@ -32,17 +34,23 @@ export class KeeperProgram {
   /** the command line that runs `spell keeper local`:  the program, then its arguments */
   readonly command: string[]
 
-  /** the folder `command` runs in:  the kit whose code the keeper runs, never the caller's folder (above) */
+  /** the kit whose code the keeper must run (the main checkout, unless `--here`);  none:  any */
+  readonly kit: string | undefined
+
+  /** the folder `command` runs in:  `kit`, else `home`, which is in no checkout;  never the caller's folder (above) */
   readonly cwd: string
 
-  /**
-   * - `home`:  default `SRV.keeperHome()`
-   * - `cwd`:  default `home`, which is in no checkout
-   */
-  constructor({ home = SRV.keeperHome(), command, cwd = home }: { home?: string; command: string[]; cwd?: string }) {
+  /** - `home`:  default `SRV.keeperHome()` */
+  constructor({ home = SRV.keeperHome(), command, kit }: { home?: string; command: string[]; kit?: string }) {
     this.home = home
     this.command = command
-    this.cwd = cwd
+    this.kit = kit
+    this.cwd = kit ?? home
+  }
+
+  /** whether this process runs `kit`'s code:  `false` on another checkout's (a worktree's) */
+  get runsItsKit(): boolean {
+    return this.kit === undefined || SRV.RealPath.same(CODE_FOLDER, join(this.kit, "src", "server"))
   }
 
   /** the keeper in charge, from its record;  none:  `undefined` */
@@ -54,7 +62,8 @@ export class KeeperProgram {
    * Run the keeper in this process:  its server listening (`port`, else any free one), the record taken over, every
    * server looked at.  Resolves once it listens;  the process runs on.
    * - another keeper taking the record later:  this one stops, and the process ends
-   * - its code changing under it (main moved):  a fresh one started (`start()`), which takes over
+   * - its code changing under it (main moved), or not `kit`'s code at all:  a fresh one started (`start()`), which
+   *   takes over
    */
   async run({ port = DEFAULT_KEEPER_PORT }: { port?: number } = {}): Promise<ServerKeeper> {
     const web = new SRV.WebServer({ root: this.home })
@@ -81,7 +90,7 @@ export class KeeperProgram {
       base: url,
       token: web.guard.token,
       takeOver: true,
-      isStale: () => SRV.newestChange([CODE_FOLDER]) > started
+      isStale: () => !this.runsItsKit || SRV.newestChange([CODE_FOLDER]) > started
     })
     return keeper
   }

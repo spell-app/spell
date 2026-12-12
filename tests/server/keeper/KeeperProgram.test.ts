@@ -32,7 +32,7 @@ describe("KeeperProgram.start()", () => {
     vi.stubEnv("SPELL_KEEPER_FILE", join(home, "server-keeper.json"))
     const kit = join(home, "kit")
     mkdirSync(kit)
-    const program = new KeeperProgram({ home, command: [process.execPath, "-e", STAND_IN, home], cwd: kit })
+    const program = new KeeperProgram({ home, command: [process.execPath, "-e", STAND_IN, home], kit })
     const record = await program.start()
     try {
       expect(readFileSync(join(home, "cwd.txt"), "utf8")).toBe(kit)
@@ -45,5 +45,14 @@ describe("KeeperProgram.start()", () => {
   it("runs it in its home by default, which is in no checkout", () => {
     home = realpathSync(mkdtempSync(join(tmpdir(), "keeper-start-")))
     expect(new KeeperProgram({ home, command: ["node"] }).cwd).toBe(home)
+  })
+})
+
+describe("KeeperProgram.runsItsKit", () => {
+  it("is true on the kit's own code, or with no kit named;  false on another checkout's", () => {
+    const thisKit = join(import.meta.dirname, "..", "..", "..")
+    expect(new KeeperProgram({ command: ["node"], kit: thisKit }).runsItsKit).toBe(true)
+    expect(new KeeperProgram({ command: ["node"] }).runsItsKit).toBe(true)
+    expect(new KeeperProgram({ command: ["node"], kit: tmpdir() }).runsItsKit).toBe(false)
   })
 })

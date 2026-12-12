@@ -7250,12 +7250,12 @@ export interface UIChartAttributes {
    */
   "prop:source"?: string
   /**
-   * PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again.
+   * PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again;  a place's list is followed as it changes.  A list that keeps coming (an async iterable, of rows or lists of rows) adds its rows as they come.
    * - a JS property (rich data):  an object, array or function, given as it is
    */
   data?: unknown
   /**
-   * PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again.
+   * PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again;  a place's list is followed as it changes.  A list that keeps coming (an async iterable, of rows or lists of rows) adds its rows as they come.
    * - a JS property (rich data):  an object, array or function, given as it is
    * @deprecated write `data` -- `prop:` stays only for compiled spell
    */
@@ -7326,7 +7326,7 @@ export interface UIChartAttributes {
    */
   "prop:label"?: string
   /**
-   * A sentence or two on what the chart shows, for a reader who can't see it.
+   * A sentence or two on what the chart shows, for a reader who can't see it.  Left out:  the description's own `description`, else one written from its layers ("A bar chart of the total of amount for each month.").
    * - takes:  text
    */
   description?: string
@@ -65602,7 +65602,7 @@ declare module "@solidjs/web/types/jsx.js" {
        */
       "ui-cell": UICellJSXAttributes
       /**
-       * `<ui-chart>`:  A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script.
+       * `<ui-chart>`:  A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like "money", and a chart picked for you).  Its rows come from the description, a CSV or JSON file, or a script.
        * - also known as:  chart, graph, plot, bar chart, line chart, scatter plot, area chart, data visualization, dataviz, observable plot
        * - slots:
        *   - `actions`:  `<ui-item>`s added to the chart's menu, after its own:  a click on one in the menu clicks it.  Or add one from a script, `chart.addAction({ label, icon, run })`.

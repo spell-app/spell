@@ -5186,8 +5186,8 @@
           "name": "UIChart",
           "tagName": "ui-chart",
           "customElement": true,
-          "summary": "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script.",
-          "description": "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script.\n\nAlso known as:  chart, graph, plot, bar chart, line chart, scatter plot, area chart, data visualization, dataviz, observable plot.",
+          "summary": "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like \"money\", and a chart picked for you).  Its rows come from the description, a CSV or JSON file, or a script.",
+          "description": "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like \"money\", and a chart picked for you).  Its rows come from the description, a CSV or JSON file, or a script.\n\nAlso known as:  chart, graph, plot, bar chart, line chart, scatter plot, area chart, data visualization, dataviz, observable plot.",
           "attributes": [
             {
               "name": "engine",
@@ -5252,7 +5252,7 @@
             },
             {
               "name": "description",
-              "description": "A sentence or two on what the chart shows, for a reader who can't see it.",
+              "description": "A sentence or two on what the chart shows, for a reader who can't see it.  Left out:  the description's own `description`, else one written from its layers (\"A bar chart of the total of amount for each month.\").",
               "type": {
                 "text": "string"
               },
@@ -5391,7 +5391,7 @@
             {
               "kind": "field",
               "name": "data",
-              "description": "PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again.  A JS property (rich data), not an attribute.",
+              "description": "PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again;  a place's list is followed as it changes.  A list that keeps coming (an async iterable, of rows or lists of rows) adds its rows as they come.  A JS property (rich data), not an attribute.",
               "type": {
                 "text": "unknown"
               }

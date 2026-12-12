@@ -27,6 +27,17 @@ const BARS = {
   marks: [{ type: "barY", x: "fruit", y: "sold" }]
 }
 
+/** How the tips write money. */
+const ChartLook = {
+  money: (value: number) =>
+    value.toLocaleString(undefined, {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    })
+}
+
 /** The small CSV the examples draw. */
 const SALES = "/src/components/ui-chart/examples/sources/sales.csv"
 
@@ -213,6 +224,130 @@ describe("<ui-chart>", () => {
     expect(sold!.className).toContain("right aligned numeric")
     expect(getComputedStyle(sold!).textAlign).toBe("right")
     expect(getComputedStyle(sold!).fontVariantNumeric).toBe("tabular-nums")
+  })
+
+  describe("what Spell's words compile to", () => {
+    /** Sales a month, in two regions. */
+    const MONTHS = [
+      { date: "2025-01-01", region: "East", amount: 1000, orders: 10 },
+      { date: "2025-01-15", region: "West", amount: 500, orders: 40 },
+      { date: "2025-02-01", region: "East", amount: 3000, orders: 20 },
+      { date: "2025-03-01", region: "East", amount: 2000, orders: 30 }
+    ]
+
+    /** The right-hand axis' tick labels. */
+    const rightTicksOf = (host: DOMChartElement) =>
+      [...[...host.shadowRoot!.querySelectorAll('[aria-label="y-axis tick label"]')].at(-1)!.children].map(
+        (label) => label.textContent
+      )
+
+    it("totals the bars for each month, tips them with the total in money, and says so to a screen reader", async () => {
+      const host = await drawn(
+        markup({
+          data: MONTHS,
+          marks: [{ type: "barY", x: "date", interval: "month", y: "amount", reduce: "sum" }],
+          x: { type: "band", format: "abbreviated months" },
+          y: { format: "money" }
+        })
+      )
+      const bars = marksOf(host)
+      expect(bars).toHaveLength(3)
+      expect(bars[0]!.getAttribute("aria-label")).toBe(`Jan 2025:  ${ChartLook.money(1500)}`)
+      const drawing = host.shadowRoot!.querySelector(".drawing")!
+      expect(drawing.getAttribute("aria-description")).toBe("A bar chart of the total of amount for each month.")
+      expect(host.svg).toContain(">$3K<")
+      expect(host.svg).toContain(">Jan<")
+    })
+
+    it("draws in Spell's look:  grid lines across only, round numbers from 0, no arrows, a legend on top", async () => {
+      const host = await drawn(
+        markup({ data: MONTHS, marks: [{ type: "barY", x: "region", y: "amount", fill: "region", reduce: "sum" }] })
+      )
+      const root = host.shadowRoot!
+      expect(root.querySelector('[aria-label="y-grid"]')).not.toBeNull()
+      expect(root.querySelector('[aria-label="x-grid"]')).toBeNull()
+      expect(host.svg).not.toContain("↑")
+      const figure = root.querySelector(".drawing > figure")
+      expect(figure?.firstElementChild?.localName).not.toBe("svg")
+      expect(root.querySelector(".drawing")!.getAttribute("aria-description")).toBe(
+        "A stacked bar chart of the total of amount for each region, a colour for each region."
+      )
+    })
+
+    it("draws a second y axis on the right, its line mapped onto the left scale", async () => {
+      const host = await drawn(
+        markup({
+          data: MONTHS,
+          marks: [
+            { type: "barY", x: "date", interval: "month", y: "amount", reduce: "sum" },
+            { type: "lineY", x: "date", interval: "month", y: "orders", reduce: "sum", axis: "right", label: "Orders" }
+          ],
+          x: { type: "band" },
+          yRight: { label: "Orders" }
+        })
+      )
+      expect(host.error).toBeUndefined()
+      expect(host.shadowRoot!.querySelectorAll('[aria-label="y-axis tick label"]')).toHaveLength(2)
+      expect(rightTicksOf(host)).toEqual(["0", "10", "20", "30", "40", "50"])
+      const dots = marksOf(host).filter((mark) => mark.getAttribute("data-mark") === "1")
+      expect(dots[0]!.getAttribute("aria-label")).toMatch(/^Orders -- .*:  50$/)
+    })
+
+    it("picks a chart from the kinds of the columns:  bars of totals for each category", async () => {
+      const host = await drawn(markup({ data: MONTHS.map(({ region, amount }) => ({ region, amount })), magic: {} }))
+      expect(marksOf(host)).toHaveLength(2)
+      expect(marksOf(host)[0]!.getAttribute("aria-label")).toBe(`East:  ${(6000).toLocaleString()}`)
+      expect(host.shadowRoot!.querySelector(".drawing")!.getAttribute("aria-description")).toBe(
+        "A bar chart of the total of amount for each region."
+      )
+    })
+
+    it("lets the description, and then the attribute, say what the chart shows", async () => {
+      const host = await drawn(markup({ ...BARS, description: "Plums sold most." }))
+      const drawing = host.shadowRoot!.querySelector(".drawing")!
+      expect(drawing.getAttribute("aria-description")).toBe("Plums sold most.")
+      host.setAttribute("description", "Mine.")
+      await ElementFixture.tick()
+      expect(drawing.getAttribute("aria-description")).toBe("Mine.")
+    })
+
+    it("draws once for rows that all change at once", async () => {
+      const host = await drawn(markup(BARS))
+      // its box measured, it may draw once more at its width
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      const drawnAgain = vi.fn()
+      host.addEventListener("ui-drawn", drawnAgain)
+      host.data = [{ fruit: "Figs", sold: 3 }]
+      host.data = [{ fruit: "Kiwis", sold: 5 }]
+      host.data = [{ fruit: "Limes", sold: 7 }]
+      await vi.waitFor(() => expect(drawnAgain).toHaveBeenCalled())
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      expect(drawnAgain).toHaveBeenCalledOnce()
+      expect(marksOf(host)[0]!.getAttribute("aria-label")).toBe("Limes:  7")
+    })
+
+    it("adds rows from a list that keeps coming", async () => {
+      const host = await drawn(markup(BARS))
+      let release!: () => void
+      const more = new Promise<void>((resolve) => (release = resolve))
+      async function* arriving() {
+        yield { fruit: "Figs", sold: 3 }
+        yield [
+          { fruit: "Kiwis", sold: 5 },
+          { fruit: "Limes", sold: 7 }
+        ]
+        await more
+        yield { fruit: "Pears", sold: 9 }
+      }
+      host.data = arriving()
+      await vi.waitFor(() => expect(marksOf(host)).toHaveLength(3))
+      release()
+      await vi.waitFor(() => expect(marksOf(host)).toHaveLength(4))
+    })
+
+    it("reads a CSV's dates in world time:  the first of January is January's", async () => {
+      expect(UIChart.rowsOf("day,n\n2025-01-01T00:00,1")[0]!.day).toEqual(new Date(Date.UTC(2025, 0, 1)))
+    })
   })
 
   it("passes axe on every example", async () => {
