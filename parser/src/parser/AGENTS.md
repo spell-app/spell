@@ -74,6 +74,12 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - Handed a profile of the app (`ReactProfile`, a leaf importing nothing;  Spell's example:  `SampleReactProfile`).
     - `ReactWriter.exportProject()`:  the files, by path, and what it couldn't write (`ReactExport`);
       `check()` throws naming each.
+    - Its drawing:  layout words and Spell UI's elements as the profile's components;  one it has none for through
+      its React wrapper (`<UiComment>`), checked against Spell UI's element list, HANDED IN as data (`ReactElements`,
+      a leaf:  this folder never imports `ui/`).
+    - Its data:  `ReactData`, the places as RTK Query endpoints and hooks in the feature's `api.ts`;
+      an app's own endpoint for the same method and path is used instead (`exportProject()`'s `endpoints`).
+    - `ReactOneFile` (the `react` target's writer):  the same export joined into ONE file with source marks, for the editor's React tab.
     - Spell's value helpers as plain TypeScript:  `ReactValues`, each tested against the core's own.
     - What it can't write yet of the core:  [reactNotPortedYet.json5](writers/reactNotPortedYet.json5), checked
       against the core's declarations as Python's list is, and shown on the core reference page.

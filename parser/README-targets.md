@@ -462,10 +462,20 @@ its folders, its components, its data hooks, all named in a profile the app keep
   a thing's derived values, plain functions of it (`labelOf(product)`).
 - Spell's value helpers become plain TypeScript, keeping what they mean:
   `includes` still ignores capitals, and lists still count from 1.
+- Its drawing becomes JSX:  `<stack>` a flex `<div>`, `<button>` the app's own `Button`, `<if>` a `?:`,
+  `<for>` a `.map()` with keys, and each thing drawn by its type its own component (`<TodoItem todo={todo} />`).
+  - A Spell UI element the app has no component for goes through its React wrapper (`<UiComment>`),
+    checked against Spell UI's list of elements, which the export is handed.
+  - An icon through the profile's map;  a `lucide:` name straight to its lucide-react component.
+- What it reads from a place becomes RTK Query hooks, in the feature's own `api.ts`:
+  `useGetTodosQuery({ userId: 1 })`, the place's `check it every 30 seconds` as polling,
+  a waiting and failing read a loader and its words;  an add, change or remove a mutation.
+  - Where the app already has an endpoint for the same address, its hook instead.
 - What it can't write yet, it never guesses:  the export stops and names each one.
 
-Where it stands:  its writer's core is built, [`ReactWriter`](src/parser/writers/ReactWriter.ts);
-drawing, data, and the command that writes the files are next.
+Where it stands:  its writer is built, [`ReactWriter`](src/parser/writers/ReactWriter.ts),
+drawing and data included, and the editor shows it in a React tab;
+the command that writes the files into an app is next.
 What it can't write yet of the core is listed, by why, in
 [reactNotPortedYet.json5](src/parser/writers/reactNotPortedYet.json5).
 
