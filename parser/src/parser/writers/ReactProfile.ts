@@ -204,6 +204,13 @@ export type ReactLayoutProfile = {
   spacing: Record<string, string>
   /** A text's `color`, `size` and switches (`bold`, `all-caps`) as classes:  `grey` => `text-muted-foreground`. */
   text: Record<string, string>
+  /**
+   * Classes a text word brings with it, the app's habit, when the text says no `color` of its own:
+   * `{ small: "text-muted-foreground" }`, small print is grey.
+   */
+  textAlso?: Record<string, string>
+  /** The classes of an `<article>` holding a thing's drawing of several elements, with no stack:  `flex flex-col gap-2`. */
+  article?: string
   /** A header's `size` as a heading tag and its classes. */
   headers: Record<string, { tag: "h1" | "h2" | "h3" | "h4"; className: string }>
   /** A link's classes. */

@@ -810,8 +810,14 @@ export class ReactWriter extends TSWriter {
     const draw = drawings.find((it) => it.property.value === "draw")
     if (!draw) return "null"
     this.drawingAt = { conditions: [], loops: new Map() }
-    const drawn = this.methodDrawn(draw.method!, declaration)
-    void frame
+    this.onItsOwnLine = true
+    let drawn = this.methodDrawn(draw.method!, declaration)
+    // a thing's several elements, with no stack around them:  one block of its own (J16)
+    if (frame.kind === "item" && drawn.startsWith("<>") && drawn.endsWith("</>")) {
+      const layout = this.profile!.layout
+      const classes = layout.article ?? `flex flex-col ${layout.spacing.sm ?? ""}`.trim()
+      drawn = `<article${classProp(classes)}>${drawn.slice(2, -3)}</article>`
+    }
     return drawn.includes("\n") ? `(\n${indented(drawn)}\n)` : drawn
   }
 
@@ -941,7 +947,14 @@ export class ReactWriter extends TSWriter {
 
   /** `children` as an element's children, one a line;  short text and values inline. */
   protected childrenDrawn(children: P.ASTExpression[]): string[] {
-    return children.map((child) => this.childDrawn(child)).filter(Boolean)
+    const outer = this.onItsOwnLine
+    // text beside them:  they're part of a line of text
+    if (children.some((child) => child instanceof P.ASTJSXText && child.value.trim())) this.onItsOwnLine = false
+    try {
+      return children.map((child) => this.childDrawn(child)).filter(Boolean)
+    } finally {
+      this.onItsOwnLine = outer
+    }
   }
 
   /** `children` in a fragment, `<>...</>`:  the one child alone, when it's JSX. */
@@ -971,6 +984,9 @@ export class ReactWriter extends TSWriter {
   protected element(node: P.ASTJSXElement): string {
     const touched = this.readsTouched
     this.readsTouched = new Set()
+    const onItsOwnLine = (this.elementOnItsOwnLine = this.onItsOwnLine)
+    const word = this.tagOf(node).replace(/^ui-/, "")
+    this.onItsOwnLine = BLOCK_TAGS.has(word) || (word === "form" && onItsOwnLine)
     try {
       const drawn = this.elementItself(node)
       const reads = this.readsTouched
@@ -978,11 +994,21 @@ export class ReactWriter extends TSWriter {
     } finally {
       for (const read of this.readsTouched) touched?.add(read)
       this.readsTouched = touched
+      this.onItsOwnLine = onItsOwnLine
     }
   }
 
   /** The reads drawn inside the element being written:  for its `<failed>`, `withLooking()`. */
   protected readsTouched: Set<ReadHook> | undefined
+
+  /**
+   * Is what's drawn here on a line of its own:  a drawing's step, a stack's child, not inside a line of text, a heading
+   * or a control?  `element()` sets it for each element's children.
+   */
+  protected onItsOwnLine = true
+
+  /** `onItsOwnLine`, for the element being written itself:  `<text>` there is a `<p>` (J16). */
+  protected elementOnItsOwnLine = true
 
   /** `element()`, without its waiting and failing. */
   protected elementItself(node: P.ASTJSXElement): string {
@@ -1086,8 +1112,10 @@ export class ReactWriter extends TSWriter {
 
   /**
    * Layout words as plain elements with the profile's classes (decision 5:  never a component):
-   * - `<stack spacing="sm" direction="horizontal" align="center" justify="between" wrap>`:  a flex `<div>`
-   * - `<text color="grey" size="small" bold>`:  a `<span>`, a `<p>` with `paragraph`
+   * - `<stack spacing="sm" direction="horizontal" align="center" justify="between" wrap>`:  a flex `<div>`;
+   *   a `<section>` when it starts with a header below the page's title (an `h2`, `h3` ...)
+   * - `<text color="grey" size="small" bold>`:  a `<p>` alone on its line (`onItsOwnLine`) or with `paragraph`,
+   *   else a `<span>`;  with the classes the profile's `textAlso` adds when it says no colour
    * - `<header size="large">`:  the profile's heading tag and classes
    * - `<link link="...">`:  an `<a>`, opening another site in a new tab
    * - A word the profile has no class for:  noted, the export stops naming it.
@@ -1107,6 +1135,7 @@ export class ReactWriter extends TSWriter {
     let element = "div"
     const used = new Set<string>()
     if (tag === "stack") {
+      if (said("direction") !== "horizontal" && this.startsWithAHeader(node)) element = "section"
       classes.push(said("direction") === "horizontal" ? "flex" : "flex flex-col")
       if (has("wrap")) classes.push("flex-wrap")
       const align = said("align")
@@ -1116,10 +1145,17 @@ export class ReactWriter extends TSWriter {
       classFor(layout.spacing, said("spacing"), "spacing")
       for (const name of ["direction", "wrap", "align", "justify", "spacing"]) used.add(name)
     } else if (tag === "text") {
-      element = has("paragraph") ? "p" : "span"
+      element = has("paragraph") || this.elementOnItsOwnLine ? "p" : "span"
       classFor(layout.text, said("size"), "size")
       classFor(layout.text, said("color"), "color")
-      for (const word of ["bold", "italic", "all-caps"]) if (has(word)) classFor(layout.text, word, "style")
+      const styles = ["bold", "italic", "all-caps"].filter(has)
+      for (const word of styles) classFor(layout.text, word, "style")
+      // the app's habit for a word, when the text says no colour of its own:  small print is grey
+      if (!has("color"))
+        for (const word of [said("size"), ...styles]) {
+          const also = word === undefined ? undefined : layout.textAlso?.[word]
+          if (also) classes.push(also)
+        }
       for (const name of ["paragraph", "size", "color", "bold", "italic", "all-caps"]) used.add(name)
     } else if (tag === "header") {
       const size = said("size") ?? HEADER_LEVELS[said("level") ?? ""] ?? "medium"
@@ -1148,6 +1184,18 @@ export class ReactWriter extends TSWriter {
     }
     props.push(...this.htmlProps(attributes.filter((it) => !used.has(it.name))))
     return this.jsxTag(element, [...withClasses(props, classes)], this.childrenDrawn(node.children ?? []))
+  }
+
+  /** Does stack `node` start with a header below the page's title (the profile's `h2` ... `h4`)? */
+  protected startsWithAHeader(node: P.ASTJSXElement): boolean {
+    const first = (node.children ?? []).find(
+      (child) => !(child instanceof P.ASTJSXEndTag) && !(child instanceof P.ASTJSXText && !child.value.trim())
+    )
+    if (!(first instanceof P.ASTJSXElement) || this.tagOf(first).replace(/^ui-/, "") !== "header") return false
+    const said = (name: string) => textValue(this.attributesOf(first).find((it) => it.name === name)?.value)
+    const size = said("size") ?? HEADER_LEVELS[said("level") ?? ""] ?? "medium"
+    const heading = this.profile!.layout.headers[size]?.tag
+    return !!heading && heading !== "h1"
   }
 
   /** A view of ours, `<status-pill status="done">`:  its component, its slots (`in="actions"`) as props. */
@@ -3298,6 +3346,9 @@ const UI_BIND = { value: "value", onChange: "onUiChanged", parameter: "event", r
 
 /** Spell's layout words:  plain elements with the profile's classes, never a component (`ReactWriter.layoutDrawn()`). */
 const LAYOUT_TAGS = new Set(["stack", "text", "header", "link", "container"])
+
+/** The layout words whose children are each on a line of their own (`ReactWriter.onItsOwnLine`). */
+const BLOCK_TAGS = new Set(["stack", "container"])
 
 /** A header's `level`, when it says no `size`:  the size of heading it is. */
 const HEADER_LEVELS: Record<string, string> = { "1": "large", "2": "medium", "3": "small" }

@@ -357,7 +357,7 @@ ${drawing
     expect(cantWrite).toEqual([])
     expect(returned).toBe(`  return (
     <div className="flex items-center gap-1">
-      <span>Hi</span>
+      <p>Hi</p>
     </div>
   )
 }
@@ -376,14 +376,74 @@ ${drawing
 	<text paragraph>Words</text>
 </stack>`)
     expect(returned).toContain(`<h1 className="text-2xl font-semibold tracking-tight">Shelf</h1>`)
-    expect(returned).toContain(`<span className="text-xs text-muted-foreground font-semibold">{picked}</span>`)
+    expect(returned).toContain(`<p className="text-xs text-muted-foreground font-semibold">{picked}</p>`)
     expect(returned).toContain(`<p>Words</p>`)
+  })
+
+  test("block elements guessed (J16):  text alone on its line a <p>, a stack starting with a header a <section>", () => {
+    const { returned } = drawn(`<stack>
+	<header size="large">Shelf</header>
+	<stack>
+		<header size="medium">Picked</header>
+		<text>{its picked}</text>
+	</stack>
+	<text>From <text bold>here</text>, and <link link="/x">there</link></text>
+</stack>`)
+    expect(returned).toContain(`<div className="flex flex-col">
+      <h1 className="text-2xl font-semibold tracking-tight">Shelf</h1>
+      <section className="flex flex-col">
+        <h2 className="text-lg font-semibold">Picked</h2>
+        <p>{picked}</p>
+      </section>
+      <p>`)
+    expect(returned).toContain(`<span className="font-semibold">here</span>`)
+  })
+
+  test("the profile's textAlso (J16):  small print grey, unless the text says its colour", () => {
+    const profile: ReactProfile = {
+      ...SAMPLE_REACT_PROFILE,
+      layout: { ...SAMPLE_REACT_PROFILE.layout, textAlso: { small: "text-muted-foreground" } }
+    }
+    const page = exported(
+      `a "shelf page" is a thing
+	to draw it
+		<stack>
+			<text size="small">Small</text>
+			<text size="small" color="red">Red</text>
+		</stack>
+`,
+      { profile }
+    ).files.get("features/cards/pages/Shelf.tsx")!
+    expect(page).toContain(`<p className="text-xs text-muted-foreground">Small</p>`)
+    expect(page).toContain(`<p className="text-xs text-destructive">Red</p>`)
+  })
+
+  test("a thing's several elements with no stack (J16):  an <article>, the profile's classes or a column", () => {
+    const contents = `a "shop page" is a thing
+	its "products" is every product
+	to draw it
+		<stack>{draw each product in its products}</stack>
+
+a product
+	to draw it
+		<header size="small">{its name}</header>
+		<text>{its maker id}</text>
+`
+    const item = shop(contents).files.get("features/cards/components/ProductItem.tsx")!
+    expect(item).toContain(`<article className="flex flex-col gap-2">
+      <h3 className="text-base font-medium">{product.name}</h3>
+      <p>{product.makerId}</p>
+    </article>`)
+    const profile: ReactProfile = { ...SHOP_PROFILE, layout: { ...SHOP_PROFILE.layout, article: "grid" } }
+    expect(shop(contents, { profile }).files.get("features/cards/components/ProductItem.tsx")).toContain(
+      `<article className="grid">`
+    )
   })
 
   test("a layout word the profile has no class for:  left out, never guessed, with a warning", () => {
     const { cantWrite, warnings, returned } = drawn(`<text color="chartreuse">Hi</text>`)
     expect(cantWrite).toEqual([])
-    expect(returned).toContain("<span>Hi</span>")
+    expect(returned).toContain("<p>Hi</p>")
     expect(warnings).toContain(`<text color="chartreuse">:  the profile's layout has no class for it, so it's left out`)
   })
 
@@ -406,11 +466,11 @@ ${drawing
 	</if>
 </stack>`)
     expect(returned).toContain(`      {picked === "" ? (
-        <span>Nothing picked</span>
+        <p>Nothing picked</p>
       ) : (
-        <span>{picked}</span>
+        <p>{picked}</p>
       )}`)
-    expect(returned).toContain(`{picked === "all" && <span>Everything</span>}`)
+    expect(returned).toContain(`{picked === "all" && <p>Everything</p>}`)
   })
 
   test("<for word in its words>:  a .map(), each with a key", () => {
@@ -419,7 +479,7 @@ ${drawing
 		<text>{word}</text>
 	</for>
 </stack>`)
-    expect(returned).toContain(`{words.map((word) => <span key={word}>{word}</span>)}`)
+    expect(returned).toContain(`{words.map((word) => <p key={word}>{word}</p>)}`)
   })
 
   test("a link:  an <a>, another site's in a new tab, with the profile's classes", () => {
@@ -553,7 +613,7 @@ a "board page" is a thing
 export function Pill({ label, actions }: { label: string; actions?: ReactNode }) {
   return (
     <div className="flex">
-      <span>{label}</span>
+      <p>{label}</p>
       {actions}
     </div>
   )
@@ -687,7 +747,7 @@ a review
     expect(page).toContain(
       `const inStock = useMemo(() => allInStock?.filter((product) => product.inStock === true), [allInStock])`
     )
-    expect(page).toContain(`{inStock?.map((product) => <span key={product.id}>{product.name}</span>)}`)
+    expect(page).toContain(`{inStock?.map((product) => <p key={product.id}>{product.name}</p>)}`)
     expect(page).toContain(`<h2 className="text-lg font-semibold">{featured?.name}</h2>`)
   })
 
@@ -950,7 +1010,7 @@ a "shop page" is a thing
   test("a list read where it's drawn:  the component's hook, named for the things", () => {
     const { page } = shop(RESTOCK)
     expect(page).toContain(`  const { data: products } = useGetProductsQuery()`)
-    expect(page).toContain(`{products?.map((product) => <span key={product.id}>{product.name}</span>)}`)
+    expect(page).toContain(`{products?.map((product) => <p key={product.id}>{product.name}</p>)}`)
   })
 
   test("a handler's read:  its lazy hook, asked when it runs;  each thing a loop changes, a copy", () => {
