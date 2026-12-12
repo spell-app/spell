@@ -159,6 +159,12 @@ export class PageServer {
   /** run once listening, from route modules */
   private listenings: (() => unknown)[] = []
 
+  /**
+   * the route modules that failed to load, each its path and error message (epic `epic-engine` I515)
+   * - while any is here, an `/api` call nothing answers is a 503 naming them (`answerFailedRoutes()`), not a bare 404
+   */
+  readonly failedRoutes: { path: string; error: string }[] = []
+
   /** run on `stop()`, from route modules */
   private stops: (() => unknown)[] = []
 
@@ -348,6 +354,7 @@ export class PageServer {
     for (const [route, folder] of Object.entries(settings.engineRoutes ?? {}))
       this.web.live!.watch(join(this.root, folder), { servedAt: route.endsWith("/") ? route : `${route}/` })
     if (routes) for (const path of settings.routes ?? []) await this.loadRoutes(path)
+    if (this.failedRoutes.length) this.answerFailedRoutes()
     const { port: actual } = await this.web.listen({ port: wanted, fallback: false })
     this.info.port = actual
     if (routes) this.bundles.start().watch()
@@ -1009,7 +1016,20 @@ export class PageServer {
       await module.default.setup(this.routeContext())
     } catch (error) {
       this.log.error(`route module ${path} failed to load:`, error)
+      this.failedRoutes.push({ path, error: error instanceof Error ? error.message : String(error) })
     }
+  }
+
+  /**
+   * SIDE EFFECT:  every `/api` call no route answers gets a 503 naming the route modules that failed to load, and why
+   * (epic `epic-engine` I515)
+   * - added after every route module's routes, so it answers only what they left
+   * - why:  a bare 404 for each call left the editor at "Loading editor...", saying nothing
+   */
+  private answerFailedRoutes(): void {
+    const failed = this.failedRoutes.map(({ path, error }) => `${path}:  ${error}`).join(";  ")
+    const error = `route modules failed to load (see .spell-server.log):  ${failed}`
+    this.web.router.use("/api", (_request, reply) => reply.status(503).json({ error }))
   }
 
   /**

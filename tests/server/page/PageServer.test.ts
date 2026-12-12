@@ -159,6 +159,32 @@ describe("PageServer.start():  answers before it builds", () => {
   })
 })
 
+// epic `epic-engine` I515:  a route module that failed to load left every `/api` call a bare 404
+describe("PageServer.start():  a route module that fails to load", () => {
+  it("answers the /api calls nothing else answers with a 503 naming it", async () => {
+    const root = mkdtempSync(join(tmpdir(), "page-bad-routes-"))
+    writeFileSync(join(root, "package.json"), JSON.stringify({ pageServer: { watch: [], routes: ["bad.mjs"] } }))
+    writeFileSync(join(root, "bad.mjs"), `import "./missing-module.mjs"\nexport default { setup() {} }\n`)
+    const server = new PageServer({ root })
+    vi.spyOn(server.bundles, "start").mockReturnValue(server.bundles)
+    vi.spyOn(server.bundles, "watch").mockReturnValue(server.bundles)
+    vi.spyOn(server.log, "error").mockImplementation(() => server.log)
+    try {
+      await server.start({ port: 0, pidFile: false })
+      expect(server.failedRoutes.map(({ path }) => path)).toEqual(["bad.mjs"])
+      const response = await fetch(`http://127.0.0.1:${server.info.port}/api/projects/list/@spell/examples`)
+      expect(response.status).toBe(503)
+      const { error } = (await response.json()) as { error: string }
+      expect(error).toMatch(/bad\.mjs:.*missing-module/)
+      // its own routes still answer
+      expect((await fetch(`http://127.0.0.1:${server.info.port}/api/server`)).status).toBe(200)
+    } finally {
+      await server.stop()
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+})
+
 // epic `epic-engine` I362:  a start's failure read "page server didn't start (Node.js v24.21.0)"
 describe("spell server start, when it can't", () => {
   it("says why on its last line, which is all its callers show", async () => {
