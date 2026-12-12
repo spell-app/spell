@@ -259,7 +259,7 @@ export class MainMerge {
       const changing = new Set(Git.lines(["diff", "--name-only", "--no-renames", `HEAD...${upstream}`], root))
       Object.assign(report, this.clearTheWay(changing))
       if (Git.run(["merge-base", "--is-ancestor", "HEAD", upstream], root).ok) {
-        mustGit(root, ["merge", "--ff-only", upstream])
+        MainMerge.fastForward(root, upstream, { verb: "merge-main" })
         return { ...report, result: "fast-forward", ...this.reinstall(before) }
       }
       if (this.leftAlone.size) return this.mergeAside(upstream, report, before)
@@ -287,6 +287,75 @@ export class MainMerge {
   }
 
   /**
+   * Fast-forward `root`'s branch to `target`:  merge-main's, and `epic merge`'s on the main checkout.
+   * - `verb`:  the command, starting its error;  `name`:  what `target` is, in words (default `target` itself)
+   * - git gets minutes (`LONG`):  under load a fast-forward of thousands of files took longer than 15s, and was
+   *   killed half done (epic `epic-engine` I516)
+   * - throws `EpicCommandError` when git fails or is stopped, saying why;  the branch didn't move
+   *   - stopped part way:  the files git had already rewritten are put back first (`putBack()`), those it couldn't
+   *     named, with how to put them back;  a refusal changed nothing
+   * - stopped once the branch had moved:  done, as git only moves it last
+   */
+  static fastForward(root: string, target: string, { verb, name = target }: { verb: string; name?: string }): void {
+    const run = Git.run(["merge", "--ff-only", "-q", target], root, LONG)
+    const head = Git.out(["rev-parse", "HEAD"], root)
+    if (run.ok || (head && head === Git.out(["rev-parse", "--verify", "-q", `${target}^{commit}`], root))) return
+    // git refusing checks first and changes nothing;  only a run stopped part way has files to put back
+    const files = run.stopped
+      ? Git.run(["diff", "--name-only", "--no-renames", "-z", "HEAD", target], root, { trim: false }).out
+      : ""
+    const { putBack, left } = MainMerge.putBack(root, target, files.split("\0").filter(Boolean))
+    const why = run.err || run.out || `exit ${run.code}`
+    const lines = [`${verb}:  \`git merge --ff-only\` to ${name} didn't finish:  ${why}`, "The branch didn't move."]
+    if (putBack.length) lines.push(`The ${putBack.length} file(s) git had already changed were put back as they were.`)
+    if (left.length)
+      lines.push(
+        `These ${left.length} file(s) match neither the branch nor ${name}, so they were left as they are:  ` +
+          "look at each, then `git checkout HEAD -- <file>` puts it back (delete one the branch doesn't have):",
+        ...left.map((file) => `  ${file}`)
+      )
+    else lines.push("Nothing merged:  run it again.")
+    throw new EpicCommandError(lines.join("\n"), EXIT.ERRORS)
+  }
+
+  /**
+   * After a fast-forward to `target` that didn't finish:  each of `files` git had already rewritten, put back as the
+   * branch has it, so the worktree is as it was;  `{ putBack, left }`.
+   * - ONLY a file exactly as `target` has it (or gone, where `target` deletes it):  git's own work, so nothing is lost
+   * - `left`:  one that matches neither side (half written, or someone's edit):  never touched
+   * - a file `target` adds is deleted;  the index entries of what it put back are reset to `HEAD` too
+   * - NEVER throws
+   */
+  static putBack(root: string, target: string, files: string[]): { putBack: string[]; left: string[] } {
+    if (!files.length) return { putBack: [], left: [] }
+    const [ours, theirs] = [blobsAt(root, "HEAD"), blobsAt(root, target)]
+    const present = files.filter((file) => existsSync(join(root, file)))
+    const hashes = present.length
+      ? Git.lines(["hash-object", "--stdin-paths"], root, { input: `${present.join("\n")}\n` })
+      : []
+    const onDisk = new Map(present.map((file, i) => [file, hashes[i]]))
+    const restore: string[] = []
+    const remove: string[] = []
+    const left: string[] = []
+    for (const file of files) {
+      const [now, was, then] = [onDisk.get(file), ours.get(file), theirs.get(file)]
+      if (now === was) continue
+      if (now === then) (was ? restore : remove).push(file)
+      else left.push(file)
+    }
+    const pathspecs = (paths: string[]) => ({ input: paths.join("\0"), ...LONG })
+    const literal = ["--literal-pathspecs"]
+    const fromInput = ["--pathspec-from-file=-", "--pathspec-file-nul"]
+    const checkedOut =
+      restore.length > 0 && Git.run([...literal, "checkout", "HEAD", ...fromInput], root, pathspecs(restore)).ok
+    const removed = remove.filter((file) => rmFile(root, file))
+    const putBack = [...(checkedOut ? restore : []), ...removed]
+    if (putBack.length) Git.run([...literal, "reset", "-q", "HEAD", ...fromInput], root, pathspecs(putBack))
+    const notPutBack = [...restore, ...remove].filter((file) => !putBack.includes(file))
+    return { putBack, left: [...left, ...notPutBack] }
+  }
+
+  /**
    * `run()`'s merge when the worktree has uncommitted files the merge doesn't change (`leftAlone`, epic `epic-engine`
    * I406):  merged in a TEMPORARY worktree, then the branch fast-forwarded to it here.
    * - Why:  several agents share one worktree;  a merge in place would rewrite files under them while they work, and
@@ -297,14 +366,14 @@ export class MainMerge {
    *   - its rebuild reads the worktree as it is, others' uncommitted changes too;  an uncommitted file is never staged
    * - throws `EpicCommandError` on a conflict:  a temporary worktree can't stop mid-merge for Claude to settle it;
    *   once the uncommitted files are committed, the merge runs here and stops for it as usual
-   * - the temporary worktree is always removed
+   * - the temporary worktree is always removed, a half-made one too (its `worktree add` failed or was stopped)
    */
   private mergeAside(upstream: string, report: MergeMainReport, before: string): MergeMainReport {
     const { root, leftAlone } = this
     const temp = mkdtempSync(join(tmpdir(), "merge-main-"))
-    mustGit(root, ["worktree", "add", "-q", "--detach", temp, "HEAD"])
     let plan: GeneratorStep[] = []
     try {
+      mustGit(root, ["worktree", "add", "-q", "--detach", temp, "HEAD"])
       startMerge(temp, upstream, report.branch)
       const settled = this.settle(temp, report)
       plan = settled.plan
@@ -322,13 +391,10 @@ export class MainMerge {
       }
       mustGit(temp, ["commit", "-q", "--no-edit"])
       this.mergeCommit = Git.out(["rev-parse", "HEAD"], temp) ?? ""
-      const moved = Git.run(["merge", "--ff-only", "-q", this.mergeCommit], root)
-      if (!moved.ok)
-        throw new EpicCommandError(
-          `merge-main:  merged in a temporary worktree, but the branch couldn't move to it ` +
-            `(\`git merge --ff-only\`:  ${lastLine(moved.err)});  nothing merged:  run it again`,
-          EXIT.ERRORS
-        )
+      MainMerge.fastForward(root, this.mergeCommit, {
+        verb: "merge-main",
+        name: "the merge made in a temporary worktree"
+      })
       // what the merge untracked stays on disk, as a merge in place keeps it
       for (const file of report.untracked)
         if (!existsSync(join(root, file)) && existsSync(join(temp, file))) {
@@ -336,7 +402,7 @@ export class MainMerge {
           cpSync(join(temp, file), join(root, file))
         }
     } finally {
-      Git.run(["worktree", "remove", "--force", temp], root)
+      Git.run(["worktree", "remove", "--force", temp], root, LONG)
       rmSync(temp, { recursive: true, force: true })
       Git.run(["worktree", "prune"], root)
     }
@@ -400,7 +466,7 @@ export class MainMerge {
     for (const { generator, files } of plan) {
       for (const file of files) {
         if (unmerged.includes(file) && !READS_CONFLICT_MARKERS.has(file))
-          Git.run(["checkout", "--ours", "--", file], where)
+          Git.run(["checkout", "--ours", "--", file], where, LONG)
       }
       const run = spawnSync(generator.run[0]!, generator.run.slice(1), {
         cwd: join(where, generator.cwd),
@@ -803,6 +869,16 @@ function runInstall(install: string[], root: string): boolean {
   return spawnSync(install[0]!, install.slice(1), { cwd: root, stdio: ["ignore", 2, 2] }).status === 0
 }
 
+/** Delete `root`'s `file`;  whether it's gone.  NEVER throws. */
+function rmFile(root: string, file: string): boolean {
+  try {
+    rmSync(join(root, file), { force: true })
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** The last line of `text` with something on it. */
 function lastLine(text: string): string {
   return (
@@ -865,14 +941,38 @@ function matchesAny(file: string, globs: string[]): boolean {
  * - throws `EpicCommandError` with git's message when it didn't start
  */
 function startMerge(where: string, upstream: string, branch: string): void {
-  const merge = Git.run(["merge", "--no-commit", "--no-ff", "-m", `Merge ${upstream} into ${branch}`, upstream], where)
-  if (!Git.run(["rev-parse", "-q", "--verify", "MERGE_HEAD"], where).ok)
-    throw new EpicCommandError(`merge-main:  \`git merge ${upstream}\` failed:  ${merge.err || merge.out}`, EXIT.ERRORS)
+  const args = ["merge", "--no-commit", "--no-ff", "-m", `Merge ${upstream} into ${branch}`, upstream]
+  const merge = Git.run(args, where, LONG)
+  if (merge.stopped || !Git.run(["rev-parse", "-q", "--verify", "MERGE_HEAD"], where).ok)
+    throw new EpicCommandError(
+      `merge-main:  \`git merge ${upstream}\` failed:  ${merge.err || merge.out || `exit ${merge.code}`}`,
+      EXIT.ERRORS
+    )
 }
 
-/** `git <args>`'s output;  throws a `EpicCommandError` with git's own message when it fails. */
+/**
+ * `git <args>`'s output;  throws a `EpicCommandError` with git's own message when it fails.
+ * - its time limit is a long one's (`LONG`):  what it runs here rewrites files (`worktree add`, a commit's hooks ...)
+ */
 function mustGit(root: string, args: string[]): string {
-  const run = Git.run(args, root)
-  if (!run.ok) throw new EpicCommandError(`merge-main:  \`git ${args.join(" ")}\` failed:  ${run.err}`, EXIT.ERRORS)
+  const run = Git.run(args, root, LONG)
+  if (!run.ok)
+    throw new EpicCommandError(
+      `merge-main:  \`git ${args.join(" ")}\` failed:  ${run.err || run.out || `exit ${run.code}`}`,
+      EXIT.ERRORS
+    )
   return run.out
 }
+
+/** Every file's blob at `rev`, by path (`git ls-tree -r`);  a folder of another repo (a submodule) left out. */
+function blobsAt(root: string, rev: string): Map<string, string> {
+  const blobs = new Map<string, string>()
+  for (const entry of Git.run(["ls-tree", "-r", "-z", "--full-tree", rev], root, { trim: false }).out.split("\0")) {
+    const match = /^\d+ blob (\w+)\t(.+)$/s.exec(entry)
+    if (match) blobs.set(match[2]!, match[1]!)
+  }
+  return blobs
+}
+
+/** A git run's time limit for a command that rewrites many files:  minutes, not seconds (epic `epic-engine` I516). */
+const LONG = { timeout: Git.LONG_TIMEOUT }

@@ -351,6 +351,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - `Git` -- running git, for every tool in every repo (epic `coherence` P7, from spell-epic):
     `run()` (never throws), `out()`, `lines()`, `mustRun()` (throws a `GitError`), `mainRoot()`,
     `mergeFile(ours, base, theirs, { union })` (three texts merged as git merges files;  epic `back2react` P8)
+    - 15s a run by default;  a command that rewrites many files (a merge, a checkout, `worktree add`) takes
+      `{ timeout: Git.LONG_TIMEOUT }`, 10 minutes (epic `epic-engine` I516:  under load, merges were killed half done)
+    - `err` is git's words without its progress lines;  a run it stopped says why first (`stopped`:  its time limit,
+      too much output, a signal)
   - `KeptBaseWriter` -- writes generated files people edit by hand:  keeps each file's last written text as the base,
     merges the next write into the file as it stands, reports `written` / `merged` / `clashed` / `deleted` /
     `unchanged` (epic `back2react` P8);  uses `Git.mergeFile()`

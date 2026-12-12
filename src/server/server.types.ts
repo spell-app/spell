@@ -620,12 +620,21 @@ export class FileLockError extends Error {}
  * - `out`, `err`:  trimmed
  * - `code`:  git's exit status;  `-1` when it didn't run (no `git`, a timeout)
  */
-export type GitResult = { ok: boolean; out: string; err: string; code: number }
+export type GitResult = {
+  ok: boolean
+  out: string
+  /** git's words, its progress lines left out;  for a run stopped before git finished, why first (`stopped`) */
+  err: string
+  code: number
+  /** why git was stopped before it finished, in words (its time limit ...);  absent when it ended by itself */
+  stopped?: string
+}
 
 /**
  * `Git.run()` options.
  * - `input`:  written to git's stdin (`git apply`, `git hash-object --stdin`)
- * - `timeout`:  ms, default 15s;  `0`:  none (a clone, a fetch)
+ * - `timeout`:  ms, default 15s;  `Git.LONG_TIMEOUT` for a command that rewrites many files (a merge, a checkout);
+ *   `0`:  none (a clone, a fetch)
  * - `env`:  git's environment, default this process's
  * - `trim`:  `false` keeps `out` as git printed it (`git status --porcelain` starts with a space)
  */

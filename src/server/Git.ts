@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process"
+import { spawnSync, type SpawnSyncReturns } from "node:child_process"
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
@@ -33,6 +33,10 @@ export class Git {
   /**
    * Run `git <args>` in `cwd`:  `{ ok, out, err, code }`.
    * - NEVER throws:  a missing `git` or a failing command is `ok: false`
+   * - `err` says WHY, never git's progress lines (`Updating files:  68% (1737/2547)`):
+   *   git's own words, or, for a run it stopped, what stopped it (`stopped`), then the last thing git said
+   * - a command that rewrites many files (a merge, a checkout, `worktree add`) takes `{ timeout: Git.LONG_TIMEOUT }`:
+   *   under load one took longer than the default 15s, and was killed half done (epic `epic-engine` I516)
    */
   static run(
     args: string[],
@@ -41,13 +45,22 @@ export class Git {
   ): GitResult {
     const run = spawnSync("git", args, { cwd, input, env, encoding: "utf8", timeout, maxBuffer: MAX_BUFFER })
     const out = run.stdout ?? ""
+    const stopped = stoppedBecause(args, run, timeout)
+    const said = withoutProgress(run.stderr ?? "")
     return {
-      ok: run.status === 0,
+      ok: run.status === 0 && !stopped,
       out: trim ? out.trim() : out,
-      err: (run.stderr ?? String(run.error ?? "")).trim(),
-      code: run.status ?? -1
+      err: stopped ? [stopped, lastLineOf(said)].filter(Boolean).join(";  git's last words:  ") : said,
+      code: run.status ?? -1,
+      ...(stopped ? { stopped } : {})
     }
   }
+
+  /**
+   * Longest a git command that rewrites many files may take, ms:  10 minutes.
+   * - a merge, a fast-forward, a checkout, `worktree add` (13,000 files in the kit);  a hung one still ends
+   */
+  static readonly LONG_TIMEOUT = 10 * 60_000
 
   /** Git's output, trimmed;  `undefined` when it fails.  NEVER throws. */
   static out(args: string[], cwd = process.cwd(), options?: GitOptions): string | undefined {
@@ -177,6 +190,46 @@ export class Git {
     return common ? dirname(common) : cwd
   }
 }
+
+/** What stopped a run before git finished, in words;  `""`:  git ended by itself. */
+function stoppedBecause(args: string[], run: SpawnSyncReturns<string>, timeout: number): string {
+  const command = `git ${args.slice(0, 4).join(" ")}${args.length > 4 ? " ..." : ""}`
+  const code = (run.error as NodeJS.ErrnoException | undefined)?.code
+  const limit = timeout < 10_000 ? `${timeout / 1000}s` : `${Math.round(timeout / 1000)}s`
+  if (code === "ETIMEDOUT") return `${command} was stopped after ${limit}, its time limit`
+  if (code === "ENOBUFS") return `${command} was stopped:  it printed more than ${MAX_BUFFER / 1024 / 1024} MB`
+  if (code === "ENOENT") return "git isn't installed, or isn't on the PATH"
+  if (run.error) return `${command} couldn't run:  ${run.error.message}`
+  if (run.signal) return `${command} was stopped by ${run.signal}`
+  return ""
+}
+
+/**
+ * Git's words without its progress lines:  each `\r` redraw and each `Updating files:  68% (1737/2547)` line dropped.
+ * - git prints progress on stderr, so a failure's message was its progress, cut off mid-way (epic `epic-engine` I516)
+ */
+function withoutProgress(text: string): string {
+  return text
+    .split("\n")
+    .map((line) =>
+      (
+        line
+          .split("\r")
+          .filter((part) => part.trim())
+          .at(-1) ?? ""
+      ).trim()
+    )
+    .filter((line) => line && !PROGRESS.test(line))
+    .join("\n")
+}
+
+/** The last line with words in `text`;  `""`:  none. */
+function lastLineOf(text: string): string {
+  return text.split("\n").filter(Boolean).at(-1) ?? ""
+}
+
+/** A progress line of git's:  `Updating files:  68% (1737/2547)`, `Counting objects: 100% (3/3), done.` */
+const PROGRESS = /^[A-Za-z][\w ]*:\s+\d+% \(\d+\/\d+\)/
 
 /** Longest a diff of two folders may take, ms:  every built-in project compared is far more than a status. */
 const DIFF_TIMEOUT = 5 * 60_000
