@@ -246,15 +246,15 @@ test("test it", () => {
 
   test("a value helper it can't write yet, a tag the profile doesn't map:  noted, and check() stops naming each", () => {
     const result = exported(`a "dice page" is a thing
-	its "roll" is a random number between 1 and 6
+	its "day" is the weekday number of now
 
 	to draw it
-		<dice-tray>{its roll}</dice-tray>
+		<dice-tray>{its day}</dice-tray>
 `)
-    expect(result.cantWrite.map((it) => it.what)).toEqual(["'randomNumber'", "the tag <dice-tray>"])
-    expect(result.cantWrite[0]!.helper).toBe("randomNumber")
+    expect(result.cantWrite.map((it) => it.what)).toEqual(["'weekdayNumberOf'", "the tag <dice-tray>"])
+    expect(result.cantWrite[0]!.helper).toBe("weekdayNumberOf")
     expect(() => result.check()).toThrow(
-      /can't write these yet:\n- 'randomNumber', in "a random number between 1 and 6"/
+      /can't write these yet:\n- 'weekdayNumberOf', in "the weekday number of now"/
     )
   })
 

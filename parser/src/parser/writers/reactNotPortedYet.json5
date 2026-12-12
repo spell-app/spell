@@ -20,37 +20,27 @@
         "isOfType",
         "matchesType",
         "isArrayLike",
-        "isTruthy",
         "get",
         "set",
         "equals",
         "seedRandom",
-        "random",
-        "randomNumber",
-        "shuffled",
-        "getRange",
         "repeat"
       ]
     },
     {
       "why": "List helpers not written as plain TypeScript yet",
-      "names": ["keysOf", "valuesOf", "positionOf", "setItemAt", "addAtPosition", "removeItemAt", "getIteratorFor"]
+      "names": ["keysOf", "positionOf", "setItemAt", "addAtPosition", "removeItemAt", "getIteratorFor"]
     },
     {
       "why": "List helpers not written as plain TypeScript yet:  ones that change a list in place, sorts and searches a page holds",
       "names": [
-        "duplicateList",
         "mergeListsInto",
-        "mergeLists",
         "addBefore",
         "addAfter",
         "setItemsOf",
         "reverse",
         "removeRangeBetween",
-        "forEachSequential",
-        "pickFromEach",
         "sortedByInTurn",
-        "descending",
         "propertyNamed",
         "sort",
         "sortedByValue",
@@ -60,24 +50,17 @@
         "nextSearch",
         "sortShown",
         "nextSort",
-        "filterInTurn",
-        "itemWhereInTurn",
         "removeItemsAt",
         "removeWhere",
         "move",
         "canTake",
         "canGiveUp",
-        "randomItemsOf",
-        "randomize",
-        "smallestOf",
-        "largestOf"
+        "randomize"
       ]
     },
     {
       "why": "Text helpers not written as plain TypeScript yet:  dates shown as text need the app's own helper, named in the profile",
       "names": [
-        "doubleQuote",
-        "backTickQuote",
         "dateShown",
         "showDatesAs",
         "shortDate",
@@ -85,43 +68,19 @@
         "abbreviatedDate",
         "shortTime",
         "longTime",
-        "timestamp",
-        "titleCase",
-        "unicode"
+        "timestamp"
       ]
     },
     {
       "why": "Date helpers not written as plain TypeScript yet",
       "names": [
-        "shortYearOf",
-        "weekOf",
         "weekdayNumberOf",
-        "monthOf",
-        "shortMonthOf",
-        "weekdayOf",
-        "shortWeekdayOf",
         "meridiemOf",
-        "isAM",
-        "isPM",
-        "todayAt",
         "isDayPart",
         "timeZone",
         "timeFromNow",
         "durationText",
-        "addToDate",
-        "subtractFromDate",
-        "secondsBetween",
-        "durationPartOf",
-        "isWeekendDay",
-        "nextWeekend",
-        "isSameDay",
         "isDaysFromToday",
-        "daysUntil",
-        "daysSince",
-        "startOfDay",
-        "endOfDay",
-        "daysInMonth",
-        "dateFrom",
         "dateLocale",
         "clockOptions"
       ]
