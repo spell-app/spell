@@ -94,7 +94,9 @@ export class StaticFamilies {
     "ui-popup": ["UIPopup"],
     "ui-sidebar": ["UISidebar", "UIPushable", "UIPusher"],
     "ui-toast": ["UIToast"],
-    "ui-shape": ["UIShape", "UISide"]
+    "ui-shape": ["UIShape", "UISide"],
+    // epic `ui-chart` P3
+    "ui-sparkline": ["UISparkline"]
   }
 
   /** `family` (`ui-button`) renders statically. */

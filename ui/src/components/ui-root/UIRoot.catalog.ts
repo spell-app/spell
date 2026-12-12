@@ -1506,6 +1506,11 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
     formControl: true
   },
   "ui-space": { folder: "ui-space", attributes: ["inline", "width", "height", "fluid", "grow", "shrink"] },
+  "ui-sparkline": {
+    folder: "ui-sparkline",
+    skeleton: { display: "inline", width: "5em", height: "1em" },
+    attributes: ["values", "key", "kind", "marks", "normal-range", "range", "width", "height", "label"]
+  },
   "ui-split-panel": { folder: "ui-split-panel", attributes: ["columns", "rows", "resizable", "grows", "min-size"] },
   "ui-stack": {
     folder: "ui-stack",

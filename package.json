@@ -347,6 +347,11 @@
       "types": "./ui/dist-types/src/components/ui-chart/index.d.ts",
       "default": "./ui/src/components/ui-chart/index.ts"
     },
+    "./ui/components/ui-sparkline": {
+      "spell-source": "./ui/src/components/ui-sparkline/index.ts",
+      "types": "./ui/dist-types/src/components/ui-sparkline/index.d.ts",
+      "default": "./ui/src/components/ui-sparkline/index.ts"
+    },
     "./ui/components/ui-checkbox": {
       "spell-source": "./ui/src/components/ui-checkbox/index.ts",
       "types": "./ui/dist-types/src/components/ui-checkbox/index.d.ts",

@@ -580,6 +580,11 @@
       "summary": "A space is a gap between things:  a line break, a gap in a line, or the room left in a row.",
       "status": "done"
     },
+    "ui-sparkline": {
+      "title": "Sparkline",
+      "summary": "A sparkline is a tiny chart the size of a word:  a line (or bars) showing how a list of numbers goes up and down, in a sentence or a table cell.  It takes the text's colour;  its last value is marked, and can mark the highest and lowest, and shade a normal range.",
+      "status": "done"
+    },
     "ui-split-panel": {
       "title": "Split Panel",
       "summary": "A split panel lays its children out side by side or one above the other, with bars to resize them.",

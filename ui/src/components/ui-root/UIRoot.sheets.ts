@@ -132,6 +132,7 @@ export const ROOT_SHEETS: Readonly<Record<string, readonly OptionalSheetName[]>>
   "ui-site-tabs": [],
   "ui-slider": [],
   "ui-space": [],
+  "ui-sparkline": [],
   "ui-split-panel": [],
   "ui-stack": [],
   "ui-statistic": [],
