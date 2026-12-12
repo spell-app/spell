@@ -47,6 +47,11 @@ export class ReactData {
     private readonly existing: readonly ReactEndpoint[] = []
   ) {}
 
+  /** The type of a saved thing's `id`:  the profile's `data.idType`, else `number`. */
+  get idType(): "number" | "string" {
+    return this.profile.data.idType ?? "number"
+  }
+
   ////////////////
   // ## Places
   ////////////////
@@ -168,7 +173,7 @@ export class ReactData {
       path: `${appPath}/{id}`,
       tag: type,
       code: [
-        `builder.query<${type}, number>({`,
+        `builder.query<${type}, ${this.idType}>({`,
         `  query: (id) => \`${appPath}/\${id}\`,`,
         `  providesTags: (_result, _error, id) => [{ type: "${type}", id }]${this.held(saved)}`,
         "})"
@@ -233,7 +238,7 @@ export class ReactData {
       path: appPath,
       tag: type,
       code: [
-        `builder.query<${type}[], number>({`,
+        `builder.query<${type}[], ${this.idType}>({`,
         `  query: (id) => \`${appPath.replace("{id}", "${id}")}\`,`,
         `  providesTags: [{ type: "${type}", id: "LIST" }]${this.held(item)}`,
         "})"
@@ -264,7 +269,7 @@ export class ReactData {
               "})"
             ]
           : /* kind === "remove" */ [
-              "builder.mutation<void, number>({",
+              `builder.mutation<void, ${this.idType}>({`,
               `  query: (id) => ({ url: \`${appPath}/\${id}\`, method: "DELETE" }),`,
               `  invalidatesTags: [{ type: "${type}", id: "LIST" }]`,
               "})"
@@ -288,7 +293,8 @@ export class ReactData {
   }
 
   /** SIDE EFFECT:  notes `endpoint`, unless the app has one for its method and path:  its hook either way. */
-  private endpoint(endpoint: Endpoint): ReactHook {
+  private endpoint(made: Endpoint): ReactHook {
+    const endpoint = { ...made, name: this.profile.names?.endpoints?.[made.name] ?? made.name }
     const hook = `use${upperFirst(endpoint.name)}${endpoint.kind === "query" ? "Query" : "Mutation"}`
     const reused = this.existing.find((it) => it.method === endpoint.method && samePath(it.path, endpoint.path))
     if (reused) return { hook: reused.hook, from: reused.from }
