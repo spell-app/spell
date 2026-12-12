@@ -95,6 +95,7 @@ export const SAMPLE_REACT_PROFILE = defineReactProfile({
       small: { tag: "h3", className: "text-base font-medium" }
     },
     link: "text-primary underline-offset-4 hover:underline",
+    container: "mx-auto w-full max-w-5xl px-4",
     failed: "text-sm text-destructive",
     label: "flex items-center gap-2 text-sm",
     row: "flex gap-2"

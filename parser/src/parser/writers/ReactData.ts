@@ -44,7 +44,12 @@ export class ReactData {
     /** The feature folder:  `public-servers`. */
     private readonly feature: string,
     /** The app's own endpoints, reused by method and path. */
-    private readonly existing: readonly ReactEndpoint[] = []
+    private readonly existing: readonly ReactEndpoint[] = [],
+    /**
+     * Writing a PREVIEW (the editor's React tab), not an export:  a place the profile doesn't map, or a collection
+     * whose line gives no address, is read from an address of its own name (`/my-tasks/tasks`), never stopping it.
+     */
+    private readonly preview = false
   ) {}
 
   /** The type of a saved thing's `id`:  the profile's `data.idType`, else `number`. */
@@ -102,7 +107,7 @@ export class ReactData {
    */
   appPath(placeName: string, path: string): string | undefined {
     const map = this.profile.data.places[placeName]
-    if (!map) return undefined
+    if (!map) return this.preview ? `/${slugOf(placeName.split("#").pop()!)}${path}` : undefined
     if ("base" in map) return `${map.base.replace(/\/$/, "")}${path}`
     if ("paths" in map) {
       const mapped = map.paths[path]
@@ -140,7 +145,8 @@ export class ReactData {
 
   /** The address of `saved`'s collection, on its place:  `/todos`;  `undefined` when its line doesn't say. */
   collectionPath(saved: ReactSaved): string | undefined {
-    return this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.at
+    const at = this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.at
+    return at ?? (this.preview ? `/${slugOf(saved.collection)}` : undefined)
   }
 
   /** The fields `saved`'s server filters by (`it filters by user-id`), by our name:  `userId`. */
@@ -476,4 +482,13 @@ function plural(name: string): string {
 /** `name` with its first letter a capital. */
 function upperFirst(name: string): string {
   return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+/** `name` as an address's part:  `my_tasks` => `my-tasks`. */
+function slugOf(name: string): string {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/[^A-Za-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase()
 }

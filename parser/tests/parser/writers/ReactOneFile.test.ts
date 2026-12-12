@@ -67,4 +67,20 @@ a "deck page" is a thing
     expect(lines.placeOfLine(libLine)!.line).toBe(2)
     expect(lines.placeOfLine(lineOf("export default function Deck"))!.line).toBe(4)
   })
+
+  test("what it can't write leads it, a comment a line, and the rest is still written", async () => {
+    const { ReactOneFile } = await import("spell/parser/parser/writers/ReactOneFile")
+    const spell = `a "dice page" is a thing
+	its "roll" is a random number between 1 and 6
+	its "label" is "Roll"
+
+	to draw it
+		<text>{its label}</text>
+`
+    const { scope, files } = parseSpellProject([{ path: "/Dice.spell", contents: spell }])
+    const code = ReactOneFile.instance.oneFile({ parts: files.map((file) => file.match?.AST), scope, feature: "dice" })
+    expect(code).toMatch(/^\/\/ Not written yet \(an export stops on these\):\n\/\/ - 'randomNumber', in "a random number between 1 and 6"/)
+    expect(code).toContain("export default function Dice")
+    expect(code).toContain('const label = "Roll"')
+  })
 })

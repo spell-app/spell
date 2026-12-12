@@ -36,6 +36,33 @@ function agrees(name: string, kinds: Array<string | undefined>, cases: unknown[]
 }
 
 describe("ReactValues", () => {
+  test("joined (`&`, `&&`):  one text, nothing said as empty;  a separator between", () => {
+    agrees(
+      "joined",
+      ["text", "text"],
+      [
+        ["Ada", "Lovelace", " "],
+        ["", "x", " "]
+      ]
+    )
+    agrees("joined", [undefined, "number"], [[undefined, 3, " "], ["a", 1, ""]])
+    expect(VALUE_HELPERS.joined!(['"Hello"', "name", '" "'], ["text", "text"])).toBe("`Hello ${name}`")
+  })
+
+  test("a date as a style:  the browser's words for it, the core's options;  a style it doesn't know, not written", () => {
+    expect(VALUE_HELPERS.dateAs!(["sent", '"short time"'], ["date"])).toBe(
+      'new Date(sent).toLocaleString(undefined, { hour: "numeric", minute: "2-digit" })'
+    )
+    expect(VALUE_HELPERS.dateAs!(["sent", '"timestamp"'], ["date"])).toBe("new Date(sent).toISOString()")
+    expect(VALUE_HELPERS.dateAs!(["sent", '"short"'], ["date"])).toBeUndefined()
+  })
+
+  test("two digits:  05, -05, 12;  a random item is one of the list's", () => {
+    agrees("twoDigits", ["number"], [[5], [-5], [12], [3.7]])
+    expect(["a", "b", "c"]).toContain(run("randomItemOf", ["list"], ["a", "b", "c"]))
+    expect(run("randomItemOf", ["list"], [])).toBeUndefined()
+  })
+
   test("text's includes, starts with and ends with ignore capitals, as Spell's do;  exactly, they count", () => {
     const cases = [
       ["Ada Lovelace", "ada"],

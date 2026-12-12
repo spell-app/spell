@@ -62,6 +62,17 @@ function datePart(getter: string, add = ""): ValueHelper {
   return ([date]) => (date ? `new Date(${date}).${getter}()${add}` : undefined)
 }
 
+/** The `Intl` options of each of Spell's date styles React writes (`dateAs`), as the core's `DATE_STYLES` (`string.ts`). */
+const DATE_STYLE_OPTIONS: Readonly<Record<string, string>> = {
+  plain: `{ dateStyle: "long" }`,
+  long: `{ dateStyle: "full" }`,
+  abbreviated: `{ weekday: "short", month: "short", day: "numeric", year: "numeric" }`,
+  "short time": `{ hour: "numeric", minute: "2-digit" }`,
+  "long time": `{ hour: "numeric", minute: "2-digit", second: "2-digit" }`,
+  "date and time": `{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }`,
+  timestamp: "iso"
+}
+
 /**
  * Each value helper React writes, by the core's name.
  * - The core's own:  `parser/src/core/` (`collection-other.ts`, `string.ts`, `dates.ts`, `core.ts`).
@@ -83,8 +94,9 @@ export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
           ? `${tight(value)}.length === 0`
           : undefined,
   // an index from 0, the writer's:  `[0]` for the first, `.at()` for the rest, `-1` the last
+  // - a list or text, or what the writer can't tell:  both have `[0]` and `.at()`
   getItemAt: ([list, index], [kind]) =>
-    !list || !index || !(isListKind(kind) || kind === "text")
+    !list || !index || !(isListKind(kind) || kind === "text" || kind === undefined)
       ? undefined
       : index === "0"
         ? `${tight(list)}[0]`
@@ -129,6 +141,9 @@ export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
   all: listMethod("every"),
   any: listMethod("some"),
   itemWhere: listMethod("find"),
+  // one picked at random;  none from an empty list
+  randomItemOf: ([list], [kind]) =>
+    list && isListKind(kind) ? `${tight(list)}[Math.floor(Math.random() * ${tight(list)}.length)]` : undefined,
   totalOf: ([list], [kind]) =>
     list && isListKind(kind) ? `${tight(list)}.reduce((total, n) => total + n, 0)` : undefined,
   // nothing last;  text in the reader's order, capitals ignored, as Spell sorts
@@ -141,8 +156,22 @@ export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
   // ## Text
   ////////////////
 
-  upperCase: ([text], [kind]) => (text && kind === "text" ? `${tight(text)}.toLocaleUpperCase()` : undefined),
-  lowerCase: ([text], [kind]) => (text && kind === "text" ? `${tight(text)}.toLocaleLowerCase()` : undefined),
+  // text, or what the writer can't tell
+  upperCase: ([text], [kind]) =>
+    text && (kind === "text" || kind === undefined) ? `${tight(text)}.toLocaleUpperCase()` : undefined,
+  lowerCase: ([text], [kind]) =>
+    text && (kind === "text" || kind === undefined) ? `${tight(text)}.toLocaleLowerCase()` : undefined,
+  // `&` and `&&`:  one text, nothing said as "";  text and numbers as they are (a date is said in words:  not yet)
+  joined: ([left, right, separator = '""'], kinds) => {
+    if (!left || !right || kinds.slice(0, 2).some((kind) => kind === "date" || kind === "Date")) return undefined
+    const part = (value: string, kind: string | undefined) => {
+      const literal = /^"((?:[^"\\`$]|\\.)*)"$/.exec(value)
+      if (literal) return literal[1]!
+      return kind === "text" || kind === "number" ? `\${${value}}` : `\${${value} ?? ""}`
+    }
+    const between = part(separator, "text")
+    return `\`${part(left, kinds[0])}${between}${part(right, kinds[1])}\``
+  },
   // `before " "`:  the mark found with capitals ignored;  the whole text when it isn't there
   textBefore: ([text, mark, ...options], [kind]) =>
     text && mark && !options.length && kind === "text" ? `textBefore(${text}, ${mark})` : undefined,
@@ -158,12 +187,26 @@ export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
   absoluteValue: ([number]) => (number ? `Math.abs(${number})` : undefined),
   isANumber: ([value]) => (value ? `typeof ${tight(value)} === "number" && !Number.isNaN(${value})` : undefined),
   isAnInteger: ([value]) => (value ? `Number.isInteger(${value})` : undefined),
+  // two digits at least, `05`;  anything but a number as it came
+  twoDigits: ([number], [kind]) =>
+    number && kind === "number"
+      ? `${tight(number)} < 0 ? \`-\${String(Math.trunc(-${tight(number)})).padStart(2, "0")}\` : String(Math.trunc(${number})).padStart(2, "0")`
+      : undefined,
   countTo: ([count]) => (count ? `Array.from({ length: ${count} }, (_, index) => index + 1)` : undefined),
 
   ////////////////
   // ## Dates
   ////////////////
 
+  // `as a short time` ...:  the browser's own words for it, in the app's locale;  a style the core picks by the year
+  // (`short`) or the person's clock is said as `Intl` says it by default
+  dateAs: ([date, style]) => {
+    const options = style && DATE_STYLE_OPTIONS[style.replace(/^"|"$/g, "")]
+    if (!date || options === undefined) return undefined
+    return options === "iso"
+      ? `new Date(${date}).toISOString()`
+      : `new Date(${date}).toLocaleString(undefined, ${options})`
+  },
   isBefore: ([date, other]) => (date && other ? `${timeOf(date)} < ${timeOf(other)}` : undefined),
   isAfter: ([date, other]) => (date && other ? `${timeOf(date)} > ${timeOf(other)}` : undefined),
   yearOf: datePart("getFullYear"),

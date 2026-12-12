@@ -19,6 +19,8 @@ export const WRITTEN_BY_THE_WRITER = [
   // a Spell test:  Vitest's `test()` and `expect()`
   "test",
   "expect",
+  // a sound:  left out, with a warning
+  "play",
   // a list a page holds, changed:  its setter, handed a new array
   "append",
   "prepend",
@@ -48,6 +50,9 @@ const DATA_CALLS = new Set(
     "savedThingOrMissing drawRead"
   ).split(" ")
 )
+
+/** `core`'s helpers that hand back a list:  what a value helper is handed one of. */
+const LIST_RESULTS = new Set(["filter", "sortedBy", "map", "mapToList", "rangeBetween", "rangeStartingAt", "firstFew"])
 
 /** A list a page holds, changed in place by `core`:  written as its setter, handed a new array. */
 const LIST_CHANGES = new Set(["append", "prepend", "remove", "clear"])
@@ -243,7 +248,10 @@ export class ReactWriter extends TSWriter {
     for (const [typeName, tests] of this.testsIn(files)) {
       const type = this.dataTypes.get(typeName)
       if (!type) {
-        this.noteCantWrite(`a test of '${typeName}', which isn't a thing read or kept as data`, tests[0])
+        const declaration = classes.get(typeName)
+        if (declaration && this.componentKind(declaration))
+          this.warnings.push(`The tests of '${typeName}' aren't written:  it's a component, tested in the app`)
+        else this.noteCantWrite(`a test of '${typeName}', which isn't a thing read or kept as data`, tests[0])
         continue
       }
       const path = paths.libTest(type)
@@ -289,12 +297,13 @@ export class ReactWriter extends TSWriter {
   }
 
   /**
-   * Is `declaration` a page:  a `Page`, or a type named `... page` (`a "jsonplaceholder page" is a thing`)?
+   * Is `declaration` a page:  a `Page` or an `App`, or a type named `... page` (`a "jsonplaceholder page" is a thing`)?
    * - Any other type that draws is a view.
    * - TODO: P4 finishes it -- the profile may name the project's pages
    */
   protected isPage(declaration: P.ASTClassDeclaration): boolean {
-    return declaration.superType?.name === "Page" || /Page$/.test(declaration.type.name)
+    // an app that draws is the page it shows:  React has no app of Spell's
+    return /^(?:Page|App)$/.test(declaration.superType?.name ?? "") || /Page$/.test(declaration.type.name)
   }
 
   /**
@@ -477,13 +486,18 @@ export class ReactWriter extends TSWriter {
     )
     for (const drawing of drawings) frame.drawings!.set(drawing.property.value, drawing)
     frame.slots = slotsIn(drawings)
+    // a view's properties are its props, but those it changes itself:  its state
+    const changed = kind === "view" ? this.changedBy(declaration) : new Set<string>()
     for (const property of properties) {
       const name = this.propertyName(property.property)
+      const held = kind === "page" ? this.heldView(property) : undefined
       frame.members.set(
         property.property.value,
-        kind === "page"
-          ? { kind: "state", name, setter: `set${upperFirst(name)}`, ...(property.initializer && { given: true }) }
-          : { kind: "prop", name }
+        held
+          ? { kind: "view", name, held }
+          : kind === "page" || changed.has(property.property.value)
+            ? { kind: "state", name, setter: `set${upperFirst(name)}`, ...(property.initializer && { given: true }) }
+            : { kind: "prop", name }
       )
     }
     const placeReads = getters.filter((getter) => this.readsAPlace(getter.get!))
@@ -501,7 +515,9 @@ export class ReactWriter extends TSWriter {
 
     return this.inFrame(frame, () => {
       const name = this.componentName(typeName, kind, declaration)
-      const state = kind === "page" ? properties.map((property) => this.useState(declaration, property, frame)) : []
+      const state = properties
+        .filter((property) => frame.members.get(property.property.value)!.kind === "state")
+        .map((property) => this.useState(declaration, property, frame))
       // the reads first, so what reads them knows their names;  their hooks are written once the drawing's are known
       for (const getter of placeReads) this.readGetter(declaration, getter, frame)
       const derived = orderedByUse(
@@ -545,10 +561,19 @@ export class ReactWriter extends TSWriter {
   protected propsOf(properties: P.ASTReactiveProperty[], frame: Frame): string {
     if (frame.kind === "item") return `{ ${frame.self} }: { ${frame.self}: ${this.typeNameOf(frame.typeName)} }`
     const slots = [...(frame.slots ?? [])]
-    if (frame.kind !== "view" || (!properties.length && !slots.length)) return ""
-    const names = [...properties.map((property) => this.propertyName(property.property)), ...slots]
+    if (frame.kind !== "view") return ""
+    // a prop each, and each state that starts as it's given:  `initialCount`
+    const given = properties.flatMap((property) => {
+      const member = frame.members.get(property.property.value)!
+      if (member.kind === "prop") return [{ name: member.name, type: this.fieldType(property, false) }]
+      if (member.kind === "state" && !property.initializer)
+        return [{ name: initialName(member.name), type: `${this.fieldType(property, false)} | undefined`, optional: true }]
+      return []
+    })
+    if (!given.length && !slots.length) return ""
+    const names = [...given.map((it) => it.name), ...slots]
     const types = [
-      ...properties.map((property) => `${this.propertyName(property.property)}: ${this.fieldType(property, false)}`),
+      ...given.map((it) => `${it.name}${it.optional ? "?" : ""}: ${it.type.replace(/ \| undefined$/, "")}`),
       ...slots.map((slot) => `${slot}?: ReactNode`)
     ]
     return `{ ${names.join(", ")} }: { ${types.join("; ")} }`
@@ -560,7 +585,12 @@ export class ReactWriter extends TSWriter {
     const type = this.fieldType(property, true)
     const given = property.initializer && unwrapped(property.initializer)
     const isNewList = given instanceof P.ASTNewInstanceExpression && given.type.name === "List"
-    const initial = given && !isNewList ? this.bare(property.initializer!) : defaultFor(type)
+    const initial =
+      given && !isNewList
+        ? this.bare(property.initializer!)
+        : frame.kind === "view" && !given
+          ? `${initialName(member.name)} ?? ${defaultFor(type)}`.replace(/ \?\? undefined$/, "")
+          : defaultFor(type)
     // a new thing a place will save:  its id is the place's to give
     const isDraft = given instanceof P.ASTNewInstanceExpression && this.dataTypes.get(given.type.name)?.isSaved
     const typed = /^(?:string|number|boolean)$/.test(type)
@@ -728,6 +758,10 @@ export class ReactWriter extends TSWriter {
   /** `element()`, without its waiting and failing. */
   protected elementItself(node: P.ASTJSXElement): string {
     const tag = this.tagOf(node)
+    if (node.action) {
+      const drawn = this.actionDrawn(node, node.action)
+      if (drawn) return drawn
+    }
     if (node.action || node.contextMenu) {
       this.noteCantWrite(node.action ? "an action's button" : "a right-click menu", node, NO_REACT_WHY)
       return "null"
@@ -750,6 +784,31 @@ export class ReactWriter extends TSWriter {
       "the profile names no component for it, and it isn't one of Spell UI's elements"
     )
     return "null"
+  }
+
+  /**
+   * `<action "take the tour" appearance="tertiary"/>`, a button for one of the component's own actions:
+   * the app's button, its words the action's (`Take the tour`) or its `title`, a click its handler.
+   * - `icon-only`:  its words its `aria-label`.
+   * - `undefined` when the action isn't the component's own:  noted by the caller.
+   */
+  protected actionDrawn(node: P.ASTJSXElement, action: string): string | undefined {
+    const said = (name: string) => name.replace(/[_\s]+/g, " ").trim().toLowerCase()
+    const member = [...(this.frame?.members ?? [])].find(
+      ([name, it]) => it.kind === "handler" && said(name) === said(action)
+    )?.[1]
+    if (!member) return undefined
+    const attributes = this.attributesOf(node)
+    const title = textValue(attributes.find((it) => it.name === "title")?.value)
+    const words = title ?? upperFirst(said(action))
+    const iconOnly = attributes.some((it) => it.name === "icon-only")
+    const extra = {
+      props: [`onClick={${member.name}}`, ...(iconOnly ? [`aria-label="${words}"`] : [])],
+      children: iconOnly ? [] : [jsxText(words)]
+    }
+    const map = this.uiMapOf("button")
+    if (map && "component" in map) return this.componentDrawn(node, map, extra)
+    return this.jsxTag("button", ['type="button"', ...extra.props], extra.children)
   }
 
   /** The profile's entry for Spell UI tag `tag`, as written (`button`) or in full (`ui-button`). */
@@ -876,7 +935,11 @@ export class ReactWriter extends TSWriter {
    *   for one that takes none, drawn after it, the two in a row (`children: "after"`)
    * - inside a form, a control naming a field (`name="title"`):  bound to it (`boundControl()`)
    */
-  protected componentDrawn(node: P.ASTJSXElement, map: ComponentMap): string {
+  protected componentDrawn(
+    node: P.ASTJSXElement,
+    map: ComponentMap,
+    extra: { props: string[]; children: string[] } = { props: [], children: [] }
+  ): string {
     const name = this.importedComponent(map)
     const props: string[] = []
     const children: string[] = []
@@ -933,7 +996,7 @@ export class ReactWriter extends TSWriter {
       props.push(`${textProp}=${this.textProp(rest)}`)
     } else if (map.children === "after") after.push(...this.childrenDrawn(rest))
     else children.push(...this.childrenDrawn(rest))
-    let drawn = this.jsxTag(name, props, children)
+    let drawn = this.jsxTag(name, [...props, ...extra.props], [...children, ...extra.children])
     if (label !== undefined)
       drawn = wrapped(`<label${classProp(this.profile!.layout.label)}>`, [drawn, label], "</label>")
     if (after.length) drawn = wrapped(`<div${classProp(this.profile!.layout.row)}>`, [drawn, ...after], "</div>")
@@ -1100,11 +1163,10 @@ export class ReactWriter extends TSWriter {
     const name = textValue(value)
     const component = name === undefined ? undefined : (this.profile?.icons[name] ?? lucideComponentName(name))
     if (!component) {
-      this.noteCantWrite(
-        `the icon '${name ?? "..."}'`,
-        node,
-        "the profile's icons don't name it, and it isn't a Lucide name"
+      this.warnings.push(
+        `The icon '${name ?? "..."}' is left out:  the profile's icons don't name it, and it isn't a Lucide name`
       )
+      void node
       return undefined
     }
     this.imported(this.profile?.iconsFrom ?? "lucide-react", component)
@@ -1236,11 +1298,78 @@ export class ReactWriter extends TSWriter {
   /** `draw it`, a thing drawn by its type's drawing (`core.drawThing(thing)`):  `<TodoItem todo={todo} />`. */
   protected thingDrawn(thing: P.ASTExpression): string {
     const inner = unwrapped(thing)
+    const held = inner instanceof P.ASTPropertyExpression && isSelf(inner.object) && this.frame && !this.frame.self
+      ? this.frame.members.get(inner.property.value)
+      : undefined
+    if (held?.kind === "view") return this.heldViewDrawn(held.held!)
     const typeName =
       (inner instanceof P.ASTVariableExpression && this.drawingAt.loops.get(inner.name)) || this.kindOf(thing)
     const component = typeName && this.thingComponent(typeName, thing)
     if (!component) return "null"
     return `<${component.name} ${component.prop}={${this.bare(thing)}} />`
+  }
+
+  /**
+   * A view a page holds, `"counter" is a new counter`, drawn (`draw the counter`):  its component,
+   * what it was made with its props, `<Counter />`;  a state it starts as it's given, as its `initial` prop.
+   */
+  protected heldViewDrawn(made: P.ASTNewInstanceExpression): string {
+    const typeName = made.type.name
+    const name = this.componentName(typeName, "view")
+    this.imported(`@component:${name}`, name)
+    const declaration = this.classes.get(typeName)
+    const changed = declaration ? this.changedBy(declaration) : new Set<string>()
+    const props: string[] = []
+    for (const property of made.props?.properties ?? []) {
+      if (!(property instanceof P.ASTObjectLiteralProperty) || !property.value) continue
+      const spellName = property.property.value
+      // its name on the page (`"counter" is ...`):  React's component needs none
+      if (spellName === "id") continue
+      const prop = this.nameOf(spellName, "property")
+      props.push(`${changed.has(spellName) ? initialName(prop) : prop}=${this.attributeValue(property.value)}`)
+    }
+    return this.jsxTag(name, props, [])
+  }
+
+  /** The view `property` of a page holds, made as the page starts:  `"counter" is a new counter`. */
+  protected heldView(property: P.ASTReactiveProperty): P.ASTNewInstanceExpression | undefined {
+    const made = property.initializer && unwrapped(property.initializer)
+    if (!(made instanceof P.ASTNewInstanceExpression)) return undefined
+    const declaration = this.classes.get(made.type.name)
+    return declaration && this.componentKind(declaration) === "view" ? made : undefined
+  }
+
+  /**
+   * The properties a type changes itself, by Spell's name:  its state, when it's a view.
+   * - set by its own steps (`set the count to ...`, `clear the input`), or a list of its own changed (`add ... to its cities`)
+   * - a field of a form on itself (`<form value={it}>`'s `<input name="name">`)
+   */
+  protected changedBy(declaration: P.ASTClassDeclaration): Set<string> {
+    const changed = new Set<string>()
+    const ownProperty = (node: P.ASTExpression | undefined) => {
+      let inner = node && unwrapped(node)
+      while (inner instanceof P.ASTPropertyExpression && !isSelf(inner.object)) inner = unwrapped(inner.object)
+      return inner instanceof P.ASTPropertyExpression ? inner.property.value : undefined
+    }
+    const forms: P.ASTJSXElement[] = []
+    forEachNode(membersOf(declaration), (node) => {
+      if (node instanceof P.ASTAssignmentStatement && !node.isNewVariable) {
+        const name = ownProperty(node.thing)
+        if (name) changed.add(name)
+      } else if (isCoreCall(node) && LIST_CHANGES.has((node as P.ASTScopedMethodInvocation).methodName)) {
+        const name = ownProperty((node as P.ASTScopedMethodInvocation).args.args?.[0])
+        if (name) changed.add(name)
+      } else if (node instanceof P.ASTJSXElement && /^(?:ui-)?form$/.test(node.tagName)) {
+        const value = node.attrs?.find((it) => it.name === "value")?.value
+        if (value && isSelf(value)) forms.push(node)
+      }
+    })
+    forEachNode(forms, (node) => {
+      if (!(node instanceof P.ASTJSXElement)) return
+      const field = textValue(node.attrs?.find((it) => it.name === "name")?.value)
+      if (field) changed.add(field)
+    })
+    return changed
   }
 
   /** The component a thing of `typeName` is drawn by, and the prop it takes it as;  noted when it has none. */
@@ -1798,6 +1927,11 @@ export class ReactWriter extends TSWriter {
     if (name === "isDefined" && first) return `${this.tight(first)} !== undefined`
     if (first && name in ROUNDING) return `Math.${ROUNDING[name]}(${this.bare(first)})`
     if (name === "now") return "new Date()"
+    // a sound:  a React app has none of Spell's
+    if (name === "play" && this.frame?.kind !== "lib") {
+      this.warnings.push("Sounds (`play ...`) are left out:  the app has none of Spell's")
+      return ""
+    }
     // a test's step, said as it runs:  Vitest says nothing
     if (name === "echoTestAction" && this.frame?.kind === "test") return ""
     if (name === "expect" && this.frame?.kind === "test") {
@@ -1833,6 +1967,7 @@ export class ReactWriter extends TSWriter {
     if (kind) return kind
     if (this.isList(node)) return "list"
     const inner = unwrapped(node)
+    if (isCoreCall(inner) && LIST_RESULTS.has((inner as P.ASTScopedMethodInvocation).methodName)) return "list"
     const datatype = inner.match?.datatype
     if (typeof datatype === "string" && datatype.startsWith("list")) return "list"
     if (inner instanceof P.ASTPropertyExpression) {
@@ -2322,13 +2457,15 @@ type Attribute = { name: string; value: P.ASTExpression | undefined }
 /** A page's or view's member, as React has it. */
 type Member = {
   /** Its kind. */
-  kind: "state" | "prop" | "derived" | "handler"
+  kind: "state" | "prop" | "derived" | "handler" | "view"
   /** Its name in the component:  `search`, `handleClear`. */
   name: string
   /** A state's setter:  `setSearch`. */
   setter?: string
   /** A state given a value to start with:  never nothing. */
   given?: boolean
+  /** A view a page holds, made as it starts (`"counter" is a new counter`):  drawn as its component. */
+  held?: P.ASTNewInstanceExpression
 }
 
 /** A type written to `types.ts`. */
@@ -2489,6 +2626,11 @@ function defaultFor(type: string): string {
 /** `name` as an object's key:  quoted when it isn't a plain name (`"hair color"`). */
 function quotedKey(name: string): string {
   return /^[A-Za-z_$][\w$]*$/.test(name) ? name : JSON.stringify(name)
+}
+
+/** The prop a view's state starts as, when it has no value of its own to start with:  `initialCount`. */
+function initialName(name: string): string {
+  return `initial${upperFirst(name)}`
 }
 
 /** `name` with its first letter a capital. */

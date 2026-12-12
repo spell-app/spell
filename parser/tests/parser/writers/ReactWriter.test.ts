@@ -428,9 +428,22 @@ ${drawing
     expect(returned).toContain(`<Rocket aria-hidden />`)
   })
 
-  test("an icon neither mapped nor Lucide's:  noted", () => {
-    const { cantWrite } = drawn(`<button icon="unicorn">Go</button>`)
-    expect(cantWrite.map((it) => it.what)).toEqual(["the icon 'unicorn'"])
+  test("an icon neither mapped nor Lucide's:  left out, with a warning", () => {
+    const { cantWrite, warnings, returned } = drawn(`<button icon="unicorn">Go</button>`)
+    expect(cantWrite).toEqual([])
+    expect(returned).toContain(`<Button>Go</Button>`)
+    expect(warnings).toContain(
+      "The icon 'unicorn' is left out:  the profile's icons don't name it, and it isn't a Lucide name"
+    )
+  })
+
+  test("<action>, a button for the component's own action:  the app's button, the action's words, its handler", () => {
+    const { returned, cantWrite } = drawn(`<action "clear the shelf" appearance="transparent" />`, `
+	to clear the shelf
+		clear the picked
+`)
+    expect(cantWrite).toEqual([])
+    expect(returned).toContain(`<Button variant="ghost" onClick={handleClearTheShelf}>Clear the shelf</Button>`)
   })
 
   test("a form on a thing the page holds:  controlled inputs, an input's action button after it, in a row", () => {
