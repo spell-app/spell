@@ -72,6 +72,27 @@ export class ReactOneFile extends ReactWriter {
     return marked(super.derivedValue(declaration, getter, frame), getter)
   }
 
+  /** A type in `types.ts`, marked at its declaration. */
+  protected override typeDeclaration(type: Parameters<ReactWriter["typeDeclaration"]>[0]) {
+    const declaration = this.classes.get(type.name)
+    return declaration ? marked(super.typeDeclaration(type), declaration) : super.typeDeclaration(type)
+  }
+
+  /** A derived value of a data type as its `lib/` function, marked at its getter. */
+  protected override libFunction(
+    declaration: P.ASTClassDeclaration,
+    type: Parameters<ReactWriter["typeDeclaration"]>[0],
+    getter: P.ASTPropertyDefinition,
+    self: string
+  ) {
+    return marked(super.libFunction(declaration, type, getter, self), getter)
+  }
+
+  /** A component's data hooks, each line marked at the page or view that makes them. */
+  protected override dataHooks(declaration: P.ASTClassDeclaration, getters: P.ASTPropertyDefinition[], frame: never) {
+    return super.dataHooks(declaration, getters, frame).map((line) => marked(line, declaration))
+  }
+
   /** A handler, marked at its action. */
   protected override handler(declaration: P.ASTClassDeclaration, action: P.ASTPropertyDefinition, frame: never) {
     return marked(super.handler(declaration, action, frame), action)

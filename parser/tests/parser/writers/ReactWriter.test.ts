@@ -637,6 +637,19 @@ a review
     expect(tagTypes).toEqual(["Product", "Review"])
   })
 
+  test("the profile's names for types, and its id type, show in types.ts and api.ts", () => {
+    const renamed = shop(SHOP_PAGE, {
+      profile: { ...SHOP_PROFILE, names: { types: { Product: "ShopProduct" } } }
+    })
+    expect(renamed.files.get("features/cards/types.ts")).toContain("export type ShopProduct = {")
+    expect(renamed.api).toContain("builder.query<ShopProduct[]")
+    const strings = shop(SHOP_PAGE, {
+      profile: { ...SHOP_PROFILE, data: { ...SHOP_PROFILE.data, idType: "string" } }
+    })
+    expect(strings.files.get("features/cards/types.ts")).toContain("  id: string")
+    expect(strings.api).toContain("getProduct: builder.query<Product, string>")
+  })
+
   test("the app's own endpoint, for the same method and path:  its hook, not a new one", () => {
     const { page, api } = shop(SHOP_PAGE, {
       endpoints: [
