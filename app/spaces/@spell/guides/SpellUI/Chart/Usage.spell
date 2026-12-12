@@ -36,18 +36,28 @@
 
 	<section label="A Plotly figure">
 		<markdown>
-			With `engine="plotly"`, the description is a Plotly figure, as Python's `fig.to_json()` writes it:
-			its scatter, bar and pie charts.
+			You can show a Plotly chart, a scatter, bar or pie chart made in Python, with `<ui-chart>`.
+			Set `engine="plotly"`, then put the text Python's `fig.to_json()` gives you inside it:
 
-			- Its rows are its points, one a row:  `{ series, x, y }`, or a pie's `{ series, label, value }`.
-			  `series` is the trace's name.  The table and the CSV show them, and a tip says them.
-			- Rows a script sets (`data`) go into the traces by their `series`.
-			  A list that keeps coming adds its points in place.
-			- Its colours follow the page's theme.  A colour the figure sets itself, other than Python's own
-			  palette, stays.
-			- Plotly's own hover and zoom are off:  the tips and the arrow keys are the chart's, as for any chart.
-			- Plotly loads only for a Plotly chart drawn in the page:  about 330 KB.
-			  With `render="server"`, the page server draws it ahead, and the page loads none.
+			```html
+			<ui-chart engine="plotly" label="Sales">
+			  <script type="application/json">
+			    { "data": [{ "type": "bar", "name": "East", "x": ["Jan", "Feb"], "y": [120, 150] }] }
+			  </script>
+			</ui-chart>
+			```
+
+			- Each point is a row:  `{ series, x, y }`, or `{ series, label, value }` for a pie.
+			  `series` is the name of the set of points it's in (Plotly calls that set a "trace").
+			  The table and the CSV show these rows, and pointing at a point shows its row in a tip.
+			- Rows a script gives the chart go into the sets by their `series`.
+			  If you keep sending new rows, they are added to the chart as they arrive.
+			- The chart uses your page's colours.
+			  If you chose a colour yourself in Python, the chart keeps it;  colours Python picked for you are replaced.
+			- Plotly's usual hover and zoom are turned off.
+			  Point at a point to see its tip, or use the arrow keys to move between points, as on any chart.
+			- Plotly is a big download (about 400 KB), loaded only for a Plotly chart the page draws itself.
+			  To skip it, add `render="server"`:  your page server draws the chart before the page is sent.
 		</>
 	</>
 

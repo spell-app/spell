@@ -46,7 +46,7 @@ export class PlotlyEngine implements ChartEngine {
     const host = PlotlyEngine.hostIn(request.document, request)
     try {
       const traces = PlotlyEngine.themed(drawnWith.traces, figure.layout, request.colors)
-      await Plotly.newPlot(host, traces, PlotlyEngine.layoutFor(figure.layout, request), CONFIG)
+      await Plotly.newPlot(host, traces, PlotlyEngine.layoutFor(figure.layout, request, traces), CONFIG)
       return PlotlyEngine.drawn(host as PlotlyGraph, drawnWith, request)
     } catch (error) {
       Plotly.purge(host)
@@ -122,13 +122,21 @@ export class PlotlyEngine implements ChartEngine {
    * - Its template left out:  Python adds one to every figure, and its colours would win over the theme's.
    * - Margins Spell's, smaller than Plotly's:  each axis grows its own as its labels need (`automargin`).
    */
-  static layoutFor(own: Record<string, unknown>, { width, height, colors }: ChartDrawRequest): Record<string, unknown> {
+  static layoutFor(
+    own: Record<string, unknown>,
+    { width, height, colors }: ChartDrawRequest,
+    traces: Trace[] = []
+  ): Record<string, unknown> {
     const { template: _template, width: _width, height: _height, autosize: _autosize, ...layout } = own
     const objectOf = (value: unknown) =>
       (value && typeof value === "object" && !Array.isArray(value) ? value : {}) as Record<string, unknown>
+    const types = new Set(traces.map((trace) => PlotlyFigure.typeOf(trace)))
+    // bars:  lines across only, as Plot's;  a line down each category would cut between its bars
+    const hasBars = types.has("bar")
     const axes: Record<string, unknown> = {}
     for (const key of new Set(["xaxis", "yaxis", ...Object.keys(layout).filter((name) => AXIS.test(name))]))
       axes[key] = {
+        ...(hasBars && key.startsWith("x") && { showgrid: false }),
         color: colors.ink,
         gridcolor: colors.grid,
         linecolor: colors.grid,
@@ -138,14 +146,19 @@ export class PlotlyEngine implements ChartEngine {
         ...objectOf(layout[key])
       }
     const hasTitle = PlotlyFigure.titleOf(own) !== undefined
+    // pies alone:  no axis under them, so no room kept for one
+    const margin = {
+      ...(hasTitle ? MARGIN_UNDER_TITLE : MARGIN),
+      ...(types.size === 1 && types.has("pie") && PIE_MARGIN)
+    }
     return {
       colorway: colors.series,
       ...layout,
       paper_bgcolor: layout.paper_bgcolor ?? colors.background,
       plot_bgcolor: layout.plot_bgcolor ?? colors.background,
       font: { family: FONT, size: FONT_SIZE, color: colors.ink, ...objectOf(layout.font) },
-      margin: { ...(hasTitle ? MARGIN_UNDER_TITLE : MARGIN), ...objectOf(layout.margin) },
-      legend: { bgcolor: colors.background, bordercolor: colors.grid, ...objectOf(layout.legend) },
+      margin: { ...margin, ...objectOf(layout.margin) },
+      legend: { ...LEGEND, bgcolor: colors.background, bordercolor: colors.grid, ...objectOf(layout.legend) },
       ...axes,
       width,
       height: height ?? DEFAULT_HEIGHT,
@@ -159,8 +172,8 @@ export class PlotlyEngine implements ChartEngine {
    * `traces` in the theme's colours:
    * - each colour of the figure's template (or Plotly's own when it has none) a trace names stands for the series'
    *   at the same place (`#636efa`, the template's first, is the first series' stand-in)
-   * - a bar's or a slice's text over it in the background's colour, beside it in the ink:  Plotly would pick black or
-   *   white for it
+   * - a bar's or a slice's text over it in white, beside it in the ink:  Plotly would pick black or white for each
+   *   (the background's colour is often `transparent`, which would hide it)
    * - a slice's edge in the background's colour
    */
   static themed(traces: Trace[], layout: Record<string, unknown>, colors: ChartColors): Trace[] {
@@ -189,7 +202,7 @@ export class PlotlyEngine implements ChartEngine {
       const line = (marker.line ?? {}) as Record<string, unknown>
       return {
         ...themed,
-        insidetextfont: { color: colors.background, ...(themed.insidetextfont as object | undefined) },
+        insidetextfont: { color: TEXT_ON_A_MARK, ...(themed.insidetextfont as object | undefined) },
         outsidetextfont: { color: colors.ink, ...(themed.outsidetextfont as object | undefined) },
         ...(type === "pie" && { marker: { ...marker, line: { color: colors.background, ...line } } })
       }
@@ -230,6 +243,11 @@ export class PlotlyEngine implements ChartEngine {
     // an edge drawn 0 wide keeps Plotly's own colour (a slice's, with no width set):  it paints nothing, so it goes
     for (const edge of drawing.querySelectorAll<SVGElement>('[style*="stroke-width: 0"]'))
       if (Number.parseFloat(edge.style.strokeWidth) === 0) edge.style.removeProperty("stroke")
+    // Plotly's still picture lets a pointer through its slices:  the element's tips need it to stop on them
+    for (const point of drawing.querySelectorAll<SVGElement>(`[${ROW_ATTRIBUTE}]`))
+      point.style.removeProperty("pointer-events")
+    // never drawn bigger than it was drawn:  its text would grow with the box
+    drawing.style.width = `${width}px`
     LIVE.set(drawing, graph)
     return { drawing, drawn: drawnWith.spec, markRows: drawnWith.markRows }
   }
@@ -348,11 +366,20 @@ const PLOTLY_JS_COLORWAY = [
   "#17becf"
 ]
 
-/** The text it's drawn in:  the system's, as Plot's. */
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+/** The text it's drawn in:  the page's, as Plot's. */
+const FONT = "inherit"
 
-/** Its text's size, in pixels. */
-const FONT_SIZE = 12
+/** Its text's size, in pixels:  Plot's. */
+const FONT_SIZE = 10
+
+/** Text over a bar or a slice. */
+const TEXT_ON_A_MARK = "#ffffff"
+
+/** The legend:  in a row above the plot, at its start, as Plot's. */
+const LEGEND = { orientation: "h", x: 0, xanchor: "left", y: 1, yanchor: "bottom" }
+
+/** Margins of a figure of pies alone:  the same above and below. */
+const PIE_MARGIN = { b: 16 }
 
 /** Margins, in pixels:  Plotly's own (80 a side, 100 on top) leave the plot small. */
 const MARGIN = { t: 16, r: 16, b: 40, l: 48, pad: 0 }

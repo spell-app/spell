@@ -93,10 +93,9 @@
 				</html>
 			</example>
 		</>
-	</>
 
-		<section label="Plotly, drawn on the server" sticky="stack" collapsible dividing>
-			<example "Plotly, drawn on the server" description="A Plotly chart can be drawn before the page opens too, with render=server. The page then loads no Plotly at all, until its rows change.">
+		<section label="Plotly on the server" sticky="stack" collapsible dividing>
+			<example "Plotly on the server" description="A Plotly chart can be drawn before the page opens too, with render=server. The page then loads no Plotly at all, until its rows change.">
 				<html>
 					<ui-chart engine="plotly" render="server" label="Where sales came from" height="320">
 						<script type="application/json">

@@ -51,6 +51,8 @@ const ALLOWED = new Set([
   ),
   "none",
   "transparent",
+  // text over a bar or a slice
+  "rgb(255, 255, 255)",
   "currentColor"
 ])
 
