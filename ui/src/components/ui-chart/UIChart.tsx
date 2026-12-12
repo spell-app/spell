@@ -5,8 +5,18 @@ import { csvCellFor, parseCsv } from "spell/places/csv"
 import { ChartStandIns, ChartColorTokens } from "spell/util/diagram/MermaidThemes"
 import { E, UI, UIT } from "spell/ui/core"
 import { JSON_CHANGED, JsonChild } from "spell/ui/components/ui-json/JsonChild"
+import { ChartSteps } from "./ChartSteps"
 import { chartVocabulary } from "./UIChart.en"
-import type { ChartAction, ChartEngine, ChartHit, ChartMarkColumns, ChartRow } from "./UIChart.types"
+import type {
+  ChartAction,
+  ChartAxis,
+  ChartDescription,
+  ChartEngine,
+  ChartHit,
+  ChartMark,
+  ChartMarkColumns,
+  ChartRow
+} from "./UIChart.types"
 
 import tableCSS from "spell/ui/components/ui-table/UITable.css?inline"
 import chartCSS from "./UIChart.css?inline"
@@ -75,6 +85,12 @@ export class DOMChartElement extends E.DOMElement<UIChart> {
  *   mark under the pointer, or the one the arrow keys reach (`UI.focus.roving()`), and shows its tip in the page's
  *   shared tooltip ("March:  1,240").  `ui-hovered` as one is reached;  a click, Enter or Space:  `ui-selecting`,
  *   then `ui-changed`.
+ * - Spell's words (`ChartDescription`, `UIChart.types.ts`):  totals, running averages, dates by month, a right-hand
+ *   axis, format words, the magic chart.  `ChartSteps` works them out before any engine draws;  the tips say values
+ *   in the axes' format words, and a screen reader hears a description written from the layers
+ *   (`writtenDescription`).
+ * - Live rows:  a `data` list followed as it changes, drawn again once for changes made together;  a `data` that
+ *   keeps coming adds its rows as they come, at most once a frame.
  * - Draws are numbered:  one finishing after a newer one started is thrown away.
  * - A bad description:  the message over the last good drawing, dimmed;  fixing it brings the drawing back.
  ****************/
@@ -159,14 +175,81 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   /**
    * The rows drawn, first match wins:  `data`, `source`'s, the description's own `data`;  none:  `[]`.
    * - `@derived`:  an iterable `data` is made a list.
+   *   A place's list is followed as it changes:  however many rows change at once, it draws again once.
+   * - A `data` that keeps coming (an async iterable, of rows or of lists of rows):  the rows come so far
+   *   (`arrivedRows`).
    */
   @E.derived
   get rows(): ChartRow[] {
     const data = this.data
+    if (UIChart.isArriving(data)) return this.arrivedRows ?? []
     if (data && typeof data === "object" && Symbol.iterator in data) return [...(data as Iterable<ChartRow>)]
     if (this.source) return this.sourceRows ?? []
     const own = this.drawnSpec?.data
     return Array.isArray(own) ? (own as ChartRow[]) : []
+  }
+
+  ////////////////
+  // ## Rows that keep coming
+  ////////////////
+
+  /** The rows a `data` that keeps coming has brought so far;  `undefined` before the first. */
+  @E.state accessor arrivedRows: ChartRow[] | undefined = undefined
+
+  /** Is `data` a list that keeps coming:  an async iterable? */
+  static isArriving(data: unknown): data is AsyncIterable<ChartRow | ChartRow[]> {
+    return !!data && typeof data === "object" && Symbol.asyncIterator in data
+  }
+
+  /** `data` changed, or the element came onto the page:  follow a list that keeps coming.  Returns how to stop. */
+  @E.onChange("data", "isConnected")
+  protected onDataChanged(data: unknown, isConnected: boolean) {
+    this.arrivedRows = undefined
+    if (!UIChart.isArriving(data) || !isConnected || isServer) return
+    let isStopped = false
+    const iterator = data[Symbol.asyncIterator]()
+    void this.follow(iterator, () => isStopped)
+    return () => {
+      isStopped = true
+      void iterator.return?.()?.catch?.(() => undefined)
+    }
+  }
+
+  /**
+   * Add each row (or list of rows) `iterator` brings to `arrivedRows`, until it ends or `isStopped()`.
+   * - Rows that come together are added together, once a frame:  a fast list draws again at most once a frame.
+   * - A failure is the error message, the rows so far kept.
+   */
+  private async follow(iterator: AsyncIterator<ChartRow | ChartRow[]>, isStopped: () => boolean) {
+    let waiting: ChartRow[] = []
+    let isQueued = false
+    const addWaiting = () => {
+      isQueued = false
+      if (isStopped() || !waiting.length) return
+      this.arrivedRows = [...(this.arrivedRows ?? []), ...waiting]
+      waiting = []
+    }
+    try {
+      for (let next = await iterator.next(); !next.done && !isStopped(); next = await iterator.next()) {
+        waiting.push(...(Array.isArray(next.value) ? next.value : [next.value]))
+        if (!isQueued) {
+          isQueued = true
+          UIChart.nextFrame(addWaiting)
+        }
+      }
+      if (!isStopped()) addWaiting()
+    } catch (error) {
+      if (isStopped()) return
+      addWaiting()
+      this.problem = { kind: "load", detail: (error as Error)?.message ?? "" }
+      this.send("ui-error", { kind: "load", source: "data", error })
+    }
+  }
+
+  /** Run `callback` before the next frame;  a page out of sight draws no frames:  in the next task. */
+  private static nextFrame(callback: () => void) {
+    if (document.visibilityState === "visible") E.beforeNextPaint(() => callback())
+    else E.soon(callback)
   }
 
   /** `source` changed, or the element came onto the page:  load it.  Returns how to stop. */
@@ -219,7 +302,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   private static typed(cell: string | undefined): unknown {
     if (cell === undefined || cell === "") return null
     if (NUMBER.test(cell)) return Number(cell)
-    if (ISO_DATE.test(cell)) return new Date(cell)
+    if (ISO_DATE.test(cell)) return ChartSteps.dateOf(cell)
     return cell
   }
 
@@ -241,8 +324,14 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   /** Draws started;  only the latest one's drawing is shown. */
   private ticket = 0
 
-  /** The rows the shown drawing was drawn from:  what a mark's `data-row` indexes. */
+  /** The rows the shown drawing was drawn from:  what a mark's `data-row` indexes, unless it has its own. */
   private drawnRows: ChartRow[] = []
+
+  /** Each mark's own rows in the shown drawing (Spell's totals), by mark:  what its `data-row` indexes. */
+  private drawnMarkRows: (ChartRow[] | undefined)[] = []
+
+  /** The description as the shown drawing drew it, after Spell's steps:  what the tips and the description read. */
+  @E.state accessor drawnDescription: ChartDescription | undefined = undefined
 
   /** Bumped by `redraw()`:  draws again with the same rows. */
   @E.state accessor drawCount = 0
@@ -317,7 +406,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
       }
       const engine = await load()
       if (ticket !== this.ticket) return
-      const { drawing } = await engine.draw({
+      const { drawing, drawn, markRows } = await engine.draw({
         spec,
         rows,
         ...this.drawnSize,
@@ -327,6 +416,10 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
       if (ticket !== this.ticket) return
       UIChart.swapColors(drawing)
       this.drawnRows = rows
+      this.drawnMarkRows = markRows ?? []
+      this.drawnDescription = drawn ?? spec
+      // the magic chart found nothing to draw:  the rows as a table
+      if (drawn?.picked === "table") this.isTableShown = true
       this.markUp(drawing, ui)
       this.drawing = drawing
       this.problem = undefined
@@ -406,7 +499,9 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     const hit = this.hitFor(mark)
     if (!hit) return ""
     const { x, y, series } = this.columnsOf(hit.mark, hit.row)
-    const value = (column: string) => UIChart.textOf(hit.row[column])
+    const formats = this.formatsOf(hit.mark)
+    const value = (column: string) =>
+      UIChart.textOf(hit.row[column], column === x ? formats.x : column === y ? formats.y : undefined)
     const said =
       x && y
         ? `${value(x)}:  ${value(y)}`
@@ -415,13 +510,27 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
           : Object.keys(hit.row)
               .map((column) => `${column}:  ${value(column)}`)
               .join(", ")
-    return series ? `${value(series)} -- ${said}` : said
+    const name = series ? value(series) : this.markOf(hit.mark)?.label
+    return name ? `${name as string} -- ${said}` : said
+  }
+
+  /** Mark `markIndex` of the description as drawn. */
+  private markOf(markIndex: number): ChartMark | undefined {
+    const marks = (this.drawnDescription ?? this.drawnSpec)?.marks
+    return (Array.isArray(marks) ? marks[markIndex] : undefined) as ChartMark | undefined
+  }
+
+  /** The format words mark `markIndex`'s values are said in:  its axes', the right one's for a mark on it. */
+  private formatsOf(markIndex: number): { x?: unknown; y?: unknown } {
+    const description = this.drawnDescription ?? {}
+    const axis = (name: string) => (description[name] ?? {}) as ChartAxis
+    const isRight = this.markOf(markIndex)?.axis === "right"
+    return { x: axis("x").format, y: axis(isRight ? "yRight" : "y").format }
   }
 
   /** The columns mark `markIndex` of the description names, that `row` has. */
   private columnsOf(markIndex: number, row: ChartRow): ChartMarkColumns {
-    const marks = this.drawnSpec?.marks
-    const mark = (Array.isArray(marks) ? marks[markIndex] : undefined) as Record<string, unknown> | undefined
+    const mark = this.markOf(markIndex)
     const column = (name: unknown) => (typeof name === "string" && name in row ? name : undefined)
     return { x: column(mark?.x), y: column(mark?.y), series: column(mark?.fill) ?? column(mark?.stroke) }
   }
@@ -429,12 +538,19 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
   /** A mark's row and mark;  `undefined` for an element that's no mark. */
   private hitFor(mark: Element | null | undefined): ChartHit | undefined {
     const index = Number(mark?.getAttribute(ROW_ATTRIBUTE))
-    const row = Number.isInteger(index) ? this.drawnRows[index] : undefined
-    return row ? { index, row, mark: Number(mark!.getAttribute(MARK_ATTRIBUTE)) || 0 } : undefined
+    const markIndex = Number(mark?.getAttribute(MARK_ATTRIBUTE)) || 0
+    const rows = this.drawnMarkRows[markIndex] ?? this.drawnRows
+    const row = Number.isInteger(index) ? rows[index] : undefined
+    return row ? { index, row, mark: markIndex } : undefined
   }
 
-  /** A value as a tip says it:  a number with the page's separators, a date as a day, else its text. */
-  private static textOf(value: unknown): string {
+  /**
+   * A value as a tip says it:  in its axis' format word (`money`), else a number with the page's separators, a date
+   * as a day, else its text.
+   */
+  private static textOf(value: unknown, format?: unknown): string {
+    const formatted = format === undefined ? undefined : ChartSteps.textFor(value, format)
+    if (formatted !== undefined) return formatted
     if (typeof value === "number") return value.toLocaleString()
     if (value instanceof Date) return value.toLocaleDateString(undefined, { timeZone: "UTC" })
     return UIChart.plainText(value)
@@ -628,6 +744,70 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
     return this.label || this.translationForKey("chartLabel")
   }
 
+  /**
+   * What a screen reader says the chart shows:  the description's own `description`, else written from its layers
+   * ("A bar chart of the total of amount for each month.");  `undefined` before it's drawn.
+   * - The `description` attribute wins over it (`render()`).
+   */
+  get writtenDescription(): string | undefined {
+    const drawn = this.drawnDescription
+    if (!drawn) return undefined
+    if (typeof drawn.description === "string") return drawn.description
+    const marks = (Array.isArray(drawn.marks) ? drawn.marks : []).filter(
+      (mark): mark is ChartMark => !!mark && typeof mark === "object" && LAYER_KINDS[mark.type] !== undefined
+    )
+    if (!marks.length) return undefined
+    const [first, ...more] = marks
+    let said = this.layerSays(first!, "first")
+    for (const mark of more) said = this.translationForKey("chartSaysAnd", { said, next: this.layerSays(mark, "more") })
+    return `${said.charAt(0).toLocaleUpperCase()}${said.slice(1)}.`
+  }
+
+  /**
+   * What one layer says:  "a bar chart of the total of amount for each month, a colour for each region";
+   * as the first layer, its kind of chart, else its kind of mark ("a line of ...").
+   */
+  private layerSays(mark: ChartMark, place: "first" | "more"): string {
+    const column = (channel: unknown) => (typeof channel === "string" ? channel : undefined)
+    const isLying = LYING_MARKS.has(mark.type)
+    const valueChannel = mark.type.startsWith("cell") ? "fill" : isLying ? "x" : "y"
+    const acrossColumn = column(isLying ? mark.y : mark.x)
+    // dates taken back to their month are "for each month"
+    const across = mark.interval ? this.translationForKey(INTERVAL_EACH[mark.interval]) : acrossColumn
+    const series = column(mark.type.startsWith("cell") ? undefined : (mark.fill ?? mark.stroke))
+    const isColumn = (name: string | undefined) => !!name && this.columnNames.includes(name)
+    const isStacked = place === "first" && STACKED_MARKS.has(mark.type) && isColumn(series)
+    const kind = LAYER_KINDS[mark.type]!
+    const kindKey = place === "more" ? kind.more : isStacked ? "chartKindStackedBar" : kind.first
+    const value = this.valueSays(mark, column(mark[valueChannel]))
+    let said = value
+      ? this.translationForKey(across ? "chartSaysEach" : "chartSaysOf", {
+          kind: this.translationForKey(kindKey),
+          value,
+          category: across ?? ""
+        })
+      : this.translationForKey(kindKey)
+    if (isColumn(series)) said = this.translationForKey("chartSaysColour", { said, column: series! })
+    const panel = column(mark.fx) ?? column(mark.fy)
+    if (panel) said = this.translationForKey("chartSaysPanels", { said, column: panel })
+    if (mark.axis === "right") said = this.translationForKey("chartSaysRight", { said })
+    return said
+  }
+
+  /** What a layer's value says:  "the total of amount", "the 3-month average of amount", or the column's name. */
+  private valueSays(mark: ChartMark, column: string | undefined): string | undefined {
+    const running = mark.running
+    if (running && column) {
+      if (running.reduce === "sum") return this.translationForKey("chartRunningTotalOf", { column })
+      if (!running.k) return this.translationForKey("chartRunningAverageOf", { column })
+      const step = this.translationForKey(mark.interval ? INTERVAL_STEPS[mark.interval] : "chartStepPoint")
+      return this.translationForKey("chartStepAverageOf", { count: String(running.k), step, column })
+    }
+    if (mark.reduce === "count") return this.translationForKey("chartNumberOf")
+    if (mark.reduce && column) return this.translationForKey(REDUCE_SAYS[mark.reduce], { column })
+    return column
+  }
+
   /** A chart with no `label`:  a warning, once. */
   @E.onChange("label", "isConnected", { defer: true })
   protected onLabelChanged(label: string | undefined, isConnected: boolean) {
@@ -655,7 +835,7 @@ export class UIChart extends E.UIComponent<typeof chartVocabulary> {
             part={this.partForName("drawing")}
             role="figure"
             aria-label={this.accessibleName}
-            aria-description={this.description || undefined}
+            aria-description={this.description || this.writtenDescription || undefined}
             style={{ "aspect-ratio": `${width()} / ${height()}` }}
             onPointerOver={this.onPointerOver}
             onClick={this.onClick}
@@ -822,6 +1002,58 @@ const MESSAGE_CLASS = "message"
 const EMPTY_CLASS = "empty"
 const CONTROLS_CLASS = "controls"
 const TABLE_CLASS = "data"
+
+/** The marks the screen-reader description names, each with its text as the chart's kind, and as a later layer. */
+const LAYER_KINDS: Record<string, { first: ChartTextKey; more: ChartTextKey } | undefined> = {
+  barY: { first: "chartKindBar", more: "chartLayerBars" },
+  barX: { first: "chartKindBar", more: "chartLayerBars" },
+  rectY: { first: "chartKindHistogram", more: "chartLayerBars" },
+  lineY: { first: "chartKindLine", more: "chartLayerLine" },
+  lineX: { first: "chartKindLine", more: "chartLayerLine" },
+  line: { first: "chartKindLine", more: "chartLayerLine" },
+  dot: { first: "chartKindDot", more: "chartLayerDots" },
+  dotX: { first: "chartKindDot", more: "chartLayerDots" },
+  dotY: { first: "chartKindDot", more: "chartLayerDots" },
+  areaY: { first: "chartKindArea", more: "chartLayerArea" },
+  areaX: { first: "chartKindArea", more: "chartLayerArea" },
+  area: { first: "chartKindArea", more: "chartLayerArea" },
+  cell: { first: "chartKindHeatmap", more: "chartLayerCells" }
+}
+
+/** A key of the chart's texts. */
+type ChartTextKey = (typeof chartVocabulary.texts)[number]["key"]
+
+/** Marks lying down:  their categories go up. */
+const LYING_MARKS = new Set(["barX", "rectX", "areaX", "lineX"])
+
+/** Marks Plot stacks when a column colours them. */
+const STACKED_MARKS = new Set(["barY", "barX"])
+
+/** What each total says. */
+const REDUCE_SAYS = {
+  sum: "chartTotalOf",
+  mean: "chartAverageOf",
+  max: "chartBiggestOf",
+  min: "chartSmallestOf"
+} as const satisfies Record<string, ChartTextKey>
+
+/** Each interval, as what a layer is "for each" of. */
+const INTERVAL_EACH = {
+  day: "chartEachDay",
+  week: "chartEachWeek",
+  month: "chartEachMonth",
+  quarter: "chartEachQuarter",
+  year: "chartEachYear"
+} as const satisfies Record<string, ChartTextKey>
+
+/** Each interval's step, in a running average ("the 3-month average"). */
+const INTERVAL_STEPS = {
+  day: "chartStepDay",
+  week: "chartStepWeek",
+  month: "chartStepMonth",
+  quarter: "chartStepQuarter",
+  year: "chartStepYear"
+} as const satisfies Record<string, ChartTextKey>
 
 /** `Warnings` source of this class's warnings. */
 const WARNING_SOURCE = "<ui-chart>"

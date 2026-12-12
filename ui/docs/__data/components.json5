@@ -6581,7 +6581,7 @@
         "dataviz",
         "observable plot"
       ],
-      "description": "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script.",
+      "description": "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like \"money\", and a chart picked for you).  Its rows come from the description, a CSV or JSON file, or a script.",
       "noun": "chart",
       "attributes": [
         {
@@ -6599,7 +6599,7 @@
           "name": "data",
           "kind": "json",
           "reflect": false,
-          "description": "PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again."
+          "description": "PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` and the description's own rows.  Set it again to draw again;  a place's list is followed as it changes.  A list that keeps coming (an async iterable, of rows or lists of rows) adds its rows as they come."
         },
         {
           "name": "spec",
@@ -6644,7 +6644,7 @@
         {
           "name": "description",
           "kind": "string",
-          "description": "A sentence or two on what the chart shows, for a reader who can't see it."
+          "description": "A sentence or two on what the chart shows, for a reader who can't see it.  Left out:  the description's own `description`, else one written from its layers (\"A bar chart of the total of amount for each month.\")."
         },
         {
           "name": "disabled",
@@ -6993,6 +6993,191 @@
           "key": "chartData",
           "text": "The data",
           "description": "The table's title."
+        },
+        {
+          "key": "chartKindBar",
+          "text": "a bar chart",
+          "description": "Written description, the chart's kind when its first layer is bars."
+        },
+        {
+          "key": "chartKindStackedBar",
+          "text": "a stacked bar chart",
+          "description": "... when its bars are stacked."
+        },
+        {
+          "key": "chartKindLine",
+          "text": "a line chart",
+          "description": "... when its first layer is a line."
+        },
+        {
+          "key": "chartKindDot",
+          "text": "a dot chart",
+          "description": "... when its first layer is dots."
+        },
+        {
+          "key": "chartKindArea",
+          "text": "an area chart",
+          "description": "... when its first layer is an area."
+        },
+        {
+          "key": "chartKindHistogram",
+          "text": "a histogram",
+          "description": "... when it counts rows in ranges."
+        },
+        {
+          "key": "chartKindHeatmap",
+          "text": "a heatmap",
+          "description": "... when it's a grid of shaded cells."
+        },
+        {
+          "key": "chartLayerBars",
+          "text": "bars",
+          "description": "Written description, a later layer of bars."
+        },
+        {
+          "key": "chartLayerLine",
+          "text": "a line",
+          "description": "... a later layer that's a line."
+        },
+        {
+          "key": "chartLayerDots",
+          "text": "dots",
+          "description": "... a later layer of dots."
+        },
+        {
+          "key": "chartLayerArea",
+          "text": "an area",
+          "description": "... a later layer that's an area."
+        },
+        {
+          "key": "chartLayerCells",
+          "text": "shaded cells",
+          "description": "... a later layer of shaded cells."
+        },
+        {
+          "key": "chartSaysEach",
+          "text": "{kind} of {value} for each {category}",
+          "description": "Written description of a layer:  its kind, what it shows, and the column across."
+        },
+        {
+          "key": "chartSaysOf",
+          "text": "{kind} of {value}",
+          "description": "... a layer with no column across."
+        },
+        {
+          "key": "chartSaysColour",
+          "text": "{said}, a colour for each {column}",
+          "description": "Written description, after a layer coloured by a column."
+        },
+        {
+          "key": "chartSaysPanels",
+          "text": "{said}, one chart for each {column}",
+          "description": "... after a layer split into small charts by a column."
+        },
+        {
+          "key": "chartSaysRight",
+          "text": "{said}, on the right axis",
+          "description": "... after a layer on the right axis."
+        },
+        {
+          "key": "chartSaysAnd",
+          "text": "{said}, and {next}",
+          "description": "... joining a later layer on."
+        },
+        {
+          "key": "chartTotalOf",
+          "text": "the total of {column}",
+          "description": "Written description:  a total."
+        },
+        {
+          "key": "chartAverageOf",
+          "text": "the average of {column}",
+          "description": "... an average."
+        },
+        {
+          "key": "chartBiggestOf",
+          "text": "the biggest of {column}",
+          "description": "... the biggest value."
+        },
+        {
+          "key": "chartSmallestOf",
+          "text": "the smallest of {column}",
+          "description": "... the smallest value."
+        },
+        {
+          "key": "chartNumberOf",
+          "text": "the number of rows",
+          "description": "... a count of rows."
+        },
+        {
+          "key": "chartRunningTotalOf",
+          "text": "the running total of {column}",
+          "description": "... a running total."
+        },
+        {
+          "key": "chartRunningAverageOf",
+          "text": "the running average of {column}",
+          "description": "... an average of every value so far."
+        },
+        {
+          "key": "chartStepAverageOf",
+          "text": "the {count}-{step} average of {column}",
+          "description": "... an average over the last few steps:  \"the 3-month average of amount\"."
+        },
+        {
+          "key": "chartEachDay",
+          "text": "day",
+          "description": "Written description, what a layer's dates are for each of."
+        },
+        {
+          "key": "chartEachWeek",
+          "text": "week",
+          "description": "... each week."
+        },
+        {
+          "key": "chartEachMonth",
+          "text": "month",
+          "description": "... each month."
+        },
+        {
+          "key": "chartEachQuarter",
+          "text": "quarter",
+          "description": "... each quarter."
+        },
+        {
+          "key": "chartEachYear",
+          "text": "year",
+          "description": "... each year."
+        },
+        {
+          "key": "chartStepDay",
+          "text": "day",
+          "description": "A running average's step:  a day."
+        },
+        {
+          "key": "chartStepWeek",
+          "text": "week",
+          "description": "... a week."
+        },
+        {
+          "key": "chartStepMonth",
+          "text": "month",
+          "description": "... a month."
+        },
+        {
+          "key": "chartStepQuarter",
+          "text": "quarter",
+          "description": "... a quarter."
+        },
+        {
+          "key": "chartStepYear",
+          "text": "year",
+          "description": "... a year."
+        },
+        {
+          "key": "chartStepPoint",
+          "text": "point",
+          "description": "... a row, with no dates to step by."
         }
       ],
       "mainTag": "ui-chart",

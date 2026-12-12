@@ -8064,7 +8064,7 @@
       "name": "ui-chart",
       "description": {
         "kind": "markdown",
-        "value": "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script.\n\nAlso known as:  chart, graph, plot, bar chart, line chart, scatter plot, area chart, data visualization, dataviz, observable plot.\n\n**Slots:**  `actions`\n\n**Events:**  `ui-drawn`, `ui-error`, `ui-hovered`, `ui-selecting`, `ui-changed`"
+        "value": "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like \"money\", and a chart picked for you).  Its rows come from the description, a CSV or JSON file, or a script.\n\nAlso known as:  chart, graph, plot, bar chart, line chart, scatter plot, area chart, data visualization, dataviz, observable plot.\n\n**Slots:**  `actions`\n\n**Events:**  `ui-drawn`, `ui-error`, `ui-hovered`, `ui-selecting`, `ui-changed`"
       },
       "attributes": [
         {
@@ -8131,7 +8131,7 @@
           "name": "description",
           "description": {
             "kind": "markdown",
-            "value": "A sentence or two on what the chart shows, for a reader who can't see it.\n\nTakes:  text"
+            "value": "A sentence or two on what the chart shows, for a reader who can't see it.  Left out:  the description's own `description`, else one written from its layers (\"A bar chart of the total of amount for each month.\").\n\nTakes:  text"
           }
         },
         {
