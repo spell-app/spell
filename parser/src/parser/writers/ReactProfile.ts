@@ -42,9 +42,10 @@ export type ComponentMap = ImportRef & {
   bind?: { value: string; onChange: string; parameter: string; read: string }
   /**
    * Where the component's `label="..."` goes, when it has no prop for it:
-   * `"wrap"`, in a `<label>` around it (`layout.label`'s classes).
+   * - `"wrap"`:  in a `<label>` around it (`layout.label`'s classes)
+   * - `"for"`:  in a `<label htmlFor>` beside it, naming it by its `id`, the two in a row (`layout.labelFor`)
    */
-  label?: "wrap"
+  label?: "wrap" | "for"
   /**
    * The component takes no children (an input):  Spell's children of it (an input's action button) are drawn after it,
    * the two in a row (`layout.row`).
@@ -221,6 +222,8 @@ export type ReactLayoutProfile = {
   failed?: string
   /** The classes of a `<label>` wrapped around a control (`ComponentMap.label`). */
   label?: string
+  /** The classes of a control's own label beside it (`ComponentMap.label`, `"for"`), and of the row holding the two. */
+  labelFor?: { row?: string; label?: string }
   /** The classes of a row holding a control and what's drawn after it (`ComponentMap.children`). */
   row?: string
 }

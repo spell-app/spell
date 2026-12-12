@@ -2,7 +2,7 @@ import { describe, expect, test } from "vite-plus/test"
 
 import { ReactElements } from "spell/parser/parser/writers/ReactElements"
 import type { ReactEndpoint } from "spell/parser/parser/writers/ReactData"
-import type { ReactProfile } from "spell/parser/parser/writers/ReactProfile"
+import type { ComponentMap, ReactProfile } from "spell/parser/parser/writers/ReactProfile"
 import { ReactWriter, lucideComponentName, type ReactExport } from "spell/parser/parser/writers/ReactWriter"
 import { SAMPLE_REACT_PROFILE } from "spell/parser/parser/writers/SampleReactProfile"
 import { parseSpellProject } from "spell/parser/spell/test"
@@ -814,6 +814,35 @@ a review
     expect(api).toContain(`providesTags: (_result, _error, id) => [{ type: "Ticket", id }]`)
     expect(api).toContain(`invalidatesTags: [{ type: "Ticket", id: "LIST" }]`)
     expect(tagTypes).toEqual(["Ticket", "Review"])
+  })
+
+  test('a checkbox\'s label:  around it ("wrap"), or its own <label htmlFor> beside it, by its id ("for", J20)', () => {
+    const contents = `a "shop page" is a thing
+	its "products" is every product
+	to draw it
+		<stack>{draw each product in its products}</stack>
+
+a product
+	to draw it
+		<form value={it}>
+			<ui-checkbox name="in stock" label={its name} />
+		</form>
+`
+    const wrapped = shop(contents).files.get("features/cards/components/ProductItem.tsx")!
+    expect(wrapped).toContain(`<label className="flex items-center gap-2 text-sm">`)
+    const ui = SHOP_PROFILE.ui as Record<string, ComponentMap>
+    const profile: ReactProfile = {
+      ...SHOP_PROFILE,
+      ui: { ...SHOP_PROFILE.ui, checkbox: { ...ui.checkbox!, label: "for" } },
+      layout: { ...SHOP_PROFILE.layout, labelFor: { row: "flex items-center gap-2", label: "text-sm" } }
+    }
+    const item = shop(contents, { profile }).files.get("features/cards/components/ProductItem.tsx")!
+    expect(item).toContain(`  const [updateProduct] = useUpdateProductMutation()
+  const id = \`product-\${product.id}\``)
+    expect(item).toContain(`<div className="flex items-center gap-2">
+      <Checkbox
+        id={id}`)
+    expect(item).toContain(`<label htmlFor={id} className="text-sm">{product.name}</label>`)
   })
 
   test("a place that keeps nothing (J14):  a write puts its change into the lists read, never reading them again", () => {

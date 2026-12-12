@@ -572,6 +572,7 @@ export class ReactWriter extends TSWriter {
       reads: new Map(),
       mutations: new Map(),
       constants: new Map(),
+      locals: new Map(),
       readDerived: [],
       drawings: new Map(),
       ...(kind === "item" && { self: this.selfName(typeName) })
@@ -662,7 +663,7 @@ export class ReactWriter extends TSWriter {
       const reload = reloads.map((read) => `${read.shownAs ?? read.name}Refetch()`)
       const body = [
         state.join("\n"),
-        hooks.join("\n"),
+        [...hooks, ...frame.locals!.values()].join("\n"),
         [...frame.readDerived!, ...derived].join("\n"),
         handlers.join("\n\n"),
         `return ${drawing}`
@@ -1232,6 +1233,7 @@ export class ReactWriter extends TSWriter {
     const props: string[] = []
     const children: string[] = []
     let label: string | undefined
+    let field: string | undefined
     for (const attribute of this.attributesOf(node)) {
       const { name: attributeName, value } = attribute
       if (attributeName === "icon") {
@@ -1239,11 +1241,12 @@ export class ReactWriter extends TSWriter {
         if (icon) children.push(icon)
         continue
       }
-      if (attributeName === "label" && map.label === "wrap" && value) {
+      if (attributeName === "label" && map.label && value) {
         label = this.childDrawn(value)
         continue
       }
       if (attributeName === "name" && this.drawingAt.form && map.bind) {
+        field = textValue(attribute.value)
         const bound = this.boundControl(attribute, map.bind, node)
         if (bound) props.push(...bound)
         continue
@@ -1284,11 +1287,38 @@ export class ReactWriter extends TSWriter {
       props.push(`${textProp}=${this.textProp(rest)}`)
     } else if (map.children === "after") after.push(...this.childrenDrawn(rest))
     else children.push(...this.childrenDrawn(rest))
+    // a label of its own, beside it, naming it by its id (J20)
+    const id = label !== undefined && map.label === "for" ? this.controlId(field) : undefined
+    if (id) props.unshift(`id={${id}}`)
     let drawn = this.jsxTag(name, [...props, ...extra.props], [...children, ...extra.children])
-    if (label !== undefined)
+    if (id) {
+      const { row, label: labelClasses } = this.profile!.layout.labelFor ?? {}
+      const labelled = this.jsxTag(
+        "label",
+        [`htmlFor={${id}}`, ...withClasses([], labelClasses ? [labelClasses] : [])],
+        [label!]
+      )
+      drawn = wrapped(`<div${classProp(row)}>`, [drawn, labelled], "</div>")
+    } else if (label !== undefined)
       drawn = wrapped(`<label${classProp(this.profile!.layout.label)}>`, [drawn, label], "</label>")
     if (after.length) drawn = wrapped(`<div${classProp(this.profile!.layout.row)}>`, [drawn, ...after], "</div>")
     return drawn
+  }
+
+  /**
+   * SIDE EFFECT:  a control's id, a value of the component's (`Frame.locals`), for its `<label htmlFor>`:  its name.
+   * - In an item:  its thing's type and id, `const id = \`todo-\${todo.id}\``;  elsewhere one of React's, `useId()`.
+   * - `id` for the first;  another, by its field:  `titleId`.
+   */
+  protected controlId(field: string | undefined): string {
+    const locals = this.frame!.locals!
+    const name = !locals.has("id") ? "id" : `${this.nameOf(field ?? "control", "property")}Id`
+    const self = this.frame!.self
+    const value = self
+      ? `\`${kebab(this.typeNameOf(this.frame!.typeName))}-\${${self}.id}${name === "id" ? "" : `-${kebab(name)}`}\``
+      : "useId()"
+    locals.set(name, `const ${name} = ${value}`)
+    return name
   }
 
   /**
@@ -3003,7 +3033,7 @@ export class ReactWriter extends TSWriter {
   protected withImports(code: string, path: string, paths: ReactPaths): string {
     const modules = new Map<string, Set<string>>()
     const add = (module: string, name: string) => modules.set(module, (modules.get(module) ?? new Set()).add(name))
-    for (const hook of ["useMemo", "useState"]) if (new RegExp(`\\b${hook}\\b`).test(code)) add("react", hook)
+    for (const hook of ["useId", "useMemo", "useState"]) if (new RegExp(`\\b${hook}\\b`).test(code)) add("react", hook)
     if (/\bReactNode\b/.test(code)) add("react", "type ReactNode")
     if (path.endsWith(".test.ts")) for (const name of ["expect", "test"]) add("vitest", name)
     for (const [module, names] of this.drawingImports) {
@@ -3207,6 +3237,8 @@ type Frame = {
   mutations?: Map<string, { name: string; from?: string }>
   /** Constants written above a component, by name:  `POLLING`. */
   constants?: Map<string, string>
+  /** Values the drawing names, by name, each a line written before it:  a control's id, `const id = \`todo-\${todo.id}\``. */
+  locals?: Map<string, string>
   /** Lines of derived values from reads, filtered here:  written first among the derived values. */
   readDerived?: string[]
   /** A component's drawing methods, by name:  `drawChecklist`. */
