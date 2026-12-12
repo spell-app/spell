@@ -106,6 +106,22 @@ describe("inspecting", () => {
     expect(parseFloat(ants.style.borderRadius)).toBeGreaterThanOrEqual(9)
   })
 
+  test("a click whose own handler selects keeps it;  a plain click still lets go (epic `language` I207)", async () => {
+    const area = await inArea(`<ui-button>Inspect</ui-button><ui-button>Other</ui-button>`)
+    cleanups.push(Inspector.watch(area))
+    const [inspect, other] = area.querySelectorAll("ui-button")
+    Inspector.select(other)
+    flush()
+    // an app's button whose Spell says `inspect the plant`
+    inspect!.addEventListener("click", () => Inspector.select(inspect))
+    inspect!.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }))
+    flush()
+    expect(Inspector.selected?.element).toBe(inspect)
+    other!.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }))
+    flush()
+    expect(Inspector.allSelected).toEqual([])
+  })
+
   test("Inspect app's help shows while inspecting, until the first select;  never again after", async () => {
     const area = await inArea(`<ui-button>Go</ui-button>`)
     cleanups.push(Inspector.watch(area))
