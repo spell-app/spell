@@ -631,8 +631,27 @@ export type GitResult = { ok: boolean; out: string; err: string; code: number }
  */
 export type GitOptions = { input?: string; timeout?: number; env?: NodeJS.ProcessEnv; trim?: boolean }
 
+/** What `Git.diff()` returns:  the patch `text`, and whether the two sides `changed`. */
+export type GitDiffResult = { text: string; changed: boolean }
+
+/** What `Git.mergeFile()` returns:  the merged `text`, and whether the two sides `clashed` (its markers are in it). */
+export type GitMergeResult = { text: string; clashed: boolean }
+
 /** Thrown by `Git.mustRun()`:  git failed;  its message names the command, the folder and git's own words. */
 export class GitError extends Error {
   declare cause: GitResult | undefined
 }
 GitError.prototype.name = "GitError"
+
+/**
+ * What `KeptBaseWriter.write()` did with one file:
+ * - `written`:  a new file, or one nobody had changed since the last write
+ * - `merged`:  the file was edited, and the new text merged into it cleanly
+ * - `clashed`:  both changed the same lines;  the file holds git's conflict markers
+ * - `deleted`:  someone deleted it after the first write;  it stays deleted
+ * - `unchanged`:  the file already holds the new text
+ */
+export type KeptBaseAction = "written" | "merged" | "clashed" | "deleted" | "unchanged"
+
+/** One file's line of a `KeptBaseWriter` report:  its path (as given to `write()`) and what happened. */
+export type KeptBaseReport = { path: string; action: KeptBaseAction }

@@ -306,8 +306,13 @@ The surfaces:  what people and agents USE, not code (sweep 2, Owen, 2026-10-26:
 ### Running git, finding a checkout, a real path
 
 - **It is:**  `Git` (`spell/server`, `src/server/Git.ts`):  `run()` (never throws), `out()`, `lines()`, `mustRun()`
-  (a `GitError`), `mainRoot()`;  `checkoutOf()` (`src/server/checkout.ts`) for a checkout and its main checkout,
+  (a `GitError`), `mainRoot()`, `mergeFile()`;  `checkoutOf()` (`src/server/checkout.ts`) for a checkout and its main checkout,
   with no git run;  `RealPath` (`src/server/RealPath.ts`) for comparing paths through links
+  - "Merge three texts, or write a generated file people edit by hand without losing their edits?":
+    `Git.mergeFile(ours, base, theirs, { union })` (`{ text, clashed }`), and `KeptBaseWriter`
+    (`src/server/KeptBaseWriter.ts`):  keeps the last text it wrote as the base, merges each new write into the file
+    as it stands, and reports `written` / `merged` / `clashed` / `deleted` / `unchanged` (epic `back2react` P8).
+    Never a raw `git merge-file` through temporary files.
   - "Is this path in that folder?":  `pathInside(folder, path)` (`src/server/RealPath.ts`, epic `coherence` P29),
     the path from there or `undefined`, links NOT followed;  a `..x` folder is inside, a sibling `<folder>-x` isn't.
     Links followed on both sides:  `RealPath.from()` / `isIn()`.  "Are these one place?":  `RealPath.same()`.
