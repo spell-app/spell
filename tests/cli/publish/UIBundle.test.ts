@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { afterAll, describe, expect, test } from "vite-plus/test"
@@ -51,6 +51,18 @@ describe("UIBundle", () => {
       ["README.md", join(ROOT, "ui", "README.md")],
       ["LICENSE", join(ROOT, "LICENSE")]
     ])
+  })
+})
+
+describe("UIBundle's element list", () => {
+  test("`stage()` copies the checkout's custom-elements.json, and the manifest names it under `customElements`", async () => {
+    write("ui/dist/index.js", "export {}\n")
+    write("ui/docs/__data/custom-elements.json", '{"schemaVersion":"2.1.0","modules":[]}\n')
+    bundle.skipBuild = true
+    await bundle.stage()
+    expect(readFileSync(join(ROOT, "stage", "custom-elements.json"), "utf8")).toContain("schemaVersion")
+    expect(bundle.manifest().customElements).toBe("./custom-elements.json")
+    expect(bundle.manifest().files).toContain("custom-elements.json")
   })
 })
 
