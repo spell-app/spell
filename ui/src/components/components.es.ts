@@ -373,6 +373,7 @@ export const sharedEs = {
     "ui-completed": "completado",
     "ui-copied": "copiado",
     "ui-drawn": "dibujado",
+    "ui-hovered": "senalado",
     "ui-navigating": "navegando"
   },
   slots: {
