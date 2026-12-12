@@ -28,6 +28,23 @@ describe("Git", () => {
     expect(SRV.Git.run(["status"], join(TOP, "missing")).ok).toBe(false)
   })
 
+  test("run() stopped at its time limit:  `ok: false`, and `err` says so (I516)", () => {
+    const slow = ["-c", "alias.slow=!sleep 5 >/dev/null 2>&1", "slow"]
+    const run = SRV.Git.run(slow, REPO, { timeout: 300 })
+    expect(run).toMatchObject({ ok: false, code: -1 })
+    expect(run.stopped).toBe("git -c alias.slow=!sleep 5 >/dev/null 2>&1 slow was stopped after 0.3s, its time limit")
+    expect(run.err).toBe(run.stopped)
+    expect(SRV.Git.LONG_TIMEOUT).toBe(10 * 60_000)
+  })
+
+  test("run()'s `err`:  git's words, its progress lines and redraws left out (I516)", () => {
+    // printf's own escapes:  a redraw (`\r`) and new lines, as git writes them to a pipe
+    const progress = String.raw`Updating files:  50%% (1/2)\rUpdating files: 100%% (2/2), done.\nfatal: the real reason\n`
+    const run = SRV.Git.run(["-c", `alias.noisy=!printf '${progress}' >&2;  exit 1`, "noisy"], REPO)
+    expect(run).toMatchObject({ ok: false, code: 1, err: "fatal: the real reason" })
+    expect(run.stopped).toBeUndefined()
+  })
+
   test("out() and lines():  `undefined` and `[]` when it fails", () => {
     expect(SRV.Git.out(["rev-parse", "--abbrev-ref", "HEAD"], WORKTREE)).toBe("wt")
     expect(SRV.Git.out(["rev-parse", "no-such-ref"], REPO)).toBeUndefined()

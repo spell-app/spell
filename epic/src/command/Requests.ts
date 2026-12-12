@@ -544,8 +544,8 @@ export class Requests {
       .filter(Boolean)
     if (!commits.length) return result
     const before = Git.out(["rev-parse", "HEAD"], main) ?? ""
-    const merged = Git.run(["merge", "--ff-only", branch], main)
-    if (!merged.ok) throw new EpicCommandError(`merge:  git merge --ff-only ${branch} failed:\n${merged.err}`)
+    // minutes, not 15s;  stopped or failed, what it had changed put back and said (epic `epic-engine` I516)
+    MainMerge.fastForward(main, branch, { verb: "merge" })
     const installed = MainMerge.installAfter(main, before, install.command, install.run)
     return { ...result, commits, ...(installed ? { installed } : {}) }
   }

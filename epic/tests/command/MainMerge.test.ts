@@ -194,6 +194,37 @@ describe("MainMerge.run()", () => {
     expect(git(repo, "status", "--porcelain")).toBe("M src/b.txt")
     expect(git(repo, "worktree", "list").split("\n")).toHaveLength(1)
   })
+
+  test("a fast-forward stopped half way:  what git had rewritten is put back, a file matching neither is named (I516)", () => {
+    const repo = makeRepo("half-done")
+    change(repo, "main", { "src/a.txt": "A2\n", "src/new.txt": "main's new file\n", "src/c.txt": "C\n" })
+    change(repo, "main", { "src/b.txt": "B2\n" })
+    const before = git(repo, "rev-parse", "HEAD")
+    // as git left it, killed mid-checkout:  two files at main's version, one half written;  the index untouched
+    put(repo, { "src/a.txt": "A2\n", "src/new.txt": "main's new file\n", "src/b.txt": "B2-half" })
+
+    const files = ["src/a.txt", "src/b.txt", "src/new.txt", "gen/out.txt"]
+    expect(MainMerge.putBack(repo, "main", files)).toEqual({
+      putBack: ["src/a.txt", "src/new.txt"],
+      left: ["src/b.txt"]
+    })
+    expect(read(repo, "src/a.txt")).toBe("A\n")
+    expect(existsSync(join(repo, "src/new.txt"))).toBe(false)
+    expect(read(repo, "src/b.txt")).toBe("B2-half")
+    expect(git(repo, "status", "--porcelain")).toBe("M src/b.txt")
+    expect(git(repo, "rev-parse", "HEAD")).toBe(before)
+  })
+
+  test("a fast-forward git refuses:  git's reason, never its progress;  nothing moved (I516)", () => {
+    const repo = makeRepo("refused")
+    change(repo, "main", { "src/new.txt": "main's\n" })
+    put(repo, { "src/new.txt": "someone's own\n" })
+    expect(() => MainMerge.fastForward(repo, "main", { verb: "merge-main" })).toThrow(
+      /^merge-main:  `git merge --ff-only` to main didn't finish:  .*would be overwritten.*\nThe branch didn't move\.\nNothing merged:  run it again\.$/s
+    )
+    expect(read(repo, "src/new.txt")).toBe("someone's own\n")
+  })
+
   test("generated files left uncommitted are moved aside, then it merges;  someone's change still refuses", () => {
     process.env.SPELL_EPIC_HOME = join(TEMP, "home")
     const repo = makeRepo("strays")
