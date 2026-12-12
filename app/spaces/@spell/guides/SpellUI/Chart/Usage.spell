@@ -71,7 +71,14 @@
 			```html
 			<ui-chart engine="d3" draw="/charts/bars.js" label="Fruit sold">
 			  <script type="application/json">
-			    { "x": "fruit", "y": "sold", "data": [{ "fruit": "Apples", "sold": 42 }, { "fruit": "Pears", "sold": 18 }] }
+			    {
+			      "x": "fruit",
+			      "y": "sold",
+			      "data": [
+			        { "fruit": "Apples", "sold": 42 },
+			        { "fruit": "Pears", "sold": 18 }
+			      ]
+			    }
 			  </script>
 			</ui-chart>
 			```
@@ -85,9 +92,10 @@
 			- `rows`:  the list of items from the chart's data.
 			- `width` and `height`:  the chart's size, in pixels.
 			- `svg`:  an empty drawing, that size.  Draw your chart in it, then end with `return svg`.
-			- `colors`:  the colours to draw with.  `colors.series` is a list of them, so `colors.series[0]` is the first;
-			  `colors.ink` is for text and axes, `colors.grid` for grid lines.  Don't change them:  the chart swaps in your
-			  page's light or dark colours for you.
+			- `colors`:  the colours to draw with.
+			  - `colors.series` holds the colours for your bars or dots;  `colors.series[0]` is the first.
+			  - Use `colors.ink` for text and axes, and `colors.grid` for grid lines.
+			  - Don't change them:  the chart switches them for light or dark pages.
 			- `spec`:  the settings you wrote inside the chart's script tag, such as `"x": "fruit"`.
 
 			```js
@@ -111,9 +119,10 @@
 			  file and reload the page.
 			- The d3 example on the Examples page draws axes and grid lines too:  its file is
 			  [/components/ui/examples/d3-bars.js](/components/ui/examples/d3-bars.js).
-			- Optional:  to have the chart already drawn when the page opens, add `render="server"`.  Your page server then runs
-			  your file itself, but only a file on your own site.  A file run on the server can't load other files, so keep
-			  everything it needs in that one file.
+			- Optional:  add `render="server"` to `<ui-chart>` to have the chart drawn before the page opens.
+			  Your page server then runs your file itself.
+			  - The file must be on your own site.
+			  - It can't load other files:  keep everything in that one file.
 		</>
 	</>
 

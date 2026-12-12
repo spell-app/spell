@@ -11,7 +11,7 @@
 export default function draw({ d3, svg, rows, width, height, colors, spec }) {
   const x = spec.x ?? "x"
   const y = spec.y ?? "y"
-  const margin = { top: 16, right: 16, bottom: 32, left: 40 }
+  const margin = { top: 24, right: 16, bottom: 40, left: 40 }
 
   const across = d3
     .scaleBand(
@@ -21,7 +21,7 @@ export default function draw({ d3, svg, rows, width, height, colors, spec }) {
     .padding(0.2)
   const up = d3
     .scaleLinear([0, d3.max(rows, (row) => row[y]) ?? 0], [height - margin.bottom, margin.top])
-    .nice()
+    .nice(5)
 
   const chart = d3.select(svg).attr("font-size", 10)
 
@@ -51,6 +51,22 @@ export default function draw({ d3, svg, rows, width, height, colors, spec }) {
     .call(d3.axisLeft(up).ticks(5))
     .call((axis) => axis.select(".domain").remove())
     .attr("font-family", null)
+
+  // the axes' names:  the column up above its axis, the column across under its middle
+  chart
+    .append("text")
+    .attr("fill", colors.ink)
+    .attr("x", margin.left)
+    .attr("y", margin.top - 12)
+    .attr("text-anchor", "end")
+    .text(y)
+  chart
+    .append("text")
+    .attr("fill", colors.ink)
+    .attr("x", (margin.left + width - margin.right) / 2)
+    .attr("y", height - 6)
+    .attr("text-anchor", "middle")
+    .text(x)
 
   // the bars, each marked with its row
   chart
