@@ -1946,6 +1946,8 @@ recipe box is an app
       a sort it can't do, unless the read ends `, sorted here`.  Then every row is fetched, and the Spell server does it.
     - `the first 20 recipes` asks for one page;  `the first 20 recipes where ...`, with a part left over, reads page by
       page and stops at 20 that pass.
+      - The count may be a name holding a number, `the first count recipes`, or any number in parentheses,
+        `the first (its count) recipes where it is quick`:  worked out as it's read, and read again when it changes.
     - `the number of recipes` asks for one row and reads the server's own total.
       With `, roughly` after it, a server that counts only its pages gives its estimate, pages times page size.
   - What the program has by that name wins over the type's plural:  a list property or variable called `recipes`.
