@@ -214,10 +214,11 @@ export class SharedSync {
     const ids = new Set<string>()
     const skeleton = Git.out(["show", `${rev}:${folder}/${epic}.plan.html`], this.dir, { trim: false }) ?? ""
     for (const [, attributes = ""] of skeleton.matchAll(ITEM_TAG)) {
-      const id = /\sid="([a-z]+\d+)"/.exec(attributes)?.[1]
+      const [, double, single] = /\sid=(?:"([a-z]+\d+)"|'([a-z]+\d+)')/.exec(attributes) ?? []
+      const id = double ?? single
       if (id) ids.add(id)
     }
-    const changes = Git.lines(["grep", "-h", "-o", "-E", 'id="ch[0-9]+"', rev, "--", `${folder}/`], this.dir)
+    const changes = Git.lines(["grep", "-h", "-o", "-E", `id=["']ch[0-9]+["']`, rev, "--", `${folder}/`], this.dir)
     for (const line of changes) {
       const id = /ch\d+/.exec(line)?.[0]
       if (id) ids.add(id)
@@ -434,8 +435,8 @@ const REBASE = ["-c", "merge.conflictStyle=diff3", "-c", "core.editor=true", "-c
 /** Git's codes for a file a merge left in conflict (`git status --porcelain`). */
 const CONFLICT_CODES = new Set(["DD", "AU", "UD", "UA", "DU", "AA", "UU"])
 
-/** An `<epic-item>`'s opening tag, its attributes `$1`, quoted values holding any `>`. */
-const ITEM_TAG = /<epic-item((?:\s+[\w-]+(?:="[^"]*")?)*)\s*>/g
+/** An `<epic-item>`'s opening tag, its attributes `$1`, quoted values (double or single) holding any `>`. */
+const ITEM_TAG = /<epic-item((?:\s+[\w-]+(?:=(?:"[^"]*"|'[^']*'))?)*)\s*>/g
 
 /** An epic page's inbox, from the epic repo:  `epics/<name>/<name>.inbox.json5` (`$1`, `$2` the same). */
 const EPIC_INBOX = /^epics\/([^/]+)\/([^/]+)\.inbox\.json5$/
