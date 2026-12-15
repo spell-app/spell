@@ -28,6 +28,7 @@ import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 import type { ReactEndpoint } from "spell/parser/parser/writers/ReactData"
 import { ReactElements } from "spell/parser/parser/writers/ReactElements"
+import type { ReactVersion } from "spell/parser/parser/writers/ReactWrappers"
 import {
   ReactExportFiles,
   featureFolderFor,
@@ -43,6 +44,9 @@ import { ReactShellPatch, ShellPage } from "./reactShellPatch"
 const SPELL_ELEMENTS = "ui/docs/__data/custom-elements.json"
 
 /** The checks, in the order they run, by their name in the profile's `checks`. */
+/** A file the checks take:  code, never a style sheet. */
+const CODE_FILE = /\.[cm]?[jt]sx?$/
+
 const CHECKS = ["typecheck", "lint", "test", "build"] as const satisfies Array<keyof ReactChecks>
 
 /** What the app hands over:  the project, parsed. */
@@ -113,7 +117,8 @@ export async function exportToReact(
     profile,
     feature,
     elements,
-    endpoints
+    endpoints,
+    react: reactVersionOf(checkout)
   })
   for (const warning of exported.warnings) print(`note:  ${warning}`)
   const files = new Map(exported.check())
@@ -139,11 +144,18 @@ export async function exportToReact(
 
   // 3. the shell edits, printed as a patch
   const patch = shellPatch({ src, app, out, profile, layout, pages, source, print })
+  if (exported.setup.length) {
+    print("Spell UI's setup, for the app to add once:")
+    for (const line of exported.setup) print(`  ${line}`)
+  }
 
   // 4. the app's checks
   const checks: ReactExportResult["checks"] = []
   if (options.checks !== false) {
-    const written = writer.report.filter((done) => done.action !== "deleted").map((done) => join(src, done.path))
+    // Only code goes to the checks:  a linter given the wrappers' style sheet warns it has no settings for it
+    const written = writer.report
+      .filter((done) => done.action !== "deleted" && CODE_FILE.test(done.path))
+      .map((done) => join(src, done.path))
     const tests = pages.map((page) => join(src, layout.testPathFor(page)))
     for (const name of CHECKS) {
       const command = profile.checks?.[name]
@@ -268,6 +280,19 @@ function namesIn(part: P.ASTNode | undefined): Set<string> {
     }
   })
   return names
+}
+
+/**
+ * Which React the app runs, from its `package.json`'s `react` version:  `19` from 19 on, else `18`;
+ * - The profile's `spellUi.react` wins over it;  `undefined` when the app names none (18, then).
+ */
+export function reactVersionOf(checkout: string): ReactVersion | undefined {
+  const file = join(checkout, "package.json")
+  if (!existsSync(file)) return undefined
+  const manifest = JSON.parse(readFileSync(file, "utf8")) as Record<string, Record<string, string> | undefined>
+  const range = manifest.dependencies?.react ?? manifest.devDependencies?.react ?? manifest.peerDependencies?.react
+  const major = Number(range?.match(/\d+/)?.[0])
+  return Number.isNaN(major) ? undefined : major >= 19 ? 19 : 18
 }
 
 /**

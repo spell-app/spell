@@ -9,6 +9,7 @@ import {
   exportToReact,
   loadProfile,
   partsFor,
+  reactVersionOf,
   type ReactExportSource
 } from "spell/parser/cli/reactExport"
 import { ReactShellPatch, ShellPage } from "spell/parser/cli/reactShellPatch"
@@ -247,6 +248,19 @@ export const style = { width }
     expect(profile.app.src).toBe("web")
     await expect(loadProfile(undefined)).rejects.toThrow("--profile <file>")
     await expect(loadProfile(join(folder, "none.ts"))).rejects.toThrow("no profile at")
+  })
+})
+
+describe("reactVersionOf", () => {
+  test("reads the app's React from its package.json:  19 from 19 on, else 18;  none named, undefined", () => {
+    const versionFor = (manifest: object) => {
+      write(join(folder, "package.json"), JSON.stringify(manifest))
+      return reactVersionOf(folder)
+    }
+    expect(versionFor({ dependencies: { react: "^18.3.1" } })).toBe(18)
+    expect(versionFor({ dependencies: { react: "~19.1.0" } })).toBe(19)
+    expect(versionFor({ peerDependencies: { react: ">=20" } })).toBe(19)
+    expect(versionFor({ dependencies: {} })).toBeUndefined()
   })
 })
 
