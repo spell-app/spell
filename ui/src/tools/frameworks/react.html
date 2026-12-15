@@ -19,7 +19,7 @@
       import "spell/ui"
       import React from "https://esm.sh/react@19"
       import { createRoot } from "https://esm.sh/react-dom@19/client"
-      import { OPTIONS, roundTrip } from "./check.js"
+      import { OPTIONS, press, roundTrip, settled } from "./check.js"
 
       const h = React.createElement
 
@@ -37,16 +37,29 @@
             value,
             open,
             "onui-changed": (event) => setValue(event.detail.value),
-            "onui-open": () => setOpen(true),
-            "onui-close": () => setOpen(false)
+            "onui-opening": () => setOpen(true),
+            "onui-closing": () => setOpen(false)
           }),
           h("p", null, "React state: ", h("output", { id: "value" }, value)),
+          h("p", null, "React open: ", h("output", { id: "open-state" }, String(open))),
           h("button", { id: "set", type: "button", onClick: () => setValue("c") }, "set cherry"),
           h("button", { id: "open", type: "button", onClick: () => setOpen(true) }, "open")
         )
       }
       createRoot(document.querySelector("#root")).render(h(App))
-      roundTrip(`react ${React.version}`)
+      /** The menu's own opening and closing reach React:  `ui-closing` after a pick, `ui-opening` after a press on the trigger. */
+      async function openComesBack() {
+        const dropdown = document.querySelector("ui-dropdown")
+        const state = () => document.querySelector("#open-state")?.textContent
+        const menuOpen = () => !!dropdown.shadowRoot?.querySelector("[role=listbox]")?.matches(":popover-open")
+        // the menu is open here (`hostOpens`):  a pick closes it
+        press(dropdown.shadowRoot.querySelector("[role=option]"))
+        const closingReachesApp = await settled(() => state() === "false" && !menuOpen())
+        press(dropdown.shadowRoot.querySelector('[part~="trigger"]'))
+        const openingReachesApp = await settled(() => state() === "true" && menuOpen())
+        return { closingReachesApp, openingReachesApp }
+      }
+      roundTrip(`react ${React.version}`, openComesBack)
     </script>
   </body>
 </html>

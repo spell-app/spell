@@ -59,15 +59,15 @@ export const PACKAGE: PackageConfig = {
 
 /**
  * Import map entries for `dist/` (the vendored Solid ones come from `vendor/importmap.json`).
- * - `spell-ui` ~== every family (`dist/index.js`);  `spell-ui/ui-<family>` one family;
+ * - `spell/ui` ~== every family (`dist/index.js`);  `spell/ui/ui-<family>` one family;
  *   `spell/ui/core`, `spell/ui/forms`;  `spell/ui/api` the `E` / `V` namespaces.
  */
 export const DIST_IMPORTS: ImportMap["imports"] = {
-  "spell-ui": "/dist/index.js",
+  "spell/ui": "/dist/index.js",
   "spell/ui/core": "/dist/core.js",
   "spell/ui/forms": "/dist/forms.js",
   "spell/ui/api": "/dist/api.js",
-  ...Object.fromEntries(COMPONENTS.map((name) => [`spell-ui/${name}`, `/dist/${name}.js`]))
+  ...Object.fromEntries(COMPONENTS.map((name) => [`spell/ui/${name}`, `/dist/${name}.js`]))
 }
 
 /** Bucket of one module id (`PACKAGE.groups`). */
