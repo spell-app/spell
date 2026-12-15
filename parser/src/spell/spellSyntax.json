@@ -11151,14 +11151,14 @@
           "ruleNames": ["first_few_where"],
           "internal": false,
           "file": "src/spell/rules/places/FirstFewWhere.ts",
-          "line": 17,
+          "line": 19,
           "purpose": "A few of a type, by its plural (epic `data` P11).",
           "syntaxes": [
             {
-              "syntax": "the first {number} {type:plural_type} (where:where|which|that|who) {inline_expression}?"
+              "syntax": "the first (count:{number}|{parenthesized_expression}|{known_variable}) {type:plural_type} (where:where|which|that|who) {inline_expression}?"
             },
             {
-              "syntax": "the first {number} {type:plural_type}"
+              "syntax": "the first (count:{number}|{parenthesized_expression}|{known_variable}) {type:plural_type}"
             }
           ],
           "aliases": ["expression"]

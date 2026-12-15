@@ -210,7 +210,7 @@ export class EveryThing extends SpellExpression<"type"> {
       predicate,
       first,
       filteredHere
-    }: { predicate?: P.ASTMethodDefinition; first?: number; filteredHere?: boolean } = {}
+    }: { predicate?: P.ASTMethodDefinition; first?: FirstCount; filteredHere?: boolean } = {}
   ): P.ASTExpression | undefined {
     const saved = savedPlaceOfMatch(type)
     if (!saved) return undefined
@@ -233,7 +233,7 @@ export class EveryThing extends SpellExpression<"type"> {
     if (isWhole && first !== undefined) {
       const size = new P.ASTObjectLiteralProperty(match, {
         property: "size" as never,
-        value: new P.ASTNumericLiteral(match, { value: first })
+        value: countAST(match, first)
       })
       properties.push(queryProperty(match, "page", new P.ASTObjectLiteral(match, { properties: [size] })))
     }
@@ -252,7 +252,7 @@ export class EveryThing extends SpellExpression<"type"> {
           : [
               new P.ASTObjectLiteral(match, {
                 properties: [
-                  queryProperty(match, "first", new P.ASTNumericLiteral(match, { value: first })),
+                  queryProperty(match, "first", countAST(match, first)),
                   queryProperty(match, "where", predicate!)
                 ]
               })
@@ -374,7 +374,15 @@ function queryProperty(match: P.Match, name: string, value: P.ASTExpression): P.
 }
 
 /** What `savedAST()` made each read from, so `, filtered here` can make it again:  see `filteredHereAST()`. */
-const HANDED_READS = new WeakMap<P.ASTNode, { type: P.Match; predicate?: P.ASTMethodDefinition; first?: number }>()
+const HANDED_READS = new WeakMap<P.ASTNode, { type: P.Match; predicate?: P.ASTMethodDefinition; first?: FirstCount }>()
+
+/** How many `the first ... ` reads:  a number as written, or any expression giving one, `the first (its count) jobs`. */
+type FirstCount = number | P.ASTExpression
+
+/** `first` as code:  a number as itself, an expression as it is. */
+function countAST(match: P.Match, first: FirstCount): P.ASTExpression {
+  return typeof first === "number" ? new P.ASTNumericLiteral(match, { value: first }) : first
+}
 
 /** A `where`'s parts, as a place can be handed them:  see `handedPartsOf()`. */
 export type HandedParts = {

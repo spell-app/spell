@@ -347,6 +347,44 @@ describe("the first few", () => {
     expect(warnings.join("\n")).not.toContain("doesn't support")
   })
 
+  test("the count may be any number in parentheses:  `the first (its count) jobs where ...`, sorted (T74)", () => {
+    const lines = [
+      ...PLACE(`the first (its count) jobs where its status is "open", sorted by its created at, newest first`),
+      `\t- its "count" is a number`
+    ]
+    lines.splice(lines.indexOf(`\t- its "kind" is text`) + 1, 0, `\t- its "created at" is a time`)
+    const { errors, compiled: code } = compiled(lines)
+    expect(errors).toEqual([])
+    expect(code).toMatch(
+      /core\.savedThings\(Job, \{\s*filter: \{ status: "open" \},\s*page: \{ size: this\.count \},\s*sort: \[\{ field: "createdAt", descending: true \}\]\s*\}, how\)/
+    )
+    // read again when the count changes
+    expect(code).toContain("}), () => [this.count]) }")
+  })
+
+  test("or a name holding one:  `the first count jobs where ...`, read page by page until that many pass", () => {
+    const { errors, compiled: code } = compiled([
+      ...PLACE(),
+      `set count to 5`,
+      `set x to the first count jobs where its kind is not "small"`,
+      `set y to the first count jobs`
+    ])
+    expect(errors).toEqual([])
+    expect(code).toMatch(/\{ first: count, where: \(job\) => job\.kind !== "small" \}/)
+    expect(code).toMatch(/core\.savedThings\(Job, \{ page: \{ size: count \} \}/)
+  })
+
+  test("a type kept in memory takes one too, with a `where`", () => {
+    const { errors, compiled: code } = compiled([
+      `a pile is a thing:`,
+      `\t- its "size" is a number`,
+      `set count to 2`,
+      `set x to the first (count + 1) piles where its size > 1`
+    ])
+    expect(errors).toEqual([])
+    expect(code).toMatch(/core\.firstFew\(core\.filter\(.*\), \(?count \+ 1\)?\)/)
+  })
+
   test("a type kept in memory:  `the first 8 piles` is still nothing of its own", () => {
     const { errors } = compiled([`a pile is a thing`, `set x to the first 8 piles`])
     expect(errors).not.toEqual([])

@@ -29,7 +29,7 @@ exports[`testing spell module places > rule group specs > match snapshot -- if t
   "filters_by": "type|fields?",
   "filters_by_any_field": "collection?|field|value|type?",
   "first_few_things_in": "number|collection",
-  "first_few_where": "number|type|where?|body?",
+  "first_few_where": "count|type|where?|body?",
   "fresh_for": "type|interval",
   "gives_fields_named_in": "type|param",
   "gives_many_at_once": "type|param",
