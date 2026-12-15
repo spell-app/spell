@@ -339,6 +339,7 @@ spell icon rocket
 ```text
 rocket         fa7-free
 rocket         fomantic
+rocket         lucide
 rocketchat     fa7-brands
 rocketchat     fomantic
 space awesome  fa7-brands
@@ -361,9 +362,9 @@ each asks `UI.icons` for a name, and it decides which file to fetch.
 - One name per icon, words separated by spaces.
   What you type is normalized the same way, so `address-book`, pasted from Font Awesome's site, works.
 - Packs stack, and the LAST one added wins a name;  `fa7-brands:github` asks one pack.
-- `lucide` is no default pack:  a page adds it, `<ui-root icons="lucide">` or `UI.icons.use("lucide")`.
-  Then `lucide:bell` asks for Lucide's own `bell` (`lucide:arrow-up-right` too), and plain `bell` is Lucide's, being
-  the last pack added.
+- `lucide` is no default pack:  a page adds it, with `<ui-root icons="lucide">` or `UI.icons.use("lucide")`.
+  - Then `lucide:bell` asks for Lucide's own `bell`, and so does `lucide:arrow-up-right`.
+  - Plain `bell` is Lucide's too, being the last pack added.
   - Its files are Lucide's, byte for byte, so a Lucide icon in a Spell page is the one in a lucide app.
   - Its names are Lucide's file names, words separated by spaces (`arrow up right`);  Lucide's tags are found by
     `spell icon` and the icon browser.

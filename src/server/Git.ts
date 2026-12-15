@@ -86,8 +86,8 @@ export class Git {
 
   /**
    * Merge three TEXTS the way git merges a file (`git merge-file -p`):  `ours` and `theirs`, both changed from `base`.
-   * - `{ text, clashed }`:  `text` is the merge;  where both sides changed the same lines and `clashed`, it holds
-   *   git's conflict markers
+   * - `{ text, clashed }`:  `text` is the merge;
+   *   where both sides changed the same lines and `clashed`, it holds git's conflict markers
    * - `union`:  keep both sides' lines instead of marking a clash, so `clashed` is always `false`
    *   (for logs, which only ever grow)
    * - throws a `GitError` when git can't merge at all (a missing `git`, a binary file)

@@ -7,9 +7,9 @@ import type { ReactProfile } from "./ReactProfile"
 
 /****************
  * ### `ReactWrappers`
- * The files a React export adds so Spell UI's elements work in the app:  a typed wrapper per element a page draws
- * (`<UiComment>`), what they share, and the token bridge;  plus what the app's own setup needs, for the export to
- * print (`setup()`).
+ * The files a React export adds so Spell UI's elements work in the app:
+ * a typed wrapper per element a page draws (`<UiComment>`), what they share, and the token bridge;
+ * plus what the app's own setup needs, for the export to print (`setup()`).
  * - Written from Spell UI's element list (`ReactElements`), never by hand:  the same data as Spell UI's JSX types.
  * - Two forms, by the app's React (`ReactWrappersSettings.react`):
  *   - React 18 sets every prop as an attribute and never hears a custom event, so its wrappers do it themselves:
@@ -25,8 +25,9 @@ import type { ReactProfile } from "./ReactProfile"
  *     defined before React first draws it (Spell UI's frameworks guide, "React 19").
  * - The token bridge (`spellUiTheme.ts`, `spell-ui.css`), which every wrapper imports:
  *   - Spell UI's tokens from the app's own (`ReactProfile.spellUi.tokens`), unlayered, so they win
- *   - light and dark follow the app's own switch (a class on `<html>`, `darkClass`):  Spell UI's scheme classes,
- *     `ColorScheme`'s (`ui-light` / `ui-dark`), and the same `color-scheme`, put on `<html>` to match.
+ *   - light and dark follow the app's own switch (a class on `<html>`, `darkClass`):
+ *     Spell UI's scheme classes, `ColorScheme`'s (`ui-light` / `ui-dark`), and the same `color-scheme`,
+ *     put on `<html>` to match.
  *     Never a second switch.
  * - PURE:  data in, text out.  Unformatted:  the export formats each file as the profile says.
  * - A LEAF beside the writer:  imports the element list's and profile's types, the writers' shared shapes, and

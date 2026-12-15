@@ -4,8 +4,8 @@
  * - In order (`exportToReact()`):
  *   1. load the app's profile, a `.ts` file, with `tsx`
  *   2. read Spell UI's element list (the app's pinned version's, else Spell's own) and the app's own endpoints
- *   3. write the files (`ReactWriter.exportProject()`), stopping on anything it can't write;  add each page's test
- *      (`ReactExportFiles`);  format each as the profile says (`SRV.formatCode()`)
+ *   3. write the files (`ReactWriter.exportProject()`), stopping on anything it can't write;
+ *      add each page's test (`ReactExportFiles`);  format each as the profile says (`SRV.formatCode()`)
  *   4. write each into the app, merged with its hand edits from the last export (`SRV.KeptBaseWriter`), the bases
  *      kept in the export folder, outside the app
  *   5. the shell edits (routes, router, side menu, breadcrumbs) made to copies in the export folder, and printed

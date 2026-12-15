@@ -99,8 +99,8 @@ const TIMES = new Set(["created", "modified"])
  * - Data (`ReactData`, the RTK Query adapter):  `api.ts`, each read an endpoint and its hook, each write a mutation;
  *   a read waiting on another skipped until it answers;  a read under each thing of a list read by the thing's own
  *   component (`PostItem`), as a hook can't be called in a loop;  every hook before the drawing.
- *   - a read in a drawing or a derived value:  the component's hook;  in a handler, its lazy hook, asked as it runs
- *     (`await getProducts().unwrap()`)
+ *   - a read in a drawing or a derived value:  the component's hook;
+ *     in a handler, its lazy hook, asked as it runs (`await getProducts().unwrap()`)
  *   - saving a thing made there adds it, any other updates it;  a draft (`a draft of its recipe`) a copy in state,
  *     saved by its update;  `try again` each read's `refetch`
  *   - a thing a server sends with no id, that nothing writes or reads by id:  no `id` in its type, keyed by place
@@ -117,8 +117,8 @@ export class ReactWriter extends TSWriter {
   private static react: ReactWriter | undefined
 
   /**
-   * Spell UI's words in other languages than English, read back to its own:  `<es-contenedor ancho="20em">` is
-   * `<ui-container width="20em">`.
+   * Spell UI's words in other languages than English, read back to its own:
+   * `<es-contenedor ancho="20em">` is `<ui-container width="20em">`.
    * - Set by Spell's `react` target, from the component packs it registered (`SP.ComponentPacks`):
    *   the parser knows no pack.
    * - Unset, a tag and its attributes are taken as written.
@@ -1781,11 +1781,11 @@ export class ReactWriter extends TSWriter {
 
   /**
    * A form's control naming field `name="title"`, showing it and changing it, through the component's `bind`:
-   * - a thing a page holds (`<form value={its new todo}>`):  `value={newTodo.title}`, its change
-   *   `setNewTodo({ ...newTodo, title: event.target.value })`
+   * - a thing a page holds (`<form value={its new todo}>`):  `value={newTodo.title}`,
+   *   its change `setNewTodo({ ...newTodo, title: event.target.value })`
    * - the page itself (`<form value={it}>`):  its state, `setTitle(...)`
-   * - an item's thing, saved in a place (`<form value={it}>` on a todo):  the change written at once,
-   *   `updateTodo({ id: todo.id, completed: checked === true })`
+   * - an item's thing, saved in a place (`<form value={it}>` on a todo):
+   *   the change written at once, `updateTodo({ id: todo.id, completed: checked === true })`
    * - any other:  noted
    */
   protected boundControl(
@@ -1962,8 +1962,9 @@ export class ReactWriter extends TSWriter {
   }
 
   /**
-   * A view a page holds, `"counter" is a new counter`, drawn (`draw the counter`):  its component,
-   * what it was made with its props, `<Counter />`;  a state it starts as it's given, as its `initial` prop.
+   * A view a page holds, `"counter" is a new counter`, drawn (`draw the counter`):
+   * its component, what it was made with its props, `<Counter />`;
+   * a state it starts as it's given, as its `initial` prop.
    */
   protected heldViewDrawn(made: P.ASTNewInstanceExpression): string {
     const typeName = made.type.name
@@ -2452,8 +2453,8 @@ export class ReactWriter extends TSWriter {
    * (`<for recipe in every recipe>`, `there are no recipes`):  a hook of the component's, its data named for what it
    * reads (`recipes`), filtered here in a `useMemo()` where its server doesn't.
    * - the same read twice:  one hook
-   * - a read that depends on a value only known where it's made (a loop's, a step's):  noted, as a hook can't wait
-   *   for it
+   * - a read that depends on a value only known where it's made (a loop's, a step's):
+   *   noted, as a hook can't wait for it
    */
   protected componentRead(call: P.ASTScopedMethodInvocation): ReadHook | undefined {
     const frame = this.frame
@@ -2587,8 +2588,8 @@ export class ReactWriter extends TSWriter {
     const inner = unwrapped(node.expression)
     const read = this.readsWritten.get(inner)
     if (read) return read
-    // a read or write of a place:  its hook's data, or in a handler its trigger or mutation, waited for there
-    // (`readWritten()`, `dataCall()`)
+    // a read or write of a place:  its hook's data,
+    // or in a handler its trigger or mutation, waited for there (`readWritten()`, `dataCall()`)
     if (isCoreCall(inner) && DATA_CALLS.has((inner as P.ASTScopedMethodInvocation).methodName))
       return this.call(inner as P.ASTScopedMethodInvocation)
     return super.ASTAwaitExpression(node)
@@ -3081,8 +3082,8 @@ export class ReactWriter extends TSWriter {
   }
 
   /**
-   * A list a thing in a page's state holds, changed (`add (a new step) to its draft's steps`):  the state's setter,
-   * handed the thing with a new array, `setDraft({ ...draft, steps: [...draft.steps, step] })`.
+   * A list a thing in a page's state holds, changed (`add (a new step) to its draft's steps`):
+   * the state's setter, handed the thing with a new array, `setDraft({ ...draft, steps: [...draft.steps, step] })`.
    */
   protected heldListChange(name: string, list: P.ASTExpression, items: string[]): string | undefined {
     if (!(list instanceof P.ASTPropertyExpression)) return undefined
@@ -3478,8 +3479,9 @@ export type PackWords = {
   /** The pack's own tag a page's tag stands for:  `es-contenedor` => `ui-container`;  `undefined` if none. */
   tagOf(tag: string): string | undefined
   /**
-   * An attribute of `tag`, as written, in the pack's own words:  `("es-boton", "tamano", "grande")` =>
-   * `{ attribute: "size", value: "large" }`;  `undefined` if the pack can't read it.
+   * An attribute of `tag`, as written, in the pack's own words:
+   * `("es-boton", "tamano", "grande")` => `{ attribute: "size", value: "large" }`;
+   * `undefined` if the pack can't read it.
    */
   attributeOf(
     tag: string,
@@ -3998,8 +4000,8 @@ function ternaryChain(branches: Array<[string, string]>, last: string): string {
 }
 
 /**
- * `drawn` with a `key` on its root:  `<TodoItem key={todo.id} ... />`;  a fragment as `<Fragment key={...}>`
- * (`importFragment` notes React's `Fragment` for its imports).
+ * `drawn` with a `key` on its root:  `<TodoItem key={todo.id} ... />`;
+ * a fragment as `<Fragment key={...}>` (`importFragment` notes React's `Fragment` for its imports).
  */
 function keyed(drawn: string, key: string, importFragment: (name: string) => void): string {
   if (drawn.startsWith("<>")) {

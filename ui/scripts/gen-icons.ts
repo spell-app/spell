@@ -14,8 +14,8 @@
  *   layout (`<style>/<name>.svg`), so a pack's `base` can point at jsDelivr's copy of the same package.
  * - Downloads (and caches under the OS temp dir, NOT the repo) the pinned package tarballs, `FA_VERSION` and
  *   `LUCIDE_VERSION`;  `SPELL_UI_FA_PACKAGE_DIR` and `SPELL_UI_LUCIDE_PACKAGE_DIR` point at extracted copies instead
- *   (`src/tools/environment.ts`).  Lucide's SVGs are copied byte for byte too (`<name>.svg` under `icons/`, as
- *   lucide-static ships them).
+ *   (`src/tools/environment.ts`).
+ *   Lucide's SVGs are copied byte for byte too (`<name>.svg` under `icons/`, as lucide-static ships them).
  * - Reads (never writes) `reference/Fomantic-UI/src/themes/default/elements/icon.variables`, the LESS source of
  *   Fomantic's `@icon-map` family, for Fomantic's names.
  * - Each pack's `pack.js` is written by `IconPackBuilder` (`src/tools/`), which also verifies every SVG.
@@ -432,8 +432,8 @@ class IconGenerator {
 
   /**
    * `search.json`'s content (`IconSearchFile`):  search terms by file name, and the categories.
-   * - Lucide's tags (`tags.json`) join the terms under Lucide's file names, `LUCIDE_TERMS_CAP` each:  a name both packs
-   *   have (`bell`) gets both sets.
+   * - Lucide's tags (`tags.json`) join the terms under Lucide's file names, `LUCIDE_TERMS_CAP` each:
+   *   a name both packs have (`bell`) gets both sets.
    * - Terms:  every solid icon's, and every icon a category lists (a few brands:  `youtube` is in Film + Video),
    *   capped at `SEARCH_TERMS_CAP` each;  an empty list for one with none, so each category's icons are keys.
    * - Categories:  only their FREE icons, and only those with any;  each icon as a place in the terms' key list,

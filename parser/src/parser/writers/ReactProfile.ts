@@ -174,9 +174,9 @@ export type ReactShellProfile = {
   /** The breadcrumb table:  each address's trail. */
   breadcrumbs: { file: string }
   /**
-   * The side menu's section a new page goes in, which also names its key in the routes object and its address's
-   * start:  `{ title: "Explore", icon: "ListTodo" }` is `ROUTES.explore.jsonPlaceholder`, `/explore/jsonplaceholder`,
-   * the trail `Explore > JSONPlaceholder`.
+   * The side menu's section a new page goes in, which also names its key in the routes object
+   * and its address's start:  `{ title: "Explore", icon: "ListTodo" }` is `ROUTES.explore.jsonPlaceholder`,
+   * `/explore/jsonplaceholder`, the trail `Explore > JSONPlaceholder`.
    * - `icon`:  the menu item's icon, one of the icon module's (`iconsFrom`);  default the section's last item's
    * - None:  the page's feature is its section (`Public Servers`, `/public-servers/...`)
    */

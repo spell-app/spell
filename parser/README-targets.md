@@ -455,7 +455,7 @@ Today the compiler answers in one line, above.
 
 ### React
 
-A Spell page as React 18 and TypeScript, written the way the app it's going into writes its own:
+A Spell page as React and TypeScript, written the way the app it's going into writes its own:
 its folders, its components, its data hooks, all named in a profile the app keeps.
 - A page becomes a function component:  its properties `useState`, its derived values constants, its actions handlers.
 - What a place sends becomes a type with the server's own field names;
@@ -473,11 +473,15 @@ its folders, its components, its data hooks, all named in a profile the app keep
   - Where the app already has an endpoint for the same address, its hook instead.
 - What it can't write yet, it never guesses:  the export stops and names each one.
 
-Where it stands:  its writer is built, [`ReactWriter`](src/parser/writers/ReactWriter.ts),
-drawing and data included, and the editor shows it in a React tab;
-the command that writes the files into an app is next.
-What it can't write yet of the core is listed, by why, in
-[reactNotPortedYet.json5](src/parser/writers/reactNotPortedYet.json5).
+Where it stands:  built, and two example pages export into a React 18 app with its checks passing.
+- The writer, [`ReactWriter`](src/parser/writers/ReactWriter.ts), drawing and data included.
+- The editor shows a page's React in a tab of its own.
+- `spell react export` writes the files into an app, merging with hand edits on the next export
+  ([README/cli.md](../README/cli.md), "Exporting to a React app").
+- Spell UI's wrappers come in React 18's form or React 19's thin one, picked from the app's `package.json`.
+- Most of the examples don't export whole yet:  the export refuses what it can't write.
+  What it can't write yet of the core is listed, by why, in
+  [reactNotPortedYet.json5](src/parser/writers/reactNotPortedYet.json5).
 
 ### A program on node, mirrored in the page
 

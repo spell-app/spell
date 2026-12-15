@@ -121,8 +121,8 @@ export class ReactData {
   }
 
   /**
-   * The profile's map of place `placeName`:  by its name, else its name said with spaces or `_`, in any case
-   * (`#rest countries`).
+   * The profile's map of place `placeName`:
+   * by its name, else its name said with spaces or `_`, in any case (`#rest countries`).
    */
   private placeMapOf(placeName: string): PlaceMap | undefined {
     const places = this.profile.data.places
@@ -176,9 +176,10 @@ export class ReactData {
   }
 
   /**
-   * Does `saved`'s place give each thing an id:  Spell's own stores do (on this device, a file), and a collection whose
-   * line names its id field (`fields: { id: "login" }`);  `false` for a web server that doesn't say, whose rows may
-   * have none.
+   * Does `saved`'s place give each thing an id:
+   * - Spell's own stores do (on this device, a file)
+   * - and a collection whose line names its id field (`fields: { id: "login" }`)
+   * - `false` for a web server that doesn't say, whose rows may have none
    */
   givesIds(saved: Pick<ReactSaved, "place" | "collection">): boolean {
     const place = this.places.get(saved.place)
@@ -553,8 +554,8 @@ export type ReactSaved = {
 }
 
 /**
- * One of the app's own endpoints, reused when a read or write has its method and path:  `ReactWriter.exportProject()`'s
- * `endpoints`, which the export command finds in the app's API files.
+ * One of the app's own endpoints, reused when a read or write has its method and path:
+ * `ReactWriter.exportProject()`'s `endpoints`, which the export command finds in the app's API files.
  */
 export type ReactEndpoint = {
   /** Its method. */

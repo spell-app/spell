@@ -1150,11 +1150,15 @@ without saying why.
 
 ### Exporting to a React app
 
-`spell react export` writes a page, or every page of a project, into a React 18 app, as its own developers write it:
+`spell react export` writes a page, or every page of a project, into a React 18 or 19 app,
+as its own developers write it:
 plain function components, its data through the app's RTK Query hooks, in the files and folders the app uses.
 - What belongs to the app (its folders, components, endpoints, routes, code style, checks) is in its PROFILE,
   a `.ts` file kept in the app's folder:  `export default defineReactProfile({ ... })`.
 - It never guesses:  anything it can't write yet stops it before it writes a file, naming each line.
+- A Spell UI element the app has no component for gets a typed wrapper (`<UiComment>`):
+  React 18's form sets properties and hears `ui-*` events through a ref, React 19's is thin.
+  Which:  the app's `package.json`, unless the profile's `spellUi.react` says.
 
 | Command | What it does |
 | --- | --- |
@@ -1188,6 +1192,8 @@ plain function components, its data through the app's RTK Query hooks, in the fi
    A failing check makes it exit 1.
 
 - Spell UI's tags are checked against the element list of the app's pinned `spell-ui`, else Spell's own, with a note.
+- Spell UI's setup is printed, never written:  Vite's `dedupe` and chunk for it, and `<UiRoot appContext>` in the
+  app's shell;  the token bridge (`spell-ui.css`, `spellUiTheme.ts`) is written beside the wrappers.
 - The app's own endpoints, in the files its profile's `data.reuse` names, are used for a read or write with the same
   method and path.
 - Its work is spell-app's (it finds and compiles the project), then `spell-parser`'s `reactExport.ts`.
@@ -1351,8 +1357,9 @@ spell icon bell
 ```text
 bell                fa7-free
 bell                fomantic  also alarm
+bell                lucide
+bell check          lucide
 bell concierge      fa7-free  also concierge bell
-bell concierge      fomantic  also concierge bell
 ...
 ```
 
@@ -1364,7 +1371,7 @@ bell concierge      fomantic  also concierge bell
 | Option | What it does |
 | --- | --- |
 | `spell icon` (no query) | every icon:  each hit's name, its pack and its other names |
-| `spell icon --pack <id>` | only that pack:  `fa7-free`, `fa7-brands` (Font Awesome's logos) or `fomantic` |
+| `spell icon --pack <id>` | only that pack:  `fa7-free`, `fa7-brands` (Font Awesome's logos), `fomantic` or `lucide` |
 | `spell icon --json` | the icons found, as JSON |
 | `spell icon --open` | shows them as pictures in your browser, until `Ctrl-C`;  click one to copy its name |
 | `spell ssr <folder>` | every `.html` page in it, at any depth, but `*.static.html`, `node_modules` and dot folders |
