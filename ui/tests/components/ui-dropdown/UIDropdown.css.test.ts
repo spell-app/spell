@@ -263,6 +263,29 @@ describe("UIDropdown.css in a shadow root", () => {
     expect(menu.getBoundingClientRect().width).toBeLessThanOrEqual(32 * em + 1)
   })
 
+  it("shows a list longer than six items whole when the window has room, not scrolling after six", () => {
+    const { menu } = selection(
+      "12em",
+      "Pick",
+      Array.from({ length: 9 }, (_, i) => `Item ${i + 1}`)
+    )
+    const em = parseFloat(getComputedStyle(menu).fontSize)
+    expect(menu.getBoundingClientRect().height).toBeGreaterThan(16 * em)
+    expect(menu.scrollHeight).toBeLessThanOrEqual(menu.clientHeight + 1)
+    expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight - 40 + 1)
+  })
+
+  it("grows a long list down to 40px above the window's bottom, scrolling past that", () => {
+    const { dropdown, menu } = selection(
+      "12em",
+      "Pick",
+      Array.from({ length: 200 }, (_, i) => `Item ${i + 1}`)
+    )
+    expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(dropdown.getBoundingClientRect().bottom)
+    expect(Math.abs(menu.getBoundingClientRect().bottom - (window.innerHeight - 40))).toBeLessThan(2)
+    expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight)
+  })
+
   it("places the menu under its root, by the anchor the component names inline", () => {
     adoptIntoPage(foundationCSS)
     const host = Sheets.render(`<span></span>`)

@@ -670,7 +670,8 @@ describe("<ui-dropdown> menu placement", () => {
   }
 
   it("opens below whenever its menu fits there, though there's more room above (it opened on the roomier side)", async () => {
-    const { box } = await openedAt(GENDER, ({ height, menuHeight }) => innerHeight - height - menuHeight - 20)
+    // room for it below, and its 40px gap to the window's bottom, to spare
+    const { box } = await openedAt(GENDER, ({ height, menuHeight }) => innerHeight - height - menuHeight - 60)
     expect(box().roomAbove).toBeGreaterThan(box().roomBelow)
     expect(box().isBelow).toBe(true)
   })
@@ -692,8 +693,10 @@ describe("<ui-dropdown> menu placement", () => {
       const { isBelow: opensBelow, list, roomBelow, roomAbove } = box()
       expect(opensBelow).toBe(isBelow)
       expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight)
-      // the menu's offset each side of it:  a few px
-      expect(isBelow ? roomBelow - list.height : roomAbove - list.height).toBeLessThan(20)
+      // its offset by the root (a few px), and 40px to the window's edge
+      const spare = isBelow ? roomBelow - list.height : roomAbove - list.height
+      expect(spare).toBeGreaterThanOrEqual(40)
+      expect(spare).toBeLessThan(56)
     }
   })
 })

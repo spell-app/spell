@@ -9329,7 +9329,7 @@
       "name": "--ui-select-picker-max-height",
       "description": {
         "kind": "markdown",
-        "value": "`<ui-select>`'s token.  Default:  `16em`"
+        "value": "`<ui-select>`'s token.  Default:  `100dvh`"
       }
     },
     {

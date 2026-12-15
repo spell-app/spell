@@ -43819,7 +43819,7 @@
             },
             {
               "name": "--ui-select-picker-max-height",
-              "default": "16em"
+              "default": "100dvh"
             },
             {
               "name": "--ui-select-item-padding-block",

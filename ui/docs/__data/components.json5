@@ -73094,7 +73094,7 @@
         },
         {
           "name": "--ui-select-picker-max-height",
-          "default": "16em",
+          "default": "100dvh",
           "type": "length"
         },
         {
