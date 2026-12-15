@@ -36,8 +36,9 @@
  *   something to see (`moreBelow`):  a table's waiting row.
  * - Find (⌘F, Ctrl-F) and printing draw the rest first, up to `MOST_FOR_FIND`:  a browser can only find what's there.
  *   Nothing is taken down again until the person wheels, touches or clicks.
- * - A search over the elements drawn (a searchable dropdown's `<ui-item>`s) draws the rest in them the same way,
- *   `drawAllIn()`:  it can only find what's there, and a list hidden from the view never comes near it.
+ * - A list hidden from the view (a dropdown's `<ui-item>`s, in its hidden slot, drawn again in its menu) never comes
+ *   near it, so what shows it asks:  a search over the elements drawn draws the rest the same way (`drawAllIn()`),
+ *   and its menu scrolled near its end draws the next lot (`drawMoreIn()`).
  * - Coming back to a long list that's still the same list (going back from a page):
  *   it draws the lots that were drawn, and scrolls back to where it was,
  *   unless the caller says it's going to the top (`isGoingToTheTop`:  a Spell program's `scroll to the top`).
@@ -341,6 +342,7 @@ class ListWindow<Item> {
     this.followLayout()
     const live: LiveWindow = {
       drawForFind: () => this.drawForFind(),
+      drawMore: () => this.drawMore(),
       isIn: (root) => this.isIn(root)
     }
     addLive(live)
@@ -904,6 +906,8 @@ type Remembered = {
 type LiveWindow = {
   /** Draw as many as Find needs. */
   drawForFind(): void
+  /** Draw the next lot, else read the next page. */
+  drawMore(): void
   /** Is it drawn in `root`, with more to draw? */
   isIn(root: Node): boolean
 }
@@ -1004,6 +1008,15 @@ function drawAllForFind(): void {
  */
 export function drawAllIn(root: Node): void {
   for (const live of LIVE) if (live.isIn(root)) live.drawForFind()
+}
+
+/**
+ * The next lot of every long list in `root` drawn, else its next page read:  what its end coming near the view does.
+ * - For a list shown somewhere else than where it's drawn:  a dropdown's menu, scrolled near its end, shows its
+ *   `<for>`'s items from its hidden slot, where their end never comes near the view.
+ */
+export function drawMoreIn(root: Node): void {
+  for (const live of LIVE) if (live.isIn(root)) live.drawMore()
 }
 
 /** One more long list is drawn:  the first starts listening. */

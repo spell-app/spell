@@ -1,7 +1,7 @@
 import { For, Show } from "solid-js"
 import { isServer, type JSX } from "@solidjs/web"
 
-import { drawAllIn } from "spell/element/drawnWindow"
+import { drawAllIn, drawMoreIn } from "spell/element/drawnWindow"
 
 import { E, UI, UIT } from "spell/ui/core"
 import { F } from "spell/ui/forms"
@@ -271,13 +271,22 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
     return this.highlighted.option as E.MenuOption | undefined
   }
 
-  /** Open:  keep the highlighted row in view. */
+  /**
+   * Open:  keep the highlighted row in view.
+   * - Only as it opens, or as another value's highlighted:  rows drawn as the person scrolls (`drawMoreNearEnd()`)
+   *   read the items again, and mustn't scroll the menu back up to the highlight, which hasn't moved.
+   */
   @E.onChange("isOpen", "highlightedOption")
   protected onHighlightChanged(isOpen: boolean, option: E.MenuOption | undefined) {
+    const shown = this.highlightShown
+    this.highlightShown = isOpen ? option : undefined
     // `menu`:  rendered, so `idFor()` has the menu's id to build on
-    if (!isOpen || !option || !this.menu) return
+    if (!isOpen || !option || !this.menu || option.value === shown?.value) return
     this.domElement.renderRoot.getElementById(this.idFor(option))?.scrollIntoView({ block: "nearest" })
   }
+
+  /** The highlighted option the open menu last showed:  `onHighlightChanged()`. */
+  private highlightShown: E.MenuOption | undefined
 
   /** Stable DOM id of `option`'s row, made on first ask. */
   private idFor(option: E.MenuOption): string {
@@ -340,6 +349,28 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
   protected onOpenChanged(isOpen: boolean, isConnected: boolean, isReady: boolean) {
     return this.popover.follow(this.menu, isOpen && isConnected && isReady)
   }
+
+  /** Its rows changed while open:  more drawn if its end is in reach (`drawMoreNearEnd()`), once they're laid out. */
+  @E.onChange("isOpen", "menuRows")
+  protected onRowsChanged(isOpen: boolean) {
+    if (!isOpen || isServer) return
+    return E.beforeNextPaint(() => this.drawMoreNearEnd())
+  }
+
+  /**
+   * The open menu's end within a screen of its view:  the next lot of a long `<for>` of items drawn.
+   * - The items are in its hidden slot, so their end never comes near the view, and only the first lot would ever
+   *   be drawn;  the menu shows them, so it asks, as it scrolls (`onMenuScroll`) and as its rows change.
+   * - A lot at a time, as a long list grows:  nothing past what's scrolled to.  A search draws them all (`onInput`).
+   */
+  private drawMoreNearEnd() {
+    const menu = this.menu
+    if (!menu || !this.isOpen) return
+    if (menu.scrollHeight - menu.scrollTop - menu.clientHeight <= menu.clientHeight) drawMoreIn(this.domElement)
+  }
+
+  /** The menu scrolled:  more drawn near its end. */
+  private readonly onMenuScroll = () => this.drawMoreNearEnd()
 
   ////////////////
   // ## Name and classes
@@ -562,6 +593,7 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
         aria-label={this.accessibleName}
         aria-multiselectable={this.multiple ? "true" : undefined}
         onMouseDown={UIDropdown.preventDefault}
+        onScroll={this.onMenuScroll}
       >
         <slot name={this.slotForName("header")} />
         {/* a server render's rows:  the text is in the page, the menu stays closed */}

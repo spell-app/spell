@@ -843,7 +843,20 @@
     overscroll-behavior: contain;
   }
   .ui:is(.selection, .search).dropdown > .menu[popover] {
-    max-height: none;
+    /*
+     * At most the room on the side with more room, less its gaps, in every placement:  `100%` is the room on its own
+     * side, and the rest of the window, past its root, the room on the other.
+     * - So it fits below when there's more room there, scrolling;  else it flips above, scrolling there.
+     * - Why not `none` (as tall as its items, the tries at the top of this sheet capping it):  a browser lays out its
+     *   placements again whenever its rows change (a highlight, a search, more drawn), and keeps its scroll only as
+     *   far as the first one could scroll:  `none` scrolled it back to its top, and couldn't be wheeled at all.
+     *   The same height in every placement keeps it where it was;  and a search's few rows leave it as tall as them,
+     *   where the roomier side's try held it to half the window.
+     */
+    max-height: calc(
+      max(100%, 100dvh - 100% - anchor-size(height)) - var(--_ui-dropdown-menu-offset) -
+        var(--_ui-dropdown-menu-edge-gap)
+    );
     margin-block: var(--_ui-dropdown-menu-offset) var(--_ui-dropdown-menu-edge-gap);
   }
   .ui.upward:is(.selection, .search).dropdown > .menu[popover] {
