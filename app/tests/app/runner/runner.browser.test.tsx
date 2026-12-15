@@ -1370,6 +1370,10 @@ describe("<VSCodeRunner>", () => {
 export function shout(text) { return core.untracked(() => text.toUpperCase()) }`
     tellRunner({ type: "native", module: SHOUT_MODULE, javascript: usesCore })
     await waitFor(() => testCore && consoleText().includes("HELLO"), 10_000)
+    // its tests next, on a runtime of their own:  answered too, so no run is left waiting on the extension
+    await waitFor(() => posted.filter(({ type }) => type === "loadNative").length === 2)
+    tellRunner({ type: "native", module: SHOUT_MODULE, javascript: usesCore })
+    await waitFor(() => posted.some(({ type }) => type === "testResults"))
   })
 
   test("a code file the extension couldn't load:  its reason, as the run's error", async () => {

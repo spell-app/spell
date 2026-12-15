@@ -227,13 +227,18 @@ describe("spell app serve", () => {
     }
   )
 
-  test("a port in use:  refused, when it would start the page server", async (context) => {
-    // with the page server running, `--port` doesn't apply:  `spell app serve` would just run
-    if (await new SRV.PidFile(SERVER_ROOT).status()) context.skip()
+  test("a port in use:  refused, when it would start the page server", async () => {
+    // spaces of its own, whose page server never runs:  so `--port` applies.
+    // With the checkout's own server running, `spell app serve` would just use it;
+    // and that server stops when idle and starts on a request, so reading it here raced the command's own read.
+    const spaces = resolve(TEMP, "port-in-use-spaces")
+    mkdirSync(spaces, { recursive: true })
     const busy = createServer()
     await new Promise<void>((done) => busy.listen(0, done))
     const port = (busy.address() as { port: number }).port
-    const { status, stderr } = spell(["app", "serve", "--headless", "--port", String(port)], TEMP)
+    const { status, stderr } = spell(["app", "serve", "--headless", "--port", String(port)], TEMP, undefined, {
+      SPELL_SPACES_DIR: spaces
+    })
     busy.close()
     expect(status).toBe(2)
     expect(stderr).toContain(`Port ${port} is in use`)
