@@ -37,8 +37,8 @@
             value,
             open,
             "onui-changed": (event) => setValue(event.detail.value),
-            "onui-open": () => setOpen(true),
-            "onui-close": () => setOpen(false)
+            "onui-opening": () => setOpen(true),
+            "onui-closing": () => setOpen(false)
           }),
           h("p", null, "React state: ", h("output", { id: "value" }, value)),
           h("button", { id: "set", type: "button", onClick: () => setValue("c") }, "set cherry"),

@@ -24,7 +24,7 @@ import { Terminal } from "spell/element-tools/Terminal"
  *   - The Solid host app resolves `solid-js` / `@solidjs/web` through it too,
  *     so it shares one copy with the components.
  * - Pages, in order:
- *   the four hosts (`vanilla`, `react`, `vue`, `solid`), the perf page when a `perfAdapter` is given, then `pages`.
+ *   the five hosts (`vanilla`, `react` (React 19), `react18`, `vue`, `solid`), the perf page when a `perfAdapter` is given, then `pages`.
  *   - Each page publishes `window.smokeResult` (`PageResult`).
  * - Offline except the framework CDNs:  requests to any other host are aborted and reported as errors.
  ****************/
@@ -203,7 +203,7 @@ type VisitParams = {
 }
 
 /** Framework host pages (`frameworks/<name>.html`), in run order. */
-const HOSTS = ["vanilla", "react", "vue", "solid"] as const
+const HOSTS = ["vanilla", "react", "react18", "vue", "solid"] as const
 
 /** Hosts a page may reach besides the local server:  React from esm.sh, Vue from unpkg. */
 const CDN_HOSTS = ["esm.sh", "unpkg.com"]

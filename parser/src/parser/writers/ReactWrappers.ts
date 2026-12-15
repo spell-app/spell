@@ -116,7 +116,7 @@ export class ReactWrappers {
     const attributes = own.filter((prop) => prop.kind === "attribute")
     const properties = own.filter((prop) => prop.kind === "property")
     const hooks = [
-      ...(attributes.some((prop) => prop.type === "boolean") ? ["flag"] : []),
+      ...(attributes.some((prop) => prop.type === "boolean") ? ["switchText"] : []),
       ...(own.some((prop) => prop.kind === "event") ? ["useElementEvent"] : []),
       ...(own.some((prop) => prop.kind === "property") ? ["useElementProperty"] : [])
     ]
@@ -149,7 +149,8 @@ export class ReactWrappers {
       "}",
       ""
     ]
-    const destructured = `{ ${[...taken.filter((it) => it !== "className"), "className", "children", "...rest"].join(", ")} }`
+    // a prop named like a word JavaScript keeps (`for`, `in`) is a local of another name:  `for: forProp`
+    const destructured = `{ ${[...taken.map((it) => (it === localOf(it) ? it : `${it}: ${localOf(it)}`)), "className", "children", "...rest"].join(", ")} }`
     const elementProps = [
       "...rest",
       ...(react18 ? ["ref"] : []),
@@ -159,9 +160,10 @@ export class ReactWrappers {
       ...attributes.map((prop) => {
         const key = quotedKey(prop.attribute!)
         // a switch on unless told:  "false" when it's off, which Spell UI reads as off (React 19 would remove it)
-        if (!react18 && prop.defaultOn) return `${key}: ${prop.name} === false ? "false" : ${prop.name}`
-        if (!react18 || prop.type !== "boolean") return key === prop.name ? key : `${key}: ${prop.name}`
-        return `${key}: flag(${prop.name}${prop.defaultOn ? ", true" : ""})`
+        const local = localOf(prop.name)
+        if (!react18 && prop.defaultOn) return `${key}: ${local} === false ? "false" : ${local}`
+        if (!react18 || prop.type !== "boolean") return key === local ? key : `${key}: ${local}`
+        return `${key}: switchText(${local}${prop.defaultOn ? ", true" : ""})`
       }),
       ...(react18
         ? []
@@ -170,9 +172,9 @@ export class ReactWrappers {
             .map((prop) =>
               prop.kind === "event"
                 ? `"on${prop.event}": ${prop.name}`
-                : prop.property === prop.name
-                  ? prop.name
-                  : `${quotedKey(prop.property)}: ${prop.name}`
+                : prop.property === localOf(prop.name)
+                  ? prop.property
+                  : `${quotedKey(prop.property)}: ${localOf(prop.name)}`
             ))
     ]
     const drawn = `createElement("${element.tag}", { ${elementProps.join(", ")} }, ${[...parts.drawn, "children"].join(", ")})`
@@ -186,7 +188,7 @@ export class ReactWrappers {
         "  useImperativeHandle(forwarded, () => ref.current!)",
         ...own
           .filter((prop) => prop.kind === "property")
-          .map((prop) => `  useElementProperty(ref, "${prop.property}", ${prop.name})`),
+          .map((prop) => `  useElementProperty(ref, "${prop.property}", ${localOf(prop.name)})`),
         ...own
           .filter((prop) => prop.kind === "event")
           .map((prop) => `  useElementEvent(ref, "${prop.event}", ${prop.name})`),
@@ -266,16 +268,16 @@ export class ReactWrappers {
     const taken = new Set(own.map((prop) => prop.name))
     const tags = this.elements.partsOf(element).filter((tag) => !taken.has(camel(tag.replace(/^ui-/, ""))))
     const nameOf = (tag: string) => camel(tag.replace(/^ui-/, ""))
-    const one = (tag: string) => `${nameOf(tag)} && createElement("${tag}", null, ${nameOf(tag)})`
+    const one = (tag: string) => `${localOf(nameOf(tag))} && createElement("${tag}", null, ${localOf(nameOf(tag))})`
     const families = tags.map((tag) => this.elements.element(tag)!.family)
     if (!tags.includes(CONTENT)) return { names: tags.map(nameOf), drawn: tags.map(one), families }
     const before = tags.filter((tag) => OUTSIDE_CONTENT.before.includes(tag))
     const after = tags.filter((tag) => OUTSIDE_CONTENT.after.includes(tag))
     const inside = tags.filter((tag) => tag !== CONTENT && !before.includes(tag) && !after.includes(tag))
-    const insideNames = [...inside.map(nameOf), nameOf(CONTENT)]
+    const insideNames = [...inside.map(nameOf), nameOf(CONTENT)].map(localOf)
     const content =
       `(${insideNames.join(" || ")}) && createElement("${CONTENT}", null, ` +
-      `${[...inside.map(one), nameOf(CONTENT)].join(", ")})`
+      `${[...inside.map(one), localOf(nameOf(CONTENT))].join(", ")})`
     return {
       names: [...before, CONTENT, ...inside, ...after].map(nameOf),
       drawn: [...before.map(one), content, ...after.map(one)],
@@ -324,7 +326,7 @@ export function useElementEvent<E extends HTMLElement, V extends Event>(
  * - \`onByDefault\`:  a switch that's on unless told, written \`"false"\` when off (Spell UI reads it as off).
  * - React 18 would write \`false\` as the text "false", which a switch reads as ON.
  */
-export function flag(value: boolean | undefined, onByDefault = false): string | undefined {
+export function switchText(value: boolean | undefined, onByDefault = false): string | undefined {
   if (value === undefined) return undefined
   return value ? "" : onByDefault ? "false" : undefined
 }
@@ -459,13 +461,28 @@ const GLOBAL_TYPE =
   /^(?:Element|Event|CustomEvent|Node|DocumentFragment|File|Blob|FileSystem(?:Entry|Handle)|Error|Date|(?:HTML|SVG)\w*Element|\w+Event|Record|Readonly|Partial|Array)$/
 
 /**
- * `text`, a type from Spell UI's element list, as the app can read it:  a Spell UI type it names (`TreeItemData`)
- * is `unknown`, as the app has no import of it.
+ * `text`, a type from Spell UI's element list, as the app can read it:
+ * - a Spell UI type it names (`TreeItemData`) is `unknown`, as the app has no import of it
+ * - an empty object, `{}` (an event with nothing in its `detail`), is `unknown` too:  lint calls `{}` any value
  */
 function typeText(text: string): string {
-  return text.replace(/"[^"]*"|\b[A-Z]\w*\b/g, (word) =>
-    word.startsWith('"') || GLOBAL_TYPE.test(word) ? word : "unknown"
-  )
+  return text
+    .replace(/\{\s*\}/g, "unknown")
+    .replace(/"[^"]*"|\b[A-Z]\w*\b/g, (word) => (word.startsWith('"') || GLOBAL_TYPE.test(word) ? word : "unknown"))
+}
+
+/** Words JavaScript keeps for itself, which a prop may be named but a local can't:  `<ui-toc for>`. */
+const KEPT_WORDS = new Set(
+  (
+    "break case catch class const continue debugger default delete do else enum export extends false finally for " +
+    "function if import in instanceof new null return super switch this throw true try typeof var void while with " +
+    "yield let static implements interface package private protected public await arguments eval"
+  ).split(" ")
+)
+
+/** A prop's local in its wrapper:  its name, or `forProp` for a kept word (`KEPT_WORDS`). */
+function localOf(name: string): string {
+  return KEPT_WORDS.has(name) ? `${name}Prop` : name
 }
 
 /** `name` as an object key:  quoted when it isn't an identifier (`"column-titles"`). */

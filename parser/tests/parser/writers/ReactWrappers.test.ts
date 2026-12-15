@@ -84,7 +84,7 @@ describe("ReactWrappers", () => {
 
   test("React 18:  attributes as attributes, switches written right, properties and events through a ref", () => {
     const code = wrappers(["ui-dropdown"]).files.get("components/spell-ui/UiDropdown.tsx")!
-    expect(code).toContain(`import { flag, useElementEvent, useElementProperty } from "./useElement"`)
+    expect(code).toContain(`import { switchText, useElementEvent, useElementProperty } from "./useElement"`)
     expect(code).toContain(`import "./spellUiTheme"`)
     expect(code).toContain(`import "spell-ui/ui-dropdown"`)
     expect(code).toContain("export type UiDropdownElement = HTMLElement & {\n  options?: unknown\n}")
@@ -97,11 +97,11 @@ describe("ReactWrappers", () => {
     expect(code).toContain(`  useElementProperty(ref, "options", options)`)
     expect(code).toContain(`  useElementEvent(ref, "ui-changed", onUiChanged)`)
     expect(code).toContain(`class: className`)
-    expect(code).toContain(`open: flag(open)`)
-    expect(code).toContain(`"allow-additions": flag(allowAdditions)`)
+    expect(code).toContain(`open: switchText(open)`)
+    expect(code).toContain(`"allow-additions": switchText(allowAdditions)`)
     // a switch whose absence isn't off:  "false" when it's off
-    expect(code).toContain(`visible: flag(visible, true)`)
-    expect(code).toContain(`rounded: flag(rounded, true)`)
+    expect(code).toContain(`visible: switchText(visible, true)`)
+    expect(code).toContain(`rounded: switchText(rounded, true)`)
   })
 
   test("React 19:  React sets the properties and hears the events;  the wrapper only names them", () => {

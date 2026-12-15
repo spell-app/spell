@@ -3,17 +3,18 @@
 ```text
 PASS /src/tools/frameworks/vanilla.html (vanilla)
 PASS /src/tools/frameworks/react.html (react 19.3.1)
-PASS /src/tools/frameworks/vue.html (vue 3.5.44)
+PASS /src/tools/frameworks/react18.html (react 18.3.1)
+PASS /src/tools/frameworks/vue.html (vue 3.5.47)
 PASS /src/tools/frameworks/solid.html (solid 2.0.4 (app) + identity hook)
 ```
 
-That's `yarn smoke`, on four pages that each hold one `<ui-dropdown>`:
-one in plain JavaScript, one in React, one in Vue, one in Solid.
+That's `yarn smoke`, on five pages that each hold one `<ui-dropdown>`:
+one in plain JavaScript, one in React 19, one in React 18, one in Vue, one in Solid.
 In headless Chromium, a script picks Apple on each one,
 then checks the pick reached the app's state and came back.
-Not one of them has a wrapper component.
+Only React 18's has a wrapper component, as React 18 can't set a property or hear a custom event by itself.
 
-There's nothing to wrap.
+Otherwise there's nothing to wrap.
 A React component library ships React components:  functions React calls, which the page never holds.
 `<ui-dropdown>` is a node the page holds, like `<select>`, with a component behind it drawing into its shadow root.
 Your framework sets its attributes and properties and listens to its events, as it would on a `<video>`.
@@ -23,7 +24,8 @@ Find your row, then your section:
 | Framework | Pass `options` | Hear `ui-changed` | Checked by |
 | --- | --- | --- | --- |
 | [plain JavaScript](#plain-javascript--nothing-to-configure) | `dropdown.options = OPTIONS` | `addEventListener("ui-changed", fn)` | ✓ [`vanilla.html`](src/tools/frameworks/vanilla.html) |
-| [React 19](#react-19--define-the-tags-before-react-renders) | `options={OPTIONS}` | `onui-change={fn}` | ✓ [`react.html`](src/tools/frameworks/react.html) |
+| [React 19](#react-19--define-the-tags-before-react-renders) | `options={OPTIONS}` | `onui-changed={fn}` | ✓ [`react.html`](src/tools/frameworks/react.html) |
+| [React 18](#react-18--a-wrapper-sets-properties-and-hears-events) | `<UiDropdown options={OPTIONS}>`, a wrapper | `onUiChanged={fn}`, the wrapper's | ✓ [`react18.html`](src/tools/frameworks/react18.html) |
 | [Vue 3](#vue-3--tell-the-compiler-the-tags-arent-vues) | `:options="options"` | `@ui-changed="fn"` | ✓ [`vue.html`](src/tools/frameworks/vue.html) |
 | [Solid 2](#solid-2--solids-own-way-first-one-solid-on-the-page) | `prop:options={options}`, or `options={options}` | a `ref`'s listener, or `on-ui-changed={fn}` | ✓ [`solid.html`](src/tools/frameworks/solid.html), the plain props |
 | [Svelte, Angular, Preact](#svelte-angular-and-preact--should-work-standard-contract) | -- | -- | no page yet |
@@ -120,7 +122,7 @@ Every recipe below ends up making these same calls, through its framework.
 
 ✓ Checked by [`react.html`](src/tools/frameworks/react.html), on React 19.3.1 from esm.sh.
 React 19 passes a prop as a PROPERTY when the element has one (`key in el`),
-and listens to a custom event through `on<event-name>`:  `onui-change`.
+and listens to a custom event through `on<event-name>`:  `onui-changed`, the event's own name.
 
 ```jsx
 import "spell/ui"
@@ -135,16 +137,16 @@ function App() {
       options={OPTIONS}
       value={value}
       open={open}
-      onui-change={(event) => setValue(event.detail.value)}
-      onui-open={() => setOpen(true)}
-      onui-close={() => setOpen(false)}
+      onui-changed={(event) => setValue(event.detail.value)}
+      onui-opening={() => setOpen(true)}
+      onui-closing={() => setOpen(false)}
     />
   )
 }
 ```
 
 - The smoke page writes the same with `React.createElement`, so it runs with no build step:
-  `h("ui-dropdown", { options: OPTIONS, value, open, "onui-change": ... })`.
+  `h("ui-dropdown", { options: OPTIONS, value, open, "onui-changed": ... })`.
 - **The catch:**  React decides property or attribute by looking at the element as it renders it.
   A tag that isn't defined yet has no `options` property, so React writes an attribute,
   and an array doesn't survive being a string.
@@ -152,8 +154,41 @@ function App() {
   - Don't leave them to `<ui-root>`'s loading on demand:  it defines a tag after the page first shows one,
     and by then React has written its props.
 - React 18 and older pass every prop as an attribute, and don't listen to custom events:
-  set rich data and add the `ui-*` listeners through a `ref`.
-  No page checks that;  it's React 18's rule, not ours.
+  [a wrapper](#react-18--a-wrapper-sets-properties-and-hears-events) does both, through a `ref`.
+
+## React 18:  a wrapper sets properties and hears events
+
+✓ Checked by [`react18.html`](src/tools/frameworks/react18.html), on React 18.3.1 from esm.sh.
+React 18 writes every prop as an attribute and never hears a custom event.
+So a list arrives as the text `"[object Object],..."`, and `ui-changed` is never heard.
+Two more traps:
+- `className` becomes a `classname` attribute.
+- `false` becomes the text `"false"`, which a switch reads as on.
+
+A small wrapper component fixes all four.
+For an app, don't write them by hand:  Spell's React export (`spell react export`) writes one for each element
+a page uses, typed, from Spell UI's list (and React 19's thin form, which only names the events and draws the parts).
+By hand, it looks like this:
+
+```jsx
+import "spell/ui/ui-dropdown"
+
+const UiDropdown = forwardRef(function UiDropdown({ options, open, onUiChanged, className, ...rest }, forwarded) {
+  const ref = useRef(null)
+  useImperativeHandle(forwarded, () => ref.current)
+  useElementProperty(ref, "options", options) // set as a property, before the browser paints
+  useElementEvent(ref, "ui-changed", onUiChanged) // heard through the ref
+  return createElement("ui-dropdown", { ...rest, ref, class: className, open: open ? "" : undefined })
+})
+```
+
+- `useElementProperty()` sets the property in a layout effect;
+  `useElementEvent()` adds the listener, and always calls the latest handler.
+  [`react18.html`](src/tools/frameworks/react18.html) has both, a few lines each.
+- Each event is a prop named for it:  `ui-changed` is `onUiChanged`.
+  Take the names from the element's list of events (`custom-elements.json`), never from an example.
+- A switch that's off is left out, and `className` is written as `class`.
+- Import the family first, as for React 19, so the tag is defined before React draws it.
 
 ## Vue 3:  tell the compiler the tags aren't Vue's
 
@@ -418,17 +453,17 @@ A page maps the names onto those folders:
 
 ## What the smoke pages prove, and what they don't
 
-Four PASS lines at the top of a page are a big claim, so here is exactly what stands behind them.
+Five PASS lines at the top of a page are a big claim, so here is exactly what stands behind them.
 `yarn smoke` builds the library, checks its type declarations, then loads every page in headless Chromium,
 from one static server, with an import map onto `dist/` and the vendored Solid.
 Run `yarn vendor` once first.
 
 Where the proof stops:
 - Chromium only:  no page runs in Firefox or Safari.
-- React comes from esm.sh and Vue from unpkg, as `react@19` and `vue@3`:
-  those two pages need the network, and run whichever 19 and 3 those serve that day.
+- React comes from esm.sh and Vue from unpkg, as `react@19`, `react@18` and `vue@3`:
+  those three pages need the network, and run whichever 19, 18 and 3 those serve that day.
 - Any other request off the machine is blocked, and fails its page;  so does an uncaught error.
-- Not run at all:  Svelte, Angular, Preact, React 18.
+- Not run at all:  Svelte, Angular, Preact.
 
 <details>
 <summary>The last run, page by page</summary>
@@ -437,7 +472,8 @@ Where the proof stops:
 declarations:  ok
 PASS /src/tools/frameworks/vanilla.html (vanilla)
 PASS /src/tools/frameworks/react.html (react 19.3.1)
-PASS /src/tools/frameworks/vue.html (vue 3.5.44)
+PASS /src/tools/frameworks/react18.html (react 18.3.1)
+PASS /src/tools/frameworks/vue.html (vue 3.5.47)
 PASS /src/tools/frameworks/solid.html (solid 2.0.4 (app) + identity hook)
 PASS /src/tools/frameworks/perf.html (perf (production))
 PASS /src/tools/smoke/compat-solid-1.9.html (solid 1.9.9 (esm.sh) + vendored Solid 2)

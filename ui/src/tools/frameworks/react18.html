@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>React 18 host -- smoke page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="./frameworks.css" />
+  </head>
+  <body>
+    <h1>React 18</h1>
+    <p>
+      React 18 writes every prop as an attribute and never hears a custom event, so a small wrapper does both:
+      <code>options</code> set as a PROPERTY and <code>ui-*</code> events heard through a ref, switches written as
+      <code>""</code> or left out. It's the shape <code>spell react export</code> writes for React 18 (<code
+        >useElement.ts</code
+      >).
+    </p>
+    <div id="root"></div>
+    <pre id="result">checking...</pre>
+    <script type="module">
+      import "spell/ui"
+      import React from "https://esm.sh/react@18"
+      import { createRoot } from "https://esm.sh/react-dom@18/client"
+      import { OPTIONS, roundTrip } from "./check.js"
+
+      const h = React.createElement
+
+      /** Rich data (a list) as a property, before the browser paints:  React 18 would write it as text. */
+      function useElementProperty(ref, name, value) {
+        React.useLayoutEffect(() => {
+          if (ref.current && value !== undefined) ref.current[name] = value
+        }, [ref, name, value])
+      }
+
+      /** A custom event heard:  React 18 never does.  The latest handler runs, added once. */
+      function useElementEvent(ref, name, handler) {
+        const latest = React.useRef(handler)
+        latest.current = handler
+        const listening = handler !== undefined
+        React.useLayoutEffect(() => {
+          const element = ref.current
+          if (!element || !listening) return
+          const listener = (event) => latest.current?.(event)
+          element.addEventListener(name, listener)
+          return () => element.removeEventListener(name, listener)
+        }, [ref, name, listening])
+      }
+
+      /** A switch as its attribute's text:  on `""`, off left out (React 18 would write "false", which reads as on). */
+      const flag = (value) => (value === undefined ? undefined : value ? "" : undefined)
+
+      /** `<ui-dropdown>`'s wrapper, as the export writes it (only the props this page uses). */
+      const UiDropdown = React.forwardRef(function UiDropdown(
+        { selection, placeholder, value, open, options, onUiChanged, onUiOpening, onUiClosing, className, ...rest },
+        forwarded
+      ) {
+        const ref = React.useRef(null)
+        React.useImperativeHandle(forwarded, () => ref.current)
+        useElementProperty(ref, "options", options)
+        useElementEvent(ref, "ui-changed", onUiChanged)
+        useElementEvent(ref, "ui-opening", onUiOpening)
+        useElementEvent(ref, "ui-closing", onUiClosing)
+        return h("ui-dropdown", {
+          ...rest,
+          ref,
+          class: className,
+          selection: flag(selection),
+          placeholder,
+          value,
+          open: flag(open)
+        })
+      })
+
+      /** Controlled dropdown:  React owns `value` and `open`;  the element reports through `ui-*` events. */
+      function App() {
+        const [value, setValue] = React.useState("b")
+        const [open, setOpen] = React.useState(true)
+        return h(
+          "div",
+          null,
+          h(UiDropdown, {
+            selection: true,
+            placeholder: "Fruit",
+            options: OPTIONS,
+            value,
+            open,
+            onUiChanged: (event) => setValue(event.detail.value),
+            onUiOpening: () => setOpen(true),
+            onUiClosing: () => setOpen(false)
+          }),
+          h("p", null, "React state: ", h("output", { id: "value" }, value)),
+          h("button", { id: "set", type: "button", onClick: () => setValue("c") }, "set cherry"),
+          h("button", { id: "open", type: "button", onClick: () => setOpen(true) }, "open")
+        )
+      }
+      createRoot(document.querySelector("#root")).render(h(App))
+      roundTrip(`react ${React.version}`)
+    </script>
+  </body>
+</html>

@@ -603,6 +603,37 @@ a "notes page" is a thing
     expect(page).toContain(`<UiSelect value={language} onUiChanged={(event) => setLanguage(event.detail.value)}>`)
   })
 
+  test("a Spell UI control that may send several values (P10):  its text, as the field holds text", () => {
+    const manifest = {
+      modules: [
+        {
+          declarations: [
+            {
+              tagName: "ui-select",
+              attributes: [{ name: "value" }],
+              events: [{ name: "ui-changed", type: { text: "CustomEvent<{ value: string | string[] }>" } }]
+            },
+            { tagName: "ui-item", attributes: [{ name: "value" }] }
+          ]
+        }
+      ]
+    }
+    const page = exported(
+      `a "notes page" is a thing
+	its "language" is text
+
+	to draw it
+		<form value={it}>
+			<select name="language">
+				<item value="fra">Français</item>
+			</select>
+		</form>
+`,
+      { elements: ReactElements.fromManifest(manifest, "app") }
+    ).files.get("features/cards/pages/Notes.tsx")!
+    expect(page).toContain(`onUiChanged={(event) => setLanguage(String(event.detail.value))}`)
+  })
+
   test('a view of ours with a slot, `<children name="actions"/>`:  a prop;  `in="actions"` fills it', () => {
     const { files, cantWrite } = exported(`a "pill" is a thing
 	its "label" is text

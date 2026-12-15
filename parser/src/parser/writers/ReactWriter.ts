@@ -1601,7 +1601,13 @@ export class ReactWriter extends TSWriter {
         continue
       }
       if (attributeName === "name" && this.drawingAt.form) {
-        const bound = this.boundControl(attribute, UI_BIND, node)
+        // a control that may send several values (a select's `multiple`):  its text, as the field holds text
+        const many = element?.eventTypes.get("ui-changed")?.includes("string[]")
+        const bound = this.boundControl(
+          attribute,
+          many ? { ...UI_BIND, read: `String(${UI_BIND.read})` } : UI_BIND,
+          node
+        )
         if (bound) props.push(...bound)
         continue
       }
