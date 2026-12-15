@@ -29,8 +29,8 @@ import { FreshPause } from "spell/epic/command/FreshPause.ts"
  * - While a pause round is under way (`FreshPause`):
  *   - agents cut off are to be saved, NOT resumed
  *   - the epic of the session that started the round is woken with none cut off too:  its `epic fresh wait` is gone
- * - No agents cut off:  no line.  The inbox poller's own `SessionStart` hook starts listening by itself, so an idle
- *   session needs nothing.
+ * - No agents cut off:  no line.  An idle session restarted listens from its first turn's end (its start runs no
+ *   poller:  epic `epic-engine` I520).
  * - Its position:  node's own modules, `json5`, and the epic config and Claude's folder by their files, so plain
  *   `node` loads it.  NOT `AgentList`, which loads the kit's server barrel.
  * - NEVER throws:  a list that can't be read wakes nobody.

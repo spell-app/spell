@@ -34,7 +34,8 @@
  *     them that will hear (its poller runs, or mid-turn) is told, so a busy session never gets a second one beside it
  *   2. the epic's worktree (`.claude/worktrees/<epic>`) has a window open:  a NEW session there, through that
  *      window's bridge, NOTHING typed (I286):  its start's poller hears the Send and wakes it, and the session-start
- *      hook titles it `🚧 <epic>` (`WakeMarks`)
+ *      hook titles it `🚧 <epic>` (`WakeMarks`);  the mark is also what keeps that poller running from the start:
+ *      any other session's start runs none (I520)
  *      - straight to the bridge, not through `window launch`:  launch rewrote an open window's file and colours
  *        before epic `epic-eject` P10 (J48);  now it leaves an open window alone, so either way would do
  *   3. a worktree, its window closed:  `epic window launch <epic>`, as `/send` opens one (P4), nothing typed, as 2
@@ -339,8 +340,8 @@ export class ReviewStart {
         return result("off", "", `${Bells.offLine("openChat")}:  type ${command} in a new session.`)
       if (existsSync(this.worktreeOf(epic))) {
         const window = this.worktreeWindowOf(epic)
-        // nothing typed (I286):  its inbox poller, which the session's start runs, hears the Send and wakes it;
-        // the mark titles it `🚧 <epic>` as it starts (`WakeMarks`, the `woken` hook)
+        // nothing typed (I286):  its inbox poller, which the session's start runs for this mark only (I520), hears the
+        // Send and wakes it;  the mark titles it `🚧 <epic>` as it starts too (`WakeMarks`, the `woken` hook)
         this.markWake(epic)
         if (window) {
           await ReviewStart.request(window, "open-session", {})
@@ -558,8 +559,8 @@ export class ReviewStart {
    * - or it's mid-turn (busy, or waiting on a question):  the plugin's `Stop` hook starts a poller at its turn's end,
    *   whose first look finds the work (epic `epic-engine` I219;  Owen, 2026-11-04:  "Still seeing this message fairly
    *   frequently" -- the "tab is open ... paste" notice, while the session the last Send woke was still at work)
-   * - NOT an idle session with no poller:  a process started without a turn's end (a window reloaded) until the
-   *   plugin's `SessionStart` hook's poller claims it
+   * - NOT an idle session with no poller:  a process started without a turn's end (a window reloaded), until its
+   *   first turn ends;  its start runs no poller (epic `epic-engine` I520:  VS Code held its first prompt until a Send)
    */
   private willHear(session: TitledSession): boolean {
     return Boolean(this.pollerOf(session.pid)) || Boolean(session.status && session.status !== "idle")

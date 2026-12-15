@@ -1167,7 +1167,9 @@ This session LISTENS:  it waits on the doc's review inbox, and acts on what arri
   - when the person sends, it leaves the session a NOTE (`WakeNotes`), and the note reaches it one of two ways,
     whichever comes first:
     - idle:  the session's inbox POLLER takes it and wakes the session (`InboxPoller`, started by the plugin's `Stop`
-      and `SessionStart` hooks, `asyncRewake`, epic `epic-engine` I144)
+      hook at each turn's end, `asyncRewake`, epic `epic-engine` I144)
+      - and at the start of a session a Send opened, nothing else's (I520):  VS Code holds a session's first prompt
+        until its start hooks end, so a session started any other way listens from its first turn's end
     - at work:  the plugin's `PostToolUse` hook hands it to you at your next tool call, within seconds (I286's
       promise, kept):  the same `📬` line, in a hook's context
   - so NEVER run `epic inbox wait` in the background:  nothing times out, and no turn is woken with nothing to do
@@ -1704,7 +1706,8 @@ A NEW session picks up an epic whose own session is gone (closed, crashed, compa
    - `epic open <name> --review`.
      In a new window:  after the handoff, as "2. Session", step 5.
    - Nothing to arm for the page ("7. Review", "This session LISTENS"):  the epic hub listens for a session started
-     by `/epic fresh` (or a restart) from its first moment.
+     by `/epic fresh` (or a restart) from its first moment;  a Send reaches it at its first tool call, or wakes it
+     once its first turn ends (its start runs no poller:  epic `epic-engine` I520).
    - Paused agents (`epic agents` says `paused`;  "Pause first", under "16. Fresh") start again now, once each,
      with no modal:  it's work that was under way.  For each:
      1. `epic agents resume <name>`:  it prints the brief, and clears what was saved, so it can't start twice
