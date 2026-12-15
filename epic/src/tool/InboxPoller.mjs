@@ -3,8 +3,11 @@
  * Keeps an epic's session listening to its epic page while the session is open (epic `epic-engine` P18, P19, I144).
  * `monitors/listen.mjs` runs it, one of two ways (`mode`):
  * - `hook`, in EVERY session:  the plugin's `Stop` hook, `asyncRewake` (`hooks/hooks.json`), started at each turn's end
- *   - and at the session's start (its `SessionStart` hook, epic `epic-engine` I219):  a process VS Code started again
- *     (a window reloaded) had none until its first turn ended, so a Send to it found nobody listening
+ *   - and at the start of a session a Send opened (its `SessionStart` hook, `listen.mjs --start`;  epic `epic-engine`
+ *     I286, I520):  the Send waits, and the poller wakes the session with it;  for at most `untilMs` (`START_WAIT_MS`)
+ *   - NOT at any other session's start (I520):  in VS Code, a session's first prompt waits until its `SessionStart`
+ *     hooks end, background ones too, so a poller there held the first prompt until the next Send;  such a session
+ *     listens from its first turn's end (I219's start poller, for a reloaded window, went with it)
  *   - once work waits, it prints the line to stderr and exits 2:  Claude Code wakes the session with it
  *   - the next turn's end starts it again
  *   - why (I144):  Claude Code starts a plugin's MONITORS only in an interactive terminal session.
@@ -71,6 +74,7 @@ export class InboxPoller {
    * - `listeners`:  the folder of the one-poller-per-session files (`claim()`);  default `listenersFolder()`
    * - `pollMs`, `settleMs`, `retryMs`:  tests make them short
    * - `env`:  the environment Claude Code started it in (`ClaudeSession.isUnattended()`);  default `process.env`
+   * - `untilMs`:  how long it listens at most, ms, then ends with 0;  default for ever (until Claude Code stops it)
    * - `sessionId`:  the Claude session it listens for, from the hook's input;  with it, the hub's notes are heard
    * - `notes`:  the hub's notes (`WakeNotes`);  `recordOf`:  a session's registry record (`ClaudeSession.recordOf()`)
    */
@@ -85,7 +89,8 @@ export class InboxPoller {
     pollMs = POLL_MS,
     settleMs = SETTLE_MS,
     retryMs = RETRY_MS,
-    env = process.env
+    env = process.env,
+    untilMs = Infinity
   } = {}) {
     this.look = look
     this.mode = mode
@@ -95,6 +100,8 @@ export class InboxPoller {
     this.settleMs = settleMs
     this.retryMs = retryMs
     this.env = env
+    /** when it stops listening, ms since the epoch */
+    this.deadline = Date.now() + untilMs
     this.sessionId = sessionId
     this.notes = notes
     this.recordOf = recordOf
@@ -112,6 +119,7 @@ export class InboxPoller {
    * Look, announce, wait for a change;  again, until the session ends or a newer poller takes over.
    * Resolves to the exit code:  0;  2 for a `hook` that printed the line, which wakes the session.
    * - an unattended session (`claude -p`):  0 at once, nothing looked at or claimed
+   * - past `untilMs`:  0
    */
   async run() {
     if (ClaudeSession.isUnattended(this.env)) return 0
@@ -127,8 +135,9 @@ export class InboxPoller {
       this.claim(found?.pid)
       const printed = hearsHub ? Boolean(found?.printed) : this.announce(found)
       if (printed && this.mode === "hook") return 2
+      if (Date.now() >= this.deadline) return 0
       const next = await this.waitForChange(found, hearsHub ? 0 : this.settleMs)
-      if (next === "ended" || next === "superseded") return 0
+      if (next === "ended" || next === "superseded" || next === "timeUp") return 0
     }
   }
 
@@ -219,12 +228,13 @@ export class InboxPoller {
 
   /**
    * Wait until it's time to look again:  a watched file changed (then `settleMs` more), or the look's `recheckMs`
-   * passed;  `"ended"` once the session's process is gone, `"superseded"` once a newer poller claimed it.
+   * passed;  `"ended"` once the session's process is gone, `"superseded"` once a newer poller claimed it,
+   * `"timeUp"` at its `untilMs`.
    */
   async waitForChange(found, settleMs = this.settleMs) {
     const files = found?.watch ?? []
     const before = files.map(stampOf)
-    const until = Date.now() + (found ? found.recheckMs : this.retryMs)
+    const until = Math.min(Date.now() + (found ? found.recheckMs : this.retryMs), this.deadline)
     while (Date.now() < until) {
       await sleep(Math.min(this.pollMs, Math.max(until - Date.now(), 0)))
       if (found?.pid && !isAlive(found.pid)) return "ended"
@@ -234,7 +244,7 @@ export class InboxPoller {
         return "changed"
       }
     }
-    return "due"
+    return Date.now() >= this.deadline ? "timeUp" : "due"
   }
 
   /** One look;  `undefined` when it threw. */
@@ -258,6 +268,12 @@ const HUB_RECHECK_MS = 60_000
 
 /** How long, hearing the hub, before it looks again for a session not in the registry yet, ms. */
 const UNFOUND_MS = 10_000
+
+/**
+ * How long the poller a Send's new session starts with waits for that Send, ms (`listen.mjs --start`, I520):
+ * the hub notes a new session within seconds, and a window launched from scratch can take most of a minute.
+ */
+export const START_WAIT_MS = 3 * 60_000
 
 /** How long after a failed look before it looks again, ms. */
 const RETRY_MS = 60_000

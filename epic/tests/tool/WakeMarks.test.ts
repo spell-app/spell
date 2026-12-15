@@ -17,6 +17,9 @@ import { fakeMainCheckout, fakeWorktree } from "spell/server/test/checkouts"
 /** The hook, run as Claude Code runs it. */
 const HOOK = fileURLToPath(new URL("../../hooks/woken.mjs", import.meta.url))
 
+/** The inbox poller's hook (epic `epic-engine` I520). */
+const LISTEN = fileURLToPath(new URL("../../monitors/listen.mjs", import.meta.url))
+
 let epicHome: string
 let root: string
 let big: string
@@ -52,6 +55,33 @@ test("no mark, a stale one, or a folder in no worktree:  untitled", () => {
   expect(existsSync(WakeMarks.fileOf("big"))).toBe(false)
   WakeMarks.mark("big")
   expect(WakeMarks.claim(root)).toBeUndefined()
+})
+
+// epic `epic-engine` I520:  only a session a Send opened keeps an inbox poller running from its start
+test("claimListen:  its own mark, beside the title's, taken once;  none, stale, or no worktree:  false", () => {
+  expect(WakeMarks.claimListen(big)).toBe(false)
+  WakeMarks.mark("big")
+  // the title's hook takes its own mark first:  the poller's is still there
+  expect(WakeMarks.claim(big)).toBe("🚧 big")
+  expect(WakeMarks.claimListen(join(big, "src"))).toBe(true)
+  expect(existsSync(WakeMarks.listenFileOf("big"))).toBe(false)
+  expect(WakeMarks.claimListen(big)).toBe(false)
+  WakeMarks.mark("big", Date.now() - 10 * 60_000)
+  expect(WakeMarks.claimListen(big)).toBe(false)
+  WakeMarks.mark("big")
+  expect(WakeMarks.claimListen(root)).toBe(false)
+})
+
+// the listen hook's start mode ends at once in a session nobody's Send opened:  its first prompt isn't held
+test("listen.mjs --hook --start:  no mark, it ends at once with 0, printing nothing", () => {
+  const started = Date.now()
+  const out = execFileSync(process.execPath, [LISTEN, "--hook", "--start"], {
+    input: JSON.stringify({ cwd: big, session_id: "00000000-0000-4000-8000-000000000000", source: "startup" }),
+    encoding: "utf8",
+    env: { ...process.env, SPELL_EPIC_HOME: epicHome, CLAUDE_CODE_SESSION_ATTENDED: "1" }
+  })
+  expect(out).toBe("")
+  expect(Date.now() - started).toBeLessThan(10_000)
 })
 
 test("the hook:  a startup in a marked worktree answers its title;  a resume, nothing", () => {

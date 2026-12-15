@@ -786,6 +786,10 @@ The `epic/` folder holds TWO things (Q23 of epic `people-and-orgs`, 2026-10-13):
       - [InboxPoller.mjs](tool/InboxPoller.mjs)
       - started by the plugin's `Stop` hook at each turn's end, in every session (`--hook`, `asyncRewake`):  it prints
         the line to stderr and exits 2, which wakes the session;  the next turn's end starts it again (I144)
+        - and by its `SessionStart` hook (`--hook --start`), ONLY in a session the page server opened for a Send
+          (`WakeMarks.claimListen()`), for 3 minutes at most (epic `epic-engine` I520):  VS Code holds a session's
+          first prompt until its `SessionStart` hooks end, background ones too, so a poller there in every session
+          (I219) held the first prompt until the next Send;  any other start ends at once
         - why:  Claude Code starts a plugin's MONITORS ([monitors.json](../monitors/monitors.json)) only in an
           interactive terminal session;  VS Code's panel runs `claude` as a stream, where none ever ran (checked
           2026-10-26, Claude Code 2.1.310, with a probe plugin:  no monitor;  its `asyncRewake` `Stop` hook woke it)

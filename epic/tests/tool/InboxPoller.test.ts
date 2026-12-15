@@ -97,6 +97,27 @@ test("run, as the Stop hook:  the line, then exit 2, which wakes the session", a
   expect(looked).toEqual([1, 2])
 })
 
+// epic `epic-engine` I520:  the start's poller (a session a Send opened) gives up after `untilMs`
+test("run, with untilMs:  nothing waiting, it ends with 0 once its time is up;  waitForChange says timeUp", async () => {
+  listeners = ""
+  const printed: string[] = []
+  const nothing = { waiting: false, watch: [], recheckMs: 60_000, pid: process.pid }
+  const timed = new InboxPoller({
+    mode: "hook",
+    listeners: mkdtempSync(join(folder, "listeners-")),
+    look: () => nothing,
+    print: (line: string) => void printed.push(line),
+    pollMs: 5,
+    untilMs: 40,
+    env: {}
+  })
+  const started = Date.now()
+  expect(await timed.run()).toBe(0)
+  expect(Date.now() - started).toBeLessThan(2_000)
+  expect(printed).toEqual([])
+  expect(await timed.waitForChange(nothing)).toBe("timeUp")
+})
+
 test("run, as the Stop hook:  the session's process gone, exit 0 without a word", async () => {
   listeners = ""
   const printed: string[] = []

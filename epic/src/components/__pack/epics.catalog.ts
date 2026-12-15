@@ -1,5 +1,5 @@
 /* GENERATED -- do not edit:  `spell pack build epics`, from every vocabulary, `<Name>.en.ts` */
-// sources:  453f2e8965da86e3
+// sources:  751ef08b57049fb2
 
 import type { RootCatalogEntry } from "spell/ui"
 
