@@ -110,3 +110,23 @@ describe("Git", () => {
     expect(() => SRV.Git.diff("before", "nowhere", { cwd: join(TOP, "d") })).toThrow(SRV.GitError)
   })
 })
+
+/** `lines` as one text, a line each. */
+const LINES = (...lines: string[]) => `${lines.join("\n")}\n`
+const ABC = LINES("a", "b", "c", "d", "e", "f")
+
+describe("Git.mergeFile()", () => {
+  test("a clean merge:  each side changed different lines", () => {
+    const merged = SRV.Git.mergeFile(LINES("A", "b", "c", "d", "e", "f"), ABC, LINES("a", "b", "c", "d", "e", "F"))
+    expect(merged).toEqual({ text: LINES("A", "b", "c", "d", "e", "F"), clashed: false })
+  })
+
+  test("a clash keeps git's markers;  `union` keeps both lines instead", () => {
+    const [ours, theirs] = [LINES("a", "ours", "c"), LINES("a", "theirs", "c")]
+    const clash = SRV.Git.mergeFile(ours, LINES("a", "b", "c"), theirs)
+    expect(clash.clashed).toBe(true)
+    expect(clash.text).toMatch(/<<<<<<<[\s\S]*ours[\s\S]*=======[\s\S]*theirs[\s\S]*>>>>>>>/)
+    const union = SRV.Git.mergeFile(ours, LINES("a", "b", "c"), theirs, { union: true })
+    expect(union).toEqual({ text: LINES("a", "ours", "theirs", "c"), clashed: false })
+  })
+})

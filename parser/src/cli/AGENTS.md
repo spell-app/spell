@@ -135,5 +135,7 @@ As WWOD §20, plus:
 - `spell react export`'s:  [reactExport.test.ts](../../tests/cli/reactExport.test.ts), the sample profile into a temp app:
   exported twice with a hand edit between, a clash, a deleted file, one page of several, the shell patch, the checks
   by a stand-in runner, a profile loaded from outside Spell.
+  The pilot, Spell's own Rest Countries page, exported twice through the real `spell` command (a hand edit
+  merged, then a clash):  the app folder's [reactExportCommand.test.ts](../../../app/tests/cli/commands/reactExportCommand.test.ts).
 - `spell place ingest`'s and `update`'s:  [PlaceIngest.test.ts](../../tests/spell/ingest/PlaceIngest.test.ts), on a source it writes and the demo's real servers,
   with a stubbed agent and a real read through the Spell.
