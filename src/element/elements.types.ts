@@ -70,10 +70,12 @@ export type ConditionalOwner = {
  * so a `<ui-card>` it draws is still a card of the `<ui-cards>` around it.
  * - `PartContext` registers such a class (it has `letsPartsThrough()`), and asks it during every climb;
  *   while it says yes, it's no barrier.
- * - MUST read the DOM now, not signals, as `ConditionalOwner`'s `isOwnerOf()`.
+ * - MUST answer from what it knows now, untracked, and cheaply:  never `getComputedStyle()`, which forces a style
+ *   recalculation in the middle of drawing, once per part per climb.  It re-resolves the parts inside it itself
+ *   (`PartContext.refreshInside()`) when its answer changes.
  */
 export type SeeThroughElement = {
-  /** Do parts inside this element climb on past it right now?  Read from the DOM. */
+  /** Do parts inside this element climb on past it right now?  Untracked, and never reads computed style. */
   letsPartsThrough(): boolean
 }
 

@@ -73,8 +73,14 @@ export class ScrollingRow {
     const resizes = new ResizeObserver(() => this.measure())
     resizes.observe(row)
     const slot = row.querySelector("slot")
+    let cancels: (() => void)[] = []
     const watchItems = () => {
-      for (const item of this.items()) for (const box of ScrollingRow.boxesOf(item)) resizes.observe(box)
+      for (const cancel of cancels) cancel()
+      cancels = this.items().map((item) =>
+        E.whenBoxKnown(item, (drawsNoBox) => {
+          for (const box of ScrollingRow.boxesOf(item, drawsNoBox)) resizes.observe(box)
+        })
+      )
     }
     watchItems()
     slot?.addEventListener("slotchange", watchItems, { signal: stop.signal })
@@ -84,6 +90,7 @@ export class ScrollingRow {
     children?.observe(row, { childList: true })
     this.measure()
     return () => {
+      for (const cancel of cancels) cancel()
       stop.abort()
       resizes.disconnect()
       children?.disconnect()
@@ -145,9 +152,11 @@ export class ScrollingRow {
    * The boxes `item` draws, whose sizes the row follows:  its own, else, for an element that draws no box of its
    * own (`display: contents`, as `<ui-item>` is), its shadow root's top boxes.
    * - A `ResizeObserver` never hears of an element with no box:  a tab renamed, or a title cut to fit, went unseen.
+   * - `drawsNoBox`:  as `E.whenBoxKnown()` answers, so a row of tabs drawn in a big page's drawing reads no style
+   *   in the middle of it.
    */
-  private static boxesOf(item: Element): Element[] {
-    if (getComputedStyle(item).display !== "contents") return [item]
+  private static boxesOf(item: Element, drawsNoBox: boolean): Element[] {
+    if (!drawsNoBox) return [item]
     return [...(item.shadowRoot?.children ?? [])].filter(
       (each) => each.localName !== "style" && each.localName !== "slot"
     )

@@ -127,7 +127,10 @@ export class Styles {
     if (isNewPage && !isAdded && !isSwapped) this.refreshRoots()
     const isNewShadow = shadow && !this.shadowNames.has(name)
     if (isNewShadow) this.shadowNames.add(name)
-    if (isAdded || isSwapped || isNewShadow) this.refreshRoots()
+    // a new component sheet reaches only the roots that list it:  every family registers its own as its first element
+    // draws, and re-pushing every root each time held a big page's first draw (epic `system-page` I84)
+    if (isAdded && !isSwapped && !isNewShadow && !page) this.refreshRoots(name)
+    else if (isAdded || isSwapped || isNewShadow) this.refreshRoots()
     return sheet
   }
 
@@ -323,18 +326,26 @@ export class Styles {
 
   /**
    * Re-push every live root;  drops collected ones.
+   * - `onlyName`:  only the roots that list that component sheet, unless every root may take it (`isEveryRootsName()`).
    * - Skips a root out of the page's document for the moment:  its element being moved through a detached template's
    *   (Solid inserts a child before the new parent is on the page), where the browser refuses the page's sheets
    *   ("Sharing constructed stylesheets in multiple documents is not allowed";  epic `editor` P37).
    *   Its own sheets came when it was made;  it keeps them.
    */
-  private refreshRoots() {
+  private refreshRoots(onlyName?: string) {
     const page = typeof document === "undefined" ? undefined : document
+    const isEveryRoot = onlyName === undefined || this.isEveryRootsName(onlyName)
     for (const ref of this.roots) {
       const root = ref.deref()
       if (!root) this.roots.delete(ref)
+      else if (!isEveryRoot && !this.rootNames.get(root)?.includes(onlyName)) continue
       else if (!page || root.ownerDocument === page) this.push(root)
     }
+  }
+
+  /** Does every root take sheet `name` (or may, as an optional one):  a foundation, fallback or utility sheet? */
+  private isEveryRootsName(name: string): boolean {
+    return this.foundation.includes(name) || this.fallback.includes(name) || this.utilities.includes(name)
   }
 
   /** The page names a shadow root that takes the page sheets takes:  all but the `pageOnly` ones. */
