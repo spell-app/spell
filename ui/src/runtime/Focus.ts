@@ -218,6 +218,11 @@ export class Focus {
         return
       }
       // no assigned content -> fallback children render
+    } else if (!element.shadowRoot && !element.firstElementChild) {
+      // a leaf:  only whether Tab stops on it counts, so its style is read only when Tab would
+      const isStop = element instanceof HTMLElement && this.isTabbable(element)
+      if (isStop && element.checkVisibility({ visibilityProperty: true })) found.push(element)
+      return
     } else if (!element.checkVisibility({ visibilityProperty: true })) {
       // NOTE: `display: contents` elements report invisible yet render children -- descend into those
       if (getComputedStyle(element).display !== CssDisplay.contents) return
