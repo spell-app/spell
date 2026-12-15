@@ -11,22 +11,6 @@ afterAll(() => rmSync(TOP, { recursive: true, force: true }))
 const LINES = (...lines: string[]) => `${lines.join("\n")}\n`
 const ABC = LINES("a", "b", "c", "d", "e", "f")
 
-describe("Git.mergeFile()", () => {
-  test("a clean merge:  each side changed different lines", () => {
-    const merged = SRV.Git.mergeFile(LINES("A", "b", "c", "d", "e", "f"), ABC, LINES("a", "b", "c", "d", "e", "F"))
-    expect(merged).toEqual({ text: LINES("A", "b", "c", "d", "e", "F"), clashed: false })
-  })
-
-  test("a clash keeps git's markers;  `union` keeps both lines instead", () => {
-    const [ours, theirs] = [LINES("a", "ours", "c"), LINES("a", "theirs", "c")]
-    const clash = SRV.Git.mergeFile(ours, LINES("a", "b", "c"), theirs)
-    expect(clash.clashed).toBe(true)
-    expect(clash.text).toMatch(/<<<<<<<[\s\S]*ours[\s\S]*=======[\s\S]*theirs[\s\S]*>>>>>>>/)
-    const union = SRV.Git.mergeFile(ours, LINES("a", "b", "c"), theirs, { union: true })
-    expect(union).toEqual({ text: LINES("a", "ours", "theirs", "c"), clashed: false })
-  })
-})
-
 describe("KeptBaseWriter", () => {
   let writer: SRV.KeptBaseWriter
   let target: string
@@ -79,6 +63,15 @@ describe("KeptBaseWriter", () => {
     rmSync(join(target, "a.txt"))
     expect(writer.write("a.txt", LINES("x")).action).toBe("deleted")
     expect(() => read("a.txt")).toThrow()
+  })
+
+  test("a file with no base (made by hand):  merged against an empty base, so it clashes unless the same", () => {
+    writeFileSync(join(target, "a.txt"), LINES("by hand"))
+    expect(writer.write("a.txt", LINES("generated")).action).toBe("clashed")
+    expect(read("a.txt")).toMatch(/<<<<<<<[\s\S]*by hand[\s\S]*generated[\s\S]*>>>>>>>/)
+    writeFileSync(join(target, "b.txt"), ABC)
+    expect(writer.write("b.txt", ABC).action).toBe("unchanged")
+    expect(readFileSync(join(bases, "b.txt"), "utf8")).toBe(ABC)
   })
 
   test("`report` lists every write in order", () => {

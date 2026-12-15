@@ -72,6 +72,10 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - `ReactWriter` (epic `back2react`):  a project as React 18 and TypeScript, in an app's own files and folders
     - On `TSWriter`, as `LibraryWriter` is;  loaded by its file, never through the barrel.
     - Handed a profile of the app (`ReactProfile`, a leaf importing nothing;  Spell's example:  `SampleReactProfile`).
+      - `spell/parser/parser/writers/ReactProfile` is importable on its own, from outside Spell too:
+        a profile kept in an app's folder imports `defineReactProfile()` from it, and loads nothing else.
+      - Beside the paths and classes, it holds `names` (the app's type and endpoint names over Spell's)
+        and `data.idType` (`number` or `string` ids).
     - `ReactWriter.exportProject()`:  the files, by path, and what it couldn't write (`ReactExport`);
       `check()` throws naming each.
     - Its drawing:  layout words and Spell UI's elements as the profile's components;  one it has none for through
@@ -79,6 +83,12 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       a leaf:  this folder never imports `ui/`).
     - Its data:  `ReactData`, the places as RTK Query endpoints and hooks in the feature's `api.ts`;
       an app's own endpoint for the same method and path is used instead (`exportProject()`'s `endpoints`).
+      - A read in a handler is its lazy hook, asked as the handler runs;  everywhere else, the component's hook.
+      - A thing a read-only server sends with no id has none in its type:  its rows are keyed by place.
+    - `ReactExportFiles`, a leaf:  where the export's files go in the app (the profile's paths and aliases, a
+      module's name for a path) and each page's test, the feature's hooks mocked with made-up things, checking
+      what a person does (a tick, a click), from the facts the writer hands it (`ReactExport.facts`);
+      `spell react export` reads it.
     - `ReactOneFile` (the `react` target's writer):  the same export joined into ONE file with source marks, for the editor's React tab.
     - Spell's value helpers as plain TypeScript:  `ReactValues`, each tested against the core's own.
     - What it can't write yet of the core:  [reactNotPortedYet.json5](writers/reactNotPortedYet.json5), checked

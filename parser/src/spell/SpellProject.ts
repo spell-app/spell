@@ -1,9 +1,10 @@
-import { JSON5File, TaskList, Task, getDier, snakeCase, kebabCase } from "spell/util"
+import { JSON5File, TaskList, Task, getDier, snakeCase } from "spell/util"
 import { P } from "spell/parser/parser"
 // Import directly, NOT through the `spell/parser/core` barrel:  a project MUST NOT load `core` itself --
 // each runner runs its own copy.  See `spellRuntime.ts`.
 import { SPELL_CORE_MODULE, SPELL_CORE_NAMES } from "spell/parser/core/core.types"
 import type { PlaceDeployment } from "spell/parser/core/runtime"
+import { featureFolderFor } from "spell/parser/parser/writers/ReactExportFiles"
 import { SP } from "spell/parser/spell"
 // Import directly:  these two helpers, not the rules' barrel
 import { overlayViewNamed, pageNamed } from "spell/parser/spell/rules/sites/sites.shared"
@@ -1356,7 +1357,7 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
   /**
    * Our code for a target that reads as ONE file (`Target.readsAsOneFile`, `react`):  its writer's `oneFile()`,
    * for the files as last compiled.
-   * - throws a `P.ParserError` naming what the writer can't write
+   * - What its writer can't write leads it, as comments:  it never throws for those
    */
   private oneFileFor(target: SP.Target, parts: Array<P.ASTStatementGroup | string | undefined>): string {
     const writer = target.writer as SP.OneFileWriter
@@ -1364,7 +1365,7 @@ export class SpellProject extends JSON5File<SP.ProjectManifestJSON5> {
     return writer.oneFile({
       parts: parts.map((part) => (typeof part === "object" ? part : undefined)),
       scope: this.scope!,
-      feature: kebabCase(projectName)
+      feature: featureFolderFor(projectName)
     })
   }
 

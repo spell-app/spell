@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { CodeOnServer } from "spell/ui/drawings/CodeOnServer.server"
+import { DrawingPage } from "spell/ui/drawings/DrawingPage.server"
 import { MermaidOnServer } from "spell/ui/drawings/MermaidOnServer.server"
 
 /** A page as the page server serves it:  the closing tags split as the formatter writes them. */
@@ -59,7 +60,7 @@ describe("CodeOnServer", () => {
 })
 
 describe("MermaidOnServer", () => {
-  const drawer = new MermaidOnServer({ serverUrl: () => "http://127.0.0.1:0" })
+  const drawer = new MermaidOnServer({ page: new DrawingPage({ serverUrl: () => "http://127.0.0.1:0" }) })
 
   it("finds each diagram with text of its own and no icons, in light and dark unless its scheme says", () => {
     const items = drawer.find(PAGE)

@@ -51,6 +51,7 @@ import { draw } from "./draw"
 import { tests } from "./tests"
 import { places } from "./places"
 import { sites, ShowSitePart, SiteAddressOf } from "./sites"
+import { charts } from "./charts"
 
 // Each module's rules in English:  its syntax and tests, registered in the modules' order (epic `spanish` P3).
 import "./core/core.en"
@@ -74,6 +75,7 @@ import "./draw/draw.en"
 import "./tests/tests.en"
 import "./places/places.en"
 import "./sites/sites.en"
+import "./charts/charts.en"
 
 // NOTE: kept as the last import:  `ParseError.ts` MUST evaluate after every rule module above.
 // It was `export { ParseError } from "./ParseError"`, which was hoisted to the same place.
@@ -164,6 +166,7 @@ spellParser.import(
   draw,
   places,
   sites,
+  charts,
   JSX
 )
 

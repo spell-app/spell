@@ -336,6 +336,36 @@ export const PARSER_MESSAGES = {
   "stories-not-tags": "A page's stories are tags:  <story \"S1\">words</story>, one for each;  this isn't one:  {text}",
   /** A site's page whose address doesn't start with `/`. */
   "site-address-not-a-path": 'A page\'s address starts with "/", from the site\'s root:  "/{address}", not "{address}"',
+  /** A chart's column the rows' kind of thing doesn't have:  `amout` in `the total of amout`. */
+  "chart-column-unknown":
+    'The rows have no "{column}":  name one of their fields, as in "the total of amount for each month"',
+  /** A sparkline of things that names no number of theirs:  `draw a sparkline of the sales`. */
+  "sparkline-name-the-number":
+    'A sparkline draws numbers, and these are things:  say which number, as in "draw a sparkline of the sales with the amount of each"',
+  /** A table column shown as a sparkline that holds no list:  `its visits are shown as a sparkline`, one number. */
+  "sparkline-column-needs-list":
+    'A sparkline draws a list of numbers in each row, and "{column}" holds one value:  make it a list of numbers',
+  /** A chart sentence that lies down anything but bars:  `draw a horizontal line chart of ...`. */
+  "chart-horizontal-bars-only": 'Only a bar chart can lie down:  "draw a horizontal bar chart of ..."',
+  /** A chart sentence that piles up anything but bars or areas. */
+  "chart-stacked-bars-only": 'Only bars and areas pile up:  "draw a stacked bar chart of ..."',
+  /** `stacked` with no colour for each something:  nothing to pile up. */
+  "chart-stacked-needs-colour":
+    'Stacked bars need something to pile up:  add "and a colour for each ...", e.g. "and a colour for each region"',
+  /** A chart's setting where it doesn't go:  `it is on a log scale` under a layer;  `{where}` says where it does. */
+  "chart-setting-not-here": "A chart's \"{words}\" doesn't go here:  it goes {where}",
+  /** Where a layer's settings go, for `chart-setting-not-here`. */
+  "chart-goes-under-layer": 'under a layer, such as "a line with the average of amount for each month"',
+  /** Where an axis' settings go, for `chart-setting-not-here`. */
+  "chart-goes-under-axis": 'under an axis, such as "its y axis"',
+  /** Where the chart's own settings go, for `chart-setting-not-here`. */
+  "chart-goes-under-chart": "right under the chart, on a line of its own",
+  /** An `its ...` setting inside a list of a chart's settings:  `it is dashed and its y axis shows money`. */
+  "chart-its-in-a-list":
+    'An "its ..." setting goes on a line of its own:  its words run to the end of the line, so a list can\'t hold it',
+  /** `not` or `no` before an item a carried verb reads:  `it is not dashed, smooth`. */
+  "chart-negative-carried":
+    '"{negated}" says "not" for itself only, so "{next}" is still on.  To make that clear, write "{next}" first, then "{negated}"',
   /** A site's link out whose address is one of the site's own, from its root. */
   "site-link-not-outside":
     'A link goes outside the site, to a whole address like "https://example.com";  "{address}" is the site\'s own:  list its page, - it has a help page at "{address}"',

@@ -23,6 +23,7 @@ describe("the language's spell commands (epic repo-split P13)", () => {
       "repl",
       "explain",
       "translate",
+      "react",
       "place"
     ])
   })
@@ -71,6 +72,18 @@ describe("the language's spell commands (epic repo-split P13)", () => {
       "--mode",
       "--reference",
       "--json"
+    ])
+  })
+
+  test("a page or project into a React app:  spell react export (epic back2react P5)", () => {
+    const react = spell.commands.find((command) => command.name() === "react")!
+    const exported = react.commands.find((command) => command.name() === "export")!
+    expect(exported.options.map((option) => option.long)).toEqual([
+      "--profile",
+      "--out",
+      "--app",
+      "--feature",
+      "--no-checks"
     ])
   })
 

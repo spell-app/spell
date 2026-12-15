@@ -26,14 +26,18 @@ export const chartVocabulary = {
     "area chart",
     "data visualization",
     "dataviz",
-    "observable plot"
+    "observable plot",
+    "plotly",
+    "d3"
   ],
   skeleton: "25 tall",
   noun: "chart",
   partOfSpeech: "thing",
   description:
     "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it:  " +
-    "Observable Plot's, as JSON.  Its rows come from the description, a CSV or JSON file, or a script.",
+    "Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, " +
+    'format words like "money", and a chart picked for you);  or a Plotly figure, as Python writes it;  or a d3 ' +
+    "module of your own.  Its rows come from the description, a CSV or JSON file, or a script.",
   attributes: [
     {
       name: "engine",
@@ -42,7 +46,10 @@ export const chartVocabulary = {
       default: "plot",
       description:
         "Which chart language the description is in.  `plot`, the default:  Observable Plot's, as JSON " +
-        '(`{ "marks": [{ "type": "barY", "x": "month", "y": "sales" }] }`).  An open list:  more come later.'
+        '(`{ "marks": [{ "type": "barY", "x": "month", "y": "sales" }] }`).  `plotly`:  a Plotly figure as ' +
+        "Python's `fig.to_json()` writes it, its scatter, bar and pie charts;  its rows are its points " +
+        "(`{ series, x, y }`, a pie's `{ series, label, value }`).  `d3`:  a module of your own draws it (`draw`), " +
+        "the description, if any, handed to it.  An open list:  more come later."
     },
     {
       name: "source",
@@ -53,13 +60,24 @@ export const chartVocabulary = {
         "objects).  The `data` property wins over it;  it wins over the description's own `data`."
     },
     {
+      name: "draw",
+      group: "content",
+      kind: "string",
+      description:
+        'With `engine="d3"`:  the JavaScript module that draws the chart, a file on this site (`./bars.js`).  ' +
+        "Its default export is handed d3, the rows, the size, the colours and an empty `<svg>`, and returns the " +
+        "`<svg>` it drew;  each bar or dot carries `data-row`, its row's number, so its tip, the arrow keys and " +
+        "the table work."
+    },
+    {
       name: "data",
       group: "content",
       kind: "json",
       reflect: false,
       description:
         "PROPERTY:  the rows, a list of objects (or any iterable of them), set by a script.  Wins over `source` " +
-        "and the description's own rows.  Set it again to draw again."
+        "and the description's own rows.  Set it again to draw again;  a place's list is followed as it changes.  " +
+        "A list that keeps coming (an async iterable, of rows or lists of rows) adds its rows as they come."
     },
     {
       name: "spec",
@@ -69,18 +87,32 @@ export const chartVocabulary = {
       description: 'PROPERTY:  the description as an object, instead of the `<script type="application/json">` inside.'
     },
     {
+      name: "render",
+      group: "behaviour",
+      kind: "enum",
+      values: ["page", "server"],
+      default: "page",
+      description:
+        "Where it's drawn.  `page`, the default:  in the page, by its engine.  `server`:  ahead, on the page " +
+        "server, which reads its rows itself (written in the description, or its `source`, a file or a web " +
+        "address), so the page loads no chart library and doesn't wait for the rows.  A chart the server can't " +
+        "draw (rows only a script has, or no page server) is drawn in the page."
+    },
+    {
       name: "width",
       group: "layout",
       kind: "number",
-      default: 640,
-      description: "The width it's drawn at, in pixels;  the drawing then scales down to fit its box."
+      description:
+        "The width it's drawn at, in pixels;  the drawing then scales down to fit its box.  " +
+        "Left out:  as wide as its box."
     },
     {
       name: "height",
       group: "layout",
       kind: "number",
-      default: 400,
-      description: "The height it's drawn at, in pixels.  Its box keeps this shape while it loads."
+      description:
+        "The height it's drawn at, in pixels.  " +
+        "Left out:  400, or as tall as its bars need when they lie down (a band for each)."
     },
     {
       name: "scheme",
@@ -112,7 +144,9 @@ export const chartVocabulary = {
       name: "description",
       group: "name",
       kind: "string",
-      description: "A sentence or two on what the chart shows, for a reader who can't see it."
+      description:
+        "A sentence or two on what the chart shows, for a reader who can't see it.  Left out:  the description's own " +
+        '`description`, else one written from its layers ("A bar chart of the total of amount for each month.").'
     }
   ],
   events: [
@@ -197,6 +231,71 @@ export const chartVocabulary = {
     { key: "chartShowData", text: "Show the data", description: "Menu item:  the rows as a table under it." },
     { key: "chartHideData", text: "Hide the data", description: "Menu item, while the table shows." },
     { key: "chartDownloadCsv", text: "Download as CSV", description: "Menu item:  the rows as a CSV file." },
-    { key: "chartData", text: "The data", description: "The table's title." }
+    { key: "chartData", text: "The data", description: "The table's title." },
+    {
+      key: "chartKindBar",
+      text: "a bar chart",
+      description: "Written description, the chart's kind when its first layer is bars."
+    },
+    { key: "chartKindStackedBar", text: "a stacked bar chart", description: "... when its bars are stacked." },
+    { key: "chartKindLine", text: "a line chart", description: "... when its first layer is a line." },
+    { key: "chartKindDot", text: "a dot chart", description: "... when its first layer is dots." },
+    { key: "chartKindArea", text: "an area chart", description: "... when its first layer is an area." },
+    { key: "chartKindHistogram", text: "a histogram", description: "... when it counts rows in ranges." },
+    { key: "chartKindHeatmap", text: "a heatmap", description: "... when it's a grid of shaded cells." },
+    { key: "chartLayerBars", text: "bars", description: "Written description, a later layer of bars." },
+    { key: "chartLayerLine", text: "a line", description: "... a later layer that's a line." },
+    { key: "chartLayerDots", text: "dots", description: "... a later layer of dots." },
+    { key: "chartLayerArea", text: "an area", description: "... a later layer that's an area." },
+    { key: "chartLayerCells", text: "shaded cells", description: "... a later layer of shaded cells." },
+    {
+      key: "chartSaysEach",
+      text: "{kind} of {value} for each {category}",
+      description: "Written description of a layer:  its kind, what it shows, and the column across."
+    },
+    { key: "chartSaysOf", text: "{kind} of {value}", description: "... a layer with no column across." },
+    {
+      key: "chartSaysColour",
+      text: "{said}, a colour for each {column}",
+      description: "Written description, after a layer coloured by a column."
+    },
+    {
+      key: "chartSaysPanels",
+      text: "{said}, one chart for each {column}",
+      description: "... after a layer split into small charts by a column."
+    },
+    { key: "chartSaysRight", text: "{said}, on the right axis", description: "... after a layer on the right axis." },
+    { key: "chartSaysAnd", text: "{said}, and {next}", description: "... joining a later layer on." },
+    { key: "chartTotalOf", text: "the total of {column}", description: "Written description:  a total." },
+    { key: "chartAverageOf", text: "the average of {column}", description: "... an average." },
+    { key: "chartBiggestOf", text: "the biggest of {column}", description: "... the biggest value." },
+    { key: "chartSmallestOf", text: "the smallest of {column}", description: "... the smallest value." },
+    { key: "chartNumberOf", text: "the number of rows", description: "... a count of rows." },
+    {
+      key: "chartRunningTotalOf",
+      text: "the running total of {column}",
+      description: "... a running total."
+    },
+    {
+      key: "chartRunningAverageOf",
+      text: "the running average of {column}",
+      description: "... an average of every value so far."
+    },
+    {
+      key: "chartStepAverageOf",
+      text: "the {count}-{step} average of {column}",
+      description: '... an average over the last few steps:  "the 3-month average of amount".'
+    },
+    { key: "chartEachDay", text: "day", description: "Written description, what a layer's dates are for each of." },
+    { key: "chartEachWeek", text: "week", description: "... each week." },
+    { key: "chartEachMonth", text: "month", description: "... each month." },
+    { key: "chartEachQuarter", text: "quarter", description: "... each quarter." },
+    { key: "chartEachYear", text: "year", description: "... each year." },
+    { key: "chartStepDay", text: "day", description: "A running average's step:  a day." },
+    { key: "chartStepWeek", text: "week", description: "... a week." },
+    { key: "chartStepMonth", text: "month", description: "... a month." },
+    { key: "chartStepQuarter", text: "quarter", description: "... a quarter." },
+    { key: "chartStepYear", text: "year", description: "... a year." },
+    { key: "chartStepPoint", text: "point", description: "... a row, with no dates to step by." }
   ]
 } as const satisfies E.ComponentVocabulary

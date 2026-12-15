@@ -559,6 +559,85 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
     ]
   },
   {
+    name: "chart",
+    superType: "view",
+    docstring: md(
+      "Rows of data drawn as bars, lines, dots or areas, by Spell UI's `<ui-chart>` (epic `ui-chart` P2).",
+      "- One line draws one:  `draw a bar chart of the sales with the total of amount for each month`;",
+      "  `draw a chart of the sales` picks what to draw from the rows' columns.",
+      "- Its kinds:  `bar chart`, `line chart`, `dot chart`, `area chart`;  a plain `chart` takes its kinds from its layers.",
+      "- A kind of chart any rows can be fed into:  `a sales report is a bar chart`, then",
+      "  `draw a sales report of its sales`.",
+      "",
+      "```spell",
+      "a sales report is a bar chart",
+      '  its title is "Sales"',
+      "the shop is a page",
+      "  to draw it",
+      "    draw a sales report of its sales",
+      "```"
+    ),
+    rules: ["create_type", "draw_chart", "draw_chart_type"],
+    members: [
+      {
+        words: "data",
+        kind: "property",
+        datatype: "list",
+        stored: true,
+        declarable: true,
+        anyDatatype: true,
+        docstring: md(
+          "Its rows:  what `draw a sales report of its sales` hands it.",
+          "- Read as it draws, so a changed list draws it again."
+        )
+      },
+      chartWords("title", 'Its heading, over the chart:  `its title is "Monthly sales"`.'),
+      chartWords("subtitle", 'A line under its heading:  `its subtitle is "This year"`.'),
+      chartWords("note", 'A note under the chart:  `its note is "Before tax"`.'),
+      chartWords("source", 'Where its numbers come from, under the chart:  `its source is "Finance"`.')
+    ]
+  },
+  {
+    name: "bar chart",
+    superType: "chart",
+    docstring: md(
+      "A chart of bars -- `a sales report is a bar chart`, then `draw a sales report of its sales`.",
+      "- Everything a chart has;  with no layers of its own, the columns are picked from its rows."
+    ),
+    rules: ["create_type", "draw_chart"],
+    members: []
+  },
+  {
+    name: "line chart",
+    superType: "chart",
+    docstring: md(
+      "A chart of a line -- `a sales report is a line chart`, then `draw a sales report of its sales`.",
+      "- Everything a chart has;  with no layers of its own, the columns are picked from its rows."
+    ),
+    rules: ["create_type", "draw_chart"],
+    members: []
+  },
+  {
+    name: "dot chart",
+    superType: "chart",
+    docstring: md(
+      "A chart of dots -- `a sales report is a dot chart`, then `draw a sales report of its sales`.",
+      "- Everything a chart has;  with no layers of its own, the columns are picked from its rows."
+    ),
+    rules: ["create_type", "draw_chart"],
+    members: []
+  },
+  {
+    name: "area chart",
+    superType: "chart",
+    docstring: md(
+      "A chart of an area -- `a sales report is a area chart`, then `draw a sales report of its sales`.",
+      "- Everything a chart has;  with no layers of its own, the columns are picked from its rows."
+    ),
+    rules: ["create_type", "draw_chart"],
+    members: []
+  },
+  {
     name: "two sided view",
     superType: "view",
     docstring: md(
@@ -886,6 +965,14 @@ export const BUILT_IN_TYPE_TABLE: SP.BuiltInType[] = [
   }
 ]
 
+/**
+ * A chart's words around it, a text property each chart may set:  `title` ... (epic `ui-chart` P2).
+ * - Any type may still declare its own, of any datatype:  `title`, `note`, `source` are common names.
+ */
+function chartWords(words: string, docstring: string): SP.BuiltInMember {
+  return { words, kind: "property", datatype: "text", stored: true, declarable: true, anyDatatype: true, docstring }
+}
+
 ////////////////
 // ## Type words
 ////////////////
@@ -927,6 +1014,16 @@ export const TYPE_WORDS: P.TypeWords = {
   // what stays on screen around a site's pages (epic `mockup` T39)
   "page layout": "page layout",
   "page-layout": "page layout",
+  // rows of data drawn as a chart (epic `ui-chart` P2);  its kinds, `bar chart` ..., are the chart rules' words
+  chart: "chart",
+  "bar chart": "bar chart",
+  "bar-chart": "bar chart",
+  "line chart": "line chart",
+  "line-chart": "line chart",
+  "dot chart": "dot chart",
+  "dot-chart": "dot chart",
+  "area chart": "area chart",
+  "area-chart": "area chart",
   // an object type, its file kept whole, every key as it was sent:  `a "data file" is a json document`
   "json document": "Object",
   "json-document": "Object",

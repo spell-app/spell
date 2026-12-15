@@ -11,6 +11,7 @@ import { ATTACH, TableGrammar } from "./TableGrammar"
 import { TableHeaderFont } from "./TableHeaderFont"
 import { TableRows } from "./TableRows"
 import type { CellPlace } from "spell/util/tableItemPlaces"
+import { SparkValues } from "spell/util/SparkValues"
 import { TableSort } from "./TableSort"
 
 import tableCSS from "./UITable.css?inline"
@@ -596,6 +597,54 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
     })
   }
 
+  /**
+   * A cell of a sparkline column (`TableColumn.sparkline`):  its list drawn as a `<ui-sparkline>`, in the range every
+   * row of the column shares, unless the column says otherwise (epic `ui-chart` Q13).
+   */
+  private sparklineCell(row: UIT.TableRow, column: UIT.TableColumn): JSX.Element {
+    const settings: UIT.TableSparkline = column.sparkline === true ? {} : column.sparkline || {}
+    const range = settings.range ?? SHARED_RANGE
+    return (
+      <ui-sparkline
+        values={TableEditing.valueIn(row, column) as string}
+        key={settings.key}
+        kind={settings.kind}
+        marks={settings.marks}
+        normal-range={settings.normalRange}
+        range={range === SHARED_RANGE ? this.sharedSparkRanges.get(column.key) : range}
+        label={column.header ?? column.key}
+      ></ui-sparkline>
+    )
+  }
+
+  /** The rows the shared ranges were worked out for, and the ranges:  worked out once per list of rows. */
+  private sparkRangesFor: { rows: unknown; columns: unknown; ranges: Map<string, string> } | undefined
+
+  /**
+   * Each sparkline column's shared range, `"low high"`, by its key:  one range over every row's list.
+   * - Kept for the rows and columns it was worked out for (by identity):
+   *   a table of n rows works it out once, not n times.
+   * - A plain getter over that:  a program's list of rows changes where a cache of `@derived` can't see it.
+   */
+  private get sharedSparkRanges(): Map<string, string> {
+    const rows = this.rows
+    const columns = this.dataColumns
+    const kept = this.sparkRangesFor
+    if (kept && kept.rows === rows && kept.columns === columns) return kept.ranges
+    const ranges = new Map<string, string>()
+    for (const column of columns) {
+      if (!column.sparkline) continue
+      const settings: UIT.TableSparkline = column.sparkline === true ? {} : column.sparkline
+      const lists = (this.dataRows ?? []).map((each) =>
+        SparkValues.of(TableEditing.valueIn(each, column), settings.key)
+      )
+      const range = settings.kind === "bars" || settings.kind === "win-loss" ? ZERO_RANGE : undefined
+      ranges.set(column.key, SparkValues.sharedRangeOf(lists, range).join(" "))
+    }
+    this.sparkRangesFor = { rows, columns, ranges }
+    return ranges
+  }
+
   /** Each drawn body row's place in `sortedRows`, by its element. */
   private readonly drawnRows = new WeakMap<Element, () => number>()
 
@@ -613,6 +662,7 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
    * a link, a `<ui-link>` (epic `data-explorer` P7).
    */
   private cellShown(row: UIT.TableRow, column: UIT.TableColumn): JSX.Element {
+    if (column.sparkline) return this.sparklineCell(row, column)
     const text = TableSort.text(TableEditing.valueIn(row, column))
     if (column.type !== "link" || column.idKey === undefined || !text) return text
     return <ui-link>{text}</ui-link>
@@ -1546,6 +1596,12 @@ function clamp(n: number, low: number, high: number): number {
 const NEW_ROW = "new-row"
 /** A long table's spacer rows' class:  standing in for the rows not drawn. */
 const SPACER = "spacer"
+
+/** A sparkline column's `range` that shares one range across its rows:  the default. */
+const SHARED_RANGE = "shared"
+
+/** `<ui-sparkline>`'s range from zero:  bars' and win and loss's. */
+const ZERO_RANGE = "zero"
 
 /** How many rows a long body draws at a time:  a table up to that is drawn whole, at once. */
 const ROWS_AT_ONCE = 200

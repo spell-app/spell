@@ -102,6 +102,25 @@ describe("nameTableColumns()", () => {
       { key: "year", header: "year", type: "number" }
     ])
   })
+
+  // epic `ui-chart` P3:  `a post's weekly visits are shown as a sparkline`
+  test("a list of numbers shown as a sparkline is a read-only sparkline column, after the rest", () => {
+    class Post extends Review {
+      static weeklyVisitsShownAs = "line"
+      static dailyLikesShownAs = "bars"
+      static {
+        this.declareProp("weeklyVisits", { type: "list", itemType: "number" })
+        this.declareProp("dailyLikes", { type: "list", itemType: "number" })
+      }
+    }
+    const list = {}
+    nameTableColumns(list, Post)
+    const columns = (list as { tableColumns: { key: string }[] }).tableColumns
+    expect(columns.filter((column) => "sparkline" in column)).toEqual([
+      { key: "weeklyVisits", header: "weekly visits", type: "text", readOnly: true, sparkline: true },
+      { key: "dailyLikes", header: "daily likes", type: "text", readOnly: true, sparkline: { kind: "bars" } }
+    ])
+  })
 })
 
 describe("listenForTableEdits()", () => {

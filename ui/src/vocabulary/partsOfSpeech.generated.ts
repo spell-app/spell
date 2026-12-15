@@ -122,6 +122,7 @@ export const PARTS_OF_SPEECH: Readonly<Record<string, PartOfSpeech>> = {
   "ui-site-tabs": "structure",
   "ui-slider": "action",
   "ui-space": "structure",
+  "ui-sparkline": "thing",
   "ui-split-panel": "structure",
   "ui-stack": "structure",
   "ui-statistic": "property",

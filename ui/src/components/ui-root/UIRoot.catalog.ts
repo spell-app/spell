@@ -245,7 +245,20 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
   "ui-chart": {
     folder: "ui-chart",
     skeleton: { height: "25em" },
-    attributes: ["engine", "source", "data", "spec", "width", "height", "scheme", "table", "label", "description"]
+    attributes: [
+      "engine",
+      "source",
+      "draw",
+      "data",
+      "spec",
+      "render",
+      "width",
+      "height",
+      "scheme",
+      "table",
+      "label",
+      "description"
+    ]
   },
   "ui-checkbox": {
     folder: "ui-checkbox",
@@ -1506,6 +1519,11 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
     formControl: true
   },
   "ui-space": { folder: "ui-space", attributes: ["inline", "width", "height", "fluid", "grow", "shrink"] },
+  "ui-sparkline": {
+    folder: "ui-sparkline",
+    skeleton: { display: "inline", width: "5em", height: "1em" },
+    attributes: ["values", "key", "kind", "marks", "normal-range", "range", "width", "height", "label"]
+  },
   "ui-split-panel": { folder: "ui-split-panel", attributes: ["columns", "rows", "resizable", "grows", "min-size"] },
   "ui-stack": {
     folder: "ui-stack",

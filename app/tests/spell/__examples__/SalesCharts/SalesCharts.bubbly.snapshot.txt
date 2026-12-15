@@ -1,0 +1,101 @@
+==== /Sales.api.spell
+⟪## Sales Charts:  where the sales are kept⟫
+⟦// On this device, in this browser's own storage:  no server is asked, and there's no sign-in.⟧
+⟦// A sale added here redraws every chart that draws the sales.⟧
+[thing stored_on_this_device L0]
+| «my sales» is stored on this device
+
+[thing create_type L0]
+| a «"sale"» is a **thing**
+|   ⟦// One sale:  the month it was in, what it brought in, the shop's region and the year⟧
+|   it lives in **my sales**    ‾value(my sales)
+|   [property define_property_has L1]
+|   | its «"month"» is **text**
+|   |   ⟦// The month's first day, as "2025-03-01"⟧
+|   [property define_property_has L1]
+|   | its «"amount"» is a **number**
+|   [property define_property_has L1]
+|   | its «"region"» is **text**
+|   [property define_property_has L1]
+|   | its «"year"» is a **number**
+
+==== /Charts.spell
+⟪## The charts⟫
+⟦// Each written once, as a kind of chart:  its lines are what every chart of that kind draws.⟧
+
+[thing create_type L0]
+| a «sales report» is a **chart**
+|   ⟦// Each month's sales, a colour for each region;  its 3-month average;  and the goal⟧
+|   its title is _"Monthly revenue"_
+|   stacked bars with the total of **amount** for each **month** and a colour for each **region**
+|   a line with the _3_-**month** average for each **month**, titled _"Average"_
+|     it is smooth and shows dots
+|   a dashed line at _30000_, titled _"Goal"_
+|   its x axis shows abbreviated months
+|   its y axis shows money
+|   its legend is at the top
+|   one chart for each **year**
+
+[thing create_type L0]
+| a «region report» is a **bar chart**
+|   ⟦// Each region's sales, biggest first⟧
+|   horizontal bars with the total of **amount** for each **region**, sorted biggest first, shows the values
+|   its x axis shows money
+
+==== /SalesCharts.spell
+⟪# Sales Charts⟫
+⟦// A shop's sales, drawn as charts.⟧
+⟦// The sales are in Sales.api.spell, kept on this device;  the kinds of chart are in Charts.spell.⟧
+⟦// Press "Add One More":  every chart redraws, as the sales are what they draw.⟧
+
+[thing create_one_of_a_kind L0]
+| «sales charts» is an **app**
+|   [action create_hook L1]
+|   | when «creating it»    ‾value(it)
+|   |   ⟦// The first time, with no sales kept yet, two years of them⟧
+|   |   if the **sales** is not empty return    ‾question(the sales is not empty)
+|   |   [control list_range_iteration L2]
+|   |   | for **year** from _2024_ to _2025_
+|   |   |   [control list_range_iteration L3]
+|   |   |   | for **number** from _1_ to _12_
+|   |   |   |   add _12000_ + **number** * _900_ for _"east"_ in month **number** of **year**    ‾call(add 12000 + number * 900 for "east" in month number of year)
+|   |   |   |   add _9000_ + **number** * _600_ + (**year** - _2024_) * _3000_ for _"west"_ in month **number** of **year**    ‾call(add 9000 + number * 600 + (year - 2024) * 3000 for "west" in month number of year)
+|   |   |   |   add _6000_ + (_13_ - **number**) * _400_ for _"north"_ in month **number** of **year**    ‾call(add 6000 + (13 - number) * 400 for "north" in month number of year)
+
+|   [action to_do_something L1]
+|   | to «add (amount as a number) for (region as text) in month (number as a number) of (year as a number)»    ‾value(amount as a number) ‾value(region as text) ‾value(number as a number) ‾value(year as a number) bold(amount) bold(number) bold(region) bold(text) bold(number) bold(number) bold(year) bold(number)
+|   |   ⟦// A new sale, kept on this device:  its month the month's first day, as "2025-03-01"⟧
+|   |   set **sale** to **a new sale** with **year**, **region**, **amount**    ‾value(sale) ‾value(a new sale with year, region, amount)
+|   |   set the **month** of **sale** to **year** + _"-"_ + (_"0"_ if **number** < _10_ otherwise _""_) + **number** + _"-01"_    ‾value(the month of sale) ‾value(year) ‾value(number) ‾value(number)
+|   |   add **sale** to the **sales**    ‾value(sale) ‾value(the sales)
+
+|   [action to_do_something L1]
+|   | to «"add one more"» with icon «"plus"»
+|   |   ⟦// One more sale, in the east, last December:  every chart redraws⟧
+|   |   add _5000_ for _"east"_ in month _12_ of _2025_    ‾call(add 5000 for "east" in month 12 of 2025)
+
+|   [action to_do_something L1]
+|   | to **draw** it
+|   |   <⟨container⟩>
+|   |     <⟨stack⟩>
+|   |       <⟨stack⟩ direction=«"horizontal"» justify=«"between"»>
+|   |         <⟨header⟩ level=«"2"»>Sales Charts</⟨header⟩>
+|   |         <⟨action⟩ «"add one more"» />
+|   |       </⟨stack⟩>
+|   |       <⟨stack⟩>
+|   |         <⟨failed⟩>The sales couldn't be read from this device.</⟨failed⟩>
+|   |         <⟨header⟩ level=«"3"»>In one line</⟨header⟩>
+|   |         {draw a bar chart of the **sales** with the total of **amount** for each **region**}
+|   |         <⟨header⟩ level=«"3"»>Picked for you</⟨header⟩>
+|   |         {draw a chart of the **sales**}
+|   |         <⟨header⟩ level=«"3"»>The sales report</⟨header⟩>
+|   |         {draw a **sales report** of the **sales**}
+|   |         <⟨header⟩ level=«"3"»>Each year's regions</⟨header⟩>
+|   |         {draw a **region report** of the **sales** where its **year** is _2024_}
+|   |         {draw a **region report** of the **sales** where its **year** is _2025_}
+|   |         <⟨header⟩ level=«"3"»>In a line of text</⟨header⟩>
+|   |         <⟨text⟩>The east, month by month {draw a sparkline of the **sales** where its **region** is _"east"_ with the **amount** of each, marking the highest and lowest}</⟨text⟩>    code({draw a sparkline of the sales where its region is "east" with the amount of each, marking the highest and lowest})
+|   |         <⟨text⟩>The north this year, as bars {draw a bar sparkline of the **sales** where its **region** is _"north"_ and its **year** is _2025_ with the **amount** of each}</⟨text⟩>    code({draw a bar sparkline of the sales where its region is "north" and its year is 2025 with the amount of each})
+|   |       </⟨stack⟩>
+|   |     </⟨stack⟩>
+|   |   </⟨container⟩>

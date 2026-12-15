@@ -222,5 +222,6 @@ const WARNING_CODES = {
   "field-hides-live-word": "S131",
   "reply-needs-question": "S132",
   "old-form-bracketed-things": "S133",
-  "space-is-a-step": "S134"
+  "space-is-a-step": "S134",
+  "chart-negative-carried": "S135"
 } as const satisfies Partial<Record<SP.ParserMessageKey, string>>

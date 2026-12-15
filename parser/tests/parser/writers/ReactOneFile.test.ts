@@ -42,4 +42,47 @@ describe("the react target", () => {
     expect(map.version).toBe(3)
     expect(map.mappings.replace(/[;,]/g, "")).not.toBe("")
   })
+  test("types and derived values are marked too:  their lines map back to their Spell lines", async () => {
+    const { ReactOneFile } = await import("spell/parser/parser/writers/ReactOneFile")
+    const spell = `a "card" is a thing
+	its "name" is text
+	its "label" is its name
+
+a "deck page" is a thing
+	its "cards" is a list of cards
+`
+    const { scope, files } = parseSpellProject([{ path: "/Cards.spell", contents: spell }])
+    const input = { parts: files.map((file) => file.match?.AST), scope, feature: "cards" }
+    const marks = new P.SourceMarks(SP.SpellProject.sourcePlaceOf, SP.SpellProject.partPlaceOf)
+    const marked = P.SourceMarks.during(marks, () => ReactOneFile.instance.oneFile(input))
+    const { code, map } = marks.extract(marked, { file: "Cards.react.tsx" })
+    const lines = new P.SourceMapLines(map)
+    const lineOf = (text: string) => code.split("\n").findIndex((line) => line.includes(text))
+    const typeLine = lineOf("export type Card")
+    const typeAt = lines.placeOfLine(typeLine)
+    expect(typeAt).toBeDefined()
+    expect(typeAt!.line).toBe(0)
+    const libLine = lineOf("export function labelOf")
+    expect(libLine).toBeGreaterThan(-1)
+    expect(lines.placeOfLine(libLine)!.line).toBe(2)
+    expect(lines.placeOfLine(lineOf("export default function Deck"))!.line).toBe(4)
+  })
+
+  test("what it can't write leads it, a comment a line, and the rest is still written", async () => {
+    const { ReactOneFile } = await import("spell/parser/parser/writers/ReactOneFile")
+    const spell = `a "dice page" is a thing
+	its "day" is the weekday number of now
+	its "label" is "Roll"
+
+	to draw it
+		<text>{its label}</text>
+`
+    const { scope, files } = parseSpellProject([{ path: "/Dice.spell", contents: spell }])
+    const code = ReactOneFile.instance.oneFile({ parts: files.map((file) => file.match?.AST), scope, feature: "dice" })
+    expect(code).toMatch(
+      /^\/\/ Not written yet \(an export stops on these\):\n\/\/ - 'weekdayNumberOf', in "the weekday number of now"/
+    )
+    expect(code).toContain("export default function Dice")
+    expect(code).toContain('const label = "Roll"')
+  })
 })

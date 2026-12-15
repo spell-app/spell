@@ -90,9 +90,21 @@ export class Drawings {
    * The key `item`'s drawing is kept under here:  its key (`keyFor()`), or with its `hints` too when it has them.
    * - so a page whose look differs (its colours, its font) asks for, and is kept, a drawing of its own, beside the one
    *   pages are filled with
+   * - `dataKey`:  what else it was drawn from (`Drawer.dataKey()`), a chart's rows:  new rows, a new key
    */
-  static cacheKeyFor(item: DrawingItem): string {
+  static cacheKeyFor(item: DrawingItem, dataKey?: string): string {
+    if (dataKey !== undefined) return stableHash([item.kind, item.settings, item.text, item.hints ?? {}, dataKey])
     return item.hints ? stableHash([item.kind, item.settings, item.text, item.hints]) : Drawings.keyFor(item)
+  }
+
+  /**
+   * The key `item`'s drawing is kept under by `drawer` now (`cacheKeyFor()`, its `dataKey()` too);
+   * `undefined` while its drawer doesn't know its data yet:  nothing kept fits.
+   */
+  private keptKeyFor(drawer: Drawer, item: DrawingItem): string | undefined {
+    if (!drawer.dataKey) return Drawings.cacheKeyFor(item)
+    const dataKey = drawer.dataKey(item)
+    return dataKey === undefined ? undefined : Drawings.cacheKeyFor(item, dataKey)
   }
 
   ////////////////
@@ -150,7 +162,9 @@ export class Drawings {
     if (!drawer) return undefined
     const cache = this.caches.get(drawer.name)!
     try {
-      const text = cache.read(cache.version(), Drawings.cacheKeyFor(item))
+      const key = this.keptKeyFor(drawer, item)
+      if (key === undefined) return undefined
+      const text = cache.read(cache.version(), key)
       return text === undefined ? undefined : (JSON.parse(text) as Drawing)
     } catch (error) {
       this.log.error(`drawer ${drawer.name}:  a cached drawing didn't read`, error)
@@ -176,13 +190,17 @@ export class Drawings {
     return drawn
   }
 
-  /** `drawer`'s drawing of `item`, kept under `key`.  NEVER throws. */
+  /**
+   * `drawer`'s drawing of `item`, kept under `key`;  or, for a drawer whose data it reads as it draws (`dataKey()`),
+   * under the key its data has once drawn.  NEVER throws.
+   */
   private async drawNow(drawer: Drawer, item: DrawingItem, key: string): Promise<Drawing | undefined> {
     try {
       const drawing = await drawer.draw(item)
       if (!drawing) return undefined
       const cache = this.caches.get(drawer.name)!
-      cache.write(cache.version(), key, JSON.stringify(drawing))
+      const keptKey = drawer.dataKey ? this.keptKeyFor(drawer, item) : key
+      if (keptKey !== undefined) cache.write(cache.version(), keptKey, JSON.stringify(drawing))
       return drawing
     } catch (error) {
       this.log.debug(`drawer ${drawer.name} couldn't draw a ${item.kind}:`, error)
@@ -208,15 +226,16 @@ export class Drawings {
    * - each it shows that isn't is drawn in the background
    * - `filled`:  the drawers ALL of whose items in the page are in it, a page with none of them too
    *   (`replacedScripts()`)
+   * - `path`:  the URL path it's served at, for a drawer reading an address written relative to it (`Drawer.find()`)
    * - NEVER throws:  a drawer whose `find()` fails is logged, its items left to the page
    */
-  fill(page: string): { page: string; filled: Set<Drawer> } {
+  fill(page: string, path?: string): { page: string; filled: Set<Drawer> } {
     const table: DrawingsTable = { drawings: {}, sheets: {} }
     const missed = new Set<Drawer>()
     for (const finder of this.drawers.filter((drawer) => drawer.find)) {
       let items: DrawingItem[]
       try {
-        items = finder.find!(page)
+        items = finder.find!(page, path)
       } catch (error) {
         this.log.error(`drawer ${finder.name} couldn't read a page:`, error)
         continue
@@ -279,7 +298,7 @@ export class Drawings {
    * (`filledFor()`).
    */
   readonly fillServed = (page: string, served: ServedFile): string => {
-    const { page: filledPage, filled } = this.fill(page)
+    const { page: filledPage, filled } = this.fill(page, served.path)
     this.fills.set(served, filled)
     return filledPage
   }

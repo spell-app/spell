@@ -5,7 +5,6 @@ import { defineReactProfile } from "./ReactProfile"
  * with an RTK Query API object and shadcn-style components.
  * - What the React writer's tests export against, and what a real app's profile looks like.
  * - A real app's profile lives in that app's folder, never in Spell.
- * - TODO: P4 finishes it -- the stand-in console's profile, and the parts the writer core doesn't read yet.
  */
 export const SAMPLE_REACT_PROFILE = defineReactProfile({
   app: {
@@ -76,7 +75,15 @@ export const SAMPLE_REACT_PROFILE = defineReactProfile({
     table: {
       component: "DataTable",
       from: "@/shared/components",
-      table: { columns: "columns", rows: "rows", rowId: "getRowId", loading: "loading", error: "error", empty: "empty" }
+      table: {
+        columns: "columns",
+        rows: "rows",
+        rowId: "getRowId",
+        loading: "loading",
+        error: "error",
+        empty: "empty",
+        label: "ariaLabel"
+      }
     },
     tree: { element: "ui-tree", wrapper: "@/components/spell-ui/UiTree" }
   },
@@ -96,6 +103,7 @@ export const SAMPLE_REACT_PROFILE = defineReactProfile({
       small: { tag: "h3", className: "text-base font-medium" }
     },
     link: "text-primary underline-offset-4 hover:underline",
+    container: "mx-auto w-full max-w-5xl px-4",
     failed: "text-sm text-destructive",
     label: "flex items-center gap-2 text-sm",
     row: "flex gap-2"

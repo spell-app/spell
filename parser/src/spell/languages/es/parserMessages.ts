@@ -225,6 +225,25 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
     'Las historias de una página son etiquetas:  <historia "H1">palabras</historia>, una por cada una;  esto no lo es:  {text}',
   "site-address-not-a-path":
     'La dirección de una página empieza con "/", desde la raíz del sitio:  "/{address}", no "{address}"',
+  "chart-column-unknown":
+    'Las filas no tienen "{column}":  nombra uno de sus campos, como en "el total de importe para cada mes"',
+  "sparkline-name-the-number":
+    'Un minigráfico dibuja números, y estas son cosas:  di qué número, como en "dibujar un minigráfico de las ventas con el importe de cada una"',
+  "sparkline-column-needs-list":
+    'Un minigráfico dibuja una lista de números en cada fila, y "{column}" guarda un solo valor:  hazlo una lista de números',
+  "chart-horizontal-bars-only":
+    'Solo un gráfico de barras puede ir tumbado:  "dibujar un gráfico de barras horizontales de ..."',
+  "chart-stacked-bars-only": 'Solo las barras y las áreas se apilan:  "dibujar un gráfico de barras apiladas de ..."',
+  "chart-stacked-needs-colour":
+    'Las barras apiladas necesitan algo que apilar:  añade "y un color para cada ...", p. ej. "y un color para cada región"',
+  "chart-setting-not-here": '"{words}" no va aquí en un gráfico:  va {where}',
+  "chart-goes-under-layer": 'debajo de una capa, como "una línea con la media de importe para cada mes"',
+  "chart-goes-under-axis": 'debajo de un eje, como "su eje y"',
+  "chart-goes-under-chart": "justo debajo del gráfico, en una línea propia",
+  "chart-its-in-a-list":
+    'Un ajuste "su ..." va en una línea propia:  sus palabras llegan hasta el final de la línea, así que una lista no puede llevarlo',
+  "chart-negative-carried":
+    '"{negated}" dice "no" solo para sí mismo, así que "{next}" sigue activo.  Para que quede claro, escribe primero "{next}" y luego "{negated}"',
   "site-link-not-outside":
     'Un enlace va fuera del sitio, a una dirección completa como "https://example.com";  "{address}" es del propio sitio:  lista su página, - tiene una página de ayuda en "{address}"',
   "site-param-not-on-page":

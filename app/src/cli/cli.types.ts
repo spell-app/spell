@@ -16,6 +16,7 @@ export type {
   FormatOptions,
   LintOptions,
   ParseOptions,
+  ReactExportOptions,
   RunOptions,
   SeedOptions,
   SpeedtestOptions,

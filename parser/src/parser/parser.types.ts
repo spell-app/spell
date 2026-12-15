@@ -78,6 +78,12 @@ export const BUILT_IN_TYPES: Record<Datatype, Datatype | undefined> = {
   // `properties` (epic `data-explorer` P2)
   collection: undefined,
   property: undefined,
+  // rows of data drawn as a chart, by Spell UI's `<ui-chart>`:  `a sales report is a chart of sales` (epic `ui-chart` P2)
+  chart: "view",
+  "bar chart": "chart",
+  "line chart": "chart",
+  "dot chart": "chart",
+  "area chart": "chart",
   nothing: undefined
 }
 
@@ -98,7 +104,12 @@ export const BUILT_IN_CLASS_NAMES: Record<Datatype, string> = {
   // a built-in template written in spell, compiled into the core (not in `BUILT_IN_TYPES`)
   "two sided view": "TwoSidedView",
   site: "Site",
-  "page layout": "PageLayout"
+  "page layout": "PageLayout",
+  chart: "Chart",
+  "bar chart": "BarChart",
+  "line chart": "LineChart",
+  "dot chart": "DotChart",
+  "area chart": "AreaChart"
 }
 
 /**

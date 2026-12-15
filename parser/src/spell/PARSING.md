@@ -466,6 +466,8 @@ The overview, for people:  [README-parser](../../README-parser.md) and [README-s
   - A declared name holding a grammar word is found whole, before the blacklist ends it:  `a new card in play`.
     - Its plural is its FIRST word's:  `a list of cards in play`, `cartas de juego`.
     - `namesWithGrammarWords()` ([rules.types.ts](rules/rules.types.ts)) lists them, cached per scope list.
+    - So is a BUILT-IN type a language says with one (epic `ui-chart` P2):  Spanish's `gráfico de barras`, a bar chart,
+      from its pack's type words (`builtInWithGrammarWords()`).
   - A type has to be declared before a mention of several words can find it:  no stubs for those.
   - Those rules:  `type`, `known_type`, `singular_type` ...
 - Spell's own two-word types are built in (epic `drawable-thing`, P2):

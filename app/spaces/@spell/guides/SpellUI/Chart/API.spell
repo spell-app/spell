@@ -1,7 +1,7 @@
 "chart api" is a notebook page
 	<header level="1">
 		Chart
-		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON. Its rows come from the description, a CSV or JSON file, or a script.</>
+		<header>A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, a Plotly figure as Python writes it, or your own d3 code. Its rows come from the description, a CSV or JSON file, or a script.</>
 	</>
 
 	<!-- API:  generated from the vocabularies (`site/_data/components.json5`);  nothing to write. -->

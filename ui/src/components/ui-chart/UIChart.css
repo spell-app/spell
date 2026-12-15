@@ -2,7 +2,8 @@
  * The style sheet of `<ui-chart>`:  ours, not Fomantic's.
  * - It styles the component's shadow DOM, in class names:
  *   `<div class="ui chart" part="chart">`, its `color-scheme` the one `scheme` holds it in
- *     `<div class="frame">`, as wide as the drawing, so the menu sits at the drawing's corner
+ *     `<div class="frame">`, as wide as the drawing (its box's width, or `width` at most),
+ *     so the menu sits at the drawing's corner
  *       `<div class="drawing [stale]" part="drawing" role="figure">` + the engine's `<svg>`
  *       `[<div class="message [empty]" part="message">]`, when there's no data yet or it couldn't draw
  *       `<ui-dropdown class="controls" part="controls">`, the `...` menu in the upper-right corner
@@ -26,28 +27,38 @@
   }
 
   .ui.chart {
-    --_ui-chart-series-1: var(--ui-chart-series-1, var(--ui-blue));
-    --_ui-chart-series-2: var(--ui-chart-series-2, var(--ui-orange));
-    --_ui-chart-series-3: var(--ui-chart-series-3, var(--ui-teal));
-    --_ui-chart-series-4: var(--ui-chart-series-4, var(--ui-red));
-    --_ui-chart-series-5: var(--ui-chart-series-5, var(--ui-violet));
-    --_ui-chart-series-6: var(--ui-chart-series-6, var(--ui-green));
-    --_ui-chart-series-7: var(--ui-chart-series-7, var(--ui-pink));
-    --_ui-chart-series-8: var(--ui-chart-series-8, var(--ui-yellow));
+    /*
+     * The series' colours:  the chart's own, a light and a dark step of eight hues.
+     * - Told apart at a glance, and by people who see red and green alike, beside each other in a stack
+     *   (checked with the dataviz palette validator).
+     * - Not Spell UI's named colours in their order:  its blue and teal looked alike in light mode, side by side.
+     */
+    --_ui-chart-series-1: var(--ui-chart-series-1, light-dark(#257de0, #338ced));
+    --_ui-chart-series-2: var(--ui-chart-series-2, light-dark(#f47230, #e76624));
+    --_ui-chart-series-3: var(--ui-chart-series-3, light-dark(#00b894, #00a888));
+    --_ui-chart-series-4: var(--ui-chart-series-4, light-dark(#f2a600, #d28e05));
+    --_ui-chart-series-5: var(--ui-chart-series-5, light-dark(#ee7fac, #e24d8b));
+    --_ui-chart-series-6: var(--ui-chart-series-6, light-dark(#008a17, #0aac23));
+    --_ui-chart-series-7: var(--ui-chart-series-7, light-dark(#6a4ce2, #9887ef));
+    --_ui-chart-series-8: var(--ui-chart-series-8, light-dark(#ec4647, #eb6263));
     --_ui-chart-series-9: var(--ui-chart-series-9, var(--ui-brown));
     --_ui-chart-series-10: var(--ui-chart-series-10, var(--ui-grey));
     --_ui-chart-ink: var(--ui-chart-ink, var(--ui-text-color));
     --_ui-chart-grid: var(--ui-chart-grid, var(--ui-border-color));
     --_ui-chart-background: var(--ui-chart-background, transparent);
+    /* one series alone, and a line over series (an average):  no series' colour, so it's never mistaken for one */
+    --_ui-chart-single: var(--ui-chart-single, var(--ui-grey));
     --_ui-chart-stale-opacity: var(--ui-chart-stale-opacity, 0.32);
     color: var(--_ui-chart-ink);
   }
 
-  /* as wide as the drawing, centred:  the menu and the table line up with it */
+  /*
+   * as wide as the drawing, from the start of the line as the text around it:
+   * the menu and the table line up with it
+   */
   .frame,
   .data {
-    max-width: var(--_chart-width);
-    margin-inline: auto;
+    max-width: var(--_chart-width, none);
   }
 
   .frame {
@@ -74,6 +85,14 @@
 ---------------*/
 
 @layer ui.components.chart.content {
+  /* its title:  a heading of the chart, under the page's own headings around it */
+  .drawing > figure > h2 {
+    margin: 0 0 4px;
+    font-size: 1em;
+    font-weight: bold;
+    line-height: 1.5;
+  }
+
   /* a mark the keyboard reached */
   .drawing [data-row]:focus-visible {
     outline: 2px solid var(--ui-focus-color, currentColor);

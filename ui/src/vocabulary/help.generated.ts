@@ -310,14 +310,16 @@ export const HELP_TABLE: Readonly<
   },
   "ui-chart": {
     description:
-      "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON.",
+      "A chart draws rows of data as bars, lines, dots or areas, from a short description in a script inside it: Observable Plot's, as JSON, with a few words of Spell's own (totals, running averages, a right-hand axis, format words like \"money\", and a chart picked for you); or a Plotly figure, as Python writes it; or a d3 module of your own.",
     empty: true,
     attributes: {
       engine: "Which chart language the description is in.",
       source:
         "A file on this site the rows come from: CSV (its first line names the columns) or JSON (a list of objects).",
+      draw: 'With `engine="d3"`: the JavaScript module that draws the chart, a file on this site (`./bars.js`).',
       data: "PROPERTY: the rows, a list of objects (or any iterable of them), set by a script.",
       spec: 'PROPERTY: the description as an object, instead of the `<script type="application/json">` inside.',
+      render: "Where it's drawn.",
       width: "The width it's drawn at, in pixels; the drawing then scales down to fit its box.",
       height: "The height it's drawn at, in pixels.",
       scheme: "Light or dark for this chart alone: `auto` follows the page; `light` and `dark` hold it there.",
@@ -2075,6 +2077,25 @@ export const HELP_TABLE: Readonly<
         'Grows into the room left in its row or column, and gives it back when there\'s none (`flex: 1 1`): `<ui-stack direction="horizontal">` with a `fluid` space between two buttons puts one left and one right.',
       grow: 'How much it grows into the room left, bare (1) or a number: `grow="2"` takes twice the room of a bare `grow` beside it.',
       shrink: "How much room it gives back when there's too little, bare (1) or a number."
+    }
+  },
+  "ui-sparkline": {
+    description:
+      "A sparkline is a tiny chart the size of a word: a line (or bars) showing how a list of numbers goes up and down, in a sentence or a table cell.",
+    empty: true,
+    attributes: {
+      values: 'The numbers, split by spaces or commas (`"12 18 15 22"`); a word that isn\'t a number (`-`) is a gap.',
+      key: "When `values` is a list of things: the property of each holding its number (`visits`), so one sparkline draws one number taken from each thing.",
+      kind: "`line`, the default; `bars`, one bar per value; `win-loss`, a bar up for each value above zero and down for each below, all the same height.",
+      marks:
+        "The points to mark, split by spaces or commas: `last` (a dot, and the number beside it), `first`, `highest`, `lowest` (every point that ties), or `none`.",
+      "normal-range": 'A shaded band from one number to another (`"20 40"`), so values above or below it stand out.',
+      range:
+        'How tall "high" is: `own`, its lowest to its highest (a line\'s default); `bars`, from a little under its lowest to its highest (from zero when a value is zero or below); `zero`, from zero (bars\' and win and loss\'s default); or two numbers (`"0 60"`), which several sparklines share so they can be compared.',
+      width: "Its width, in `em` (the text's size).",
+      height: "Its height, in `em`: `1`, the default, is the height of the text around it.",
+      label:
+        'What the numbers are (`Weekly visits`): a screen reader hears it with the real values ("Weekly visits: 12 values, first 12, last 49.'
     }
   },
   "ui-split-panel": {

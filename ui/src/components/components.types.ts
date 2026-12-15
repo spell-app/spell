@@ -729,6 +729,28 @@ export type TableColumn = {
   idKey?: string
   /** `editable` leaves its cells alone:  a worked-out value, an id. */
   readOnly?: boolean
+  /**
+   * Its cells hold lists of numbers, each drawn as a `<ui-sparkline>`:  `true`, or how to draw them.
+   * - Every row's in ONE range by default, so the rows can be compared (epic `ui-chart` Q13).
+   */
+  sparkline?: boolean | TableSparkline
+}
+
+/**
+ * How a table column draws its cells as sparklines (`TableColumn.sparkline`):  `<ui-sparkline>`'s own settings.
+ * - `range`:  `shared`, the default, one range for every row;  else `<ui-sparkline>`'s (`own`, `zero`, `"0 60"`).
+ */
+export type TableSparkline = {
+  /** `line`, `bars` or `win-loss` */
+  kind?: "line" | "bars" | "win-loss"
+  /** the points to mark:  `last`, `first`, `highest`, `lowest`, `none` */
+  marks?: string
+  /** a shaded band, `"20 40"` */
+  normalRange?: string
+  /** `shared`, `own`, `zero`, or two numbers */
+  range?: string
+  /** when each cell holds a list of things:  the property holding each one's number */
+  key?: string
 }
 
 /**

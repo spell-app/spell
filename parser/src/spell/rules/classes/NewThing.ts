@@ -165,6 +165,8 @@ export class NewThing extends SpellStatement<"type|props?", PropsRead> {
    * e.g. `name` for `nombre`, in `- su "reserva" es una nueva pila de reserva con nombre = "reserva"`.
    * - Its super-types aren't known yet, so any built-in type's `stored` member, by the language's words for it:
    *   `nombre` compiles to `name` everywhere (J68).
+   * - Not one any type may declare as its own (`anyDatatype`):  Spanish's `título`, a chart's `title`, is more often a
+   *   recipe's own.
    * - `undefined` for a type spell knows, or a word that's no built-in member's.
    */
   private static storedNameAhead(match: P.Match, type: P.TypeScope, key: string): string | undefined {
@@ -172,7 +174,7 @@ export class NewThing extends SpellStatement<"type|props?", PropsRead> {
     const words = SP.Language.of(match.scope).words.builtInMembers ?? {}
     const english = Object.keys(words).find((it) => words[it]!.includes(key))
     const isStored = SP.BUILT_IN_TYPE_TABLE.some((entry) =>
-      entry.members.some((member) => member.stored && member.words === english)
+      entry.members.some((member) => member.stored && !member.anyDatatype && member.words === english)
     )
     return english && isStored ? SP.builtInMemberName(english) : undefined
   }

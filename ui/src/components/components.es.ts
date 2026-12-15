@@ -137,6 +137,7 @@ import { pushableEs } from "spell/ui/components/ui-sidebar/UIPushable.es"
 import { pusherEs } from "spell/ui/components/ui-sidebar/UIPusher.es"
 import { sidebarEs } from "spell/ui/components/ui-sidebar/UISidebar.es"
 import { sliderEs } from "spell/ui/components/ui-slider/UISlider.es"
+import { sparklineEs } from "spell/ui/components/ui-sparkline/UISparkline.es"
 import { statisticEs } from "spell/ui/components/ui-statistic/UIStatistic.es"
 import { statisticsEs } from "spell/ui/components/ui-statistic/UIStatistics.es"
 import { stepEs } from "spell/ui/components/ui-step/UIStep.es"
@@ -372,6 +373,7 @@ export const sharedEs = {
     "ui-completed": "completado",
     "ui-copied": "copiado",
     "ui-drawn": "dibujado",
+    "ui-hovered": "senalado",
     "ui-navigating": "navegando"
   },
   slots: {
@@ -827,6 +829,7 @@ export const es: Dictionary = Vocabulary.dictionaryFrom(sharedEs, [
   pusherEs,
   sidebarEs,
   sliderEs,
+  sparklineEs,
   statisticEs,
   statisticsEs,
   stepEs,

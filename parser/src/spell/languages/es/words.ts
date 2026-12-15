@@ -416,6 +416,12 @@ export const spanishWords: SP.LanguageWords = {
     selection: ["selección", "seleccion"],
     // una página bloqueada:  `su candado es bloqueado` (épica `notebook` P1)
     lock: ["candado"],
+    // las filas de un gráfico (épica `ui-chart` P2)
+    data: ["datos"],
+    title: ["título", "titulo"],
+    subtitle: ["subtítulo", "subtitulo"],
+    note: ["nota"],
+    source: ["fuente"],
     // la imagen de una página o vista sin contenido (épica `mockup` P16)
     thumbnail: ["miniatura"],
     // el icono de la pestaña mientras corre una app (épica `editor` P50)
@@ -542,6 +548,26 @@ export const spanishTypeWords: P.TypeWords = {
   sitio: "site",
   // lo que queda en pantalla alrededor de las páginas de un sitio (épica `mockup` T39):  `diseño principal es un diseño`;
   // `diseño de página` se declara, pero no se nombra así después:  su `de` es una palabra de la gramática
+  // filas de datos dibujadas como un gráfico (épica `ui-chart` P2);  sus clases, `gráfico de barras` ..., son palabras de
+  // las reglas de gráficos
+  gráfico: "chart",
+  grafico: "chart",
+  "gráfico de barras": "bar chart",
+  "grafico de barras": "bar chart",
+  "gráfico de líneas": "line chart",
+  "grafico de lineas": "line chart",
+  "gráfico de puntos": "dot chart",
+  "grafico de puntos": "dot chart",
+  "gráfico de áreas": "area chart",
+  "grafico de areas": "area chart",
+  "gráfico-de-barras": "bar chart",
+  "grafico-de-barras": "bar chart",
+  "gráfico-de-líneas": "line chart",
+  "grafico-de-lineas": "line chart",
+  "gráfico-de-puntos": "dot chart",
+  "grafico-de-puntos": "dot chart",
+  "gráfico-de-áreas": "area chart",
+  "grafico-de-areas": "area chart",
   diseño: "page layout",
   diseno: "page layout",
   "diseño de página": "page layout",

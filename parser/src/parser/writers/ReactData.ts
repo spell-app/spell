@@ -1,7 +1,7 @@
 import { P } from "spell/parser/parser"
 
 import { isCoreCall, objectText, unwrapped } from "./jsShapes"
-import type { ReactProfile } from "./ReactProfile"
+import type { PlaceMap, ReactProfile } from "./ReactProfile"
 import { forEachNode } from "./WriterProject"
 
 /** The two endpoint kinds RTK Query has:  a read, and a write. */
@@ -44,8 +44,18 @@ export class ReactData {
     /** The feature folder:  `public-servers`. */
     private readonly feature: string,
     /** The app's own endpoints, reused by method and path. */
-    private readonly existing: readonly ReactEndpoint[] = []
+    private readonly existing: readonly ReactEndpoint[] = [],
+    /**
+     * Writing a PREVIEW (the editor's React tab), not an export:  a place the profile doesn't map, or a collection
+     * whose line gives no address, is read from an address of its own name (`/my-tasks/tasks`), never stopping it.
+     */
+    private readonly preview = false
   ) {}
+
+  /** The type of a saved thing's `id`:  the profile's `data.idType`, else `number`. */
+  get idType(): "number" | "string" {
+    return this.profile.data.idType ?? "number"
+  }
 
   ////////////////
   // ## Places
@@ -60,7 +70,8 @@ export class ReactData {
       if (!(object instanceof P.ASTObjectLiteral)) return
       const name = objectText(object, "name")
       if (!name) return
-      const place: ReactPlace = { name, collections: new Map(), listsUnder: new Map() }
+      const kind = objectText(object, "kind")
+      const place: ReactPlace = { name, ...(kind && { kind }), collections: new Map(), listsUnder: new Map() }
       for (const [key, value] of entriesOf(object)) {
         if (key === "checkedEvery" || key === "freshFor" || key === "holdFor") place[key] = numberOf(value)
         if (key === "neverChanges") place.neverChanges = true
@@ -69,9 +80,12 @@ export class ReactData {
             if (!(about instanceof P.ASTObjectLiteral)) continue
             const at = objectText(about, "at")
             const filters = entriesOf(about).find(([it]) => it === "filters")?.[1]
+            const fields = entriesOf(about).find(([it]) => it === "fields")?.[1]
+            const namesId = fields instanceof P.ASTObjectLiteral && entriesOf(fields).some(([it]) => it === "id")
             place.collections.set(plainKey(collection), {
               ...(at && { at }),
-              filters: textsOf(filters)
+              filters: textsOf(filters),
+              ...(namesId && { namesId })
             })
           }
         }
@@ -96,14 +110,36 @@ export class ReactData {
    * - `undefined` when the profile doesn't say, or says it's a file:  the writer stops, naming it.
    */
   appPath(placeName: string, path: string): string | undefined {
-    const map = this.profile.data.places[placeName]
-    if (!map) return undefined
+    const map = this.placeMapOf(placeName)
+    if (!map) return this.preview ? `/${slugOf(placeName.split("#").pop()!)}${path}` : undefined
     if ("base" in map) return `${map.base.replace(/\/$/, "")}${path}`
     if ("paths" in map) {
       const mapped = map.paths[path]
       return typeof mapped === "string" ? mapped : undefined
     }
     return undefined
+  }
+
+  /**
+   * The profile's map of place `placeName`:  by its name, else its name said with spaces or `_`, in any case
+   * (`#rest countries`).
+   */
+  private placeMapOf(placeName: string): PlaceMap | undefined {
+    const places = this.profile.data.places
+    if (places[placeName]) return places[placeName]
+    const said = (name: string) => name.replace(/[_\s]+/g, " ").toLowerCase()
+    const key = Object.keys(places).find((it) => said(it) === said(placeName))
+    return key ? places[key] : undefined
+  }
+
+  /** Does place `placeName` keep nothing it's sent (`PlaceMap.keepsNothing`)?  Its writes change the lists read. */
+  keepsNothing(placeName: string): boolean {
+    return !!this.placeMapOf(placeName)?.keepsNothing
+  }
+
+  /** The tag type of `type`'s endpoints:  the app's own, when the profile maps it (`data.tags`), else `type`. */
+  tagOf(type: string): string {
+    return this.profile.data.tags?.[type] ?? type
   }
 
   /**
@@ -135,7 +171,20 @@ export class ReactData {
 
   /** The address of `saved`'s collection, on its place:  `/todos`;  `undefined` when its line doesn't say. */
   collectionPath(saved: ReactSaved): string | undefined {
-    return this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.at
+    const at = this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.at
+    return at ?? (this.preview ? `/${slugOf(saved.collection)}` : undefined)
+  }
+
+  /**
+   * Does `saved`'s place give each thing an id:  Spell's own stores do (on this device, a file), and a collection whose
+   * line names its id field (`fields: { id: "login" }`);  `false` for a web server that doesn't say, whose rows may
+   * have none.
+   */
+  givesIds(saved: Pick<ReactSaved, "place" | "collection">): boolean {
+    const place = this.places.get(saved.place)
+    if (!place) return true
+    if (place.kind !== "web server") return true
+    return !!place.collections.get(plainKey(saved.collection))?.namesId
   }
 
   /** The fields `saved`'s server filters by (`it filters by user-id`), by our name:  `userId`. */
@@ -161,19 +210,22 @@ export class ReactData {
     const appPath = path && this.appPath(saved.place, path)
     if (!appPath) return undefined
     const type = saved.typeName
+    const tag = this.tagOf(type)
     return this.endpoint({
       kind: "query",
       name: `get${type}`,
       method: "GET",
       path: `${appPath}/{id}`,
-      tag: type,
+      tag,
       code: [
-        `builder.query<${type}, number>({`,
+        `builder.query<${type}, ${this.idType}>({`,
         `  query: (id) => \`${appPath}/\${id}\`,`,
-        `  providesTags: (_result, _error, id) => [{ type: "${type}", id }]${this.held(saved)}`,
+        ...this.transformed(saved, "row"),
+        `  providesTags: (_result, _error, id) => [{ type: "${tag}", id }]${this.held(saved)}`,
         "})"
       ],
-      types: [type]
+      types: [type],
+      returns: { type, list: false }
     })
   }
 
@@ -201,22 +253,29 @@ export class ReactData {
     const paramsType = !params.length
       ? "void"
       : `{ ${params.join("; ")} }${reads.some((read) => !read.length) ? " | void" : ""}`
+    const tag = this.tagOf(type)
     return this.endpoint({
       kind: "query",
       name,
       method: "GET",
       path: appPath,
-      tag: type,
+      tag,
       code: [
         `builder.query<${type}[], ${paramsType}>({`,
         params.length ? `  query: (params) => ({ url: "${appPath}", params }),` : `  query: () => "${appPath}",`,
-        "  providesTags: (result) => [",
-        `    { type: "${type}", id: "LIST" },`,
-        `    ...(result ?? []).map(({ id }) => ({ type: "${type}" as const, id }))`,
-        `  ]${this.held(saved)}`,
+        ...this.transformed(saved, "rows"),
+        ...(saved.hasNoId
+          ? [`  providesTags: [{ type: "${tag}", id: "LIST" }]${this.held(saved)}`]
+          : [
+              "  providesTags: (result) => [",
+              `    { type: "${tag}", id: "LIST" },`,
+              `    ...(result ?? []).map(({ id }) => ({ type: "${tag}" as const, id }))`,
+              `  ]${this.held(saved)}`
+            ]),
         "})"
       ],
-      types: [type]
+      types: [type],
+      returns: { type, list: true, every: true }
     })
   }
 
@@ -226,47 +285,56 @@ export class ReactData {
     const appPath = path && this.appPath(owner.place, path)
     if (!appPath) return undefined
     const type = item.typeName
+    const tag = this.tagOf(type)
     return this.endpoint({
       kind: "query",
       name: `get${owner.typeName}${upperFirst(field)}`,
       method: "GET",
       path: appPath,
-      tag: type,
+      tag,
       code: [
-        `builder.query<${type}[], number>({`,
+        `builder.query<${type}[], ${this.idType}>({`,
         `  query: (id) => \`${appPath.replace("{id}", "${id}")}\`,`,
-        `  providesTags: [{ type: "${type}", id: "LIST" }]${this.held(item)}`,
+        `  providesTags: [{ type: "${tag}", id: "LIST" }]${this.held(item)}`,
         "})"
       ],
-      types: [type]
+      types: [type],
+      returns: { type, list: true }
     })
   }
 
-  /** The hook writing a thing of `saved`, as `kind` says:  `useAddTodoMutation`. */
+  /**
+   * The hook writing a thing of `saved`, as `kind` says:  `useAddTodoMutation`.
+   * - Its reads asked again after it (`invalidatesTags`);  for a place that keeps nothing (`keepsNothing()`), its change
+   *   put into the reads already made instead (`changesKept()`, written with `apiFile()`).
+   */
   write(saved: ReactSaved, kind: WriteKind): ReactHook | undefined {
     const path = this.collectionPath(saved)
     const appPath = path && this.appPath(saved.place, path)
     if (!appPath) return undefined
     const type = saved.typeName
+    const tag = this.tagOf(type)
+    const keepsNothing = this.keepsNothing(saved.place)
+    const invalidates = (line: string) => (keepsNothing ? [] : [line])
     const code =
       kind === "add"
         ? [
             `builder.mutation<${type}, Omit<${type}, "id">>({`,
             `  query: (body) => ({ url: "${appPath}", method: "POST", body }),`,
-            `  invalidatesTags: [{ type: "${type}", id: "LIST" }]`,
+            ...invalidates(`  invalidatesTags: [{ type: "${tag}", id: "LIST" }]`),
             "})"
           ]
         : kind === "update"
           ? [
               `builder.mutation<${type}, Pick<${type}, "id"> & Partial<${type}>>({`,
               `  query: ({ id, ...changes }) => ({ url: \`${appPath}/\${id}\`, method: "PATCH", body: changes }),`,
-              `  invalidatesTags: (_result, _error, { id }) => [{ type: "${type}", id }]`,
+              ...invalidates(`  invalidatesTags: (_result, _error, { id }) => [{ type: "${tag}", id }]`),
               "})"
             ]
           : /* kind === "remove" */ [
-              "builder.mutation<void, number>({",
+              `builder.mutation<void, ${this.idType}>({`,
               `  query: (id) => ({ url: \`${appPath}/\${id}\`, method: "DELETE" }),`,
-              `  invalidatesTags: [{ type: "${type}", id: "LIST" }]`,
+              ...invalidates(`  invalidatesTags: [{ type: "${tag}", id: "LIST" }]`),
               "})"
             ]
     return this.endpoint({
@@ -274,11 +342,95 @@ export class ReactData {
       name: `${kind}${type}`,
       method: WRITE_METHODS[kind],
       path: kind === "add" ? appPath : `${appPath}/{id}`,
-      tag: type,
+      tag,
       code,
-      types: [type]
+      types: [type],
+      ...(keepsNothing && { keeps: { kind, type, place: saved.place } })
     })
   }
+
+  /**
+   * A write's `onQueryStarted`, for a place that keeps nothing:  once its server answers, its change put into every
+   * read of its type already made, with `updateQueryData`, so it stays on screen.
+   * - an add:  the new thing onto each list of every thing of its type (`readList()`'s)
+   * - a change:  the thing with its id changed, in each list and in its own read (`readById()`'s)
+   * - a removal:  the thing with its id taken out of each list
+   * - Each list's reads found by what they were asked with (`selectCachedArgsForQuery`).
+   * - A write that fails changes nothing.
+   */
+  protected changesKept(keeps: NonNullable<Endpoint["keeps"]>): string[] {
+    const { kind, type, place } = keeps
+    const api = `${this.apiName}.util`
+    const reads = [...this.endpoints.values()].filter(
+      (it) => it.kind === "query" && it.returns?.type === type && (kind !== "add" || it.returns.every)
+    )
+    if (!reads.length) return []
+    const item = lowerFirst(type)
+    const change: Record<WriteKind, { list: string; one?: string }> = {
+      add: { list: `(${plural(item)}) => {\n  ${plural(item)}.push(added)\n}` },
+      update: {
+        list: `(${plural(item)}) => {\n  const ${item} = ${plural(item)}.find((it) => it.id === id)\n  if (${item}) Object.assign(${item}, changes)\n}`,
+        one: `(${item}) => {\n  Object.assign(${item}, changes)\n}`
+      },
+      remove: { list: `(${plural(item)}) => ${plural(item)}.filter((it) => it.id !== id)` }
+    }
+    const dispatched = reads.flatMap((read) => {
+      if (!read.returns!.list) {
+        const one = change[kind].one
+        return one ? [`dispatch(${api}.updateQueryData("${read.name}", id, ${one}))`] : []
+      }
+      return [
+        `for (const args of ${api}.selectCachedArgsForQuery(getState(), "${read.name}"))`,
+        `  dispatch(${api}.updateQueryData("${read.name}", args, ${change[kind].list.replaceAll("\n", "\n  ")}))`
+      ]
+    })
+    if (!dispatched.length) return []
+    const given = kind === "add" ? "_body" : kind === "update" ? "{ id, ...changes }" : "id"
+    const answered = kind === "add" ? "const { data: added } = await queryFulfilled" : "await queryFulfilled"
+    const name = place.split("#").pop()!
+    return [
+      `  // ${name} keeps nothing:  the change goes into what was read, never read again`,
+      `  async onQueryStarted(${given}, { dispatch, getState, queryFulfilled }) {`,
+      "    try {",
+      `      ${answered}`,
+      ...dispatched.flatMap((line) => line.split("\n").map((it) => `      ${it}`)),
+      "    } catch {",
+      "      // the write failed:  what was read stays as it was",
+      "    }",
+      "  }"
+    ]
+  }
+
+  /**
+   * The LAZY hook of `read`, one of `readById()`'s or `readList()`'s:  `useLazyGetTodosQuery`, for a handler to read
+   * when it runs (`const [getTodos] = useLazyGetTodosQuery()`, `await getTodos().unwrap()`).
+   * - SIDE EFFECT:  notes the api file exports it, when the endpoint is the feature's own
+   */
+  lazy(read: ReactHook): ReactHook {
+    const hook = read.hook.replace(/^use/, "useLazy")
+    if (!read.from) this.lazyHooks.add(hook)
+    return { hook, ...(read.from && { from: read.from }) }
+  }
+
+  /** The lazy hooks a handler reads through (`lazy()`):  the api file exports them too. */
+  private readonly lazyHooks = new Set<string>()
+
+  /**
+   * Its `transformResponse`, when its things come from their place in another shape (`ReactSaved.fromWire`):
+   * one thing, `"row"`, or a list, `"rows"`;  none when they don't.
+   * - SIDE EFFECT:  notes the api file needs `listByCode()`
+   */
+  private transformed(saved: ReactSaved, read: "row" | "rows"): string[] {
+    if (!saved.fromWire) return []
+    this.needsListByCode = true
+    const type = saved.typeName
+    return read === "row"
+      ? [`  transformResponse: (row: ${type}) => (${saved.fromWire})(row),`]
+      : [`  transformResponse: (rows: ${type}[]) => rows.map(${saved.fromWire}),`]
+  }
+
+  /** A read's things come by a code (`transformed()`):  the api file writes `listByCode()`. */
+  private needsListByCode = false
 
   /** `keepUnusedDataFor`, when `saved`'s place says how long it holds what it read. */
   private held(saved: ReactSaved): string {
@@ -288,7 +440,8 @@ export class ReactData {
   }
 
   /** SIDE EFFECT:  notes `endpoint`, unless the app has one for its method and path:  its hook either way. */
-  private endpoint(endpoint: Endpoint): ReactHook {
+  private endpoint(made: Endpoint): ReactHook {
+    const endpoint = { ...made, name: this.profile.names?.endpoints?.[made.name] ?? made.name }
     const hook = `use${upperFirst(endpoint.name)}${endpoint.kind === "query" ? "Query" : "Mutation"}`
     const reused = this.existing.find((it) => it.method === endpoint.method && samePath(it.path, endpoint.path))
     if (reused) return { hook: reused.hook, from: reused.from }
@@ -324,10 +477,18 @@ export class ReactData {
     const base = newTags.length
       ? `${object}.enhanceEndpoints({ addTagTypes: [${newTags.map((tag) => `"${tag}"`).join(", ")}] })`
       : object
-    const endpoints = ordered.map((endpoint) => `    ${endpoint.name}: ${endpoint.code.join("\n    ")}`)
-    const hooks = ordered.map(
-      (endpoint) => `  use${upperFirst(endpoint.name)}${endpoint.kind === "query" ? "Query" : "Mutation"}`
-    )
+    const endpoints = ordered.map((endpoint) => {
+      const kept = endpoint.keeps ? this.changesKept(endpoint.keeps) : []
+      const code = kept.length
+        ? [...endpoint.code.slice(0, -2), endpoint.code.at(-2)!.replace(/,?$/, ","), ...kept, endpoint.code.at(-1)!]
+        : endpoint.code
+      return `    ${endpoint.name}: ${code.join("\n    ")}`
+    })
+    const hooks = ordered.flatMap((endpoint) => {
+      const hook = `use${upperFirst(endpoint.name)}${endpoint.kind === "query" ? "Query" : "Mutation"}`
+      const lazy = hook.replace(/^use/, "useLazy")
+      return [`  ${hook}`, ...(this.lazyHooks.has(lazy) ? [`  ${lazy}`] : [])]
+    })
     return [
       `import { ${object} } from "${from}"`,
       "",
@@ -340,6 +501,7 @@ export class ReactData {
       "})",
       "",
       `export const {\n${hooks.join(",\n")}\n} = ${this.apiName}`,
+      ...(this.needsListByCode ? ["", LIST_BY_CODE] : []),
       ""
     ].join("\n")
   }
@@ -361,8 +523,13 @@ export type ReactPlace = {
   holdFor?: number
   /** `it never changes`. */
   neverChanges?: boolean
-  /** Each collection, by its name without case or underscores (`jsonplaceholderusers`):  its address, its server filters. */
-  collections: Map<string, { at?: string; filters: string[] }>
+  /** Its kind:  `web server`, `json file`. */
+  kind?: string
+  /**
+   * Each collection, by its name without case or underscores (`jsonplaceholderusers`):  its address, its server filters,
+   * and whether its line names its things' id field.
+   */
+  collections: Map<string, { at?: string; filters: string[]; namesId?: boolean }>
   /** The lists under a thing of each collection, by field:  `posts` => `/users/{id}/posts`. */
   listsUnder: Map<string, Map<string, string>>
 }
@@ -375,6 +542,14 @@ export type ReactSaved = {
   collection: string
   /** Its TypeScript name:  `Todo`. */
   typeName: string
+  /**
+   * How a thing of it is read from what its place sends, when that differs:
+   * `(row: Country) => ({ ...row, currencies: listByCode(row.currencies, "code") })`,
+   * a list of things by a code sent as a map, `"currencies": { "EUR": { ... } }`, as the core reads it.
+   */
+  fromWire?: string
+  /** Its things have no id:  read only, from a server that sends none (REST Countries' countries). */
+  hasNoId?: boolean
 }
 
 /**
@@ -411,11 +586,34 @@ type Endpoint = {
   code: string[]
   /** The types of `types.ts` it names. */
   types: string[]
+  /** A read's things:  their type, a list or one, and a list of every thing of the type (`readList()`'s). */
+  returns?: { type: string; list: boolean; every?: boolean }
+  /** A write to a place that keeps nothing:  its change kept in the reads made (`ReactData.changesKept()`). */
+  keeps?: { kind: WriteKind; type: string; place: string }
 }
 
 ////////////////
 // ## Helpers
 ////////////////
+
+/**
+ * `listByCode()`, as an api file writes it:  a map by a code, as a place sends it, read as the list of things it makes,
+ * as the core reads one (its `rowsOfMapByKey()`).
+ */
+const LIST_BY_CODE = `/**
+ * A list of things sent as a map by their code (\`"currencies": { "EUR": { "name": "Euro" } }\`):  each thing with its code.
+ * - \`key\`:  the field its code goes in;  \`only\`:  the one other field, for a map of plain values (\`{ "fra": "French" }\`)
+ * - typed as the list it's read as:  what came is only that once it's been through here
+ */
+function listByCode<T>(map: T[] | undefined, key: string, only?: string): T[] {
+  if (Array.isArray(map)) return map as T[]
+  if (!map || typeof map !== "object") return []
+  return Object.entries(map).map(([code, held]) =>
+    held && typeof held === "object"
+      ? ({ [key]: code, ...held } as T)
+      : ({ [key]: code, ...(only && { [only]: held }) } as T)
+  )
+}`
 
 /** An object literal's entries, each property's name and value. */
 function entriesOf(object: P.ASTObjectLiteral): Array<[string, P.ASTExpression | undefined]> {
@@ -461,7 +659,7 @@ function samePath(a: string, b: string): boolean {
 }
 
 /** `name`, more than one:  `Todos`, `Companies`, `Addresses`. */
-function plural(name: string): string {
+export function plural(name: string): string {
   if (/[^aeiou]y$/i.test(name)) return `${name.slice(0, -1)}ies`
   if (/(?:s|x|z|ch|sh)$/i.test(name)) return `${name}es`
   return `${name}s`
@@ -470,4 +668,18 @@ function plural(name: string): string {
 /** `name` with its first letter a capital. */
 function upperFirst(name: string): string {
   return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+/** `name` with its first letter small:  `Todo` => `todo`. */
+function lowerFirst(name: string): string {
+  return name.charAt(0).toLowerCase() + name.slice(1)
+}
+
+/** `name` as an address's part:  `my_tasks` => `my-tasks`. */
+function slugOf(name: string): string {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/[^A-Za-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase()
 }

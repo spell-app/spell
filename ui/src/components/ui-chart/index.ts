@@ -1,8 +1,9 @@
 /**
- * The chart family:  defines `<ui-chart>` and exports its component, `UIChart`, and its DOM element class,
- * `DOMChartElement`.
- * - SIDE EFFECTS:  importing it defines the tag, and `<ui-dropdown>`, `<ui-item>` and `<ui-icon>` (its menu),
- *   `<ui-section>` and `<ui-table>` (its data, shown as a table).
+ * The chart family:
+ * defines `<ui-chart>`, and exports its component, `UIChart`, and its DOM element class, `DOMChartElement`.
+ * - SIDE EFFECTS:  importing it defines the tag, and the tags it uses:
+ *   - `<ui-dropdown>`, `<ui-item>` and `<ui-icon>`:  its menu
+ *   - `<ui-section>` and `<ui-table>`:  its data, shown as a table
  * - Also the library's `spell/ui/ui-chart` entry.
  * - Observable Plot is NOT in this chunk:  `PlotEngine` loads on the first draw (`UIChart.engines`).
  */

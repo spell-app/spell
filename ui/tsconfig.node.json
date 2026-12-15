@@ -15,7 +15,16 @@
     "jsxImportSource": "@solidjs/web",
     "types": ["node", "vite/client"]
   },
-  "include": ["src/tools", "src/cli", "scripts", "vite.config.ts", "vite.site.config.ts", "vitest.config.ts"],
+  "include": [
+    "src/tools",
+    "src/cli",
+    "scripts",
+    "vite.config.ts",
+    "vite.site.config.ts",
+    "vitest.config.ts",
+    // the types of Plotly's smaller build, which ships none:  node code reaches the chart's Plotly engine too
+    "src/components/ui-chart/Plotly.d.ts"
+  ],
   // the Solid host app's build output (`yarn smoke`)
   "exclude": ["node_modules", "src/tools/frameworks/solid/dist"]
 }

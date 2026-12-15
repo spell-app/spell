@@ -204,7 +204,8 @@ export class SpellType extends P.Pattern<never, TypeMatchData> {
     let count = 0
     while (count < SpellType.MAX_NAME_WORDS && count < tokens.length && this.test(scope, tokens, count)) count++
     if (count && count < tokens.length) {
-      const withGrammarWords = this.declaredWithGrammarWords(scope, types, tokens)
+      const withGrammarWords =
+        this.declaredWithGrammarWords(scope, types, tokens) ?? this.builtInWithGrammarWords(scope, types, tokens)
       if (withGrammarWords) return withGrammarWords
     }
     for (; count > 1; count--) {
@@ -240,6 +241,25 @@ export class SpellType extends P.Pattern<never, TypeMatchData> {
     const match = this.typeMatch(scope, words, scopeType, scopeType.name)
     match.data.numberWord = `${words[0]!.value}`
     return match
+  }
+
+  /**
+   * A built-in type the language says in words holding a grammar word, from the first token:
+   * Spanish's `gráfico de barras` (`bar chart`;  epic `ui-chart` P2), which `de` would otherwise end at `gráfico`.
+   * - Only the language's own type words (`SP.Language.typeWords`), longest first.
+   */
+  private builtInWithGrammarWords(
+    scope: P.Scope,
+    types: NonNullable<P.Scope["types"]>,
+    tokens: P.Token[]
+  ): P.MatchFor<this> | undefined {
+    const names = typeWordsWithGrammarWords(SP.Language.of(scope))
+    if (!names.length) return undefined
+    const count = longestNameIn(SpellType.lowerWords(tokens, SpellType.MAX_NAME_WORDS), names)
+    if (!count) return undefined
+    const words = tokens.slice(0, count)
+    const scopeType = types.get(this.mapValue(SpellType.joined(words)))
+    return scopeType ? this.typeMatch(scope, words, scopeType) : undefined
   }
 
   /**
@@ -366,4 +386,22 @@ export function getKnownType(match: P.Match): P.TypeScope {
   const scopeType = match.is(SpellType) ? match.data.scopeType : undefined
   if (!scopeType || scopeType === NONE) throw new TypeError(`Expected match for a known type, got '${match.raw}'.`)
   return scopeType
+}
+
+/** Each language's type words of several words holding a grammar word:  `gráfico de barras`.  By language, once. */
+const TYPE_WORDS_WITH_GRAMMAR_WORDS = new WeakMap<object, string[]>()
+
+/** `language`'s type words of several words, one of them on its blacklist (`de`):  see `builtInWithGrammarWords()`. */
+function typeWordsWithGrammarWords(language: SP.Language): string[] {
+  let names = TYPE_WORDS_WITH_GRAMMAR_WORDS.get(language)
+  if (!names) {
+    const { typeWords } = language
+    const { blacklist } = language.words
+    names = Object.keys(typeWords).filter((words) => {
+      const each = words.split(" ")
+      return each.length > 1 && each.slice(1, -1).some((word) => !!blacklist[word])
+    })
+    TYPE_WORDS_WITH_GRAMMAR_WORDS.set(language, names)
+  }
+  return names
 }

@@ -5,6 +5,7 @@ import { PLACE_KINDS } from "spell/parser/py/places"
 import type { PY } from "spell/parser/py"
 import type { OneFileInput } from "spell/parser/parser/writers/ReactOneFile"
 
+import { ComponentPacks } from "./ComponentPacks"
 import { COMPILED_JS_SUFFIX, COMPILED_PY_SUFFIX, COMPILED_TSX_SUFFIX, ELEMENTS_JS_SUFFIX } from "./spell.types"
 
 /**
@@ -147,8 +148,25 @@ export const TARGETS: Record<string, Target> = {
   // - no `.tsx` beside the project:  nothing is compiled to it
   react: loadsItsWriter(
     { name: "react", suffix: ".react.tsx", can: { draw: "dom", run: false }, readsAsOneFile: true },
-    async () => (await import("spell/parser/parser/writers/ReactOneFile")).ReactOneFile.instance
+    async () => {
+      const [{ ReactOneFile }, { ReactWriter }] = await Promise.all([
+        import("spell/parser/parser/writers/ReactOneFile"),
+        import("spell/parser/parser/writers/ReactWriter")
+      ])
+      ReactWriter.packWords = REACT_PACK_WORDS
+      return ReactOneFile.instance
+    }
   )
+}
+
+/**
+ * Spell UI's words in other languages, read back to its own, for the React writer (`P.ReactWriter.packWords`):
+ * from the component packs registered, by the language a tag's prefix names (`es-contenedor`:  Spanish).
+ */
+export const REACT_PACK_WORDS = {
+  tagOf: (tag: string) => ComponentPacks.canonicalTagFor(tag, tag.slice(0, 2)),
+  attributeOf: (tag: string, attribute: string, value: string | number | boolean) =>
+    ComponentPacks.readAttribute({ tag, attribute, value }, tag.slice(0, 2))
 }
 
 /** The target everything runs:  always compiled -- see the module docs. */

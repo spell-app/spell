@@ -282,8 +282,10 @@ export const DEFAULTS_TABLE: Readonly<
   "ui-chart": [
     { name: "engine", kind: "string", group: "content" },
     { name: "source", kind: "string", group: "content" },
+    { name: "draw", kind: "string", group: "content" },
     { name: "data", kind: "json", group: "content" },
     { name: "spec", kind: "json", group: "content" },
+    { name: "render", kind: "enum", group: "behaviour", values: ["page", "server"] },
     { name: "width", kind: "number", group: "layout" },
     { name: "height", kind: "number", group: "layout" },
     { name: "scheme", kind: "enum", group: "appearance", values: ["auto", "light", "dark"] },
@@ -1692,6 +1694,17 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "fluid", kind: "boolean", group: "layout" },
     { name: "grow", kind: "string", group: "layout" },
     { name: "shrink", kind: "string", group: "layout" }
+  ],
+  "ui-sparkline": [
+    { name: "values", kind: "string", group: "content" },
+    { name: "key", kind: "string", group: "content" },
+    { name: "kind", kind: "enum", group: "appearance", values: ["line", "bars", "win-loss"] },
+    { name: "marks", kind: "string", group: "appearance" },
+    { name: "normal-range", kind: "string", group: "appearance" },
+    { name: "range", kind: "string", group: "layout" },
+    { name: "width", kind: "number", group: "layout" },
+    { name: "height", kind: "number", group: "layout" },
+    { name: "label", kind: "string", group: "name" }
   ],
   "ui-split-panel": [
     { name: "columns", kind: "string", group: "layout" },

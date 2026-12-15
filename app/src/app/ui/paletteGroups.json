@@ -155,7 +155,8 @@
         "ui-tree-diagram",
         "ui-tree-node",
         "ui-mermaid-diagram",
-        "ui-chart"
+        "ui-chart",
+        "ui-sparkline"
       ]
     },
     {

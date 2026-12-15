@@ -1,7 +1,7 @@
 /**
  * Master import file for the classes `core` exposes to compiled spell code.
  * - Re-exported from `spell/parser/core`'s own barrel (`export * from "./classes"`) so `Thing`, `List`, `App`, `View`,
- *   `Page`, `TwoSidedView`, `Site`, `PageLayout` and `ViewableList` are available alongside the rest of `core`.
+ *   `Page`, `TwoSidedView`, `Site`, `PageLayout`, `ViewableList`, `Place`, `Chart` and its kinds are available alongside the rest of `core`.
  *
  * NOTE: imports reach into `spell/parser/core/core` and `spell/parser/core/Core` directly
  * rather than the `spell/parser/core` barrel:
@@ -21,6 +21,11 @@ import { Site } from "./Site"
 import { PageLayout } from "./PageLayout"
 import { ViewableList } from "./ViewableList"
 import { Place } from "./Place"
+import { Chart } from "./Chart"
+import { BarChart } from "./BarChart"
+import { LineChart } from "./LineChart"
+import { DotChart } from "./DotChart"
+import { AreaChart } from "./AreaChart"
 
 /** Base-type registry, and where an app mounts.  Drawing is `../drawing.ts`. */
 export const classesMethods = defineCoreModule({
@@ -61,5 +66,22 @@ export const classesMethods = defineCoreModule({
 Object.assign(core, classesMethods)
 
 // Compiled spell imports these -- `import { core, Thing, List, App, ... } from "@spell/core"`.  No globals.
-export { Thing, List, App, View, Page, TwoSidedView, SiteBase, Site, PageLayout, ViewableList, Place }
+export {
+  Thing,
+  List,
+  App,
+  View,
+  Page,
+  TwoSidedView,
+  SiteBase,
+  Site,
+  PageLayout,
+  ViewableList,
+  Place,
+  Chart,
+  BarChart,
+  LineChart,
+  DotChart,
+  AreaChart
+}
 export type { ListCallback } from "./List"

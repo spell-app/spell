@@ -1,0 +1,460 @@
+/**
+ * `spell react export`'s work (epic `back2react` P5), once the app's `reactExportCommand` has found and parsed the
+ * project:  a page, or every page of a project, written into a React app as its developers would write it.
+ * - In order (`exportToReact()`):
+ *   1. load the app's profile, a `.ts` file, with `tsx`
+ *   2. read Spell UI's element list (the app's pinned version's, else Spell's own) and the app's own endpoints
+ *   3. write the files (`ReactWriter.exportProject()`), stopping on anything it can't write;  add each page's test
+ *      (`ReactExportFiles`);  format each as the profile says (`SRV.formatCode()`)
+ *   4. write each into the app, merged with its hand edits from the last export (`SRV.KeptBaseWriter`), the bases
+ *      kept in the export folder, outside the app
+ *   5. the shell edits (routes, router, side menu, breadcrumbs) made to copies in the export folder, and printed
+ *      as a patch (`ReactShellPatch`, `SRV.Git.diff()`):  never written into the app
+ *   6. the app's checks, the commands the profile names, each in the app's checkout (`CLI.runChild()`)
+ * - Exits 1 when a file clashes or a check fails;  a file it can't write throws before anything is written.
+ * - Its position:  node, in the parser folder's `cli`;  the writer itself (`spell/parser/parser/writers/...`) knows no
+ *   disk.  NEVER imports the app folder:  `ReactExportSource` is what the app hands over.
+ */
+import { createHash } from "node:crypto"
+import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { homedir } from "node:os"
+import { basename, dirname, join, relative, resolve } from "node:path"
+
+import type { Plugin } from "esbuild"
+
+import { CLI } from "spell/cli"
+import { SRV } from "spell/server"
+import { P } from "spell/parser/parser"
+import { SP } from "spell/parser/spell"
+import type { ReactEndpoint } from "spell/parser/parser/writers/ReactData"
+import { ReactElements } from "spell/parser/parser/writers/ReactElements"
+import {
+  ReactExportFiles,
+  featureFolderFor,
+  wordsOf,
+  type ExportedPage
+} from "spell/parser/parser/writers/ReactExportFiles"
+import type { ReactChecks, ReactProfile } from "spell/parser/parser/writers/ReactProfile"
+import { ReactWriter } from "spell/parser/parser/writers/ReactWriter"
+import type { ReactExportOptions } from "spell/parser/cli"
+import { ReactShellPatch, ShellPage } from "./reactShellPatch"
+
+/** Where Spell's own element list is, in the kit:  for an app whose pinned Spell UI ships none. */
+const SPELL_ELEMENTS = "ui/docs/__data/custom-elements.json"
+
+/** The checks, in the order they run, by their name in the profile's `checks`. */
+const CHECKS = ["typecheck", "lint", "test", "build"] as const satisfies Array<keyof ReactChecks>
+
+/** What the app hands over:  the project, parsed. */
+export type ReactExportSource = {
+  /** The project's name:  `PublicServers`;  its feature folder is this in kebab case, unless `--feature`. */
+  projectName: string
+  /** Its files, in its project file's order, with their trees:  each one's path in the project, `/JSONPlaceholder.spell`. */
+  files: Array<{ path: string; part: P.ASTNode | undefined }>
+  /** Its scope, parsed. */
+  scope: P.Scope
+  /** One page's file, when only it is exported:  `/JSONPlaceholder.spell`. */
+  page?: string | undefined
+}
+
+/** What `exportToReact()` can be handed instead of the real thing, for tests. */
+export type ReactExportSettings = {
+  /** Print a line:  default to standard output (the app's command line silences `console`). */
+  print?: (line: string) => void
+  /** Run a check's command in `cwd`, resolving to its exit code:  default `CLI.runChild()`. */
+  runCheck?: (command: string, args: string[], cwd: string) => Promise<number>
+  /** The profile, already loaded:  default `options.profile`, loaded with `tsx`. */
+  profile?: ReactProfile
+}
+
+/** What an export did:  see `exportToReact()`. */
+export type ReactExportResult = {
+  /** Its exit code. */
+  code: number
+  /** Each file's write, by its path under the app's source folder. */
+  written: SRV.KeptBaseReport[]
+  /** The shell patch, `""` when no shell file changes. */
+  patch: string
+  /** Each check run, and how it ended. */
+  checks: Array<{ name: string; code: number }>
+}
+
+/** `spell react export`:  see the file's docstring;  resolves to its exit code. */
+export async function reactExport(source: ReactExportSource, options: ReactExportOptions): Promise<number> {
+  return (await exportToReact(source, options)).code
+}
+
+/**
+ * Export `source` into the app `options` names:  see the file's docstring.
+ * - throws a `CLI.CliError` for a missing profile or app folder;  a `P.ParserError` naming what it can't write
+ */
+export async function exportToReact(
+  source: ReactExportSource,
+  options: ReactExportOptions,
+  { print = printLine, runCheck = defaultRunCheck, profile: givenProfile }: ReactExportSettings = {}
+): Promise<ReactExportResult> {
+  const app = resolve(options.app ?? process.cwd())
+  const profile = givenProfile ?? (await loadProfile(options.profile))
+  const src = join(app, profile.app.src)
+  if (!existsSync(src)) throw new CLI.CliError(`no folder ${profile.app.src} in ${app}:  pass the app's folder, --app`)
+  const checkout = checkoutOf(src, app)
+  const out = resolve(options.out ?? defaultOut(app))
+  const feature = options.feature ?? featureFolderFor(source.projectName)
+  const layout = new ReactExportFiles(profile, feature)
+
+  // 1. write the files, stopping on anything it can't;  the react target loaded reads Spell UI's tags in Spanish too
+  await SP.loadTarget("react")
+  const elements = elementsFor(checkout)
+  const endpoints = endpointsIn(src, profile, layout)
+  const exported = ReactWriter.exportProject({
+    parts: partsFor(source),
+    known: source.files.map((file) => file.part),
+    scope: source.scope,
+    profile,
+    feature,
+    elements,
+    endpoints
+  })
+  for (const warning of exported.warnings) print(`note:  ${warning}`)
+  const files = new Map(exported.check())
+  const pages = layout.pagesIn(files)
+  for (const page of pages) files.set(layout.testPathFor(page), layout.pageTest(page, files, exported.facts))
+
+  // 2. formatted, then merged into the app's files
+  const writer = new SRV.KeptBaseWriter({ target: src, basesFolder: join(out, "bases") })
+  const format = formatOptions(profile)
+  print(
+    `Exporting ${source.page ? `${source.page.slice(1)} of ${source.projectName}` : source.projectName} into ${shown(src)}:`
+  )
+  for (const [path, text] of files) {
+    const { action } = writer.write(path, await SRV.formatCode(path, text, format))
+    if (action !== "unchanged") print(`  ${action.padEnd(9)} ${path}`)
+  }
+  const clashed = writer.report.filter((done) => done.action === "clashed")
+  const deleted = writer.report.filter((done) => done.action === "deleted")
+  if (clashed.length) print(`${clashed.length} file(s) clashed with hand edits:  resolve the conflict markers in each`)
+  if (deleted.length) print(`${deleted.length} file(s) the app deleted stay deleted`)
+  const tagTypes = exported.tagTypes.filter((tag) => !profile.data.api.tagTypes?.includes(tag))
+  if (tagTypes.length) print(`api.ts adds tag types the app's API object lacks:  ${tagTypes.join(", ")}`)
+
+  // 3. the shell edits, printed as a patch
+  const patch = shellPatch({ src, app, out, profile, layout, pages, source, print })
+
+  // 4. the app's checks
+  const checks: ReactExportResult["checks"] = []
+  if (options.checks !== false) {
+    const written = writer.report.filter((done) => done.action !== "deleted").map((done) => join(src, done.path))
+    const tests = pages.map((page) => join(src, layout.testPathFor(page)))
+    for (const name of CHECKS) {
+      const command = profile.checks?.[name]
+      if (!command) continue
+      const filesFor = (name === "test" ? tests : written).map((file) => relative(checkout, file))
+      const [program, ...args] = command
+        .split(/\s+/)
+        .filter(Boolean)
+        .flatMap((word) => (word === "{files}" ? filesFor : [word]))
+      print(`check ${name}:  ${[program, ...args].join(" ")}`)
+      checks.push({ name, code: await runCheck(program!, args, checkout) })
+    }
+    const failed = checks.filter((check) => check.code !== 0)
+    print(
+      failed.length
+        ? `checks failed:  ${failed.map((check) => check.name).join(", ")}`
+        : checks.length
+          ? `checks passed:  ${checks.map((check) => check.name).join(", ")}`
+          : "no checks:  the profile names none"
+    )
+  }
+  const failed = clashed.length > 0 || checks.some((check) => check.code !== 0)
+  return { code: failed ? CLI.EXIT.ERRORS : CLI.EXIT.OK, written: writer.report, patch, checks }
+}
+
+////////////////
+// ## What it reads
+////////////////
+
+/**
+ * The profile at `file`:  its default export.
+ * - It's TypeScript, kept in the app's folder:  bundled with esbuild (what `tsx` runs on) into one module, then loaded,
+ *   so its own imports work wherever it is;  `spell/...` (its `defineReactProfile()`) is this kit's source.
+ * - throws a `CLI.CliError` with no file, or one with no profile as its default export;  esbuild's error when it won't build
+ */
+export async function loadProfile(file: string | undefined): Promise<ReactProfile> {
+  if (!file) throw new CLI.CliError("which profile?  --profile <file>, the app's React profile")
+  const path = resolve(file)
+  if (!existsSync(path)) throw new CLI.CliError(`no profile at ${path}`)
+  const { build } = await import("esbuild")
+  const { sourceFileFor } = await import("spell/toolchain/sourceNames")
+  const kitNames: Plugin = {
+    name: "kit-names",
+    setup(builder) {
+      builder.onResolve({ filter: /^spell(\/|$)/ }, ({ path: name }) => {
+        const found = sourceFileFor(name, import.meta.filename)
+        return found ? { path: found } : undefined
+      })
+    }
+  }
+  const bundled = await build({
+    entryPoints: [path],
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "node",
+    packages: "external",
+    plugins: [kitNames],
+    logLevel: "silent"
+  })
+  const code = bundled.outputFiles[0]!.text
+  const loaded = (await import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`)) as {
+    default?: unknown
+  }
+  const profile = loaded.default
+  if (!profile || typeof profile !== "object" || !("app" in profile)) {
+    throw new CLI.CliError(`${file} has no profile as its default export:  export default defineReactProfile({ ... })`)
+  }
+  return profile as ReactProfile
+}
+
+/**
+ * The parts to write:  every file's;  or, for one page, its own file's and those of the files it needs.
+ * - A file is needed when it declares a type a needed file names (`todo`, in the page), and holds no page itself:
+ *   so the page's place and its things come along, and the project's other pages don't.
+ * - throws a `CLI.CliError` when the page isn't one of the project's files
+ */
+export function partsFor(source: ReactExportSource): Array<P.ASTNode | undefined> {
+  if (!source.page) return source.files.map((file) => file.part)
+  const page = source.files.find((file) => file.path === source.page)
+  if (!page) throw new CLI.CliError(`${source.page} isn't a file of ${source.projectName}`)
+  const others = source.files.filter((file) => file !== page && !holdsAPage(file.part))
+  const needed = [page]
+  const named = namesIn(page.part)
+  for (let added = true; added;) {
+    added = false
+    for (const file of others) {
+      if (needed.includes(file) || !typesIn(file.part).some((type) => named.has(type))) continue
+      needed.push(file)
+      for (const name of namesIn(file.part)) named.add(name)
+      added = true
+    }
+  }
+  return source.files.filter((file) => needed.includes(file)).map((file) => file.part)
+}
+
+/** Does `part` declare a page (a `Page`, or a type named `... page`, as `ReactWriter` reads one)? */
+function holdsAPage(part: P.ASTNode | undefined): boolean {
+  return typesIn(part, (node) => node.superType?.name === "Page" || /Page$/.test(node.type.name)).length > 0
+}
+
+/** The names of the types `part` declares, those `which` picks. */
+function typesIn(part: P.ASTNode | undefined, which: (node: P.ASTClassDeclaration) => boolean = () => true): string[] {
+  const types: string[] = []
+  P.forEachNode(part, (node) => {
+    if (node instanceof P.ASTClassDeclaration && which(node)) types.push(node.type.name)
+  })
+  return types
+}
+
+/**
+ * Every name `part` says:  each node's fields ending in `name`, and each text it holds,
+ * as a list's item type is (`a list of cards`:  `"Card"`).
+ */
+function namesIn(part: P.ASTNode | undefined): Set<string> {
+  const names = new Set<string>()
+  P.forEachNode(part, (node) => {
+    const fields = node as unknown as Record<string, unknown>
+    for (const key in fields) {
+      const value = fields[key]
+      if (typeof value === "string" && (/name$/i.test(key) || key === "value")) names.add(value)
+    }
+  })
+  return names
+}
+
+/**
+ * Spell UI's elements, as the app has them:  its pinned `spell-ui`'s list (its `package.json`'s `"customElements"`),
+ * else Spell's own, which the writer warns may differ;  `undefined` when there's neither.
+ */
+export function elementsFor(checkout: string): ReactElements | undefined {
+  const pinned = join(checkout, "node_modules", "spell-ui", "package.json")
+  if (existsSync(pinned)) {
+    const manifest = (JSON.parse(readFileSync(pinned, "utf8")) as { customElements?: string }).customElements
+    const file = manifest && join(dirname(pinned), manifest)
+    if (file && existsSync(file)) return ReactElements.fromManifest(JSON.parse(readFileSync(file, "utf8")), "app")
+  }
+  const spells = join(CLI.KIT_ROOT, SPELL_ELEMENTS)
+  return existsSync(spells) ? ReactElements.fromManifest(JSON.parse(readFileSync(spells, "utf8")), "spell") : undefined
+}
+
+/**
+ * The app's own endpoints, from the files the profile's `data.reuse` names (globs, under the app's source folder):
+ * each `name: builder.query<...>({ query: ... })`, its method and path read off its `query`.
+ * - A light scan of the text, not a type check:  a path built in code it can't read is skipped.
+ * - The feature's own `api.ts` is left out:  it's what this export writes.
+ */
+export function endpointsIn(src: string, profile: ReactProfile, layout: ReactExportFiles): ReactEndpoint[] {
+  const own = layout.filled(profile.app.api.file)
+  const endpoints: ReactEndpoint[] = []
+  for (const pattern of profile.data.reuse ?? []) {
+    for (const path of globSync(pattern, { cwd: src })) {
+      const from = layout.moduleFor(path)
+      if (path === own || !from) continue
+      endpoints.push(...endpointsInText(readFileSync(join(src, path), "utf8"), from))
+    }
+  }
+  return endpoints
+}
+
+/** The endpoints `text` (an RTK Query API file, imported as `from`) declares:  see `endpointsIn()`. */
+export function endpointsInText(text: string, from: string): ReactEndpoint[] {
+  const endpoints: ReactEndpoint[] = []
+  const starts = [...text.matchAll(/(\w+)\s*:\s*builder\.(query|mutation)\b/g)]
+  starts.forEach((start, index) => {
+    const [, name, kind] = start
+    const block = text.slice(start.index, starts[index + 1]?.index ?? text.length)
+    const path = /query\s*:\s*\([^)]*\)\s*=>\s*(?:\(\s*\{[^}]*?url\s*:\s*)?(["'`])([^"'`]*)\1/.exec(block)?.[2]
+    if (path === undefined) return
+    const method = (/method\s*:\s*["'](\w+)["']/.exec(block)?.[1]?.toUpperCase() ??
+      (kind === "query" ? "GET" : "POST")) as ReactEndpoint["method"]
+    endpoints.push({
+      method,
+      path: path.replace(/\$\{\s*(\w+)\s*\}/g, "{$1}"),
+      hook: `use${name!.charAt(0).toUpperCase()}${name!.slice(1)}${kind === "query" ? "Query" : "Mutation"}`,
+      from
+    })
+  })
+  return endpoints
+}
+
+/** The profile's code style, as the formatter takes it. */
+function formatOptions(profile: ReactProfile): SRV.FormatOptions {
+  const { quotes, semicolons, width, trailingComma } = profile.app.format
+  return {
+    singleQuote: quotes === "single",
+    semi: semicolons,
+    printWidth: width,
+    ...(trailingComma && { trailingComma })
+  }
+}
+
+/** The folder the app's `package.json` is in:  `src`'s nearest, up to `app`;  `app` itself when there's none. */
+function checkoutOf(src: string, app: string): string {
+  for (let folder = src; folder.startsWith(app); folder = dirname(folder)) {
+    if (existsSync(join(folder, "package.json"))) return folder
+    if (folder === app) break
+  }
+  return app
+}
+
+/** The export folder for the app at `app`, when `--out` isn't given:  one per checkout, outside it. */
+function defaultOut(app: string): string {
+  const hash = createHash("sha256").update(app).digest("hex").slice(0, 8)
+  return join(homedir(), ".spell", "react-exports", `${basename(app)}-${hash}`)
+}
+
+/** `line` on standard output. */
+function printLine(line: string): void {
+  process.stdout.write(`${line}\n`)
+}
+
+/** Run `command` in `cwd`, its output on this terminal. */
+function defaultRunCheck(command: string, args: string[], cwd: string): Promise<number> {
+  return CLI.runChild(command, args, { cwd })
+}
+
+////////////////
+// ## The shell patch
+////////////////
+
+/**
+ * The shell's edits for each page the app's router doesn't load yet, made to copies in `<out>/shell/`, printed and
+ * saved as `<out>/shell.patch`, its paths from `app` (`git apply` there):  the patch, `""` when nothing changes.
+ */
+function shellPatch({
+  src,
+  app,
+  out,
+  profile,
+  layout,
+  pages,
+  source,
+  print
+}: {
+  src: string
+  app: string
+  out: string
+  profile: ReactProfile
+  layout: ReactExportFiles
+  pages: ExportedPage[]
+  source: ReactExportSource
+  print: (line: string) => void
+}): string {
+  const { shell } = profile
+  const edits = new ReactShellPatch(shell.routes.object)
+  const shellFiles = [
+    { path: shell.routes.file, edit: edits.routes.bind(edits) },
+    { path: shell.router.file, edit: edits.router.bind(edits) },
+    {
+      path: shell.nav.file,
+      edit: (text: string, page: ShellPage, file: string) => edits.nav(text, page, file, profile.iconsFrom)
+    },
+    { path: shell.breadcrumbs.file, edit: edits.breadcrumbs.bind(edits) }
+  ]
+  const router = readIfThere(join(src, shell.router.file))
+  const shellPages = pages
+    .map((page) => shellPageFor(page, layout, source, profile))
+    .filter((page) => !router.includes(page.module))
+  const folder = join(out, "shell")
+  rmSync(folder, { recursive: true, force: true })
+  for (const { path, edit } of shellFiles) {
+    const before = readIfThere(join(src, path))
+    const after = shellPages.reduce((text, page) => edit(text, page, join(profile.app.src, path)), before)
+    for (const [side, text] of [
+      ["before", before],
+      ["after", after]
+    ] as const) {
+      const copy = join(folder, side, profile.app.src, path)
+      mkdirSync(dirname(copy), { recursive: true })
+      writeFileSync(copy, text)
+    }
+  }
+  const diff = existsSync(folder) ? SRV.Git.diff("before", "after", { cwd: folder }) : { text: "", changed: false }
+  const patch = diff.text.replace(/(^|\s)a\/before\//gm, "$1a/").replace(/(^|\s)b\/after\//gm, "$1b/")
+  const patchFile = join(out, "shell.patch")
+  if (patch) {
+    writeFileSync(patchFile, patch)
+    print(`The app's shell needs these edits;  apply them yourself (git apply ${patchFile}, in ${app}):`)
+    print(patch.trimEnd())
+  } else rmSync(patchFile, { force: true })
+  for (const note of edits.notes) print(`shell:  ${note}`)
+  return patch
+}
+
+/**
+ * `page` as the shell knows it:  its module, its title (its Spell file's name, when it's the same word), and its
+ * section (the profile's `shell.section`, else its feature's).
+ */
+function shellPageFor(
+  page: ExportedPage,
+  layout: ReactExportFiles,
+  source: ReactExportSource,
+  profile: ReactProfile
+): ShellPage {
+  const plain = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "")
+  const fileName = source.files
+    .map((file) => basename(file.path).replace(/\..*$/, ""))
+    .find((name) => plain(name) === plain(page.name))
+  const module = layout.moduleFor(page.path) ?? page.path.replace(/\.tsx?$/, "")
+  const section = profile.shell.section ?? { title: wordsOf(source.projectName).join(" ") }
+  return new ShellPage(page.name, module, fileName ?? wordsOf(page.name).join(" "), section)
+}
+
+/** `path` as the person reads it:  from the current folder when it's inside it, else whole. */
+function shown(path: string): string {
+  const inside = relative(process.cwd(), path)
+  return inside && !inside.startsWith("..") ? inside : path
+}
+
+/** `file`'s text, `""` when there's none. */
+function readIfThere(file: string): string {
+  return existsSync(file) ? readFileSync(file, "utf8") : ""
+}

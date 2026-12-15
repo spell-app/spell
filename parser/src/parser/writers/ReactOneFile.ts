@@ -1,7 +1,8 @@
 import { P } from "spell/parser/parser"
 
+import { ReactData } from "./ReactData"
 import type { ReactProfile } from "./ReactProfile"
-import { ReactWriter } from "./ReactWriter"
+import { ReactWriter, type CantWrite } from "./ReactWriter"
 import { SAMPLE_REACT_PROFILE } from "./SampleReactProfile"
 
 /** What `ReactOneFile.oneFile()` is handed. */
@@ -24,7 +25,9 @@ export type OneFileInput = {
  *   - their imports gathered at the top, each once;  the ones between its own files left out
  *   - each file under a comment naming its path in the app
  *   - source marks left in, so `P.SourceMarks.extract()` makes the code's source map, as for the other targets
- * - throws a `P.ParserError` naming what it can't write, as `ReactExport.check()` does:  the tab shows why.
+ * - What it can't write, it says at the top, a comment a line, and shows the rest:  an export stops on those
+ *   (`ReactExport.check()`), the tab never does.
+ * - A PREVIEW:  a place its profile doesn't map is read from an address of its own name (`ReactData`'s `preview`).
  * - NOT for exporting:  that writes the files themselves (`spell react export`).
  ****************/
 export class ReactOneFile extends ReactWriter {
@@ -39,7 +42,8 @@ export class ReactOneFile extends ReactWriter {
   /**
    * `input`'s project as one React file, its source marks still in.
    * - Writes as `ReactWriter.exportProject()` does, but through THIS writer, so each member is marked (below).
-   * - throws a `P.ParserError` naming what it can't write
+   * - What it can't write leads it, a comment a line (`cantWriteComment()`).
+   * - NEVER throws for what it can't write.
    */
   oneFile({ parts, scope, profile = SAMPLE_REACT_PROFILE, feature }: OneFileInput): string {
     const files = parts.map((part) =>
@@ -48,12 +52,13 @@ export class ReactOneFile extends ReactWriter {
     const write = () => {
       const writer = ReactOneFile.instance.forProject(files, scope)
       writer.profile = profile
+      writer.data = new ReactData(profile, feature, [], true)
       writer.cantWrite.length = 0
       return writer.exportFiles(files, feature)
     }
     const parser = scope.parser
-    const written = (parser ? parser.inPlay(write) : write()).check()
-    return joinedFiles(written)
+    const written = parser ? parser.inPlay(write) : write()
+    return cantWriteComment(written.cantWrite) + joinedFiles(written.files)
   }
 
   ////////////////
@@ -61,6 +66,11 @@ export class ReactOneFile extends ReactWriter {
   // The statements a body holds are marked as `write()` writes them;  a member the writer writes in one piece
   // (a state, a derived value, a handler's head, a drawing) is marked here, so Follow Along reaches it.
   ////////////////
+
+  /** A page or view, marked at its declaration:  its `export function` line follows the type's line. */
+  protected override component(declaration: P.ASTClassDeclaration, kind: Parameters<ReactWriter["component"]>[1]) {
+    return marked(super.component(declaration, kind), declaration)
+  }
 
   /** A page's state, marked at its property. */
   protected override useState(declaration: P.ASTClassDeclaration, property: P.ASTReactiveProperty, frame: never) {
@@ -72,6 +82,27 @@ export class ReactOneFile extends ReactWriter {
     return marked(super.derivedValue(declaration, getter, frame), getter)
   }
 
+  /** A type in `types.ts`, marked at its declaration. */
+  protected override typeDeclaration(type: Parameters<ReactWriter["typeDeclaration"]>[0]) {
+    const declaration = this.classes.get(type.name)
+    return declaration ? marked(super.typeDeclaration(type), declaration) : super.typeDeclaration(type)
+  }
+
+  /** A derived value of a data type as its `lib/` function, marked at its getter. */
+  protected override libFunction(
+    declaration: P.ASTClassDeclaration,
+    type: Parameters<ReactWriter["typeDeclaration"]>[0],
+    getter: P.ASTPropertyDefinition,
+    self: string
+  ) {
+    return marked(super.libFunction(declaration, type, getter, self), getter)
+  }
+
+  /** A component's data hooks, each line marked at the page or view that makes them. */
+  protected override dataHooks(declaration: P.ASTClassDeclaration, getters: P.ASTPropertyDefinition[], frame: never) {
+    return super.dataHooks(declaration, getters, frame).map((line) => marked(line, declaration))
+  }
+
   /** A handler, marked at its action. */
   protected override handler(declaration: P.ASTClassDeclaration, action: P.ASTPropertyDefinition, frame: never) {
     return marked(super.handler(declaration, action, frame), action)
@@ -81,6 +112,18 @@ export class ReactOneFile extends ReactWriter {
 /** `code`, one member's, with its source mark when marks are being made. */
 function marked(code: string, node: P.ASTNode): string {
   return String(P.SourceMarks.mark(code, node))
+}
+
+/**
+ * What the writer couldn't write, as comments leading the file, one a line;  `""` for nothing:
+ * `// - 'randomNumber', in "a random number between 1 and 6":  not written as plain TypeScript yet`.
+ */
+export function cantWriteComment(cantWrite: readonly CantWrite[]): string {
+  if (!cantWrite.length) return ""
+  const each = cantWrite.map(({ what, line, why }) =>
+    `// - ${what}${line ? `, in "${line}"` : ""}${why ? `:  ${why}` : ""}`.replace(/\s*\n\s*/g, " ")
+  )
+  return `// Not written yet (an export stops on these):\n${each.join("\n")}\n\n`
 }
 
 /** `files`, joined into one:  imports gathered at the top, each file under a comment naming its path. */

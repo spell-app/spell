@@ -1376,6 +1376,22 @@
       "active": true
     },
     {
+      "path": "/Sparkline/Usage.spell",
+      "active": true
+    },
+    {
+      "path": "/Sparkline/Examples.spell",
+      "active": true
+    },
+    {
+      "path": "/Sparkline/API.spell",
+      "active": true
+    },
+    {
+      "path": "/Sparkline/Theming.spell",
+      "active": true
+    },
+    {
       "path": "/Space/Usage.spell",
       "active": true
     },

@@ -2,7 +2,7 @@ import { describe, test, expect, onTestFinished, vi } from "vite-plus/test"
 
 import { CalendarSettings } from "spell/util/measures/CalendarSettings"
 import { P } from "spell/parser/parser"
-import { App, core, ViewableList, List, Page, Thing, View } from "spell/parser/core"
+import { App, Chart, core, ViewableList, List, Page, Thing, View } from "spell/parser/core"
 import { SP } from "spell/parser/spell"
 
 /**
@@ -141,14 +141,20 @@ describe("built-in type table", () => {
       "page's lock",
       "page's page title",
       "page's page summary",
-      "page's page picture"
+      "page's page picture",
+      "chart's data",
+      "chart's title",
+      "chart's subtitle",
+      "chart's note",
+      "chart's source"
     ])
     const runtime: Record<string, () => Record<string, unknown>> = {
       thing: () => new Thing() as unknown as Record<string, unknown>,
       list: () => new List({}) as unknown as Record<string, unknown>,
       app: () => new App() as unknown as Record<string, unknown>,
       view: () => new View() as unknown as Record<string, unknown>,
-      page: () => new Page() as unknown as Record<string, unknown>
+      page: () => new Page() as unknown as Record<string, unknown>,
+      chart: () => new Chart() as unknown as Record<string, unknown>
     }
     for (const { entry, member } of stored) {
       const where = `${entry.name}'s ${member.words}`

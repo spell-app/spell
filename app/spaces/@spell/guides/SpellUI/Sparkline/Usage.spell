@@ -1,0 +1,83 @@
+"sparkline usage" is a notebook page
+	<header level="1">
+		Sparkline
+		<header>A sparkline is a tiny chart the size of a word: a line (or bars) showing how a list of numbers goes up and down, in a sentence or a table cell.</>
+	</>
+
+	<!-- USAGE:  what to write, where the numbers come from, the marks, the range, tables, keyboard and accessibility. -->
+	<section label="Using it">
+		<markdown>
+			A sparkline is a tiny line chart, as tall as the text around it.  Put it in a sentence, or a table cell,
+			and give it its numbers, split by spaces or commas:
+
+			```html
+			Visits rose all quarter <ui-sparkline label="Weekly visits" values="12 18 15 22 30 26 41 38 35 44 52 49"></ui-sparkline> a week.
+			```
+
+			- It takes the text's colour, so it suits light and dark pages with nothing to set.
+			- Its last value is marked:  a red dot, and the number beside it.
+			- A word that isn't a number (`-`) is a gap:  the line breaks there, rather than dropping to zero.
+			- Below zero, a faint line marks where zero is.
+		</>
+		<markdown>
+			From a script, `values` takes a list of numbers, or a list of things with `key` naming the number in each:
+
+			```js
+			const sparkline = document.querySelector("ui-sparkline")
+			sparkline.values = [12, 18, 15, 22]
+			sparkline.key = "visits"
+			sparkline.values = pages   // one number from each page:  its visits
+			```
+		</>
+	</>
+
+	<section label="Kinds and marks">
+		<markdown>
+			- `kind`:  `line`, the default;  `bars`, one bar per value;  `win-loss`, a bar up for each value above zero
+			  and down for each below, all one height.
+			- `marks`:  the points to mark, `last` (the default), `first`, `highest`, `lowest`, or `none`.  The highest
+			  and lowest are blue, the first and last red.  Every point that ties is marked.  On bars, a marked bar
+			  changes colour.
+			- `normal-range`:  a shaded band (`"20 40"`), so values outside it stand out.
+		</>
+	</>
+
+	<section label="How tall is high">
+		<markdown>
+			A sparkline has no axis, so its range decides what you see.
+
+			- On its own, a line runs from its lowest value to its highest;  bars start at zero.
+			- `range="zero"` starts a line at zero;  two numbers (`range="0 60"`) write the range out.
+			- Sparklines sharing one range can be compared by eye.  A table column of sparklines shares one by itself:
+			  a `<ui-table>` column with `sparkline: true` draws each row's list in one range.
+
+			```js
+			table.columnDefs = [{ key: "page" }, { key: "visits", header: "Weekly visits", sparkline: true }]
+			```
+		</>
+	</>
+
+	<section label="Events">
+		<markdown>
+			- `ui-hovered` -- the pointer or the arrow keys reached a value:  `{ index, value }`.
+
+			The drawing itself is the `svg` property, as SVG text;  `text` is its values as text, block characters then
+			the numbers (`▁▂▅ 12, 18, 30`).
+		</>
+	</>
+
+	<section label="Keyboard">
+		<markdown>
+			- **Tab** reaches the sparkline as one stop;  the arrow keys step from value to value, each tipped and read out
+			  ("3 of 12:  15");  **Home** and **End** jump to the first and last.
+			- **⌘C** or **Ctrl+C** copies its values as text.
+		</>
+	</>
+
+	<section label="Accessibility">
+		<markdown>
+			- A screen reader hears the facts, in plain words:  "Weekly visits:  12 values, first 12, last 49.  Highest 52,
+			  lowest 12."  `label` names what the numbers are;  without one it's "Tiny line chart".
+			- Each value is read out as its tip says it, as the arrow keys reach it.
+		</>
+	</>

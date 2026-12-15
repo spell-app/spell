@@ -45,4 +45,74 @@
       </script>
     </ui-chart>
   </section>
+  <section>
+    <h4>Picked for you</h4>
+    <ui-chart label="Sales by region" source="/src/components/ui-chart/examples/sources/sales.csv" height="300">
+      <script type="application/json">
+        {
+          "magic": {
+            "columns": [
+              { "name": "region", "kind": "category" },
+              { "name": "sales", "kind": "number" }
+            ]
+          }
+        }
+      </script>
+    </ui-chart>
+  </section>
+
+  <section>
+    <h4>Totals, a running average and money</h4>
+    <ui-chart label="Monthly sales" source="/src/components/ui-chart/examples/sources/sales.csv" height="300">
+      <script type="application/json">
+        {
+          "marks": [
+            { "type": "barY", "x": "month", "interval": "month", "y": "sales", "reduce": "sum", "fill": "region" },
+            {
+              "type": "lineY",
+              "x": "month",
+              "interval": "month",
+              "y": "sales",
+              "reduce": "sum",
+              "running": { "reduce": "mean", "k": 3 },
+              "stroke": "currentColor",
+              "label": "Average"
+            }
+          ],
+          "x": { "type": "band", "format": "abbreviated months" },
+          "y": { "format": "money" }
+        }
+      </script>
+    </ui-chart>
+  </section>
+
+  <section>
+    <h4>A second axis on the right</h4>
+    <ui-chart label="Sales and orders" height="300">
+      <script type="application/json">
+        {
+          "data": [
+            { "month": "2026-01-01", "sales": 1120, "orders": 31 },
+            { "month": "2026-02-01", "sales": 1180, "orders": 36 },
+            { "month": "2026-03-01", "sales": 1040, "orders": 29 },
+            { "month": "2026-04-01", "sales": 1310, "orders": 44 }
+          ],
+          "marks": [
+            { "type": "barY", "x": "month", "y": "sales" },
+            {
+              "type": "lineY",
+              "x": "month",
+              "y": "orders",
+              "axis": "right",
+              "stroke": "currentColor",
+              "label": "Orders"
+            }
+          ],
+          "x": { "type": "band", "format": "abbreviated months" },
+          "y": { "format": "money", "label": "Sales" },
+          "yRight": { "label": "Orders" }
+        }
+      </script>
+    </ui-chart>
+  </section>
 </div>

@@ -1,0 +1,23 @@
+"sparkline theming" is a notebook page
+	<header level="1">
+		Sparkline
+		<header>A sparkline is a tiny chart the size of a word: a line (or bars) showing how a list of numbers goes up and down, in a sentence or a table cell.</>
+	</>
+
+	<!-- THEMING:  the family's tokens, live, plus how to set them and which themes touch it. -->
+	<section label="Tokens">
+		<markdown>
+			Set a public `--ui-*` token on the element, any ancestor or `:root`; it inherits into the shadow
+			root. Edit a value below to try it.
+		</>
+		<html>
+			<ui-docs-tokens family="ui-sparkline" playground></>
+		</>
+	</>
+
+	<section label="Themes">
+		<markdown>
+			The theme menu above picks the theme for every page of the site: Spell, Glass, Fruity or Merlot,
+			each restyling this component through its tokens.
+		</>
+	</>
