@@ -129,6 +129,8 @@ class VisibilityWatch {
   private previous?: VisibilityCalculations
   /** element top at the last check, for `direction` */
   private lastTop?: number
+  /** `target`'s box as its observers last measured it, for the check they queued;  used once */
+  private seen?: DOMRectReadOnly
   /** ONE check for this task, however many observers report the crossing (`checkSoon()`) */
   private readonly checks = new Queued({
     when: soon,
@@ -183,7 +185,14 @@ class VisibilityWatch {
       [`${-offset}px 0px ${-lineBelowTop}px 0px`, [0]],
       [`${-lineAboveBottom}px 0px 0px 0px`, [0]]
     ] as const) {
-      const observer = new IntersectionObserver(() => this.checkSoon(), { root, rootMargin, threshold: [...threshold] })
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries.findLast((one) => one.target === this.target)
+          if (entry) this.seen = entry.boundingClientRect
+          this.checkSoon()
+        },
+        { root, rootMargin, threshold: [...threshold] }
+      )
       observer.observe(target)
       this.observers.push(observer)
     }
@@ -198,10 +207,16 @@ class VisibilityWatch {
   // ## Checking
   ////////////////
 
-  /** Measure, then call what the calculations call for (reverse callbacks first, as Fomantic). */
+  /**
+   * Measure, then call what the calculations call for (reverse callbacks first, as Fomantic).
+   * - The box its observers measured, when they queued it:  a read here would lay the page out again
+   *   whenever a callback before it (this watch's or another's) changed it.
+   */
   private check() {
+    const seen = this.seen
+    this.seen = undefined
     if (!this.retarget()) return
-    const rect = this.target.getBoundingClientRect()
+    const rect = seen ?? this.target.getBoundingClientRect()
     if (!rect.width && !rect.height) return
     const calculations = this.calculate(rect)
     const previous = this.previous
@@ -244,11 +259,12 @@ class VisibilityWatch {
   }
 
   /** Fomantic's calculations for `rect`. */
-  private calculate(rect: DOMRect): VisibilityCalculations {
+  private calculate(rect: DOMRectReadOnly): VisibilityCalculations {
     const context = this.options.context
-    const top = (context ? context.getBoundingClientRect().top + context.clientTop : 0) + (this.options.offset ?? 0)
+    const contextTop = context ? context.getBoundingClientRect().top + context.clientTop : 0
+    const top = contextTop + (this.options.offset ?? 0)
     const bottom = context
-      ? context.getBoundingClientRect().top + context.clientTop + context.clientHeight
+      ? contextTop + context.clientHeight
       : this.element.ownerDocument.documentElement.clientHeight
     const topPassed = top >= rect.top
     const bottomPassed = top >= rect.bottom
