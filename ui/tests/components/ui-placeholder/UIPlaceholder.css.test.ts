@@ -233,8 +233,9 @@ describe("UIPlaceholder.css in shadow roots", () => {
     const paragraphLines = [line(), line(), line(), line("short")]
     paragraph.append(...paragraphLines)
 
-    expect(getComputedStyle(placeholder).display).toBe("contents")
-    expect(getComputedStyle(paragraphLines[0]!).display).toBe("contents")
+    // each host is a block round its inner box (epic `spell-main` T4), so `style="opacity"` on it draws
+    expect(getComputedStyle(placeholder).display).toBe("block")
+    expect(getComputedStyle(paragraphLines[0]!).display).toBe("block")
     const root = Sheets.inner(placeholder)
     expect(root.getBoundingClientRect().width).toBeCloseTo(480, 0)
 

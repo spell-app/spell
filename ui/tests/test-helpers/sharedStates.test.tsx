@@ -447,7 +447,8 @@ describe("hidden and inert, the platform's", () => {
 
   test("<ui-divider spacer> is Fomantic's hidden divider:  the spacing without the line", async () => {
     const divider = await render(`<ui-divider spacer></ui-divider>`)
-    expect(getComputedStyle(divider).display).toBe("contents")
+    // a block round its inner box (epic `spell-main` T4), so `style="opacity"` on it draws
+    expect(getComputedStyle(divider).display).toBe("block")
     expect(boxesOf(divider)[0]!.className).toBe("ui hidden divider")
   })
 
