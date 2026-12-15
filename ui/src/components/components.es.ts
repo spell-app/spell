@@ -1,5 +1,5 @@
 /**
- * Spell UI in Spanish:  `<es-boton primario color="rojo">` ~== `<ui-button primary color="red">`.
+ * Spell UI in Spanish:  `<es-boton color="rojo" apariencia="básico">` ~== `<ui-button color="red" appearance="basic">`.
  * - `es`, the whole dictionary:  `<ui-root lang="es">` hands it to the runtime itself (`RootLoader.useLanguage()`).
  *   - From code, its names:  `UI.vocabulary.defineComponents({ prefix: "es", dictionary: es })`
  *   - and its texts:  `UI.i18n.registerDictionary(es)`
