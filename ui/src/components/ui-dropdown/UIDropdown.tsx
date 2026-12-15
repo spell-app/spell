@@ -1,6 +1,8 @@
 import { For, Show } from "solid-js"
 import { isServer, type JSX } from "@solidjs/web"
 
+import { drawAllIn } from "spell/element/drawnWindow"
+
 import { E, UI, UIT } from "spell/ui/core"
 import { F } from "spell/ui/forms"
 import { dropdownVocabulary } from "./UIDropdown.en"
@@ -223,6 +225,7 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
   private typeAhead(key: string, event: KeyboardEvent) {
     this.typeAheadTimer?.cancel()
     this.typedSoFar += key
+    drawAllIn(this.domElement)
     this.typeAheadTimer = E.after(this.typeAheadDelay / 1000, () => (this.typedSoFar = ""))
     if (!this.isOpen) this.requestOpen(true, event)
     const options = this.visibleOptions
@@ -711,10 +714,15 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
     this.commit([], event)
   }
 
-  /** Search typing:  filter, open, highlight the first match, `ui-searched`. */
+  /**
+   * Search typing:  filter, open, highlight the first match, `ui-searched`.
+   * - First every item drawn (`drawAllIn()`):  a long `<for>` of items draws only its first lot till asked,
+   *   and the search must find the ones past it too.  Type-ahead does the same.
+   */
   private readonly onInput = (event: InputEvent) => {
     const query = (event.currentTarget as HTMLInputElement).value
     this.query = query
+    if (query) drawAllIn(this.domElement)
     this.requestOpen(true, event)
     this.highlighted.index = 0
     this.send("ui-searched", { query, originalEvent: event })

@@ -36,6 +36,8 @@
  *   something to see (`moreBelow`):  a table's waiting row.
  * - Find (⌘F, Ctrl-F) and printing draw the rest first, up to `MOST_FOR_FIND`:  a browser can only find what's there.
  *   Nothing is taken down again until the person wheels, touches or clicks.
+ * - A search over the elements drawn (a searchable dropdown's `<ui-item>`s) draws the rest in them the same way,
+ *   `drawAllIn()`:  it can only find what's there, and a list hidden from the view never comes near it.
  * - Coming back to a long list that's still the same list (going back from a page):
  *   it draws the lots that were drawn, and scrolls back to where it was,
  *   unless the caller says it's going to the top (`isGoingToTheTop`:  a Spell program's `scroll to the top`).
@@ -337,7 +339,10 @@ class ListWindow<Item> {
       return this.layoutOf(all)
     })
     this.followLayout()
-    const live: LiveWindow = { drawForFind: () => this.drawForFind() }
+    const live: LiveWindow = {
+      drawForFind: () => this.drawForFind(),
+      isIn: (root) => this.isIn(root)
+    }
     addLive(live)
     onCleanup(() => {
       this.isGone = true
@@ -472,6 +477,13 @@ class ListWindow<Item> {
       for (const type of THEIR_SCROLLS) addEventListener(type, theirs, options)
     }
     this.countChanged.changed()
+  }
+
+  /** Is the list in `root`:  its end, or a stand-in, there?  Only a list with more to draw has either. */
+  private isIn(root: Node): boolean {
+    if (root.contains(this.moreBelow.node)) return true
+    for (const piece of this.standIns.values()) if (root.contains(piece.node)) return true
+    return false
   }
 
   /** The list's first answer is here:  as many as it had drawn, and back to where it was. */
@@ -892,6 +904,8 @@ type Remembered = {
 type LiveWindow = {
   /** Draw as many as Find needs. */
   drawForFind(): void
+  /** Is it drawn in `root`, with more to draw? */
+  isIn(root: Node): boolean
 }
 
 /** Each long list's memory, by the list. */
@@ -980,6 +994,16 @@ function drawAllOnFind(event: KeyboardEvent): void {
 /** Every long list drawn, as far as Find goes. */
 function drawAllForFind(): void {
   for (const live of LIVE) live.drawForFind()
+}
+
+/**
+ * Every long list in `root` drawn, as far as Find goes:  a search over the elements there finds every item.
+ * - A searchable dropdown's `<for>` of `<ui-item>`s, as the person types:  the items are in its hidden slot,
+ *   so their end never comes near the view and only the first `MOST_AT_ONCE` would be drawn.
+ * - Drawn when asked, not before:  a long list nobody searches stays cheap.
+ */
+export function drawAllIn(root: Node): void {
+  for (const live of LIVE) if (live.isIn(root)) live.drawForFind()
 }
 
 /** One more long list is drawn:  the first starts listening. */

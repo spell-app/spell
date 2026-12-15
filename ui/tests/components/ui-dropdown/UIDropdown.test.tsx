@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
+import { flush } from "solid-js"
+import { render } from "@solidjs/web"
 
 import { UI } from "spell/ui/runtime"
 import type { DropdownOptions } from "spell/ui/components/components.types"
@@ -8,6 +10,7 @@ import { expectAccessible } from "spell/test-helpers/A11y"
 
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
 import type { DOMElement } from "spell/element"
+import { MOST_AT_ONCE, drawnInWindow } from "spell/element/drawnWindow"
 
 import "spell/ui/components/ui-dropdown"
 
@@ -399,6 +402,31 @@ describe("<ui-dropdown> search", () => {
     expect(adds).toEqual([expect.objectContaining({ value: "Svelte" })])
     expect(host.value).toEqual(["Svelte"])
     expect(labels()).toEqual(["Svelte"])
+  })
+  it("finds an item past what a long list of items has drawn", async () => {
+    const { host, combobox, rows } = await dropdown(
+      `<ui-dropdown search selection placeholder="Netlist"></ui-dropdown>`
+    )
+    // a long `<for>` of items:  only its first lot drawn, the rest when asked
+    const names = Array.from({ length: MOST_AT_ONCE * 3 }, (_, index) => `board ${index + 1}`)
+    const dispose = render(
+      () =>
+        drawnInWindow({
+          items: () => names,
+          drawItem: (name) => {
+            const item = document.createElement("ui-item")
+            item.textContent = name
+            return item as unknown as Element
+          }
+        }),
+      host
+    )
+    onTestFinished(dispose)
+    flush()
+    await ElementFixture.tick()
+    expect(host.querySelectorAll("ui-item")).toHaveLength(MOST_AT_ONCE)
+    await userEvent.type(combobox, `board ${MOST_AT_ONCE * 3}`)
+    await expect.poll(() => rows().map((row) => row.textContent)).toEqual([`board ${MOST_AT_ONCE * 3}`])
   })
 })
 
