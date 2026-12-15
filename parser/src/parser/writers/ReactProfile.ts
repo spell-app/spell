@@ -8,7 +8,7 @@
  * - Spell's example:  `SampleReactProfile`;  a real one, kept outside Spell, is the stand-in console's.
  * - Who reads what:
  *   - the writer (`ReactWriter`, `ReactData`):  `app` (paths, aliases, page export), `data`, `views`, `ui`, `icons`,
- *     `layout`, `helpers`, `names`
+ *     `layout`, `helpers`, `names`;  and Spell UI's wrappers (`ReactWrappers`):  `wrappers`, `spellUi`
  *   - the export command:  `app.format` (how its code is formatted), `app.test`, `data.reuse` (which of the app's
  *     files it reads for endpoints to reuse), `shell` (the patch it prints) and `checks` (what it runs afterwards)
  */
@@ -228,6 +228,25 @@ export type ReactLayoutProfile = {
   row?: string
 }
 
+/**
+ * Spell UI in the app:  its wrappers' React, and its token bridge (`ReactWrappers`).
+ * - Each optional:  left out, the export's guess (`react`) or Spell UI's own (`tokens`).
+ */
+export type ReactSpellUIProfile = {
+  /**
+   * The React the wrappers are written for:  18 sets properties and hears events through a ref;  19 does that itself.
+   * - Default:  the major version of `react` in the app's `package.json`, else 18.
+   */
+  react?: 18 | 19
+  /**
+   * Spell UI's tokens from the app's, each a CSS value:  `{ "--ui-primary": "hsl(var(--primary))" }`.
+   * - Written into the bridge's sheet on `:root`, unlayered, so they win over Spell UI's own.
+   */
+  tokens?: Record<`--ui-${string}`, string>
+  /** The class the app's own dark mode puts on `<html>`, which Spell UI's scheme follows.  Default:  `dark`. */
+  darkClass?: string
+}
+
 /** Everything the React writer is told about the app it writes for. */
 export type ReactProfile = {
   /** The app's layout and conventions. */
@@ -254,6 +273,8 @@ export type ReactProfile = {
    * without a `wrapper`, or doesn't name.  Default:  `@/components/spell-ui/{Wrapper}`.
    */
   wrappers?: string
+  /** Spell UI in the app:  which React its wrappers are written for, and its token bridge (`ReactSpellUIProfile`). */
+  spellUi?: ReactSpellUIProfile
   /** How drawing looks. */
   layout: ReactLayoutProfile
   /**

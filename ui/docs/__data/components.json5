@@ -573,6 +573,9 @@
           "description": "The text arrived, but couldn't be shown."
         }
       ],
+      "ownsParts": [
+        "accordion"
+      ],
       "mainTag": "ui-accordion",
       "main": true,
       "page": true,
@@ -1086,6 +1089,14 @@
           "text": "Space",
           "description": "The space bar's cap."
         }
+      ],
+      "ownsParts": [
+        "content",
+        "header",
+        "meta",
+        "description",
+        "extra",
+        "avatar"
       ],
       "mainTag": "ui-action",
       "main": true,
@@ -2292,6 +2303,11 @@
           "text": "App menu",
           "description": "The bar's name for a screen reader, when it has no `aria-label` or `label`:  so it never stands as a second unnamed navigation beside the page's others."
         }
+      ],
+      "ownsParts": [
+        "item",
+        "menu",
+        "header"
       ],
       "mainTag": "ui-app-menu",
       "main": true,
@@ -5810,6 +5826,14 @@
           "description": "Announced while `loading`."
         }
       ],
+      "ownsParts": [
+        "content",
+        "header",
+        "meta",
+        "description",
+        "extra",
+        "avatar"
+      ],
       "mainTag": "ui-card",
       "main": true,
       "page": true,
@@ -6228,6 +6252,9 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "card"
+      ],
       "mainTag": "ui-card",
       "main": false,
       "page": false,
@@ -9418,6 +9445,15 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "avatar",
+        "content",
+        "author",
+        "meta",
+        "description",
+        "actions",
+        "comments"
+      ],
       "mainTag": "ui-comment",
       "main": true,
       "page": true,
@@ -9745,6 +9781,9 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "comment"
+      ],
       "mainTag": "ui-comment",
       "main": false,
       "page": false,
@@ -16824,6 +16863,15 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "event",
+        "content",
+        "summary",
+        "date",
+        "meta",
+        "extra",
+        "author"
+      ],
       "mainTag": "ui-feed",
       "main": true,
       "page": true,
@@ -18357,6 +18405,12 @@
           "text": "Close",
           "description": "Accessible name of the close icon."
         }
+      ],
+      "ownsParts": [
+        "header",
+        "content",
+        "description",
+        "actions"
       ],
       "mainTag": "ui-flyout",
       "main": true,
@@ -20161,6 +20215,10 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "header",
+        "content"
+      ],
       "mainTag": "ui-header",
       "main": true,
       "page": true,
@@ -21702,6 +21760,9 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "icon"
+      ],
       "mainTag": "ui-icon",
       "main": false,
       "page": false,
@@ -23878,6 +23939,14 @@
           "description": "A `closable` item's ✕:  its tooltip."
         }
       ],
+      "ownsParts": [
+        "content",
+        "header",
+        "meta",
+        "description",
+        "extra",
+        "avatar"
+      ],
       "mainTag": "ui-item",
       "main": true,
       "page": true,
@@ -24211,6 +24280,9 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "item"
+      ],
       "mainTag": "ui-items",
       "main": true,
       "page": true,
@@ -25589,6 +25661,9 @@
           "description": "Accessible name of the delete icon button."
         }
       ],
+      "ownsParts": [
+        "detail"
+      ],
       "mainTag": "ui-label",
       "main": true,
       "page": true,
@@ -26669,6 +26744,13 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "item",
+        "list",
+        "content",
+        "header",
+        "description"
+      ],
       "mainTag": "ui-list",
       "main": true,
       "page": true,
@@ -28196,6 +28278,11 @@
           "description": "`shrinkable`:  the overflow button's accessible name and tooltip, and its menu's name."
         }
       ],
+      "ownsParts": [
+        "item",
+        "menu",
+        "header"
+      ],
       "mainTag": "ui-menu",
       "main": true,
       "page": true,
@@ -29151,6 +29238,10 @@
           "description": "Accessible name of the close button."
         }
       ],
+      "ownsParts": [
+        "header",
+        "content"
+      ],
       "mainTag": "ui-message",
       "main": true,
       "page": true,
@@ -29884,6 +29975,12 @@
           "text": "Search",
           "description": "Search box above a long list of `UI.modals.choose()`."
         }
+      ],
+      "ownsParts": [
+        "header",
+        "content",
+        "description",
+        "actions"
       ],
       "mainTag": "ui-modal",
       "main": true,
@@ -32264,6 +32361,9 @@
           "description": "The ✕'s name and tooltip, with `closable` and no `close-label`."
         }
       ],
+      "ownsParts": [
+        "section"
+      ],
       "mainTag": "ui-panel",
       "main": true,
       "page": true,
@@ -34116,6 +34216,10 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "header",
+        "content"
+      ],
       "mainTag": "ui-popup",
       "main": true,
       "page": true,
@@ -36896,6 +37000,9 @@
           "text": "Open this section",
           "description": "Tooltip of the open / close button while closed."
         }
+      ],
+      "ownsParts": [
+        "section"
       ],
       "mainTag": "ui-property-editor",
       "main": false,
@@ -41668,6 +41775,9 @@
           "description": "The text arrived, but couldn't be shown."
         }
       ],
+      "ownsParts": [
+        "section"
+      ],
       "mainTag": "ui-section",
       "main": true,
       "page": true,
@@ -41953,6 +42063,9 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "section"
+      ],
       "mainTag": "ui-section",
       "main": false,
       "page": false,
@@ -46036,6 +46149,14 @@
           "description": "What it's called at a narrow width, where the drawer is hidden until it slides in:  its icon the menu's (`bars`)."
         }
       ],
+      "ownsParts": [
+        "content",
+        "header",
+        "meta",
+        "description",
+        "extra",
+        "avatar"
+      ],
       "mainTag": "ui-site-nav-button",
       "main": true,
       "page": true,
@@ -48506,6 +48627,10 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "value",
+        "label"
+      ],
       "mainTag": "ui-statistic",
       "main": true,
       "page": true,
@@ -49246,6 +49371,11 @@
           "text": "Completed",
           "description": "Visually hidden after a completed step's content:  the check alone says nothing to a screen reader."
         }
+      ],
+      "ownsParts": [
+        "content",
+        "title",
+        "description"
       ],
       "mainTag": "ui-step",
       "main": true,
@@ -51579,6 +51709,10 @@
           "description": "Name of the scrolling region when the host has no `aria-label` and the table no `<caption>`."
         }
       ],
+      "ownsParts": [
+        "row",
+        "cell"
+      ],
       "mainTag": "ui-table",
       "main": true,
       "page": true,
@@ -52052,6 +52186,9 @@
           "text": "Scroll on",
           "description": "Accessible name and tooltip of the `›` key."
         }
+      ],
+      "ownsParts": [
+        "tab"
       ],
       "mainTag": "ui-tab",
       "main": false,
@@ -52642,6 +52779,9 @@
         }
       ],
       "texts": [],
+      "ownsParts": [
+        "term"
+      ],
       "mainTag": "ui-terms",
       "main": true,
       "page": true,
@@ -57594,6 +57734,11 @@
           "text": "Scroll on",
           "description": "Accessible name and tooltip of the `›` button."
         }
+      ],
+      "ownsParts": [
+        "item",
+        "menu",
+        "header"
       ],
       "mainTag": "ui-toolbar",
       "main": true,

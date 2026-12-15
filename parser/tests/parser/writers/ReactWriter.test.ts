@@ -41,11 +41,22 @@ const MANIFEST = {
   schemaVersion: "2.1.0",
   modules: [
     {
+      path: "src/components/ui-comment/index.ts",
       declarations: [
-        { tagName: "ui-comment", attributes: [{ name: "collapsed" }], slots: [{ name: "" }] },
-        { tagName: "ui-content" },
-        { tagName: "ui-author" },
-        { tagName: "ui-description" },
+        {
+          tagName: "ui-comment",
+          attributes: [{ name: "collapsed" }],
+          slots: [{ name: "" }],
+          contentParts: ["ui-content", "ui-author", "ui-description"]
+        }
+      ]
+    },
+    {
+      path: "src/components/ui-parts/index.ts",
+      declarations: [{ tagName: "ui-content" }, { tagName: "ui-author" }, { tagName: "ui-description" }]
+    },
+    {
+      declarations: [
         { tagName: "ui-rating", attributes: [{ name: "value" }], events: [{ name: "ui-changed" }] },
         { tagName: "ui-button", attributes: [{ name: "color" }, { name: "icon" }] },
         { tagName: "ui-loader", attributes: [{ name: "inline" }] },
@@ -625,7 +636,7 @@ export function Pill({ label, actions }: { label: string; actions?: ReactNode })
   })
 
   test("Spell UI's element the app lacks:  its wrapper, its parts as props", () => {
-    const { files, cantWrite, warnings } = shop(`a review
+    const { files, cantWrite, warnings, setup } = shop(`a review
 	to draw it
 		<ui-comment collapsed>
 			<content>
@@ -649,6 +660,15 @@ export function ReviewItem({ review }: { review: Review }) {
   return <UiComment collapsed author={<>A buyer</>} description={review.says} />
 }
 `)
+    // its wrapper, from Spell UI's element list (P10;  the root's too, when the list has it), and what the app's setup needs
+    expect([...files.keys()].filter((path) => path.startsWith("components/spell-ui/"))).toEqual([
+      "components/spell-ui/UiComment.tsx",
+      "components/spell-ui/useElement.ts",
+      "components/spell-ui/spellUiTheme.ts",
+      "components/spell-ui/spell-ui.css"
+    ])
+    expect(files.get("components/spell-ui/UiComment.tsx")).toContain("author?: ReactNode")
+    expect(setup.join("\n")).toContain('dedupe: ["solid-js", "@solidjs/web"]')
     expect(files.get("features/cards/pages/Shop.tsx")).toBe(`import { useGetReviewsQuery } from "../api"
 import { ReviewItem } from "../components/ReviewItem"
 

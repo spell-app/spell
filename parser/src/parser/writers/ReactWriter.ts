@@ -6,10 +6,11 @@ import { TSWriter } from "./TSWriter"
 import { forEachNode } from "./WriterProject"
 import { isCoreCall, kindFromDatatype, objectText, textValue, topLevelOf, unwrapped } from "./jsShapes"
 import { ReactData, plural, type ReactEndpoint, type ReactHook, type ReactSaved, type WriteKind } from "./ReactData"
-import type { ReactElements } from "./ReactElements"
-import type { ComponentFacts, PersonDoes } from "./ReactExportFiles"
+import { camel, type ReactElements } from "./ReactElements"
+import { relativeModule, type ComponentFacts, type PersonDoes } from "./ReactExportFiles"
 import type { ComponentMap, ElementMap, ReactProfile } from "./ReactProfile"
 import { HELPER_FUNCTIONS, HELPER_WORDS, VALUE_HELPERS, tight } from "./ReactValues"
+import { ReactWrappers, type ReactVersion } from "./ReactWrappers"
 
 /** `core`'s helpers the writer writes itself, from the tree, besides the value helpers (`VALUE_HELPERS`). */
 export const WRITTEN_BY_THE_WRITER = [
@@ -145,6 +146,12 @@ export class ReactWriter extends TSWriter {
   /** Spell UI's elements, when handed in:  see `ReactElements`. */
   protected elements: ReactElements | undefined
 
+  /** The React the app is on, which Spell UI's wrappers are written for:  see `exportProject()`. */
+  protected react: ReactVersion = 18
+
+  /** Spell UI's elements the export draws through their wrappers, by tag:  `exportFiles()` writes each wrapper. */
+  protected readonly wrapped = new Set<string>()
+
   /** What the export should say, though it wrote everything:  see `ReactExport.warnings`. */
   readonly warnings: string[] = []
 
@@ -189,6 +196,8 @@ export class ReactWriter extends TSWriter {
    * - `elements`:  Spell UI's elements, the app's pinned version's (`ReactElements.fromManifest()`), read by the caller;
    *   left out, tags aren't checked against them, and the export warns.
    * - `endpoints`:  the app's own endpoints, reused when a read or write has their method and path.
+   * - `react`:  the React the app is on (its `package.json`'s), which Spell UI's wrappers are written for;
+   *   the profile's `spellUi.react` wins, else 18
    * - `known`:  every file of the project, when `parts` are only some of them (one page's):
    *   read for what things are (`the public servers' atlas`, the page itself), never written
    * - NEVER throws for what it can't write:  `ReactExport.check()` does.
@@ -200,7 +209,8 @@ export class ReactWriter extends TSWriter {
     profile,
     feature,
     elements,
-    endpoints = []
+    endpoints = [],
+    react
   }: {
     parts: Array<P.ASTNode | undefined>
     known?: Array<P.ASTNode | undefined>
@@ -209,6 +219,7 @@ export class ReactWriter extends TSWriter {
     feature: string
     elements?: ReactElements | undefined
     endpoints?: readonly ReactEndpoint[]
+    react?: ReactVersion | undefined
   }): ReactExport {
     const statementsOf = (part: P.ASTNode | undefined) =>
       part instanceof P.ASTStatementGroup ? (part.statements ?? []) : part ? [part] : []
@@ -217,6 +228,7 @@ export class ReactWriter extends TSWriter {
       const writer = ReactWriter.instance.forProject(known === parts ? files : known.map(statementsOf), scope)
       writer.profile = profile
       writer.elements = elements
+      writer.react = profile.spellUi?.react ?? react ?? 18
       writer.data = new ReactData(profile, feature, endpoints)
       return writer.exportFiles(files, feature)
     }
@@ -286,12 +298,18 @@ export class ReactWriter extends TSWriter {
       const path = paths.libTest(type)
       written.set(path, this.withImports(this.testFile(tests, type), path, paths))
     }
+    // Spell UI's wrappers, for the elements drawn through them, and what the app's setup needs once
+    const wrappers = this.elements && new ReactWrappers(this.elements, profile, this.react)
+    const setup = this.wrapped.size && wrappers ? wrappers.setup() : []
+    if (wrappers) for (const [path, code] of wrappers.files(this.wrapped, this.warnings)) written.set(path, code)
+
     // each file ends with one newline
     for (const [path, code] of written) written.set(path, code.replace(/\n*$/, "\n"))
     return new ReactExport(written, this.cantWrite, {
       warnings: this.warnings,
       tagTypes: [...(this.data?.tagTypes ?? [])],
-      facts: this.facts
+      facts: this.facts,
+      setup
     })
   }
 
@@ -1574,6 +1592,7 @@ export class ReactWriter extends TSWriter {
       map.wrapper ?? (this.profile?.wrappers ?? "@/components/spell-ui/{Wrapper}").replace("{Wrapper}", name)
     this.imported(module, name)
     const element = this.elements?.element(tag)
+    if (element) this.wrapped.add(element.tag)
     const props: string[] = []
     for (const attribute of this.attributesOf(node)) {
       const { name: attributeName, value } = attribute
@@ -1599,13 +1618,29 @@ export class ReactWriter extends TSWriter {
         this.warnings.push(`<${tag}> has no attribute '${attributeName}' in Spell UI's element list:  left out`)
         continue
       }
-      const prop = named.includes("-") ? named : this.nameOf(named, "property")
+      // one of its attributes by its wrapper's name (`column-titles` => `columnTitles`);  HTML's (`aria-label`) as is
+      const prop = !named.includes("-")
+        ? this.nameOf(named, "property")
+        : element?.attributes.has(named)
+          ? camel(named)
+          : named
       props.push(this.propWritten(prop, value))
     }
     const children: P.ASTExpression[] = []
+    // its parts the wrapper takes as props (`ui-author`);  every attribute-less child, with no element list
+    const partTags = element && this.elements!.partsOf(element)
+    const isPart = (child: P.ASTJSXElement) => {
+      const childTag = this.tagOf(child)
+      return !partTags || partTags.includes(childTag.startsWith("ui-") ? childTag : `ui-${childTag}`)
+    }
     const parts = (list: P.ASTExpression[]) => {
       for (const child of list) {
-        if (child instanceof P.ASTJSXElement && !child.attrs?.length && !this.viewTags.has(child.tagName)) {
+        if (
+          child instanceof P.ASTJSXElement &&
+          !child.attrs?.length &&
+          !this.viewTags.has(child.tagName) &&
+          isPart(child)
+        ) {
           const inner = (child.children ?? []).filter((it) => !(it instanceof P.ASTJSXEndTag))
           if (inner.length && inner.every((it) => it instanceof P.ASTJSXElement)) parts(inner)
           else
@@ -3386,6 +3421,12 @@ export class ReactExport {
   /** What each component draws and what a person does with it, by its name:  for each page's test (`ComponentFacts`). */
   readonly facts: ReadonlyMap<string, ComponentFacts>
 
+  /**
+   * What the app's own setup needs once, for the export to print, when a page draws Spell UI's elements:
+   * its Vite settings and `<ui-root appContext>` (`ReactWrappers.setup()`);  none when it draws none.
+   */
+  readonly setup: readonly string[]
+
   constructor(
     /** Each file's code, by its path under the app's source folder. */
     readonly files: Map<string, string>,
@@ -3394,12 +3435,19 @@ export class ReactExport {
     {
       warnings = [],
       tagTypes = [],
-      facts = new Map()
-    }: { warnings?: readonly string[]; tagTypes?: readonly string[]; facts?: ReadonlyMap<string, ComponentFacts> } = {}
+      facts = new Map(),
+      setup = []
+    }: {
+      warnings?: readonly string[]
+      tagTypes?: readonly string[]
+      facts?: ReadonlyMap<string, ComponentFacts>
+      setup?: readonly string[]
+    } = {}
   ) {
     this.warnings = [...new Set(warnings)]
     this.tagTypes = tagTypes
     this.facts = facts
+    this.setup = setup
   }
 
   /**
@@ -3853,15 +3901,6 @@ function indented(code: string): string {
 }
 
 /** `to`'s module, as `from` imports it:  `../types`. */
-function relativeModule(from: string, to: string): string {
-  const fromParts = from.split("/").slice(0, -1)
-  const toParts = to.replace(/\.tsx?$/, "").split("/")
-  let shared = 0
-  while (shared < fromParts.length && fromParts[shared] === toParts[shared]) shared++
-  const up = fromParts.length - shared
-  const rest = toParts.slice(shared).join("/")
-  return up ? `${"../".repeat(up)}${rest}` : `./${rest}`
-}
 
 /** `name` as a tag's words:  `StatusPill` => `status-pill`. */
 function kebab(name: string): string {
@@ -4125,9 +4164,9 @@ function isHTMLAttribute(name: string): boolean {
   return HTML_ATTRIBUTES.has(name) || /^(?:aria|data)-/.test(name) || /^on[A-Z]/.test(name)
 }
 
-/** The wrapper of Spell UI element `tag`:  `ui-comment` => `UiComment`. */
+/** The wrapper of Spell UI element `tag`:  `ui-comment` => `UiComment` (`ReactWrappers.nameOf()`). */
 function wrapperName(tag: string): string {
-  return tag.replace(/(?:^|-)(\w)/g, (_whole, letter: string) => letter.toUpperCase())
+  return ReactWrappers.nameOf(tag)
 }
 
 /**

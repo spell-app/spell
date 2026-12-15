@@ -20,6 +20,21 @@ describe("ElementManifests.outputs()", () => {
   })
 })
 
+describe("ElementManifests.customElements()", () => {
+  test("adds what a React wrapper needs:  each tag's script properties, and its content parts by tag", () => {
+    const manifest = new ElementManifests({ data: DATA, packageFolder: UI }).customElements()
+    const declaration = (tag: string) =>
+      manifest.modules.flatMap((module) => module.declarations).find((it) => it.tagName === tag)!
+    const members = (tag: string) => (declaration(tag).members as { name: string }[]).map((member) => member.name)
+    expect(members("ui-root")).toContain("appContext")
+    expect(members("ui-markdown")).toContain("content")
+    expect(declaration("ui-comment").contentParts).toEqual(
+      expect.arrayContaining(["ui-content", "ui-author", "ui-description", "ui-comments"])
+    )
+    expect(declaration("ui-button").contentParts).toBeUndefined()
+  })
+})
+
 describe("ElementManifests.jsxOutput()", () => {
   test("is current (else run `yarn site:data`)", async () => {
     const [file, text] = await new ElementManifests({ data: DATA, packageFolder: UI }).jsxOutput()

@@ -454,6 +454,9 @@
               "name": "--ui-accordion-duration",
               "default": "var(--ui-duration-slow)"
             }
+          ],
+          "contentParts": [
+            "ui-accordion"
           ]
         }
       ],
@@ -895,7 +898,15 @@
               "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
             }
           ],
-          "cssProperties": []
+          "cssProperties": [],
+          "contentParts": [
+            "ui-content",
+            "ui-header",
+            "ui-meta",
+            "ui-description",
+            "ui-extra",
+            "ui-avatar"
+          ]
         }
       ],
       "exports": [
@@ -1728,7 +1739,12 @@
               "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
             }
           ],
-          "cssProperties": []
+          "cssProperties": [],
+          "contentParts": [
+            "ui-item",
+            "ui-menu",
+            "ui-header"
+          ]
         }
       ],
       "exports": [
@@ -4820,6 +4836,14 @@
               "name": "--ui-card-selected-background",
               "default": "color-mix(in oklch, var(--ui-primary) 5%, var(--ui-card-background))"
             }
+          ],
+          "contentParts": [
+            "ui-content",
+            "ui-header",
+            "ui-meta",
+            "ui-description",
+            "ui-extra",
+            "ui-avatar"
           ]
         },
         {
@@ -5139,7 +5163,10 @@
               "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
             }
           ],
-          "cssProperties": []
+          "cssProperties": [],
+          "contentParts": [
+            "ui-card"
+          ]
         }
       ],
       "exports": [
@@ -7096,7 +7123,16 @@
               "fieldName": "onPlatform"
             }
           ],
-          "members": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "content",
+              "description": "The text shown, as a PROPERTY:  set, it shows instead of the source's, until `source` changes or `reload()`.  A JS property, not an attribute.",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
           "events": [
             {
               "name": "ui-loaded",
@@ -7590,6 +7626,15 @@
               "name": "--ui-comments-disabled-opacity",
               "default": "var(--ui-disabled-opacity)"
             }
+          ],
+          "contentParts": [
+            "ui-avatar",
+            "ui-content",
+            "ui-author",
+            "ui-meta",
+            "ui-description",
+            "ui-actions",
+            "ui-comments"
           ]
         },
         {
@@ -7865,7 +7910,10 @@
               "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
             }
           ],
-          "cssProperties": []
+          "cssProperties": [],
+          "contentParts": [
+            "ui-comment"
+          ]
         }
       ],
       "exports": [
@@ -13610,6 +13658,15 @@
               "name": "--ui-feed-disabled-opacity",
               "default": "var(--ui-disabled-opacity)"
             }
+          ],
+          "contentParts": [
+            "ui-event",
+            "ui-content",
+            "ui-summary",
+            "ui-date",
+            "ui-meta",
+            "ui-extra",
+            "ui-author"
           ]
         }
       ],
@@ -14403,6 +14460,12 @@
               "name": "--ui-flyout-button-distance",
               "default": "0.75em"
             }
+          ],
+          "contentParts": [
+            "ui-header",
+            "ui-content",
+            "ui-description",
+            "ui-actions"
           ]
         }
       ],
@@ -18220,7 +18283,10 @@
               "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
             }
           ],
-          "cssProperties": []
+          "cssProperties": [],
+          "contentParts": [
+            "ui-icon"
+          ]
         }
       ],
       "exports": [
@@ -20070,7 +20136,16 @@
               "fieldName": "onPlatform"
             }
           ],
-          "members": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "content",
+              "description": "The text shown, as a PROPERTY:  set, it shows instead of the source's, until `source` changes or `reload()`.  A JS property, not an attribute.",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
           "events": [
             {
               "name": "ui-loaded",
@@ -21785,6 +21860,14 @@
               "name": "--ui-item-icon-column-distance",
               "default": "0.5em"
             }
+          ],
+          "contentParts": [
+            "ui-content",
+            "ui-header",
+            "ui-meta",
+            "ui-description",
+            "ui-extra",
+            "ui-avatar"
           ]
         }
       ],
@@ -22149,6 +22232,9 @@
               "name": "--ui-items-disabled-opacity",
               "default": "var(--ui-disabled-opacity)"
             }
+          ],
+          "contentParts": [
+            "ui-item"
           ]
         }
       ],
@@ -22420,6 +22506,14 @@
               "description": "With `editable`, the control for each key, as a PROPERTY:  `{ direction: [\"in\", \"out\"], when: \"date\" }`.  A list of strings makes a pick list;  a word names the control:  `text`, `number`, `date`, `datetime`, `boolean` or `json` (a text field read as JSON).  A key it doesn't name gets the control its value's type picks.  A JS property (rich data), not an attribute.",
               "type": {
                 "text": "unknown"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "content",
+              "description": "The text shown, as a PROPERTY:  set, it shows instead of the source's, until `source` changes or `reload()`.  A JS property, not an attribute.",
+              "type": {
+                "text": "string"
               }
             }
           ],
@@ -23582,6 +23676,9 @@
               "name": "--ui-label-owner-radius",
               "default": "var(--ui-label-radius)"
             }
+          ],
+          "contentParts": [
+            "ui-detail"
           ]
         },
         {
@@ -24544,6 +24641,13 @@
               "name": "--ui-list-child-marker-margin",
               "default": "0"
             }
+          ],
+          "contentParts": [
+            "ui-item",
+            "ui-list",
+            "ui-content",
+            "ui-header",
+            "ui-description"
           ]
         }
       ],
@@ -25213,7 +25317,16 @@
               "fieldName": "onPlatform"
             }
           ],
-          "members": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "content",
+              "description": "The text shown, as a PROPERTY:  set, it shows instead of the source's, until `source` changes or `reload()`.  A JS property, not an attribute.",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
           "events": [
             {
               "name": "ui-loaded",
@@ -26494,6 +26607,11 @@
               "name": "--ui-menu-circular-item-size",
               "default": "2em"
             }
+          ],
+          "contentParts": [
+            "ui-item",
+            "ui-menu",
+            "ui-header"
           ]
         },
         {
@@ -27054,7 +27172,16 @@
               "fieldName": "onPlatform"
             }
           ],
-          "members": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "content",
+              "description": "The text shown, as a PROPERTY:  set, it shows instead of the source's, until `source` changes or `reload()`.  A JS property, not an attribute.",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
           "events": [
             {
               "name": "ui-loaded",
@@ -27695,6 +27822,10 @@
               "name": "--ui-message-inverted-background",
               "default": "var(--ui-surface)"
             }
+          ],
+          "contentParts": [
+            "ui-header",
+            "ui-content"
           ]
         }
       ],
@@ -28214,6 +28345,12 @@
               "name": "--ui-modal-button-distance",
               "default": "0.75em"
             }
+          ],
+          "contentParts": [
+            "ui-header",
+            "ui-content",
+            "ui-description",
+            "ui-actions"
           ]
         }
       ],
@@ -30393,6 +30530,9 @@
               "name": "--ui-panel-pane-bar-background",
               "default": "none"
             }
+          ],
+          "contentParts": [
+            "ui-section"
           ]
         }
       ],
@@ -32917,6 +33057,10 @@
               "name": "--ui-header-h6",
               "default": "0.85714"
             }
+          ],
+          "contentParts": [
+            "ui-header",
+            "ui-content"
           ]
         },
         {
@@ -35860,6 +36004,10 @@
               "name": "--ui-popup-header-distance",
               "default": "0.5em"
             }
+          ],
+          "contentParts": [
+            "ui-header",
+            "ui-content"
           ]
         }
       ],
@@ -38624,7 +38772,10 @@
               "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
             }
           ],
-          "cssProperties": []
+          "cssProperties": [],
+          "contentParts": [
+            "ui-section"
+          ]
         }
       ],
       "exports": [
@@ -40251,6 +40402,14 @@
               "kind": "field",
               "name": "defaults",
               "description": "PROPERTY:  attribute values for the elements inside that don't set them, by tag:  `{ \"ui-button\": { appearance: \"pill\" }, \"ui-segment\": { appearance: \"raised\" } }`.  An element's own attribute, or a property set in code, wins;  a root inside another adds to the outer root's, attribute by attribute.  Never what an element shows (`label`, `value`, `text`):  those warn, as does a value the attribute doesn't take.  A JS property (rich data), not an attribute.",
+              "type": {
+                "text": "unknown"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "appContext",
+              "description": "Your app's own value for every component inside (a theme, a store ...):  each reads it as `appContext`.  Set it before or after the components load.  A JS property, not an attribute.",
               "type": {
                 "text": "unknown"
               }
@@ -41999,6 +42158,9 @@
               "name": "--ui-section-stack-stuck-radius",
               "default": "var(--ui-radius-l)"
             }
+          ],
+          "contentParts": [
+            "ui-section"
           ]
         },
         {
@@ -42234,7 +42396,10 @@
               "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
             }
           ],
-          "cssProperties": []
+          "cssProperties": [],
+          "contentParts": [
+            "ui-section"
+          ]
         }
       ],
       "exports": [
@@ -46755,7 +46920,15 @@
               "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
             }
           ],
-          "cssProperties": []
+          "cssProperties": [],
+          "contentParts": [
+            "ui-content",
+            "ui-header",
+            "ui-meta",
+            "ui-description",
+            "ui-extra",
+            "ui-avatar"
+          ]
         }
       ],
       "exports": [
@@ -49199,6 +49372,10 @@
               "name": "--ui-statistic-text-value-size",
               "default": "2 × --ui-font-size;  sizes 1 × ... 3 ×"
             }
+          ],
+          "contentParts": [
+            "ui-value",
+            "ui-label"
           ]
         },
         {
@@ -49993,6 +50170,11 @@
               "name": "--ui-step-active-title-color",
               "default": "var(--ui-link)"
             }
+          ],
+          "contentParts": [
+            "ui-content",
+            "ui-title",
+            "ui-description"
           ]
         },
         {
@@ -51414,7 +51596,10 @@
               "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
             }
           ],
-          "cssProperties": []
+          "cssProperties": [],
+          "contentParts": [
+            "ui-tab"
+          ]
         }
       ],
       "exports": [
@@ -52542,6 +52727,10 @@
               "name": "--ui-table-stack-by",
               "default": "var(--ui-stack-with, viewport)"
             }
+          ],
+          "contentParts": [
+            "ui-row",
+            "ui-cell"
           ]
         }
       ],
@@ -53078,6 +53267,9 @@
               "name": "--ui-terms-value-color",
               "default": "inherit"
             }
+          ],
+          "contentParts": [
+            "ui-term"
           ]
         }
       ],
@@ -56749,6 +56941,11 @@
               "name": "--ui-toolbar-pill-item-padding",
               "default": "var(--ui-space-xs) var(--ui-space-s)"
             }
+          ],
+          "contentParts": [
+            "ui-item",
+            "ui-menu",
+            "ui-header"
           ]
         }
       ],

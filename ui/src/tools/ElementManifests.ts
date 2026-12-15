@@ -23,6 +23,10 @@ import { FamilyFiles } from "./FamilyFiles.ts"
  * - `html-custom-data.json`:  VS Code's HTML custom data (`html.customData`):
  *   autocomplete and hover docs for every `<ui-*>` tag, attribute and value in any `.html` file
  *   - spell-app's VS Code extension carries a copy, made when it's built:  one in every window
+ *   - each tag's script properties too (`appContext`, `content`), beside its rich data, as `members`
+ *   - and, beyond the standard, `contentParts`:  the content parts it holds as child elements, by tag
+ *     (`<ui-comment>`'s `ui-content`, `ui-author` ...), so a generated wrapper can take each as a prop
+ *     (the React export's, `ReactWrappers` in the parser)
  * - `css-custom-data.json`:  VS Code's CSS custom data (`css.customData`), for any `.css` file:
  *   - every family's custom properties (`--ui-button-radius`), completed as property names, with hover docs
  *   - every part, as `::part(icon)`, and every custom state, as `:state(open)`
@@ -216,12 +220,21 @@ export class ElementManifests {
           attribute.default !== null && { default: JSON.stringify(attribute.default) }),
         fieldName: attribute.property ?? ElementManifests.camel(attribute.name)
       })),
-      members: properties.map((attribute) => ({
-        kind: "field",
-        name: attribute.property ?? ElementManifests.camel(attribute.name),
-        description: `${attribute.description}  A JS property (rich data), not an attribute.`,
-        type: { text: "unknown" }
-      })),
+      members: [
+        ...properties.map((attribute) => ({
+          kind: "field",
+          name: attribute.property ?? ElementManifests.camel(attribute.name),
+          description: `${attribute.description}  A JS property (rich data), not an attribute.`,
+          type: { text: "unknown" }
+        })),
+        // the element core's own properties for a kind of tag, no vocabulary names (`appContext`, `content`)
+        ...JSX_SCRIPT_PROPERTIES.filter((script) => script.isFor(tag)).map((script) => ({
+          kind: "field",
+          name: script.property,
+          description: `${script.description}  A JS property, not an attribute.`,
+          type: { text: script.type }
+        }))
+      ],
       events: tag.events.map((event) => ({
         name: event.name,
         description: event.description + (event.cancelable ? "  Cancelable:  `preventDefault()` vetoes it." : ""),
@@ -234,7 +247,9 @@ export class ElementManifests {
         name: token.name,
         default: token.default,
         ...(token.description && { description: token.description })
-      }))
+      })),
+      // not the standard's:  the content parts it holds as child elements, by tag (`ui-content`, `ui-author`)
+      ...(tag.ownsParts?.length && { contentParts: tag.ownsParts.map((part) => `${tag.tag.split("-")[0]}-${part}`) })
     }
   }
 

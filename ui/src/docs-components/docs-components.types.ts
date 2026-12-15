@@ -150,6 +150,11 @@ export type SiteTag = {
   readonly states: readonly SiteNamed[]
   readonly texts: readonly SiteText[]
   /**
+   * the content parts it holds as child elements, by name (its vocabulary's `ownsParts`):
+   * `<ui-comment>`'s `content`, `author` ...;  absent for none
+   */
+  readonly ownsParts?: readonly string[]
+  /**
    * a FUNCTION component's props, in the order its props type declares them:
    * the spell app's Solid components (`packages/app`'s App UI set, `yarn site:data` there);
    * absent for a custom element, whose API is its attributes

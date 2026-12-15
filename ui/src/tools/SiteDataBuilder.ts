@@ -182,7 +182,8 @@ export class SiteDataBuilder {
       })),
       parts: vocabulary.parts.map(({ name, description }) => ({ name, description })),
       states: SharedVocabulary.statesFor(vocabulary).map(({ name, description }) => ({ name, description })),
-      texts: vocabulary.texts.map(({ key, text, description }) => ({ key, text, ...(description && { description }) }))
+      texts: vocabulary.texts.map(({ key, text, description }) => ({ key, text, ...(description && { description }) })),
+      ...(vocabulary.ownsParts?.length && { ownsParts: [...vocabulary.ownsParts] })
     }
   }
 
