@@ -1835,6 +1835,47 @@ describe("SpellElement", () => {
       expect(String(startsAt).split(" ")[0]).toBe(`${shift}px`)
       done()
     })
+
+    test("two chips moved in one step:  every place measured before any slide starts;  the chip they leave slides once", async () => {
+      motionOn()
+      const [from, to] = [new Pot(), new Pot()]
+      const [a, b] = [new Chip("a"), new Chip("b")]
+      core.append(from, a, b, new Chip("stays"))
+      const { root, done } = await drawPots(from, to)
+      const stays = root.querySelector("game-pot")!.lastElementChild as HTMLElement
+      const wasAt = stays.getBoundingClientRect().left
+      // what the page does, in order, from the move to the next paint
+      const order: string[] = []
+      const { getBoundingClientRect: read, animate } = Element.prototype
+      const reads = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+        order.push("read")
+        return read.call(this)
+      })
+      const starts = vi.spyOn(Element.prototype, "animate").mockImplementation(function (
+        this: Element,
+        ...args: Parameters<Element["animate"]>
+      ) {
+        order.push("animate")
+        return animate.apply(this, args)
+      })
+      try {
+        core.append(to, a, b)
+        core.flush()
+        await ElementFixture.settle(root)
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+      } finally {
+        reads.mockRestore()
+        starts.mockRestore()
+      }
+      expect(order.filter((step) => step === "animate")).toHaveLength(3)
+      expect(order.lastIndexOf("read")).toBeLessThan(order.indexOf("animate"))
+      const slides = stays.getAnimations() as Animation[]
+      expect(slides).toHaveLength(1)
+      const startsAt = (slides[0]?.effect as KeyframeEffect | undefined)?.getKeyframes()[0]?.translate
+      // from where it was:  both chips' room to the right
+      expect(Number.parseFloat(String(startsAt))).toBeCloseTo(wasAt - stays.getBoundingClientRect().left, 2)
+      done()
+    })
   })
 
   describe("a program run again swaps what's behind its tags (P7)", () => {
