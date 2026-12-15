@@ -238,14 +238,19 @@ export class Dragging {
 
   /** What's still where it was dragged from slides back, and takes the pointer again. */
   private settle() {
-    for (const element of this.follows ? this.moving : []) {
+    const moved = (this.follows ? this.moving : []).map((element) => {
       const from = element.style.translate
-      const depth = depthOf(from)
       element.style.translate = ""
       element.style.pointerEvents = ""
       element.style.zIndex = ""
-      // its new place taken without a transition (read, so the browser has it), then the page's own back
-      void getComputedStyle(element).translate
+      return { element, from }
+    })
+    // their new places taken without a transition (ONE read restyles the whole page, so the browser has them all),
+    // then the page's own back
+    const onPage = moved.find(({ element }) => element.isConnected)?.element
+    if (onPage) void getComputedStyle(onPage).translate
+    for (const { element, from } of moved) {
+      const depth = depthOf(from)
       element.style.transition = ""
       if (element.isConnected && from && from !== `0px 0px${depth}`) {
         element.animate(
