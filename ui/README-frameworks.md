@@ -23,7 +23,7 @@ Find your row, then your section:
 | Framework | Pass `options` | Hear `ui-changed` | Checked by |
 | --- | --- | --- | --- |
 | [plain JavaScript](#plain-javascript--nothing-to-configure) | `dropdown.options = OPTIONS` | `addEventListener("ui-changed", fn)` | ✓ [`vanilla.html`](src/tools/frameworks/vanilla.html) |
-| [React 19](#react-19--define-the-tags-before-react-renders) | `options={OPTIONS}` | `onui-change={fn}` | ✓ [`react.html`](src/tools/frameworks/react.html) |
+| [React 19](#react-19--define-the-tags-before-react-renders) | `options={OPTIONS}` | `onui-changed={fn}` | ✓ [`react.html`](src/tools/frameworks/react.html) |
 | [Vue 3](#vue-3--tell-the-compiler-the-tags-arent-vues) | `:options="options"` | `@ui-changed="fn"` | ✓ [`vue.html`](src/tools/frameworks/vue.html) |
 | [Solid 2](#solid-2--solids-own-way-first-one-solid-on-the-page) | `prop:options={options}`, or `options={options}` | a `ref`'s listener, or `on-ui-changed={fn}` | ✓ [`solid.html`](src/tools/frameworks/solid.html), the plain props |
 | [Svelte, Angular, Preact](#svelte-angular-and-preact--should-work-standard-contract) | -- | -- | no page yet |
@@ -120,7 +120,7 @@ Every recipe below ends up making these same calls, through its framework.
 
 ✓ Checked by [`react.html`](src/tools/frameworks/react.html), on React 19.3.1 from esm.sh.
 React 19 passes a prop as a PROPERTY when the element has one (`key in el`),
-and listens to a custom event through `on<event-name>`:  `onui-change`.
+and listens to a custom event through `on<event-name>`:  `onui-changed`.
 
 ```jsx
 import "spell/ui"
@@ -135,16 +135,16 @@ function App() {
       options={OPTIONS}
       value={value}
       open={open}
-      onui-change={(event) => setValue(event.detail.value)}
-      onui-open={() => setOpen(true)}
-      onui-close={() => setOpen(false)}
+      onui-changed={(event) => setValue(event.detail.value)}
+      onui-opening={() => setOpen(true)}
+      onui-closing={() => setOpen(false)}
     />
   )
 }
 ```
 
 - The smoke page writes the same with `React.createElement`, so it runs with no build step:
-  `h("ui-dropdown", { options: OPTIONS, value, open, "onui-change": ... })`.
+  `h("ui-dropdown", { options: OPTIONS, value, open, "onui-changed": ... })`.
 - **The catch:**  React decides property or attribute by looking at the element as it renders it.
   A tag that isn't defined yet has no `options` property, so React writes an attribute,
   and an array doesn't survive being a string.
