@@ -321,7 +321,8 @@
         "isStillWaiting",
         "isComplete",
         "answerOf",
-        "answerNamed"
+        "answerNamed",
+        "answerSoFar"
       ]
     },
     {
