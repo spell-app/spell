@@ -982,7 +982,7 @@
 		<message size="small" class="site-not-ported">Fomantic can invert only the menu of a non-inverted dropdown (<text code>inverted menu</>); ours inverts the whole dropdown (plan issue I107).</>
 
 		<section label="Compact" sticky="stack" collapsible dividing>
-			<example "Compact" description="A compact dropdown has no minimum width:  `padding=\"compact\"`.">
+			<example "Compact" description="A compact dropdown has no minimum width, and is as tall as a compact input:  `padding=\"compact\"`.">
 				<dropdown padding="compact" selection label="Compact">
 					<item>A</item>
 					<item>B</item>

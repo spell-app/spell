@@ -15456,7 +15456,7 @@ export interface UIDropdownAttributes {
    */
   "prop:labeled"?: boolean | ""
   /**
-   * `compact`:  no minimum width;  the menu sizes to its items.  Old name:  `compact`.
+   * `compact`:  no minimum width;  the menu sizes to its items.  A `selection` box has less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`.
    * - takes:  `compact`
    */
   padding?: "compact"
@@ -46264,7 +46264,7 @@ export interface UISelectAttributes {
    */
   "prop:fluid"?: boolean | ""
   /**
-   * `compact`:  no minimum width, as wide as its longest option.  Old name:  `compact`.
+   * `compact`:  no minimum width, as wide as its longest option, and less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`.
    * - takes:  `compact`
    */
   padding?: "compact"

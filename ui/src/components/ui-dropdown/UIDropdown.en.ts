@@ -74,7 +74,9 @@ export const dropdownVocabulary = {
       kind: "valueOnly",
       values: ["compact"],
       replaces: [{ from: "compact", value: "compact" }],
-      description: "`compact`:  no minimum width;  the menu sizes to its items.  Old name:  `compact`."
+      description:
+        "`compact`:  no minimum width;  the menu sizes to its items.  A `selection` box has less room above and below " +
+        "the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`."
     },
     { name: "fluid", group: "layout", kind: "keyOnly", description: "Takes the full width of its container." },
     { name: "scrolling", group: "layout", kind: "keyOnly", description: "The menu scrolls after a fixed height." },

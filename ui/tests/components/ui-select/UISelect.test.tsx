@@ -9,6 +9,7 @@ import { ElementFixture } from "spell/test-helpers/ElementFixture"
 import type { DOMElement } from "spell/element"
 
 import "spell/ui/components/ui-select"
+import "spell/ui/components/ui-input"
 
 /** Element-markup rewrites of every example, by path. */
 const EXAMPLES = import.meta.glob<string>("/src/components/ui-select/examples/elements/*.html", {
@@ -361,6 +362,35 @@ describe("<ui-select> tokens from outside", () => {
     expect(border(error)).not.toBe(red)
   })
 })
+
+////////////////
+// ## Compact
+////////////////
+
+describe("<ui-select> compact", () => {
+  it("is as tall as a compact input, in whole pixels, its text the usual size and no minimum width", async () => {
+    const compact = (await select(`<ui-select padding="compact" aria-label="Revision">${OPTIONS}</ui-select>`)).native()
+    const usual = (await select(`<ui-select aria-label="Revision">${OPTIONS}</ui-select>`)).native()
+    const input = await ElementFixture.render(`<ui-input compact aria-label="Search"></ui-input>`)
+    const inputHeight = input.shadowRoot!.querySelector("[part~=control]")!.getBoundingClientRect().height
+    expect(compact.getBoundingClientRect().height).toBe(inputHeight)
+    expect(Number.isInteger(inputHeight)).toBe(true)
+    expect(compact.getBoundingClientRect().height).toBeLessThan(usual.getBoundingClientRect().height)
+    expect(getComputedStyle(compact).fontSize).toBe(getComputedStyle(usual).fontSize)
+    expect(getComputedStyle(compact).minWidth).toBe("0px")
+  })
+
+  it("leaves a multiple list box its rows", async () => {
+    const compact = (
+      await select(`<ui-select multiple padding="compact" aria-label="Revision">${OPTIONS}</ui-select>`)
+    ).native()
+    const usual = (await select(`<ui-select multiple aria-label="Revision">${OPTIONS}</ui-select>`)).native()
+    expect(compact.getBoundingClientRect().height).toBe(usual.getBoundingClientRect().height)
+  })
+})
+
+/** Two options, for the compact tests. */
+const OPTIONS = `<ui-item value="current">Current</ui-item><ui-item value="b">B.02</ui-item>`
 
 ////////////////
 // ## Accessibility
