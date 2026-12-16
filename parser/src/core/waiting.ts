@@ -56,12 +56,16 @@ type WaitedValue = {
   compute: () => Promise<unknown>
   /** Has a drawing or a memo read it?  Then Solid runs it again when what it read changes;  until then, nothing does. */
   isFollowed?: boolean
+  /** The answer its newest run landed with, once one has:  what `answerSoFar()` reads, starting nothing. */
+  landed?: { answer: unknown }
 }
 
 /** One `answerOf()` reading:  the answers it has, and the values it found it still needs. */
 type Answering = {
   answers: Map<WaitedValue, unknown>
   needed: WaitedValue[]
+  /** `answerSoFar()`'s:  a value's landed answer counts as its answer, and one with none stops the read. */
+  landedOnly?: boolean
 }
 
 /** Each thing's waited values, by name. */
@@ -125,6 +129,7 @@ export const waitingMethods = defineCoreModule({
       return value.read() as Value
     }
     if (answering.answers.has(value)) return answering.answers.get(value) as Value
+    if (answering.landedOnly && value.landed) return value.landed.answer as Value
     answering.needed.push(value)
     throw NOT_ANSWERED
   },
@@ -334,6 +339,21 @@ export const waitingMethods = defineCoreModule({
    */
   async answerNamed(owner: unknown, name: unknown): Promise<any> {
     return answerFor(() => core.propertyNamed(owner, name))
+  },
+
+  /**
+   * What `read` reads with the answers already in:  `undefined` while a value that waits in it has none yet.
+   * - For what only SHOWS a value, and mustn't fetch it:  the editor's Inspector naming a thing the page doesn't draw
+   *   (epic `spell-main` I27:  reading a system's name for its row fetched the systems table, and held the whole
+   *   Inspector until it came).
+   * - NEVER starts a value's work, never waits, and never holds a drawing:  a value read only here stays unread.
+   * - A value's answer is its newest run's, once that's landed:  its old answer while a new run works.
+   * - Doesn't follow the answers:  a drawing calling it isn't drawn again as one lands.
+   * - throws what `read` throws.
+   */
+  answerSoFar<Value>(read: () => Value): Value | undefined {
+    const { value, needed } = readWith(new Map(), read, true)
+    return needed.length ? undefined : (value as Value)
   }
 })
 Object.assign(core, waitingMethods)
@@ -714,7 +734,15 @@ function newWaitedValue<Value>(compute: () => Promise<Value>, follows?: () => un
           } catch (ignored) {
             // only to be followed:  `compute` says what's wrong when it reads it
           }
-          return (value.latest = compute())
+          const latest = compute()
+          value.latest = latest
+          latest.then(
+            (answer) => {
+              if (value.latest === latest) value.landed = { answer }
+            },
+            () => undefined
+          )
+          return latest
         }),
         { lazy: true }
       )
@@ -739,10 +767,10 @@ async function answerFor(read: () => unknown): Promise<any> {
 }
 
 /** What `read` reads with `answers`:  its value, or the values it still needs to be read. */
-function readWith(answers: Map<WaitedValue, unknown>, read: () => unknown) {
+function readWith(answers: Map<WaitedValue, unknown>, read: () => unknown, landedOnly = false) {
   const outer = answering
   const needed: WaitedValue[] = []
-  answering = { answers, needed }
+  answering = { answers, needed, landedOnly }
   try {
     return { value: read(), needed }
   } catch (error) {
