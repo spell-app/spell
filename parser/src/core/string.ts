@@ -58,6 +58,8 @@ export const stringMethods = defineCoreModule({
    *   Spain's `7/11/26`, `9:14`, `sábado, 7 de noviembre de 2026` (`dates.ts`, epic `language` P63).
    *   - `timestamp`:  `2026-11-07T17:14:42.000Z`, ISO 8601, in UTC:  what a program sends and saves
    *   - `reader`:  as the reader's own browser says a date, `Nov 7, 2026` in the US, `7 nov 2026` in Spain
+   *   - `numeric date and time`:  `11/07/26 09:14:42`, the same for every reader:  month first, each part two digits,
+   *     a 24-hour clock whatever their region or saved clock;  a day alone (its midnight) `11/07/26`
    * - Nothing, or anything that isn't a date, stays as it is;  a style it doesn't know is `plain`.
    */
   dateAs(date: unknown, style: string): unknown {
@@ -230,8 +232,25 @@ const DATE_STYLES = {
       ...core.clockOptions()
     }),
   timestamp: (date: Date) => date.toISOString(),
+  "numeric date and time": numericDateAndTime,
   reader: (date: Date) => date.toLocaleDateString(undefined, { dateStyle: "medium" })
 } satisfies Record<string, (date: Date) => string>
+
+/**
+ * `date` as `11/07/26 21:05:07`, the same for every reader:  `MM/DD/YY HH:MM:SS` on a 24-hour clock.
+ * - A day alone, read as its midnight (`core.dateFrom("2026-11-07")`):  `11/07/26`.
+ */
+function numericDateAndTime(date: Date): string {
+  const two = (part: number) => String(part).padStart(2, "0")
+  const day = `${two(date.getMonth() + 1)}/${two(date.getDate())}/${two(date.getFullYear() % 100)}`
+  if (isMidnight(date)) return day
+  return `${day} ${two(date.getHours())}:${two(date.getMinutes())}:${two(date.getSeconds())}`
+}
+
+/** Is `date` its day's midnight to the millisecond, as a day alone is read? */
+function isMidnight(date: Date): boolean {
+  return !date.getHours() && !date.getMinutes() && !date.getSeconds() && !date.getMilliseconds()
+}
 
 /** A style `dateAs()` knows, e.g. `short`. */
 type DateStyle = keyof typeof DATE_STYLES

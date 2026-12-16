@@ -192,6 +192,17 @@ def _timestamp(when: date) -> str:
     return f"{utc:%Y-%m-%dT%H:%M:%S}.{utc.microsecond // 1000:03}Z"
 
 
+def _numeric_date_and_time(when: datetime) -> str:
+    """`when` as `11/07/26 21:05:07`, the same for every reader:  `MM/DD/YY HH:MM:SS` on a 24-hour clock.
+
+    - A day alone, read as its midnight (`local_time()`):  `11/07/26`.  The twin of string.ts's.
+    """
+    day = f"{when:%m/%d/%y}"
+    if when.time() == datetime.min.time():
+        return day
+    return f"{day} {when:%H:%M:%S}"
+
+
 # How a date says itself in each style, given it in the local time, the program's language and now:
 # the twin of string.ts's `DATE_STYLES`
 # - Each in the program's language, the person's region and their clock (`date_methods.py`, epic `language` P63):
@@ -209,6 +220,7 @@ _DATE_STYLES: dict[str, Callable[[datetime, str, datetime], str]] = {
         f"{day_words(when, lang, 'short')}, {clock_time(when, lang, seconds=False)}"
     ),
     "timestamp": lambda when, lang, now: _timestamp(when),
+    "numeric date and time": lambda when, lang, now: _numeric_date_and_time(when),
     # as the reader's own language says a date:  `Nov 7, 2026` in the US, `7 nov 2026` in Spain
     "reader": lambda when, lang, now: day_words(when, CalendarSettings.language(), "short"),
 }
