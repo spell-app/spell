@@ -20,7 +20,9 @@ import type { RootSkeleton } from "./UIRoot.types"
  * - Built with the DOM, not JSX:  Solid's JSX has no types for our tags.
  * - Sizes go through the placeholder's public tokens, so its own sheet draws them:
  *   `--ui-placeholder-max-width`, `--ui-placeholder-image-height`.
- * - The element's `size` scales its skeleton (`--ui-scale`), and `fluid` fills the width.
+ * - Sized as the component it stands for sizes itself, from the theme's base size:  a placeholder takes the font size
+ *   around it, so this one is given `calc(var(--ui-font-size) * var(--ui-scale, 1))`.
+ *   The element's `size` scales it (`--ui-scale`), and `fluid` fills the width.
  * - Static:  an app swaps the CLASS (`UIRoot.Skeleton`), and it keeps no state of its own.
  ****************/
 export class PlaceholderSkeleton {
@@ -43,6 +45,7 @@ export class PlaceholderSkeleton {
     else if (spec.width) style.setProperty("--ui-placeholder-max-width", spec.width)
     const size = element.getAttribute(SIZE)
     if (size && size !== MEDIUM) style.setProperty("--ui-scale", `var(--ui-size-${size})`)
+    style.fontSize = COMPONENT_FONT_SIZE
     if (spec.display === "inline") {
       style.display = "inline-block"
       style.verticalAlign = "top"
@@ -81,6 +84,9 @@ const FLUID: E.AttributeName<typeof placeholderVocabulary> = "fluid"
 
 /** `size`, read from the described element. */
 const SIZE = "size"
+
+/** A component's font size:  the theme's base, scaled by its `size` (`StyleGenerator`, "sizes"). */
+const COMPONENT_FONT_SIZE = "calc(var(--ui-font-size) * var(--ui-scale, 1))"
 
 /** The size that changes nothing. */
 const MEDIUM = "medium"

@@ -36,6 +36,16 @@
  *   - NEVER set `--_placeholder-*` (or `--_ui-*`) from outside:  theme with `--ui-placeholder-*`.
  *   - The shapes MUST sit inside a `<ui-placeholder>`, whose box declares the line context.
  *
+ * - Sized by the text it stands in for:  the placeholder sets no `font-size`, so its `em`s follow where it sits
+ *   (a 13px table cell, a 20px heading), not the theme's base size.
+ *   - `--ui-scale` reaches it the way it reaches any text:  through the font size of the component around it.
+ *     `<ui-root display="skeleton">`, standing in for components that size themselves, sets the size it stands for
+ *     (`PlaceholderSkeleton`).
+ *   - Bar heights and the gaps between lines and blocks are whole pixels, rounded up:  `round(up, <em>, 1px)`, so
+ *     every bar of a skeleton is the same height (7px on 13px text, 8px on 15px), not 6.5px or 7.5px.
+ *     A theme value (`--ui-placeholder-line-height: 6px`) is used as given.
+ *   - The shimmer band is as wide at any text size (75 times the theme's base size), so it lines up across them.
+ *
  * - The public tokens (`--ui-placeholder-*`) are NEVER declared here.
  *   - The token block gives each a private alias, and every rule reads the alias:
  *     `--_ui-placeholder-radius: var(--ui-placeholder-radius, var(--ui-radius-s))`.
@@ -111,14 +121,14 @@
   .ui.placeholder :is(.header, .paragraph, .line, .image:not(.ui, .icon)),
   :host > :is(.header, .paragraph, .line, .image) {
     --_ui-placeholder-max-width: var(--ui-placeholder-max-width, 30em);
-    --_ui-placeholder-line-margin: var(--ui-placeholder-line-margin, calc(12em / 14));
-    --_ui-placeholder-line-height: var(--ui-placeholder-line-height, 0.5em);
-    --_ui-placeholder-header-line-height: var(--ui-placeholder-header-line-height, calc(9em / 14));
-    --_ui-placeholder-spacing: var(--ui-placeholder-spacing, calc(20em / 14));
-    --_ui-placeholder-consecutive-spacing: var(--ui-placeholder-consecutive-spacing, 2em);
+    --_ui-placeholder-line-margin: var(--ui-placeholder-line-margin, round(up, calc(12em / 14), 1px));
+    --_ui-placeholder-line-height: var(--ui-placeholder-line-height, round(up, 0.5em, 1px));
+    --_ui-placeholder-header-line-height: var(--ui-placeholder-header-line-height, round(up, calc(9em / 14), 1px));
+    --_ui-placeholder-spacing: var(--ui-placeholder-spacing, round(up, calc(20em / 14), 1px));
+    --_ui-placeholder-consecutive-spacing: var(--ui-placeholder-consecutive-spacing, round(up, 2em, 1px));
     --_ui-placeholder-image-height: var(--ui-placeholder-image-height, 6.25em);
     --_ui-placeholder-image-width: var(--ui-placeholder-image-width, 3em);
-    --_ui-placeholder-image-text-indent: var(--ui-placeholder-image-text-indent, 0.625em);
+    --_ui-placeholder-image-text-indent: var(--ui-placeholder-image-text-indent, round(up, 0.625em, 1px));
     --_ui-placeholder-header-line-one-outdent: var(--ui-placeholder-header-line-one-outdent, 20%);
     --_ui-placeholder-header-line-two-outdent: var(--ui-placeholder-header-line-two-outdent, 60%);
     --_ui-placeholder-full-outdent: var(--ui-placeholder-full-outdent, 0%);
@@ -128,7 +138,7 @@
     --_ui-placeholder-short-outdent: var(--ui-placeholder-short-outdent, 65%);
     --_ui-placeholder-very-short-outdent: var(--ui-placeholder-very-short-outdent, 80%);
     --_ui-placeholder-duration: var(--ui-placeholder-duration, 2s);
-    --_ui-placeholder-gradient-width: var(--ui-placeholder-gradient-width, 75em);
+    --_ui-placeholder-gradient-width: var(--ui-placeholder-gradient-width, calc(var(--ui-font-size) * 75));
     --_ui-placeholder-color: var(--ui-placeholder-color, oklch(from var(--ui-ink) l c h / 0.08));
     --_ui-placeholder-highlight: var(--ui-placeholder-highlight, oklch(from var(--ui-ink) l c h / 0.15));
     --_ui-placeholder-gradient: var(
@@ -158,7 +168,7 @@
     display: block;
     max-width: var(--_ui-placeholder-max-width);
     overflow: hidden;
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    /* No `font-size`:  it inherits the text it stands in for (see the header). */
   }
 
   /* Consecutive placeholders:  a gap between them (the elements:  see the header). */
