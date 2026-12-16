@@ -1961,33 +1961,6 @@
       "href": "/components/app/actions"
     },
     {
-      "tag": "AnatomyButton",
-      "name": "AnatomyButton",
-      "folder": "AppAnatomyView",
-      "mainTag": "AppAnatomyView",
-      "main": false,
-      "page": false,
-      "topics": [
-        "panes"
-      ],
-      "aka": [],
-      "description": "Anatomy's switch, in the top bar's Run | Edit group right after Inspect app (Q43 A):  pressed while it shows.",
-      "noun": "AnatomyButton",
-      "attributes": [],
-      "slots": [],
-      "events": [],
-      "parts": [],
-      "states": [],
-      "texts": [],
-      "usedIn": [
-        {
-          "name": "EditorToolbar",
-          "file": "src/app/pages/SpellEditor.tsx"
-        }
-      ],
-      "href": "/components/app/app-anatomy-view#AnatomyButton"
-    },
-    {
       "tag": "AppAnatomy",
       "name": "AppAnatomy",
       "folder": "AppAnatomyView",
@@ -4640,8 +4613,7 @@
       "docs": false,
       "tags": [
         "AppAnatomyView",
-        "AppAnatomy",
-        "AnatomyButton"
+        "AppAnatomy"
       ],
       "tokens": []
     },
