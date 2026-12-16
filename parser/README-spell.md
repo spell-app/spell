@@ -653,7 +653,7 @@ export function shout(text: string): string { return text.toUpperCase() }
   `every recipe in its tasks` is an error saying it holds tasks.  `every collection in family cookbook where ...` too.
 - `a card belongs to one pile` makes piles exclusive:  adding a card to one takes it out of the last.
 - A list's starting items go one to a line, under a line ending in `:`, each starting `- `
-  ([PARSING](src/spell/PARSING.md#dashed-lists-its-sizes-is-a-list-of-numbers-then---25-spdashedlist)):
+  ([PARSING](src/spell/PARSING.md#dashed-lists--its-sizes-is-a-list-of-numbers-then---25-spdashedlist)):
 
   | Spell | JavaScript |
   | --- | --- |
