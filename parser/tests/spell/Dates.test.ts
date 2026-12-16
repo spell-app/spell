@@ -87,6 +87,36 @@ describe("dates as HyperTalk says them", () => {
     }
   })
 
+  test("`dates are shown as numeric dates and times`:  `MM/DD/YY HH:MM:SS` on a 24-hour clock, for every reader", () => {
+    const due = [...NOTE, "set the due of the note to now", "dates are shown as numeric dates and times"]
+    try {
+      expect(valueOf('"due" && the due of the note', due)).toBe("due 11/17/26 21:05:07")
+      CalendarSettings.use({ region: "ES" })
+      expect(valueOf('"" & the due of the note', due)).toBe("11/17/26 21:05:07")
+      // a day alone, its midnight:  the day only
+      expect(core.dateShown(core.dateFrom("2026-12-09"))).toBe("12/09/26")
+    } finally {
+      runSpell(["dates are shown as plain dates"])
+    }
+  })
+
+  test("a date handed to a view's text property is said as the program shows dates;  to its date property, as it is", () => {
+    const { js, errors } = compiled([
+      ...NOTE,
+      'a "notice" is a view',
+      '\tits "since" is text',
+      '\tits "when" is a date',
+      "\tto draw it",
+      "\t\t<text>since {its since}</text>",
+      'a "board" is a view',
+      "\tto draw it",
+      "\t\t<notice since={the due of the note} when={the due of the note} />"
+    ])
+    expect(errors).toEqual([])
+    expect(js).toContain('"prop:since": () => core.dateShown(')
+    expect(js).not.toContain('"prop:when": () => core.dateShown(')
+  })
+
   test("a program's own `time` wins over today's", () => {
     expect(valueOf("the time", ['set the time to "tea"'])).toBe("tea")
   })
