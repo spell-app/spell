@@ -6744,7 +6744,7 @@
           "ruleNames": ["show_dates_as"],
           "internal": false,
           "file": "src/spell/rules/UI/ShowDatesAs.ts",
-          "line": 14,
+          "line": 15,
           "purpose": "How the program shows every date it draws or joins to text, from then on.",
           "syntaxes": [
             {

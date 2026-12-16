@@ -846,6 +846,7 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
     const tagName =
       laterView && view ? laterView.tag : (match.data.tagName ?? (match.matched[0] as P.JSXElementToken).tagName)
     let attrs = match.data.attributes?.map((attr) => P.asAST<P.ASTJSXAttribute>(attr?.AST))
+    if (view) attrs = SpellJSX.withDatesShown(match, view, attrs)
     if (match.data.pageSort) attrs = SpellJSX.withPageSort(match, match.data.pageSort, attrs)
     if (match.data.pageSearch) attrs = SpellJSX.withPageSearch(match, match.data.pageSearch, attrs)
     // a later type that's no view after all:  its quoted word, last, is no id (`noteUnreadable()` says so)
@@ -1055,6 +1056,28 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
       ]
     })
     return [new P.ASTJSXExpression(match, { expression: shown })]
+  }
+
+  /**
+   * `attrs`, a date handed to one of `view`'s text properties said as the program shows dates (`core.dateShown()`):
+   * `<notice since={its starts at}/>`, its `since` text, shows `December 9, 2026`, as `{its starts at}` would.
+   * - Its text held the date itself, which the view's drawing then put on the page as it was.
+   * - In step with `attrs`:  each is its attribute's match's AST, before any is left out.
+   */
+  private static withDatesShown(
+    match: P.MatchFor<SpellJSX>,
+    view: P.TypeScope,
+    attrs: P.ASTJSXAttribute[] | undefined
+  ): P.ASTJSXAttribute[] | undefined {
+    const attributes = (match.data.attributes ?? []) as Array<P.Match | undefined>
+    return attrs?.map((attr, index) => {
+      const data = attributes[index]?.data as JSXMatchData | undefined
+      if (!attr?.value || !data?.attribute || (data.expression as P.Match | undefined)?.datatype !== "date") return attr
+      const member = view.getMember(data.attribute)
+      if (!(member instanceof P.ScopeVariable) || member.datatype !== "text") return attr
+      const shown = new P.ASTCoreMethodInvocation(match, { methodName: "dateShown", args: [attr.value] })
+      return new P.ASTJSXAttribute(attr.match, { name: attr.name, value: shown, error: attr.error })
+    })
   }
 
   /**

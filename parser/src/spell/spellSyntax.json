@@ -2285,7 +2285,7 @@
               "syntax": "((small:small)|(big:big)|(huge:huge))"
             },
             {
-              "syntax": "((short:short dates)|(long:long dates)|(abbreviated:(abbreviated|abbrev|abbr) dates)|(date_and_time:dates and times)|(timestamp:timestamps)|(plain:plain dates)|(reader:the reader's))"
+              "syntax": "((short:short dates)|(long:long dates)|(abbreviated:(abbreviated|abbrev|abbr) dates)|(date_and_time:dates and times)|(numeric_date_and_time:numeric dates and times)|(timestamp:timestamps)|(plain:plain dates)|(reader:the reader's))"
             },
             {
               "syntax": "((sound:sound)|(video:video|movie))"
@@ -6756,7 +6756,7 @@
           "ruleNames": ["show_dates_as"],
           "internal": false,
           "file": "src/spell/rules/UI/ShowDatesAs.ts",
-          "line": 14,
+          "line": 15,
           "purpose": "How the program shows every date it draws or joins to text, from then on.",
           "syntaxes": [
             {
