@@ -532,6 +532,36 @@ describe("core.answerOf():  an action's read", () => {
   })
 })
 
+describe("core.answerSoFar():  a read that only shows, and fetches nothing (epic `spell-main` I27)", () => {
+  test("before any answer:  `undefined`, and the value's work never starts", async () => {
+    const game = new Game()
+    expect(core.answerSoFar(() => game.total)).toBeUndefined()
+    expect(core.answerSoFar(() => game.doubled)).toBeUndefined()
+    await settled()
+    expect(game.work.runs).toBe(0)
+  })
+
+  test("once a drawing's read has landed:  its answer, a getter over it worked out with it", async () => {
+    const game = new Game()
+    draw(game)
+    expect(core.answerSoFar(() => game.total)).toBeUndefined()
+    await game.work.answer(10)
+    expect(core.answerSoFar(() => game.total)).toBe(11)
+    expect(core.answerSoFar(() => game.doubled)).toBe(22)
+    expect(game.work.runs).toBe(1)
+  })
+
+  test("a new run working:  the old answer;  a plain value as it is", async () => {
+    const game = new Game()
+    draw(game)
+    await game.work.answer(10)
+    game.rank = 2
+    await settled()
+    expect(core.answerSoFar(() => game.total)).toBe(11)
+    expect(core.answerSoFar(() => game.moves)).toBe(0)
+  })
+})
+
 /**
  * `core.waitedSteps()`:  a getter that waits, its work written as steps, as javascript writes it
  * (`core.waitedValue(this, "total", () => core.waitedSteps(this, function* () {...}))`).

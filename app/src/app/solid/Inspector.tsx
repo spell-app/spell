@@ -566,11 +566,24 @@ export class Inspector {
    * - Why:  a type declares its name in the language it's written in, and it compiles under that word.
    * - `languages`:  the codes to read the words of;  the running project's, by default.
    * - `""` if it has none.
+   * - A name that waits (one worked out from a data place's rows) counts only once it's in:  reading it here never
+   *   fetches it, nor holds the Inspector until it comes (`core.answerSoFar()`;  epic `spell-main` I27:  a system's
+   *   name, read for its row in the Views card, fetched the systems table, and the Inspector didn't show until it came,
+   *   or showed "can't draw" when the read failed).
+   * - A name that fails counts as none:  a label never takes the Inspector down.
    */
   static nameOf(thing: object, languages: readonly string[] = editor.project?.wordsLanguages ?? []): string {
     const words = languages.flatMap((lang) => SP.Language.all.get(lang)?.words.builtInMembers?.name ?? [])
+    const core = runtimeCore()
     for (const key of ["name", ...words]) {
-      const name = (thing as Record<string, unknown>)[key]
+      const read = () => (thing as Record<string, unknown>)[key]
+      let name: unknown
+      try {
+        name = core ? core.answerSoFar(read) : read()
+      } catch (ignored) {
+        // its getter failed:  no name to show
+        continue
+      }
       if (typeof name === "string" && name) return name
     }
     return ""

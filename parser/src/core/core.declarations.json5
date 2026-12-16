@@ -4627,6 +4627,18 @@
     },
     {
       "kind": "method",
+      "name": "answerSoFar",
+      "of": "core",
+      "module": "waiting",
+      "params": [
+        {
+          "name": "read"
+        }
+      ],
+      "description": "What `read` reads with the answers already in:  `undefined` while a value that waits in it has none yet."
+    },
+    {
+      "kind": "method",
       "name": "addTimer",
       "of": "core",
       "module": "timers",
