@@ -177,7 +177,7 @@
 		</>
 
 		<section label="Compact" sticky="stack" collapsible dividing>
-			<example "Compact" description="A compact select has no minimum width:  it is as wide as its longest option.">
+			<example "Compact" description="A compact select has no minimum width:  it is as wide as its longest option, and as tall as a compact input.">
 				<select padding="compact" aria-label="Compact" value="a">
 					<item value="a">Or</item>
 					<item value="b">And</item>

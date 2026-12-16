@@ -11149,7 +11149,7 @@
             },
             {
               "name": "padding",
-              "description": "`compact`:  no minimum width;  the menu sizes to its items.  Old name:  `compact`.",
+              "description": "`compact`:  no minimum width;  the menu sizes to its items.  A `selection` box has less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`.",
               "type": {
                 "text": "\"compact\""
               },
@@ -43581,7 +43581,7 @@
             },
             {
               "name": "padding",
-              "description": "`compact`:  no minimum width, as wide as its longest option.  Old name:  `compact`.",
+              "description": "`compact`:  no minimum width, as wide as its longest option, and less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`.",
               "type": {
                 "text": "\"compact\""
               },

@@ -13,6 +13,7 @@ import type { DOMElement } from "spell/element"
 import { MOST_AT_ONCE, drawnInWindow } from "spell/element/drawnWindow"
 
 import "spell/ui/components/ui-dropdown"
+import "spell/ui/components/ui-input"
 
 /** Element-markup rewrites of every example, by path. */
 const EXAMPLES = import.meta.glob<string>("/src/components/ui-dropdown/examples/elements/*.html", {
@@ -800,6 +801,62 @@ describe("<ui-dropdown> menu placement", () => {
     await expect.poll(() => menu.querySelectorAll("[role=option]").length).toBe(1)
     // its one row, and its border:  not the half-window the roomier side's try holds it to
     await expect.poll(() => box().list.height).toBeLessThan(row() + 8)
+  })
+})
+
+////////////////
+// ## Compact
+////////////////
+
+describe("<ui-dropdown> compact", () => {
+  const box = (host: Element) => host.shadowRoot!.querySelector<HTMLElement>(".ui.dropdown")!
+
+  it.each(["selection", "search selection"])(
+    "a %s is as tall as a compact input, in whole pixels, its text the usual size and no minimum width",
+    async (kind) => {
+      const items = `<ui-item value="a">Alpha</ui-item><ui-item value="b">Beta</ui-item>`
+      const compact = box(
+        (await dropdown(`<ui-dropdown ${kind} padding="compact" placeholder="Pick">${items}</ui-dropdown>`)).host
+      )
+      const usual = box((await dropdown(`<ui-dropdown ${kind} placeholder="Pick">${items}</ui-dropdown>`)).host)
+      const input = await ElementFixture.render(`<ui-input compact aria-label="Search"></ui-input>`)
+      const inputHeight = input.shadowRoot!.querySelector("[part~=control]")!.getBoundingClientRect().height
+      expect(compact.getBoundingClientRect().height).toBe(inputHeight)
+      expect(Number.isInteger(inputHeight)).toBe(true)
+      expect(compact.getBoundingClientRect().height).toBeLessThan(usual.getBoundingClientRect().height)
+      expect(getComputedStyle(compact).fontSize).toBe(getComputedStyle(usual).fontSize)
+      expect(getComputedStyle(compact).minWidth).toBe("0px")
+    }
+  )
+
+  it("stretched taller in an input's action slot, keeps its icon mid-box with its text", async () => {
+    const host = await ElementFixture.render(`<ui-input placeholder="Search..." aria-label="Search">
+      <ui-dropdown slot="action" selection padding="compact" value="b" aria-label="Search in">
+        <ui-item value="a">All</ui-item><ui-item value="b">Articles</ui-item>
+      </ui-dropdown>
+    </ui-input>`)
+    await ElementFixture.tick()
+    const shadow = host.querySelector("ui-dropdown")!.shadowRoot!
+    const middle = (selector: string) => {
+      const rect = shadow.querySelector(selector)!.getBoundingClientRect()
+      return rect.top + rect.height / 2
+    }
+    expect(box(host.querySelector("ui-dropdown")!).getBoundingClientRect().height).toBeGreaterThan(40)
+    expect(middle(".dropdown.icon")).toBeCloseTo(middle(".ui.dropdown"), 0)
+    expect(middle(".text")).toBeCloseTo(middle(".ui.dropdown"), 0)
+  })
+
+  it("keeps its menu's items as tall as a usual dropdown's", async () => {
+    const items = `<ui-item value="a">Alpha</ui-item>`
+    const item = async (attrs: string) => {
+      const { combobox, rows } = await dropdown(
+        `<ui-dropdown selection ${attrs} placeholder="Pick">${items}</ui-dropdown>`
+      )
+      combobox.click()
+      await ElementFixture.tick()
+      return rows()[0]!.getBoundingClientRect().height
+    }
+    expect(await item(`padding="compact"`)).toBe(await item(""))
   })
 })
 

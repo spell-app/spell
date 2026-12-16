@@ -126,10 +126,13 @@
     display: inline-block;
     min-width: var(--_ui-select-min-width);
     max-width: 100%;
-    min-height: calc(var(--_ui-select-line-height) * 1em + 2 * var(--_ui-select-padding-block));
+    min-height: calc(
+      var(--_select-line-height, var(--_ui-select-line-height) * 1em) + 2 *
+        var(--_select-pad-block, var(--_ui-select-padding-block))
+    );
     margin: 0;
     padding-block: max(
-      var(--_ui-select-padding-block),
+      var(--_select-pad-block, var(--_ui-select-padding-block)),
       (var(--ui-control-height, 0px) * var(--ui-scale, 1) - 1lh) / 2 - var(--ui-border-width)
     );
     padding-inline: var(--_ui-select-padding-inline) var(--_ui-select-icon-distance);
@@ -152,7 +155,7 @@
     font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
     /* its owner's weight (a property editor's `show-defaults` bolds a changed value) */
     font-weight: var(--_ui-input-owner-weight, var(--ui-font-weight-normal));
-    line-height: var(--_ui-select-line-height);
+    line-height: var(--_select-line-height, var(--_ui-select-line-height));
     text-align: start;
     text-overflow: ellipsis;
     cursor: var(--ui-control-cursor);
@@ -433,9 +436,25 @@
 *******************************/
 
 @layer ui.components.select.variations {
-  /* Compact:  no minimum width. */
+  /*
+   * Compact:  no minimum width, and as tall as a compact input (`UIInput.css`), so a compact button's height
+   * (`UIButton.css`:  a line of 1em, and its `compact` ratio of its padding above and below), the text its usual
+   * size:  the room above and below it what's left of that height once its line and frame are taken
+   * - the line a whole number of pixels, so the heights are equal to the pixel, not a fraction off
+   * - not `multiple`:  a list box keeps its rows
+   */
   .ui.compact.select {
     min-width: 0;
+  }
+  .ui.compact.select:not(.multiple) {
+    --_select-line-height: round(var(--_ui-select-line-height) * 1em, 1px);
+    --_select-pad-block: calc(
+      (
+          1em + 2 * var(--ui-button-compact-ratio, 0.75) * var(--ui-button-padding-block, var(--ui-space-s)) -
+            var(--_select-line-height)
+        ) /
+        2 - var(--ui-border-width)
+    );
   }
 
   /* Fluid:  full width. */

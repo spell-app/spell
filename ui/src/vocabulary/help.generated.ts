@@ -1899,7 +1899,8 @@ export const HELP_TABLE: Readonly<
       size: "Size, `mini` ...",
       state: "Form state, tinting the box and text.",
       fluid: "Takes the full width of its container.",
-      padding: "`compact`: no minimum width, as wide as its longest option.",
+      padding:
+        "`compact`: no minimum width, as wide as its longest option, and less room above and below the text: as tall as a compact input, the text its usual size.",
       inverted: "For dark backgrounds: the dark scheme's colours.",
       disabled: "Can't be used; dimmed, and left out of the form.",
       readonly: "Shows its value but can't be changed (a change is undone); still focusable and submitted.",
