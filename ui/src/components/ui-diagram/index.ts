@@ -6,9 +6,12 @@
  * - `DiagramLayout` (the pure layout, the NERD skill's), `DiagramColumns` and `DiagramSVG` are exported too,
  *   for a page or a tool that wants the drawing alone;  `DiagramSpec` is the data contract.
  *   - They're the kit's util's (`spell/util/diagram/...`), so a command can write a diagram without Spell UI.
+ * - `DiagramEdgeKinds` is exported as a value on purpose:  `diagram.types` is otherwise imported for its types only,
+ *   so the declarations build (which writes a file's `.d.ts` when the bundle reads it) would leave it out of `dist/`.
  */
 
 import { DiagramColumns } from "spell/util/diagram/DiagramColumns"
+import { DiagramEdgeKinds } from "spell/util/diagram/diagram.types"
 import { DiagramLayout } from "spell/util/diagram/DiagramLayout"
 import { DiagramSVG } from "spell/util/diagram/DiagramSVG"
 import { UIDiagram } from "./UIDiagram"
@@ -20,7 +23,7 @@ import "spell/ui/components/ui-menu"
 UIDiagram.define()
 UIDiagramNode.define()
 
-export { DiagramColumns, DiagramLayout, DiagramSVG, UIDiagram, UIDiagramNode }
+export { DiagramColumns, DiagramEdgeKinds, DiagramLayout, DiagramSVG, UIDiagram, UIDiagramNode }
 export type { DiagramLayoutOptions } from "spell/util/diagram/DiagramLayout"
 export type {
   DiagramBox,

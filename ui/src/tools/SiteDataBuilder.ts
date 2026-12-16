@@ -15,7 +15,7 @@ import {
   type SiteTag,
   type SiteTagPage
 } from "spell/ui/docs-components/docs-components.types"
-import type { AttributeSpec, ComponentVocabulary, ValueSetName } from "spell/element/vocabulary.types"
+import type { AttributeSpec, ComponentVocabulary } from "spell/element/vocabulary.types"
 import { SITE_DATA, SPELL_UI_ROOT } from "./tools.types.ts"
 import { FamilyTokens } from "./FamilyTokens.ts"
 import { FoundationTokens } from "./FoundationTokens.ts"
@@ -216,7 +216,7 @@ export class SiteDataBuilder {
    *   the editors list the column words
    * - `boolean` => none:  its kind already says it all;  listing `booleans` would add `yes` / `no` ... to 70+ rows
    */
-  private static valueSetFor(spec: AttributeSpec): ValueSetName | readonly string[] | undefined {
+  private static valueSetFor(spec: AttributeSpec): ReturnType<typeof ValueSets.setFor> {
     if (spec.values) return spec.values
     if (spec.kind === "width") return "widths"
     if (spec.kind === "boolean") return undefined
