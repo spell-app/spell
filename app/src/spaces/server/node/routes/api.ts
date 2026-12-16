@@ -160,6 +160,7 @@ api.all("*", (request, response) => response.status(404).send(`API routine not d
  *   - `.declarations.json5`, `.en.js`
  *   - The handler finds a built one in `build/`.
  * - A file spell BUILDS (`<Project>.spell.js` ...), missing, is compiled first:  `projectBuild.builtFirst()`.
+ * - A picture in a group's `static/` folder, beside its `__group.json5`, first:  `projectUtils.request_getGroupFile`.
  */
 export const spaceFiles = new SRV.Router()
-spaceFiles.get("*", projectBuild.builtFirst(), projectUtils.request_getFile)
+spaceFiles.get("*", projectUtils.request_getGroupFile, projectBuild.builtFirst(), projectUtils.request_getFile)

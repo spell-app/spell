@@ -766,7 +766,7 @@ export class Parser extends Derivative {
     if (!rules) {
       if (debug) console.debug("no testable rules found")
     } else {
-      rules.forEach(({ name: ruleName, tests: testBlocks }) => {
+      rules.forEach(({ name: ruleName, module, tests: testBlocks }) => {
         if (!testBlocks) return
         if (debug) console.group("testing rule", ruleName)
 
@@ -779,9 +779,10 @@ export class Parser extends Derivative {
             const { input, js: output, skip } = P.normalizeRuleTest(test)
             if (skip || input === "") return
 
-            // Create a new scope for the run, so we don't muck with the main parser.
+            // Create a new scope for the run, so we don't muck with the main parser:  named `test_<module>`, as the
+            // vitest harness's (`unitTestModuleRules()`), since a rule's output can name its scope (an element's tag).
             // Run `beforeEach` code if provided to seed variables, etc.
-            const scope = this.getScope("test")
+            const scope = this.getScope(`test_${module}`)
             if (beforeEach) beforeEach(scope)
 
             let result: unknown

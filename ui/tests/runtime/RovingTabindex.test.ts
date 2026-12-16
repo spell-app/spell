@@ -66,6 +66,39 @@ describe("RovingTabindex.attach()", () => {
     roving.detach()
   })
 
+  it("right to left, Left and Right swap:  from `dir` or the container's CSS `direction`", () => {
+    for (const set of [
+      (box: HTMLElement) => box.setAttribute("dir", "rtl"),
+      (box: HTMLElement) => (box.style.direction = "rtl")
+    ]) {
+      const container = list()
+      set(container)
+      const roving = RovingTabindex.attach({ container, items: "li", orientation: "horizontal" })
+      roving.focus(1)
+      press(roving.items[1]!, "ArrowLeft")
+      expect(roving.activeIndex).toBe(3)
+      press(roving.items[3]!, "ArrowRight")
+      expect(roving.activeIndex).toBe(1)
+      roving.detach()
+    }
+  })
+
+  it("reads the direction only for Left and Right:  Up, Down, Home and End need no style read", () => {
+    const container = list()
+    const roving = RovingTabindex.attach({ container, items: "li", orientation: "both" })
+    roving.focus(0)
+    const spy = vi.spyOn(window, "getComputedStyle")
+    try {
+      for (const key of ["ArrowDown", "ArrowUp", "End", "Home"]) press(roving.items[roving.activeIndex]!, key)
+      expect(spy).not.toHaveBeenCalledWith(container)
+      press(roving.items[roving.activeIndex]!, "ArrowRight")
+      expect(spy).toHaveBeenCalledWith(container)
+    } finally {
+      spy.mockRestore()
+      roving.detach()
+    }
+  })
+
   it("follows focus moved by click or script", () => {
     const container = list()
     const roving = RovingTabindex.attach({ container, items: "li" })

@@ -7,6 +7,7 @@ import * as spellElement from "spell/element"
  * - The files import the barrel back as `E`:  a cycle, on purpose.
  *   A binding the cycle leaves `undefined` slips past `tsc` and the bundler alike;  this catches it.
  * - It imports only util's generic files (`spell/util/class` ...) and Solid:  never Spell UI, or any other package.
+ *   - `spell/util/AddressRoutes` among them:  a link's `href` under its site's link base (`UIComponent.linkTo`).
  * - How Spell UI carries it (its core entry re-exports every name, and installs its settings):
  *   Spell UI's barrel and settings tests (`tests/ui/src/elements/`).
  */

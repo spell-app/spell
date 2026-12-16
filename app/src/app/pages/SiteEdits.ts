@@ -5,7 +5,7 @@ import { CODE_SITE, declaresSite } from "spell/app/spaces/models/siteFiles"
  * A site's program, changed by what a person did rather than typed (epic `mockup` P2):
  * a new page, made where an address had none.
  * - Plain text in, text out:  it loads no parser, so it's tested in node, and the editor applies the result as one
- *   step of its history (`RunSite.createPage()`).
+ *   step of its history (`SiteWrites.addPage()`).
  * - A site may be its routing alone, `X.site.spell`, each page in a file of its own (epic `mockup` P17):
  *   a page's name is then its title, and `group` lines head its board's sections.
  * - It reads a site as plain Spell writes it, `galaxy guide is a site:`, its lines bare (epic `language` P46) or bulleted.

@@ -129,18 +129,25 @@ export class RovingTabindex {
 
   /** Where `key` moves from `from`, or `undefined` if it isn't a navigation key for this orientation. */
   private targetIndex(key: string, from: number, items: HTMLElement[]): number | undefined {
-    const rtl = getComputedStyle(this.container).direction === "rtl"
     const horizontal = this.orientation !== "vertical"
     const vertical = this.orientation !== "horizontal"
     let step = 0
     if (vertical && key === UIT.Key.arrowDown) step = 1
     else if (vertical && key === UIT.Key.arrowUp) step = -1
-    else if (horizontal && key === UIT.Key.arrowRight) step = rtl ? -1 : 1
-    else if (horizontal && key === UIT.Key.arrowLeft) step = rtl ? 1 : -1
+    else if (horizontal && key === UIT.Key.arrowRight) step = this.isRtl() ? -1 : 1
+    else if (horizontal && key === UIT.Key.arrowLeft) step = this.isRtl() ? 1 : -1
     else if (key === UIT.Key.home) return this.seek(-1, 1, items)
     else if (key === UIT.Key.end) return this.seek(items.length, -1, items)
     else return undefined
     return this.seek(from, step, items)
+  }
+
+  /**
+   * Does the container run right to left?  Its computed `direction`, so CSS that sets it counts, not only `dir`.
+   * - Read only for Left / Right:  a style read Up, Down, Home and End don't need.
+   */
+  private isRtl(): boolean {
+    return getComputedStyle(this.container).direction === "rtl"
   }
 
   /**

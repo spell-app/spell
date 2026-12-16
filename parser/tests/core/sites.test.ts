@@ -833,21 +833,20 @@ describe("a running site", () => {
     expect(await shown()).toBe("Films")
   })
 
-  test("an address no page has:  no such page, and, while designing, an offer to make one", async () => {
+  test("an address no page has:  no such page, and no offer to make one, even while designing", async () => {
     drawSite()
     await site.showAddress("/planets")
     expect(await shown()).toBe("No such page")
-    const made: string[] = []
-    core.siteHost = { address: () => "/", go: () => {}, listen: () => {}, createPage: (address) => made.push(address) }
+    core.siteHost = { address: () => "/", go: () => {}, listen: () => {}, designing: true }
     await site.showAddress("/planets/tatooine")
-    expect(await shown()).toBe("No such pageWould you like to create one? Create it")
+    expect(await shown()).toBe("No such page")
   })
 
   test("a page that fails to draw:  the error page in its place, saying why only while designing", async () => {
     drawSite()
     await site.showAddress("/broken")
     expect(await shown()).toBe("Sorry, this page couldn't be shown.")
-    const host: SiteHost = { address: () => "/", go: () => {}, listen: () => {}, createPage: () => {} }
+    const host: SiteHost = { address: () => "/", go: () => {}, listen: () => {}, designing: true }
     core.siteHost = host
     await site.showAddress("/films")
     await site.showAddress("/broken")

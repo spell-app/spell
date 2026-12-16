@@ -61,6 +61,15 @@
 			</example>
 		</>
 
+		<section label="Buttons elsewhere" sticky="stack" collapsible dividing>
+			<example "Buttons elsewhere" description="`<json-buttons for>` draws a viewer's Copy and quotes buttons where it's written:  here in a section's actions, at its top right.  The viewer has `no-header`, so they don't show twice.">
+				<section label="Board">
+					<json-buttons for="board-data" in="actions" />
+					<json id="board-data" no-header>{ "name": "demo", "kind": "optical", "ports": 4, "tags": ["in", "test"] }</json>
+				</section>
+			</example>
+		</>
+
 		<section label="Editable" sticky="stack" collapsible dividing>
 			<example "Editable" description="`editable`:  double-click a key or value to edit it.  Each value gets a control that fits it:  a text field, a number field, a date picker, a checkbox.  Enter keeps the edit, Escape drops it.">
 				<json depth="2" editable>{ "lamp": { "name": "desk", "watts": 60, "on": false, "bought": "2026-11-18", "checked": "2026-11-18T10:00:00Z", "owner": null } }</json>

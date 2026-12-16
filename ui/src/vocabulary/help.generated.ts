@@ -1055,7 +1055,7 @@ export const HELP_TABLE: Readonly<
       source: "URL of the file to show, relative to the page; same origin only (another site's URL shows an error).",
       load: "When to fetch `source`: `eager` (at once), `visible` (once scrolled into view) or `idle` (when the browser has nothing else to do).",
       value:
-        "What it shows, as a PROPERTY: any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), without Spell's own `$type`.",
+        "What it shows, as a PROPERTY: any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), and Spell's own `$type`, as its JSON says it.",
       depth: "How many levels start open: `1`, the top object or array alone; `0`, everything closed.",
       quotes: 'Keys in quotes, as JSON writes them: `"type": "optical"`.',
       "no-header": "Hides the header: the Copy and quotes buttons.",
@@ -1063,6 +1063,12 @@ export const HELP_TABLE: Readonly<
         "Double-click a key or a value to edit it, in a control that fits the value: a text field for a string, a number field for a number, a date picker for an ISO date, a checkbox for `true` / `false`, a pick list for a key `editors` gives choices.",
       editors: 'With `editable`, the control for each key, as a PROPERTY: `{ direction: ["in", "out"], when: "date" }`.'
     }
+  },
+  "ui-json-buttons": {
+    description:
+      "JSON buttons are a JSON viewer's Copy and quotes buttons, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.",
+    empty: true,
+    attributes: { for: "Id of the `<ui-json>` whose buttons these are, in its own tree." }
   },
   "ui-keys": {
     description: "Keys show a keyboard shortcut as key caps, the way the reader's own keyboard writes it.",

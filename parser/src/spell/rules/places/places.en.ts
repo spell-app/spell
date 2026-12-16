@@ -2486,10 +2486,12 @@ places.addRule(EveryThingMatching, {
     }
   ]
 })
+// the count:  a number, a name holding one, or any number in parentheses, `the first (its count) jobs`
+const FIRST_COUNT = "(count:{number}|{parenthesized_expression}|{known_variable})"
 places.addRule(FirstFewWhere, {
-  syntax: "the first {number} {type:plural_type} (where:where|which|that|who) {inline_expression}?"
+  syntax: `the first ${FIRST_COUNT} {type:plural_type} (where:where|which|that|who) {inline_expression}?`
 })
-places.addRule(FirstFewWhere, { syntax: "the first {number} {type:plural_type}" })
+places.addRule(FirstFewWhere, { syntax: `the first ${FIRST_COUNT} {type:plural_type}` })
 places.addRule(NumberOfThingsWhere, {
   syntax: "the number of {type:plural_type} (where:where|which|that|who) {inline_expression}?"
 })

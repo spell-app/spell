@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { PartContext, type DOMElement } from "spell/element"
 
@@ -37,5 +37,17 @@ describe("PartContext.isBarrier()", () => {
     expect(PartContext.isBarrier(view)).toBe(true)
     // not upgraded yet:  no component, a barrier as any component is
     expect(PartContext.isBarrier(elementOf("test-view"))).toBe(true)
+  })
+
+  it("asks a see-through component, never the element's computed style", () => {
+    PartContext.define({ vocabulary, tag: "test-view", isAPart: false, isSeeThrough: true })
+    const spy = vi.spyOn(window, "getComputedStyle")
+    try {
+      const view = elementOf("test-view", { letsPartsThrough: () => true })
+      expect(PartContext.isBarrier(view)).toBe(false)
+      expect(spy).not.toHaveBeenCalled()
+    } finally {
+      spy.mockRestore()
+    }
   })
 })

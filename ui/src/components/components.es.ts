@@ -1,5 +1,5 @@
 /**
- * Spell UI in Spanish:  `<es-boton primario color="rojo">` ~== `<ui-button primary color="red">`.
+ * Spell UI in Spanish:  `<es-boton color="rojo" apariencia="básico">` ~== `<ui-button color="red" appearance="basic">`.
  * - `es`, the whole dictionary:  `<ui-root lang="es">` hands it to the runtime itself (`RootLoader.useLanguage()`).
  *   - From code, its names:  `UI.vocabulary.defineComponents({ prefix: "es", dictionary: es })`
  *   - and its texts:  `UI.i18n.registerDictionary(es)`
@@ -147,6 +147,7 @@ import { tabEs } from "spell/ui/components/ui-tab/UITab.es"
 import { tabsEs } from "spell/ui/components/ui-tab/UITabs.es"
 import { quoteEs } from "spell/ui/components/ui-quote/UIQuote.es"
 import { jsonEs } from "spell/ui/components/ui-json/UIJson.es"
+import { jsonButtonsEs } from "spell/ui/components/ui-json/UIJsonButtons.es"
 import { keysEs } from "spell/ui/components/ui-keys/UIKeys.es"
 import { pageEs } from "spell/ui/components/ui-page/UIPage.es"
 import { videoEs } from "spell/ui/components/ui-video/UIVideo.es"
@@ -841,6 +842,7 @@ export const es: Dictionary = Vocabulary.dictionaryFrom(sharedEs, [
   stackEs,
   quoteEs,
   jsonEs,
+  jsonButtonsEs,
   keysEs,
   pageEs,
   videoEs,

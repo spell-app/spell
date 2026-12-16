@@ -59,17 +59,16 @@ export const PACKAGE: PackageConfig = {
 
 /**
  * Import map entries for `dist/` (the vendored Solid ones come from `vendor/importmap.json`).
- * - `spell-ui` ~== every family (`dist/index.js`);  `spell-ui/ui-<family>` one family;
+ * - `spell/ui` ~== every family (`dist/index.js`);  `spell/ui/ui-<family>` one family;
  *   `spell/ui/core`, `spell/ui/forms`;  `spell/ui/api` the `E` / `V` namespaces.
- * - And each under the kit's name too (`spell/ui`, `spell/ui/ui-<family>`):
- *   the pages import those since the one-repo rename (epic `repo-split` P20).
+ * - And the two published bundle names too (`spell-ui`, `spell-ui/ui-<family>`), for pages written against them.
  */
 export const DIST_IMPORTS: ImportMap["imports"] = {
-  "spell-ui": "/dist/index.js",
+  "spell/ui": "/dist/index.js",
   "spell/ui/core": "/dist/core.js",
   "spell/ui/forms": "/dist/forms.js",
   "spell/ui/api": "/dist/api.js",
-  "spell/ui": "/dist/index.js",
+  "spell-ui": "/dist/index.js",
   ...Object.fromEntries(COMPONENTS.map((name) => [`spell-ui/${name}`, `/dist/${name}.js`])),
   ...Object.fromEntries(COMPONENTS.map((name) => [`spell/ui/${name}`, `/dist/${name}.js`]))
 }

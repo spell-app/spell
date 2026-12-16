@@ -2268,10 +2268,12 @@ placesEs.addRule(EveryThingMatching, {
     }
   ]
 })
+// the count as in English:  a number, a name holding one, or any number in parentheses
+const FIRST_COUNT = "(count:{number}|{parenthesized_expression}|{known_variable})"
 placesEs.addRule(FirstFewWhere, {
-  syntax: `(los|las) (primeros|primeras) {number} {type:plural_type} (where:donde|que) {inline_expression}?`
+  syntax: `(los|las) (primeros|primeras) ${FIRST_COUNT} {type:plural_type} (where:donde|que) {inline_expression}?`
 })
-placesEs.addRule(FirstFewWhere, { syntax: `(los|las) (primeros|primeras) {number} {type:plural_type}` })
+placesEs.addRule(FirstFewWhere, { syntax: `(los|las) (primeros|primeras) ${FIRST_COUNT} {type:plural_type}` })
 placesEs.addRule(NumberOfThingsWhere, {
   syntax: "el número de {type:plural_type} (where:donde|que) {inline_expression}?"
 })

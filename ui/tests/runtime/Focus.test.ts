@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { Fixture } from "spell/test-helpers/Fixture"
 import { Focus } from "spell/ui/runtime/Focus"
@@ -47,6 +47,26 @@ describe("Focus.focusables()", () => {
         <div style="display: contents"><button>contents</button></div>
       </div>`)
     expect(labels(focus.focusables(root))).toEqual(["yes", "link", "span", "contents"])
+  })
+
+  it("reads a leaf's visibility only when Tab could stop on it", () => {
+    const root = Fixture.render(`
+      <div>
+        <p><span>text</span><b>bold</b><i>more</i></p>
+        <button>stop</button>
+        <div style="display: none"><button>none</button></div>
+      </div>`)
+    const spy = vi.spyOn(Element.prototype, "checkVisibility")
+    try {
+      expect(labels(focus.focusables(root))).toEqual(["stop"])
+      // the wrapper, <p>, the stop and the display: none box;  never the three text leaves
+      const read = spy.mock.contexts.map((element) => (element as Element).localName)
+      expect(read).not.toContain("span")
+      expect(read).not.toContain("b")
+      expect(read).not.toContain("i")
+    } finally {
+      spy.mockRestore()
+    }
   })
 
   it("uses slot fallback content when nothing is assigned", () => {

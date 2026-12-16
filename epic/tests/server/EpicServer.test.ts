@@ -261,7 +261,8 @@ describe("EpicServer", () => {
     expect(server.fileFor("/r/two/epics/seo/seo.plan.html")).toBe(
       join(top, "two", "docs", "epics", "seo", "seo.plan.html")
     )
-    expect(server.fileFor("/_epic/pack/epics.pack.js")).toBe(join(ENGINE, "src/components/__pack/epics.pack.js"))
+    // the pack's folder, by a file it commits:  its built `epics.pack.js` is only there once `yarn pack:build` has run
+    expect(server.fileFor("/_epic/pack/epics.entry.ts")).toBe(join(ENGINE, "src/components/__pack/epics.entry.ts"))
     expect(server.fileFor("/nope.html")).toBeUndefined()
   })
 

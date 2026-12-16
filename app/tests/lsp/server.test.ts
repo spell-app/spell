@@ -99,7 +99,8 @@ describe("spell language server over stdio", () => {
       position: { line: 0, character: 5 }
     })) as Hover
     expect((hover.contents as { value: string }).value).toContain("variable **foo**")
-  }, 30_000)
+    // the first request waits for the server's cold start (tsx compiling it):  6s alone, past 30s in the full suite
+  }, 60_000)
 
   // NOTE: runs after the test above, on the server it initialized.
   test("`spell/compileProject` compiles, and sends the javascript as `spell/projectCompiled`", async () => {

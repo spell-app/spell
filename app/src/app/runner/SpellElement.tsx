@@ -1,4 +1,4 @@
-import { createEffect, getOwner, runWithOwner, type Owner } from "solid-js"
+import { createEffect, getOwner, runWithOwner, untrack, type Owner } from "solid-js"
 import { insert, type JSX } from "@solidjs/web"
 
 import { guardedDrawing, readsAsImpliedDefault, viewAttributeFor, kebabCase, whileOnlyShowing } from "spell/util"
@@ -472,13 +472,18 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
    *   - an item of one (it glides from list to list, is dragged, dims while carried)
    *   - a thing people may drag or select (its outline)
    *   - a drawing of no element, or of several:  one box still holds them, as before
-   * - Its tag given a `display` by the page's own CSS keeps it (`STATES_CSS`).
+   * - Not one its own `style` gives a `display` (`style="display: block"`):  read without styling the page, so parts
+   *   climbing past us (`letsPartsThrough()`) need no style recalculation.
+   *   - A stylesheet's rule giving its tag a `display` still wins its LAYOUT (`STATES_CSS`), but not the climb:
+   *     parts inside it climb past it as if it had no box.
    */
   @E.cssState("lays-out-as-drawing")
   get laysOutAsDrawing(): boolean {
     const thing = this.currentThing
     const core = this.entry?.core
     if (!thing || !core || this.drawnElements !== 1) return false
+    const ownDisplay = this.domElement.style.display
+    if (ownDisplay && ownDisplay !== "contents") return false
     if (this.isDrawingInChildren || "items" in thing || this.ownerList || this.isListItem) return false
     return !core.isAble(thing, "draggable") && !core.isAble(thing, "selectable")
   }
@@ -526,10 +531,12 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
   /**
    * Parts inside us climb past us to their owner while we have no box (`SeeThroughElement`):
    * the `<ui-card>` we draw finds the `<ui-cards>` around us.
-   * - Read from the DOM, as a climb must:  our `display`, so a page's own rule giving us one makes us a barrier again.
+   * - Reads `laysOutAsDrawing`, untracked, never our computed `display`:  a climb comes in the middle of drawing, where
+   *   `getComputedStyle()` forces a style recalculation every time -- hundreds of them drawing a page of status pills.
+   * - It changing re-resolves the parts inside us (`onLayoutChanged()`).
    */
   letsPartsThrough(): boolean {
-    return getComputedStyle(this.domElement).display === "contents"
+    return untrack(() => this.laysOutAsDrawing)
   }
 
   /** We stopped or started laying out as our drawing:  the parts inside us find their owners again. */

@@ -6,6 +6,7 @@ import { JSON_CHANGED } from "./JsonChild"
 import { jsonVocabulary } from "./UIJson.en"
 
 import jsonCSS from "./UIJson.css?inline"
+import buttonsCSS from "./UIJsonButtons.css?inline"
 import heightsCSS from "spell/ui/elements/SharedHeights.css?inline"
 
 /****************
@@ -109,6 +110,7 @@ export class DOMJsonElement extends E.DOMLoadableElement<UIJson> {
  * - Two spaces per level, monospace, coloured by the theme's code tokens (`--ui-code-attr`, `--ui-code-string` ...).
  * - A header (part `header`;  `no-header` hides it), of mini `<ui-button>`s with no ring:
  *   Copy, and a toggle for the quotes round keys (`quotes`).
+ *   - A `<ui-json-buttons for>` draws the same two somewhere else, such as a panel's actions (`buttons()`).
  * - Each object and array has a toggle in the gutter just before its own indent:
  *   a real `<button aria-expanded>` (part `toggle`) holding a chevron;  Alt-click opens or closes its branch.
  *   - Closed, it's one line:  `[ 1, 2, 3, ... ]`, `{ "a": 1, ... }`, cut to the characters that fit (`columns`).
@@ -127,7 +129,7 @@ export class DOMJsonElement extends E.DOMLoadableElement<UIJson> {
 export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
   @E.proto static vocabulary = jsonVocabulary
   @E.protoMerged static elementSetup = {
-    styleSheets: { heights: heightsCSS, json: jsonCSS },
+    styleSheets: { heights: heightsCSS, jsonButtons: buttonsCSS, json: jsonCSS },
     DOMElement: DOMJsonElement,
     delegatesFocus: false
   } satisfies Partial<E.ElementSetup>
@@ -154,14 +156,14 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
 
   /**
    * What's shown:  the `value` attribute's data (`value={its file}`), else the `value` a script set, else the text,
-   * parsed;  a thing as its data, without Spell's `$type` (`dataOf()`).
+   * parsed;  a thing as its JSON shows it (`shownOf()`), Spell's `$type` and every key it holds, as it was sent.
    */
   get shown(): ParsedJson {
     // read by its key:  the component's own `value` is the data shown
     const attribute = E.Reactive.attributeValue(this, "value")
-    if (attribute !== undefined) return { value: dataOf(attribute) }
+    if (attribute !== undefined) return { value: shownOf(attribute) }
     const { given } = this
-    return given ? { value: dataOf(given.value) } : this.parsed
+    return given ? { value: shownOf(given.value) } : this.parsed
   }
 
   /** The data;  `undefined` while `source` loads, or when the text is empty or isn't JSON. */
@@ -354,17 +356,28 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
     return () => observer.disconnect()
   }
 
+  /** The header:  its two buttons, above the data. */
+  private header(): JSX.Element {
+    return (
+      <div class="header tools" part={this.partForName("header")}>
+        {this.buttons(`button: ${this.partForName("header-button")}`)}
+      </div>
+    )
+  }
+
   /**
    * Copy and the quotes toggle:  mini basic `<ui-button>`s, as big as an example's code button.
+   * - Drawn by its header, and by a `<ui-json-buttons>` that names it, in its own place:  the same two, live
+   *   (the Copied tick, the quotes toggle lit while on), in this viewer's language.
+   *   `UIJsonButtons.css` styles them, in either.
    * - The sheet takes their ring off:  a background only on hover, a fill while the quotes toggle is pressed.
    * - The quotes toggle is a `toggle`, so its inner button says `aria-pressed`;  `selected` follows `quotes`.
-   * - Each one's inner button is the `header-button` part, so a page can size them.
+   * - `exportParts`:  each one's inner button as the drawer's part (`header-button` here), so a page can size them.
    */
-  private header(): JSX.Element {
+  buttons(exportParts: string): JSX.Element {
     const copyLabel = () => this.translationForKey(this.clipboard.isCopied ? "jsonCopied" : "jsonCopy")
-    const exportParts = `button: ${this.partForName("header-button")}`
     return (
-      <div class="header" part={this.partForName("header")}>
+      <>
         <ui-button
           class="tool copy"
           exportparts={exportParts}
@@ -387,7 +400,7 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
           title={this.translationForKey(this.quotes ? "jsonQuotesOff" : "jsonQuotesOn")}
           onClick={() => this.setQuotes(!this.quotes)}
         />
-      </div>
+      </>
     )
   }
 
@@ -1012,17 +1025,6 @@ function shownOf(value: unknown): unknown {
   if (!isContainer(value) || Array.isArray(value)) return value
   const toJSON = (value as { toJSON?: unknown }).toJSON
   return typeof toJSON === "function" ? toJSON.call(value) : value
-}
-
-/**
- * What a `value` given shows of `given`:  a thing's data, as its JSON shows it (`shownOf()`) without Spell's own `$type`;
- * anything else as it is.
- */
-function dataOf(given: unknown): unknown {
-  const shown = shownOf(given)
-  if (shown === given || !isContainer(shown) || Array.isArray(shown)) return shown
-  const { $type: _type, ...data } = shown as Record<string, unknown>
-  return data
 }
 
 /** An object's or array's members, as `[key, value]`, as its JSON shows them (`shownOf()`);  anything else has none. */

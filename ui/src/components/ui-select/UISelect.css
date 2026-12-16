@@ -37,8 +37,8 @@
  * - NOTE: left out, on purpose:
  *   - the dropdown's other types (`search`, `inline`, `button`, `labeled`, `pointing` ...):
  *     a native select is one closed box;  use `<ui-dropdown>` for those
- *   - menu height variations (`short`, `long` ...):  the picker is capped at `--ui-select-picker-max-height`,
- *     and always at the room beside the select
+ *   - menu height variations (`short`, `long` ...):  the picker is as tall as its options, never nearer than
+ *     `--_ui-select-picker-edge-gap` (40px) to the window's edge;  `--ui-select-picker-max-height` caps it lower
  *   - `loading`:  a native select has nothing to wait for
  */
 
@@ -102,7 +102,9 @@
     --_ui-select-picker-radius: var(--ui-select-picker-radius, var(--ui-radius));
     --_ui-select-picker-shadow: var(--ui-select-picker-shadow, var(--ui-shadow-raised));
     --_ui-select-picker-offset: var(--ui-select-picker-offset, var(--ui-space-2xs));
-    --_ui-select-picker-max-height: var(--ui-select-picker-max-height, 16em);
+    --_ui-select-picker-max-height: var(--ui-select-picker-max-height, 100dvh);
+    /* a long picker's least room to the window's edge:  private on purpose, no public token (yet) */
+    --_ui-select-picker-edge-gap: 40px;
     --_ui-select-item-padding-block: var(--ui-select-item-padding-block, var(--ui-space-s));
     --_ui-select-item-padding-inline: var(--ui-select-item-padding-inline, var(--ui-space-m));
     --_ui-select-item-color-hover: var(--ui-select-item-color-hover, var(--ui-text-selected));
@@ -244,16 +246,25 @@
 
 /*
  * The picker's last tries, when it fits whole neither below nor above (as `UIDropdown.css`'s menu):
- * - `--ui-select-picker-roomier-side`:  as tall as the room on the side with more room, less its offset each side;
+ * - `--ui-select-picker-roomier-side`:  as tall as the room on the side with more room, less its offset by the select
+ *   and `--_ui-select-picker-edge-gap` (40px) by the window's edge;
  *   its `min-height` is half of what the control leaves of the window, so it fits only there
- * - `--ui-select-picker-in-room`:  as tall as the room on its own side (a rounding miss)
+ * - `--ui-select-picker-in-room`:  as tall as the room on its own side, less the same (a rounding miss)
  */
 @position-try --ui-select-picker-roomier-side {
-  min-height: calc(50dvh - anchor-size(height) / 2 - 2 * var(--_ui-select-picker-offset));
-  max-height: min(var(--_ui-select-picker-max-height), calc(100% - 2 * var(--_ui-select-picker-offset)));
+  min-height: calc(
+    50dvh - anchor-size(height) / 2 - var(--_ui-select-picker-offset) - var(--_ui-select-picker-edge-gap)
+  );
+  max-height: min(
+    var(--_ui-select-picker-max-height),
+    calc(100% - var(--_ui-select-picker-offset) - var(--_ui-select-picker-edge-gap))
+  );
 }
 @position-try --ui-select-picker-in-room {
-  max-height: min(var(--_ui-select-picker-max-height), calc(100% - 2 * var(--_ui-select-picker-offset)));
+  max-height: min(
+    var(--_ui-select-picker-max-height),
+    calc(100% - var(--_ui-select-picker-offset) - var(--_ui-select-picker-edge-gap))
+  );
 }
 
 @supports (appearance: base-select) {
@@ -307,11 +318,13 @@
       box-sizing: border-box;
       min-width: anchor-size(width);
       /*
-       * `--ui-select-picker-max-height` caps it (a length;  `100dvh`:  only the room);  a longer list scrolls.
-       * Never taller than the room beside the select, once it fits whole on neither side (the tries above).
+       * As tall as its options, down to `--_ui-select-picker-edge-gap` (40px) above the window's bottom (or below its
+       * top, opened above):  its far margin is that gap, so it fits whole on a side only with the gap to spare
+       * (`flip-block` swaps the margins);  a longer list scrolls on the side with more room (the tries above).
+       * `--ui-select-picker-max-height` (a length) caps it lower.
        */
       max-height: var(--_ui-select-picker-max-height);
-      margin: var(--_ui-select-picker-offset) 0;
+      margin: var(--_ui-select-picker-offset) 0 var(--_ui-select-picker-edge-gap);
       padding: 0;
       overflow: hidden auto;
       overscroll-behavior: contain;

@@ -99,6 +99,30 @@ describe("a json document", () => {
     expect(json).toEqual(FILE)
     expect(asked).toEqual([`${HOST}/systems`, `${HOST}/systems/7/file`])
   })
+
+  test("an object field in its owner's row keeps every key inside it as it was sent too:  only the row's own are ours", async () => {
+    // a record's free-form fields, as a lab service sends a measurement's `meta` or an analysis's `output_data`
+    const sent = { id: 7, display_name: "Lab one", output_data: FILE, meta: { settings: { bias_voltage_V: 15 } } }
+    vi.stubGlobal("fetch", async () => Response.json([sent]))
+    core.resetRuntime()
+    const lines = [
+      `acme is a web server at "${HOST}":`,
+      `\t- it writes names like "hair_color"`,
+      `a "system" is a thing:`,
+      `\t- it is loaded from "/systems"`,
+      `\t- it lives in acme`,
+      `\t- its "display name" is text`,
+      `\t- its "output data" is an object, stored as "output_data"`,
+      `\t- its "meta" is an object`
+    ]
+    const { System } = runSpell(lines)("System")
+    delete (System as { savedIn: { select?: unknown } }).savedIn.select
+    const [one] = (await core.savedThings(System as new () => unknown)).items as Array<Record<string, unknown>>
+    // the row's own fields by our names;  what's inside them, by the server's
+    expect(one!.displayName).toBe("Lab one")
+    expect(JSON.parse(JSON.stringify(one!.outputData))).toEqual(FILE)
+    expect(JSON.parse(JSON.stringify(one!.meta))).toEqual(sent.meta)
+  })
 })
 
 describe("a json document's most, `, up to 1 MB`", () => {

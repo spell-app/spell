@@ -10,7 +10,7 @@ import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test"
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 
 import { PageServer } from "spell/server/page"
 import { ask } from "spell/server/test/serve"
@@ -742,8 +742,19 @@ describe("an instant mark", () => {
 <epic-section id="todos" kind="todos"><epic-item id="t1" title="a todo" status="open"></epic-item></epic-section>
 <epic-section id="tests" kind="tests"><epic-item id="m1" title="a test" status="open"></epic-item></epic-section>
 </epic-page>`
-  /** a little past the grace, and the run's write */
+  /** a little past the grace, and the run's write:  what a test that expects NOTHING applied waits */
   const PAST_GRACE = 2600
+
+  /**
+   * Wait for the background run to apply the page's due instant marks:  `check` passes, polled.
+   * - The run starts a little past the grace (`instantLater()`), then loads `InstantMarks` (and `PlanDoc`) and writes
+   *   the page:  under a full run's load that took past `PAST_GRACE`, and a different test failed each run.
+   * - Up to 10s, inside the node project's 15s test timeout.
+   */
+  const whenApplied = (check: () => void) => vi.waitFor(check, { timeout: 10_000, interval: 50 })
+
+  /** the page's undo records (`InstantUndo`):  the run writes them last, after the page and the inbox */
+  const UNDO = "epics/inst/inst.instant-undo.json5"
 
   beforeEach(() => {
     mkdirSync(dirname(join(root, INSTANT)), { recursive: true })
@@ -761,9 +772,8 @@ describe("an instant mark", () => {
     expect(marked.body.marks.i1).toMatchObject({ action: "approve" })
     expect(ReviewInbox.read(inboxFile(INSTANT)).unsentMarks).toEqual([])
     expect(tagOf("i1")).not.toMatch(/review-as=/)
-    await new Promise((done) => setTimeout(done, PAST_GRACE))
+    await whenApplied(() => expect(ReviewInbox.read(inboxFile(INSTANT)).markList).toEqual([]))
     expect(tagOf("i1")).toMatch(/review-as="approve"/)
-    expect(ReviewInbox.read(inboxFile(INSTANT)).markList).toEqual([])
   })
 
   test("a second click inside the grace takes it back:  nothing applied", async () => {
@@ -787,9 +797,9 @@ describe("an instant mark", () => {
 
   // epic `epic-engine` T80:  "Cmd-z to undo the mark on the hidden thing?"
   test("applied, it's undone by POST undo:  the item as it was before, once;  nothing to undo is a 404", async () => {
-    rmSync(join(root, "epics/inst/inst.instant-undo.json5"), { force: true })
+    rmSync(join(root, UNDO), { force: true })
     await post("mark", { page: `/${INSTANT}`, id: "t1", mark: { action: "drop" } })
-    await new Promise((done) => setTimeout(done, PAST_GRACE))
+    await whenApplied(() => expect(existsSync(join(root, UNDO))).toBe(true))
     expect(tagOf("t1")).toMatch(/status="canceled"/)
     const undone = await post("undo", { page: `/${INSTANT}`, id: "t1" })
     expect(undone.status).toBe(200)
@@ -802,9 +812,9 @@ describe("an instant mark", () => {
   })
 
   test("changed since it was applied (reopened), the undo is refused:  409", async () => {
-    rmSync(join(root, "epics/inst/inst.instant-undo.json5"), { force: true })
+    rmSync(join(root, UNDO), { force: true })
     await post("mark", { page: `/${INSTANT}`, id: "i1", mark: { action: "skip" } })
-    await new Promise((done) => setTimeout(done, PAST_GRACE))
+    await whenApplied(() => expect(existsSync(join(root, UNDO))).toBe(true))
     const file = join(root, INSTANT)
     writeFileSync(file, readFileSync(file, "utf8").replace(/(<epic-item[^>]* id="i1")/, '$1 urgent=""'))
     const refused = await post("undo", { page: `/${INSTANT}`, id: "i1" })

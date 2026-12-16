@@ -74,8 +74,8 @@ export class UISegment extends E.UIComponent<typeof segmentVocabulary> {
    * The box `resizable` resizes:  its inner box, the segment, which its element wraps (epic `spell-main` T4);
    * a scrolling segment's cap gives way to it (`:state(resizable-height)`, `UISegment.css`).
    */
-  protected override get resizeBox(): HTMLElement {
-    return this.domElement.shadowRoot?.querySelector<HTMLElement>("[part~=segment]") ?? super.resizeBox
+  protected override resizeBox(drawsNoBox: boolean): HTMLElement {
+    return this.domElement.shadowRoot?.querySelector<HTMLElement>("[part~=segment]") ?? super.resizeBox(drawsNoBox)
   }
 
   ////////////////

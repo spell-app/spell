@@ -152,7 +152,6 @@ describe("SpellElement", () => {
     expect(closed).toBe(1)
   })
 
-
   test("a tick box's or select's `ui-changed` reaches a listener written either way:  `on-ui-changed` or `onUi-changed`", async () => {
     // as compiled:  `on-ui-changed`, the documented spelling, a live value holding it;
     // `onUi-changed`, Solid's own, the listener itself;  neither warns (the test fails on any warning)
@@ -177,7 +176,9 @@ describe("SpellElement", () => {
     const [a, b] = element.shadowRoot!.querySelectorAll("ui-checkbox")
     a!.dispatchEvent(new CustomEvent("ui-changed"))
     b!.dispatchEvent(new CustomEvent("ui-changed"))
-    element.shadowRoot!.querySelector("ui-select")!.dispatchEvent(new CustomEvent("ui-changed", { detail: { value: "x" } }))
+    element
+      .shadowRoot!.querySelector("ui-select")!
+      .dispatchEvent(new CustomEvent("ui-changed", { detail: { value: "x" } }))
     expect(heard).toEqual(["dashed tick", "Solid's tick", "picked x"])
   })
 
@@ -311,6 +312,21 @@ describe("SpellElement", () => {
       expect(first!.width).toBeLessThan(400)
       expect(second!.top).toBe(first!.top)
       expect(third!.top).toBeGreaterThan(first!.bottom)
+    })
+
+    test("its card's climb past it reads its state, never its computed style:  no style recalculation per part", async () => {
+      const cards = await rendered(
+        `<ui-cards columns="2" style="display: block; width: 800px"><layout-tile></layout-tile><layout-tile></layout-tile></ui-cards>`
+      )
+      const tiles = [...cards.querySelectorAll("layout-tile")]
+      const spy = vi.spyOn(window, "getComputedStyle")
+      onTestFinished(() => spy.mockRestore())
+      for (const tile of tiles) E.PartContext.refreshInside(tile)
+      expect(spy).not.toHaveBeenCalled()
+      for (const tile of tiles) {
+        const card = tile.shadowRoot!.querySelector("ui-card") as E.DOMElement
+        expect(card.matches(":state(in-cards)")).toBe(true)
+      }
     })
 
     test("a <ui-segment height=fluid> it draws fills its column's height", async () => {
@@ -458,6 +474,7 @@ describe("SpellElement", () => {
       expect(getComputedStyle(pair).display).not.toBe("contents")
       expect(pair.matches(":state(lays-out-as-drawing)")).toBe(false)
       expect(getComputedStyle(tile).display).toBe("block")
+      expect(tile.matches(":state(lays-out-as-drawing)")).toBe(false)
       const card = tile.shadowRoot!.querySelector("ui-card")!
       await ElementFixture.tick()
       expect(card.matches(":state(in-cards)")).toBe(false)
@@ -1833,6 +1850,47 @@ describe("SpellElement", () => {
       const shift = wasAt - stays.getBoundingClientRect().left
       expect(shift).toBeGreaterThan(0)
       expect(String(startsAt).split(" ")[0]).toBe(`${shift}px`)
+      done()
+    })
+
+    test("two chips moved in one step:  every place measured before any slide starts;  the chip they leave slides once", async () => {
+      motionOn()
+      const [from, to] = [new Pot(), new Pot()]
+      const [a, b] = [new Chip("a"), new Chip("b")]
+      core.append(from, a, b, new Chip("stays"))
+      const { root, done } = await drawPots(from, to)
+      const stays = root.querySelector("game-pot")!.lastElementChild as HTMLElement
+      const wasAt = stays.getBoundingClientRect().left
+      // what the page does, in order, from the move to the next paint
+      const order: string[] = []
+      const { getBoundingClientRect: read, animate } = Element.prototype
+      const reads = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+        order.push("read")
+        return read.call(this)
+      })
+      const starts = vi.spyOn(Element.prototype, "animate").mockImplementation(function (
+        this: Element,
+        ...args: Parameters<Element["animate"]>
+      ) {
+        order.push("animate")
+        return animate.apply(this, args)
+      })
+      try {
+        core.append(to, a, b)
+        core.flush()
+        await ElementFixture.settle(root)
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+      } finally {
+        reads.mockRestore()
+        starts.mockRestore()
+      }
+      expect(order.filter((step) => step === "animate")).toHaveLength(3)
+      expect(order.lastIndexOf("read")).toBeLessThan(order.indexOf("animate"))
+      const slides = stays.getAnimations() as Animation[]
+      expect(slides).toHaveLength(1)
+      const startsAt = (slides[0]?.effect as KeyframeEffect | undefined)?.getKeyframes()[0]?.translate
+      // from where it was:  both chips' room to the right
+      expect(Number.parseFloat(String(startsAt))).toBeCloseTo(wasAt - stays.getBoundingClientRect().left, 2)
       done()
     })
   })

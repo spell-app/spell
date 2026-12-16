@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
+import { flush } from "solid-js"
+import { render } from "@solidjs/web"
 
 import { UI } from "spell/ui/runtime"
 import type { DropdownOptions } from "spell/ui/components/components.types"
@@ -8,6 +10,7 @@ import { expectAccessible } from "spell/test-helpers/A11y"
 
 import { ElementFixture } from "spell/test-helpers/ElementFixture"
 import type { DOMElement } from "spell/element"
+import { MOST_AT_ONCE, drawnInWindow } from "spell/element/drawnWindow"
 
 import "spell/ui/components/ui-dropdown"
 
@@ -400,6 +403,93 @@ describe("<ui-dropdown> search", () => {
     expect(host.value).toEqual(["Svelte"])
     expect(labels()).toEqual(["Svelte"])
   })
+  it("finds an item past what a long list of items has drawn", async () => {
+    const { host, combobox, rows } = await dropdown(
+      `<ui-dropdown search selection placeholder="Netlist"></ui-dropdown>`
+    )
+    // a long `<for>` of items:  only its first lot drawn, the rest when asked
+    const names = Array.from({ length: MOST_AT_ONCE * 3 }, (_, index) => `board ${index + 1}`)
+    const dispose = render(
+      () =>
+        drawnInWindow({
+          items: () => names,
+          drawItem: (name) => {
+            const item = document.createElement("ui-item")
+            item.textContent = name
+            return item as unknown as Element
+          }
+        }),
+      host
+    )
+    onTestFinished(dispose)
+    flush()
+    await ElementFixture.tick()
+    expect(host.querySelectorAll("ui-item")).toHaveLength(MOST_AT_ONCE)
+    await userEvent.type(combobox, `board ${MOST_AT_ONCE * 3}`)
+    await expect.poll(() => rows().map((row) => row.textContent)).toEqual([`board ${MOST_AT_ONCE * 3}`])
+  })
+
+  it("its options read again while open:  stays where it was scrolled, not back at the highlight", async () => {
+    const { host, combobox, menu, highlighted } = await dropdown(
+      `<ui-dropdown selection placeholder="Board"></ui-dropdown>`
+    )
+    const boards = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({ value: `${index}`, text: `board ${index}` }))
+    host.options = boards(60)
+    await userEvent.click(combobox)
+    await ElementFixture.tick()
+    expect(highlighted()).toBe("board 0")
+    await expect.poll(() => menu.scrollHeight).toBeGreaterThan(menu.clientHeight + 400)
+    menu.scrollTop = 400
+    // the same options and more, as new objects:  as a long list's next lot is read
+    host.options = boards(80)
+    await ElementFixture.tick()
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    expect(menu.scrollTop).toBe(400)
+  })
+
+  it("scrolled to its end without searching, reaches every item of a long list", async () => {
+    const { host, menu, rows } = await dropdown(`<ui-dropdown selection placeholder="Board"></ui-dropdown>`)
+    const names = Array.from({ length: MOST_AT_ONCE * 3 }, (_, index) => `board ${index + 1}`)
+    const dispose = render(
+      () =>
+        drawnInWindow({
+          items: () => names,
+          drawItem: (name) => {
+            const item = document.createElement("ui-item")
+            item.textContent = name
+            return item as unknown as Element
+          }
+        }),
+      host
+    )
+    onTestFinished(dispose)
+    flush()
+    host.open = true
+    await ElementFixture.tick()
+    expect(rows()).toHaveLength(MOST_AT_ONCE)
+    // the next lot drawn as it nears its end, staying where it was scrolled to
+    menu.scrollTop = menu.scrollHeight
+    await expect.poll(() => rows().length).toBeGreaterThan(MOST_AT_ONCE)
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    expect(menu.scrollTop).toBeGreaterThan(0)
+    // scrolled to its end, again and again, as a person would
+    await expect
+      .poll(() => {
+        menu.scrollTop = menu.scrollHeight
+        menu.dispatchEvent(new Event("scroll"))
+        return rows().length
+      })
+      .toBe(MOST_AT_ONCE * 3)
+    // at its end, the pointer over its last row:  highlighted, and the menu stays at its end
+    menu.scrollTop = menu.scrollHeight
+    const end = menu.scrollTop
+    expect(end).toBeGreaterThan(0)
+    await userEvent.hover(rows().at(-1)!)
+    await expect.poll(() => rows().at(-1)!.classList.contains("selected")).toBe(true)
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    expect(menu.scrollTop).toBe(end)
+  })
 })
 
 ////////////////
@@ -666,11 +756,12 @@ describe("<ui-dropdown> menu placement", () => {
       return { isBelow: list.top >= root.bottom - 1, roomBelow: innerHeight - root.bottom, roomAbove: root.top, list }
     }
     await expect.poll(() => box().list.height).toBeGreaterThan(0)
-    return { menu, box, sizes }
+    return { host, menu, box, sizes }
   }
 
   it("opens below whenever its menu fits there, though there's more room above (it opened on the roomier side)", async () => {
-    const { box } = await openedAt(GENDER, ({ height, menuHeight }) => innerHeight - height - menuHeight - 20)
+    // room for it below, and its 40px gap to the window's bottom, to spare
+    const { box } = await openedAt(GENDER, ({ height, menuHeight }) => innerHeight - height - menuHeight - 60)
     expect(box().roomAbove).toBeGreaterThan(box().roomBelow)
     expect(box().isBelow).toBe(true)
   })
@@ -692,9 +783,23 @@ describe("<ui-dropdown> menu placement", () => {
       const { isBelow: opensBelow, list, roomBelow, roomAbove } = box()
       expect(opensBelow).toBe(isBelow)
       expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight)
-      // the menu's offset each side of it:  a few px
-      expect(isBelow ? roomBelow - list.height : roomAbove - list.height).toBeLessThan(20)
+      // its offset by the root (a few px), and 40px to the window's edge
+      const spare = isBelow ? roomBelow - list.height : roomAbove - list.height
+      expect(spare).toBeGreaterThanOrEqual(40)
+      expect(spare).toBeLessThan(56)
     }
+  })
+  it("filtered while open:  as tall as the rows left, though it opened too tall for either side", async () => {
+    const items = Array.from({ length: 80 }, (_, index) => `<ui-item value="${index}">Item ${index}</ui-item>`).join("")
+    const tall = `<ui-dropdown search selection limit="none" placeholder="Many">${items}</ui-dropdown>`
+    const { host, box, menu } = await openedAt(tall, () => innerHeight * 0.35)
+    expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight)
+    await userEvent.type(parts(host).combobox, "Item 79")
+    await ElementFixture.tick()
+    const row = () => menu.querySelector<HTMLElement>("[role=option]")!.getBoundingClientRect().height
+    await expect.poll(() => menu.querySelectorAll("[role=option]").length).toBe(1)
+    // its one row, and its border:  not the half-window the roomier side's try holds it to
+    await expect.poll(() => box().list.height).toBeLessThan(row() + 8)
   })
 })
 

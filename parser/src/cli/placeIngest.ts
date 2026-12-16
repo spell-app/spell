@@ -21,7 +21,7 @@ import { CLI } from "spell/cli"
 import type { KeyGoes } from "spell/places/keyGoes"
 import { descriptionPathFor, PlaceIngest } from "spell/parser/spell/ingest/PlaceIngest"
 import { descriptionFromDisk } from "spell/parser/spell/ingest/PlaceOnDisk"
-import { withGroupDefaults } from "spell/parser/spell/node/projectFile"
+import { withGroupDefaults } from "spell/parser/spell/node/groupDefaults"
 import { CHECK_ME, PlaceForm } from "spell/parser/spell/ingest/PlaceForm"
 import {
   IngestStopped,

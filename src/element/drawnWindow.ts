@@ -36,6 +36,9 @@
  *   something to see (`moreBelow`):  a table's waiting row.
  * - Find (⌘F, Ctrl-F) and printing draw the rest first, up to `MOST_FOR_FIND`:  a browser can only find what's there.
  *   Nothing is taken down again until the person wheels, touches or clicks.
+ * - A list hidden from the view (a dropdown's `<ui-item>`s, in its hidden slot, drawn again in its menu) never comes
+ *   near it, so what shows it asks:  a search over the elements drawn draws the rest the same way (`drawAllIn()`),
+ *   and its menu scrolled near its end draws the next lot (`drawMoreIn()`).
  * - Coming back to a long list that's still the same list (going back from a page):
  *   it draws the lots that were drawn, and scrolls back to where it was,
  *   unless the caller says it's going to the top (`isGoingToTheTop`:  a Spell program's `scroll to the top`).
@@ -320,7 +323,11 @@ class ListWindow<Item> {
       more.style.pointerEvents = "none"
     }
     this.observer = new IntersectionObserver(
-      (entries) => entries.some((entry) => entry.isIntersecting) && this.drawMore(),
+      // where the end is, as the observer measured it:  read again now, the page may have to be laid out afresh
+      (entries) => {
+        const near = entries.findLast((entry) => entry.isIntersecting)
+        if (near) this.drawMore(near.boundingClientRect.top)
+      },
       {
         rootMargin: AHEAD_OF_THE_VIEW,
         // the same reach inside something that scrolls:  a browser without it just reaches the end of the list first
@@ -337,7 +344,11 @@ class ListWindow<Item> {
       return this.layoutOf(all)
     })
     this.followLayout()
-    const live: LiveWindow = { drawForFind: () => this.drawForFind() }
+    const live: LiveWindow = {
+      drawForFind: () => this.drawForFind(),
+      drawMore: () => this.drawMore(),
+      isIn: (root) => this.isIn(root)
+    }
     addLive(live)
     onCleanup(() => {
       this.isGone = true
@@ -442,11 +453,14 @@ class ListWindow<Item> {
   /** What `through` asked for last. */
   private throughBefore = -1
 
-  /** Draw more:  the next lot in hand, else the next page. */
-  private drawMore() {
+  /**
+   * Draw more:  the next lot in hand, else the next page.
+   * - `endTop`:  where the end is, when its observer says;  else measured.
+   */
+  private drawMore(endTop?: number) {
     const total = this.lotsIn(this.items().length)
     if (this.to < total) {
-      this.endBefore = (this.moreBelow.node as Element).getBoundingClientRect().top
+      this.endBefore = endTop ?? (this.moreBelow.node as Element).getBoundingClientRect().top
       this.to++
       this.countChanged.changed()
     } else void this.settings.more?.()?.readNextPage()
@@ -472,6 +486,13 @@ class ListWindow<Item> {
       for (const type of THEIR_SCROLLS) addEventListener(type, theirs, options)
     }
     this.countChanged.changed()
+  }
+
+  /** Is the list in `root`:  its end, or a stand-in, there?  Only a list with more to draw has either. */
+  private isIn(root: Node): boolean {
+    if (root.contains(this.moreBelow.node)) return true
+    for (const piece of this.standIns.values()) if (root.contains(piece.node)) return true
+    return false
   }
 
   /** The list's first answer is here:  as many as it had drawn, and back to where it was. */
@@ -892,6 +913,10 @@ type Remembered = {
 type LiveWindow = {
   /** Draw as many as Find needs. */
   drawForFind(): void
+  /** Draw the next lot, else read the next page. */
+  drawMore(): void
+  /** Is it drawn in `root`, with more to draw? */
+  isIn(root: Node): boolean
 }
 
 /** Each long list's memory, by the list. */
@@ -980,6 +1005,25 @@ function drawAllOnFind(event: KeyboardEvent): void {
 /** Every long list drawn, as far as Find goes. */
 function drawAllForFind(): void {
   for (const live of LIVE) live.drawForFind()
+}
+
+/**
+ * Every long list in `root` drawn, as far as Find goes:  a search over the elements there finds every item.
+ * - A searchable dropdown's `<for>` of `<ui-item>`s, as the person types:  the items are in its hidden slot,
+ *   so their end never comes near the view and only the first `MOST_AT_ONCE` would be drawn.
+ * - Drawn when asked, not before:  a long list nobody searches stays cheap.
+ */
+export function drawAllIn(root: Node): void {
+  for (const live of LIVE) if (live.isIn(root)) live.drawForFind()
+}
+
+/**
+ * The next lot of every long list in `root` drawn, else its next page read:  what its end coming near the view does.
+ * - For a list shown somewhere else than where it's drawn:  a dropdown's menu, scrolled near its end, shows its
+ *   `<for>`'s items from its hidden slot, where their end never comes near the view.
+ */
+export function drawMoreIn(root: Node): void {
+  for (const live of LIVE) if (live.isIn(root)) live.drawMore()
 }
 
 /** One more long list is drawn:  the first starts listening. */

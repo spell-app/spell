@@ -20,9 +20,11 @@ import { json5Edited } from "spell/app/spaces/server/node/storage/json5"
 import { setSpellVersion } from "./spellVersions"
 import environment from "spell/app/spaces/server/node/environment"
 import { spacesDirForOrg, type MoreSpaces } from "spell/app/spaces/server/node/spellSpacesDir"
+import { groupStaticFile } from "spell/app/spaces/server/node/routes/startupScreen"
 
 import { SP } from "spell/parser/spell"
-import { groupDepthOf, hasProjectFile, projectFileFor, withGroupDefaults } from "spell/parser/spell/node/projectFile"
+import { groupDepthOf, withGroupDefaults } from "spell/parser/spell/node/groupDefaults"
+import { hasProjectFile, projectFileFor } from "spell/parser/spell/node/projectFile"
 import { SPACES } from "spell/app/spaces"
 import { declaresSite } from "spell/app/spaces/models/siteFiles"
 import { HOUSE_SITE_HEADER } from "spell/app/spaces/models/spaceNames"
@@ -859,6 +861,23 @@ export function fileOrOldName(serverPath: string): string {
  *   that would send a JSON body on top of the file we already streamed.
  *   We catch by hand instead, so a rejection can't go unhandled and hang the client.
  */
+/**
+ * `GET /spaces/<group>/static/<picture>` -- a picture in a group folder's `static/` folder, beside its
+ * `__group.json5` (`groupStaticFile()`, epic `data-explorer` P13), e.g. `/spaces/@acme/tools/static/logo.svg`:  the
+ * group's projects share it, for their startup screen's logo, their tab's icon, any page's `<image>`.
+ * - Any other address goes on (`next()`):  a project's file (`request_getFile()`), or refused, as before.
+ */
+export function request_getGroupFile(request: Request, response: Response, next: () => void) {
+  const address = request.originalUrl.slice(
+    request.originalUrl.indexOf(SP.SpellUrls.SPACES) + SP.SpellUrls.SPACES.length
+  )
+  const file = groupStaticFile(address, { spaces: environment.spaceFolders.spaces, more: environment.moreSpaces })
+  if (!file) return next()
+  responseUtils.sendFile(response, file).catch((error: Error) => {
+    if (!response.headersSent) responseUtils.sendError(response, 500, error)
+  })
+}
+
 /**
  * Why a request's built file isn't there, by request:  what its project's compile said (`ProjectBuild.builtFirst()`).
  * - `request_getFile()` answers with it in place of the file system's "ENOENT ... stat" (I50).

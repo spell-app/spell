@@ -4,6 +4,8 @@
   // them AND esbuild bundles them (`build.mjs`).
   // - `customConditions`:  spell-epic's SOURCE for its name (`exports`, `spell-source`), as the root's
   //   `tsconfig.json` reads it;  the kit's built declarations (`dist-types/`).
+  // - `typeRoots`:  its own install's types (`yarn install` here), else the kit's install's (`@types/vscode` is a
+  //   spell-epic dev dependency), so spell-epic's lint reads these settings on a fresh clone too.
   // - `spell/toolchain/types`:  the ambient helper types (`Prettify` ...) the files it bundles use bare, as the root's
   "compilerOptions": {
     "customConditions": ["spell-source"],
@@ -12,7 +14,7 @@
     "moduleResolution": "bundler",
     "lib": ["ES2023", "DOM"],
     "types": ["node", "vscode"],
-    "typeRoots": ["./node_modules/@types", "../node_modules/@types"],
+    "typeRoots": ["./node_modules/@types", "../node_modules/@types", "../../node_modules/@types"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,

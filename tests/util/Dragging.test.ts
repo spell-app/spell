@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "vite-plus/test"
+import { afterEach, describe, expect, test, vi } from "vite-plus/test"
 
 import { Dragging } from "spell/util/Dragging"
 
@@ -100,5 +100,37 @@ describe("Dragging on a turned board", () => {
     expect(Number.parseFloat(y!)).toBeCloseTo(40, 0)
     expect(depth).toBe("48px")
     holder.remove()
+  })
+})
+
+describe("Dragging's slide back", () => {
+  afterEach(() => cover()?.remove())
+
+  test("a stack let go slides back, each card its own animation:  one style read for all of it", () => {
+    const pile = document.body.appendChild(document.createElement("div"))
+    const style = pile.appendChild(document.createElement("style"))
+    style.textContent = ".card { transition: translate 1s linear; width: 50px; height: 20px }"
+    const cards = [0, 1, 2].map(() => {
+      const card = pile.appendChild(document.createElement("div"))
+      card.className = "card"
+      return card
+    })
+    const at = { clientX: 10, clientY: 10, pointerId: 4, pointerType: "mouse", bubbles: true }
+    new Dragging(cards[0]!, new PointerEvent("pointerdown", at), { onDrop: () => {} })
+    window.dispatchEvent(new PointerEvent("pointermove", { ...at, clientX: 40, clientY: 30 }))
+    expect(cards.map((card) => card.style.translate)).toEqual(["30px 20px", "30px 20px", "30px 20px"])
+    const reads = vi.spyOn(window, "getComputedStyle")
+    try {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))
+      expect(reads).toHaveBeenCalledTimes(1)
+    } finally {
+      reads.mockRestore()
+    }
+    for (const card of cards) {
+      expect(card.style.translate).toBe("")
+      expect(card.style.transition).toBe("")
+      expect(card.getAnimations()).toHaveLength(1)
+    }
+    pile.remove()
   })
 })

@@ -50,8 +50,10 @@
  *   - sub-menus (`.menu .menu`, `.item > .dropdown.icon`):  the combobox pattern is one listbox deep
  *   - the "connecting border" (square corners where a selection menu meets its box):  a flipped menu can't
  *     tell CSS it flipped, so every menu floats a hair away with its own radius
- *   - Fomantic's per-breakpoint menu heights:  one `--ui-dropdown-menu-max-height`, and the menu never grows
- *     past the space its `position-area` leaves (it opens below when it fits, else above, else it scrolls)
+ *   - Fomantic's per-breakpoint menu heights:  a popover selection / search menu is as tall as its items, and never
+ *     comes nearer than `--_ui-dropdown-menu-edge-gap` (40px) to the window's edge:  it opens below when it fits,
+ *     else above, else it scrolls on the side with more room.  `--ui-dropdown-menu-max-height` (16em) caps a static
+ *     (non-popover) menu, and the `short` / `long` ... variations
  *   - `scrollhint` (a touch-only scroll animation), `label` dropdowns (`.ui.label.dropdown`),
  *     `<select>` fallback styling (`select.ui.dropdown`), and coupling with `ui menu` / `labeled input`
  */
@@ -60,21 +62,24 @@
 
 /*
  * The menu's last tries, when it fits whole neither below nor above its root (`.menu[popover]`'s fallbacks):
- * - `--ui-dropdown-roomier-side`:  as tall as the room on the side with more room, less its offset each side;
- *   a longer list scrolls
+ * - `--ui-dropdown-roomier-side`:  as tall as the room on the side with more room, less its offset by its root
+ *   and `--_ui-dropdown-menu-edge-gap` (40px) by the window's edge;  a longer list scrolls
  *   - Its `min-height` is half of what the root leaves of the window, so it fits only on the roomier side.
  *   - Why not `position-try-order: most-block-size`:  it picks the roomier side even when the menu fits below.
- * - `--ui-dropdown-in-room`:  as tall as the room on its own side, wherever that is (a pointing menu, a rounding miss)
+ * - `--ui-dropdown-in-room`:  as tall as the room on its own side, wherever that is (a pointing menu, a rounding miss),
+ *   less the same
  * - Their `max-height` beats the menu height variations (`short`, `long` ...), but only where the menu is taller
  *   than the room anyway.
  * - HACK:  no `--x flip-inline` try beside a plain `flip-inline`:  Chromium (2026-11) then skips the custom tries.
  */
 @position-try --ui-dropdown-roomier-side {
-  min-height: calc(50dvh - anchor-size(height) / 2 - 2 * var(--_ui-dropdown-menu-offset));
-  max-height: calc(100% - 2 * var(--_ui-dropdown-menu-offset));
+  min-height: calc(
+    50dvh - anchor-size(height) / 2 - var(--_ui-dropdown-menu-offset) - var(--_ui-dropdown-menu-edge-gap)
+  );
+  max-height: calc(100% - var(--_ui-dropdown-menu-offset) - var(--_ui-dropdown-menu-edge-gap));
 }
 @position-try --ui-dropdown-in-room {
-  max-height: calc(100% - 2 * var(--_ui-dropdown-menu-offset));
+  max-height: calc(100% - var(--_ui-dropdown-menu-offset) - var(--_ui-dropdown-menu-edge-gap));
 }
 
 /* Loader spin, shared by `loading` dropdowns. */
@@ -149,6 +154,8 @@
     --_ui-dropdown-menu-radius: var(--ui-dropdown-menu-radius, var(--ui-radius));
     --_ui-dropdown-menu-shadow: var(--ui-dropdown-menu-shadow, var(--ui-shadow-raised));
     --_ui-dropdown-menu-offset: var(--ui-dropdown-menu-offset, var(--ui-space-2xs));
+    /* a long menu's least room to the window's edge:  private on purpose, no public token (yet) */
+    --_ui-dropdown-menu-edge-gap: 40px;
     --_ui-dropdown-menu-max-height: var(--ui-dropdown-menu-max-height, 16em);
     --_ui-dropdown-menu-scrolling-max-height: var(--ui-dropdown-menu-scrolling-max-height, 20em);
     --_ui-dropdown-item-padding-block: var(--ui-dropdown-item-padding-block, var(--ui-space-s));
@@ -823,11 +830,37 @@
 *******************************/
 
 @layer ui.components.dropdown.variations {
-  /* Selection / search menus:  scroll after about six items;  items wrap and are divided. */
+  /*
+   * Selection / search menus:  items wrap and are divided.
+   * - A popover menu is as tall as its items, down to `--_ui-dropdown-menu-edge-gap` (40px) above the window's bottom
+   *   (or below its top, opened above):  its far margin is that gap, so it fits whole on a side only with the gap to
+   *   spare (`flip-block` swaps the margins);  a longer list scrolls (the tries at the top of this sheet).
+   * - A static menu (no popover, so no room to measure) scrolls after about six items.
+   */
   .ui:is(.selection, .search).dropdown:not(.unlimited) > .menu {
     max-height: var(--_ui-dropdown-menu-max-height);
     overflow: hidden auto;
     overscroll-behavior: contain;
+  }
+  .ui:is(.selection, .search).dropdown > .menu[popover] {
+    /*
+     * At most the room on the side with more room, less its gaps, in every placement:  `100%` is the room on its own
+     * side, and the rest of the window, past its root, the room on the other.
+     * - So it fits below when there's more room there, scrolling;  else it flips above, scrolling there.
+     * - Why not `none` (as tall as its items, the tries at the top of this sheet capping it):  a browser lays out its
+     *   placements again whenever its rows change (a highlight, a search, more drawn), and keeps its scroll only as
+     *   far as the first one could scroll:  `none` scrolled it back to its top, and couldn't be wheeled at all.
+     *   The same height in every placement keeps it where it was;  and a search's few rows leave it as tall as them,
+     *   where the roomier side's try held it to half the window.
+     */
+    max-height: calc(
+      max(100%, 100dvh - 100% - anchor-size(height)) - var(--_ui-dropdown-menu-offset) -
+        var(--_ui-dropdown-menu-edge-gap)
+    );
+    margin-block: var(--_ui-dropdown-menu-offset) var(--_ui-dropdown-menu-edge-gap);
+  }
+  .ui.upward:is(.selection, .search).dropdown > .menu[popover] {
+    margin-block: var(--_ui-dropdown-menu-edge-gap) var(--_ui-dropdown-menu-offset);
   }
   /*
    * As wide as its box, or wider for a long item, up to the wider of its box and 32em, as a form's `<select>` grows its

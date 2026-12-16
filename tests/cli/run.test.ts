@@ -12,6 +12,16 @@ function plain(drawn: unknown): string {
   return String(drawn).replace(/\x1b\[[0-9;]*m/g, "")
 }
 
+/**
+ * Everything a stream was given, in one string:  `read()` hands back one write at a time on some Node versions (26),
+ * the whole buffer on others.
+ */
+function drawnOn(output: PassThrough): string {
+  let drawn = ""
+  for (let chunk = output.read(); chunk !== null; chunk = output.read()) drawn += String(chunk)
+  return drawn
+}
+
 /** No keys typed ahead thrown away:  a test writes its keys as soon as it asks. */
 const NOW = { typedAheadMs: 0 }
 
@@ -40,7 +50,7 @@ describe("ask()", () => {
     const answer = CLI.ask("What do you want to be called?", { suggestion: "Ana Lima", input, output, ...NOW })
     input.write("  Ana \n")
     expect(await answer).toBe("Ana")
-    expect(plain(output.read())).toContain("What do you want to be called? (Ana Lima) ")
+    expect(plain(drawnOn(output))).toContain("What do you want to be called? (Ana Lima) ")
   })
 
   test("a terminal, Enter alone:  the suggestion", async () => {
@@ -66,7 +76,7 @@ describe("askSecret()", () => {
     input.write("\x7f")
     input.write("f\r")
     expect(await answer).toBe("nbt_abc.def")
-    const drawn = plain(output.read())
+    const drawn = plain(drawnOn(output))
     expect(drawn).toContain("? Paste the token")
     expect(drawn).not.toContain("nbt_")
   })
@@ -100,7 +110,7 @@ describe("choose()", () => {
     const answer = CLI.choose("Private or public?", choices, { input, output, ...NOW })
     input.write("\r")
     expect(await answer).toBe("private")
-    const drawn = plain(output.read())
+    const drawn = plain(drawnOn(output))
     expect(drawn).toContain("Private or public?")
     expect(drawn).toMatch(/❯ 1\. private/)
     expect(drawn).toMatch(/  2\. public/)
@@ -125,7 +135,7 @@ describe("choose()", () => {
     input.write("\x1b[B")
     input.write("\r")
     expect(await answer).toBe("public")
-    const drawn = String(output.read())
+    const drawn = drawnOn(output)
     // up over the list and the question, cleared to the end, then the one line
     expect(drawn).toContain("\x1b[3A\r\x1b[J")
     expect(plain(drawn).endsWith("? Private or public? public\n")).toBe(true)
@@ -188,7 +198,7 @@ describe("choose()", () => {
     const answer = CLI.choose("Next?", keyed, { input, output, ...NOW })
     input.write("s")
     expect(await answer).toBe("skip")
-    expect(plain(output.read())).toContain("3. Skip (s)")
+    expect(plain(drawnOn(output))).toContain("3. Skip (s)")
   })
 
   test("Escape:  the suggestion", async () => {
@@ -209,7 +219,7 @@ describe("waiting()", () => {
   test("a gray line in a terminal, the work's result;  nothing said with no terminal", async () => {
     const output = stream(true)
     expect(CLI.waiting("checking GitLab…", () => 42, { input: stream(false), output })).toBe(42)
-    expect(plain(output.read())).toBe("checking GitLab…\n")
+    expect(plain(drawnOn(output))).toBe("checking GitLab…\n")
     const quiet = stream(false)
     expect(await CLI.waiting("pushing…", async () => "done", { input: stream(false), output: quiet })).toBe("done")
     expect(quiet.read()).toBeNull()

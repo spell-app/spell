@@ -33,6 +33,7 @@ import {
   editorPageFor,
   previewRedirectFor
 } from "spell/app/spaces/server/node/routes/editorPaths"
+import { startupScreenFor, withStartupScreen } from "spell/app/spaces/server/node/routes/startupScreen"
 
 /**
  * The editor UI -- vite's dev server for the app's build folder, `app/` (what `yarn start:dev` runs), with hot reload -- as a child
@@ -468,6 +469,8 @@ export class EditorServer {
    *   kept a year, everything else (`index.html`, the runner's fixed name) checked each time;  compressed, each built
    *   file's brotli copy beside it (`brotliCopies()`), where the build has them (an npm install has none:  gzipped as
    *   it's sent)
+   * - a project's page (`/run/...`, `/edit/...`, `/preview/...`) with its startup screen, tab title and icon written in
+   *   (`startupScreenFor()`, epic `data-explorer` P13):  read for every page sent
    * - Spell UI's icons and sounds (`assets/icon-packs/`, `assets/sound-library/`) from the build, else from Spell UI's
    *   own folders (`spellUIFolders()`):  an npm install ships them once, in `spell/ui`, not again beside the editor
    *   (epic `repo-split` P32)
@@ -507,13 +510,17 @@ export class EditorServer {
     }
     // the page the address opens:  Preview for `/preview/...`, else the editor (`editorPageFor()`);
     // a build from before Preview had its own page has none, and runs it in the editor
-    web.fallback.use((request, reply, next) => {
+    web.fallback.use(async (request, reply, next) => {
       if (request.method !== "GET") return next()
       const moved = previewRedirectFor(request.originalUrl)
       if (moved) return reply.set("Cache-Control", "no-cache").redirect(moved)
       const page = editorPageFor(request.originalUrl, orgGroupFolders())
       const file = existsSync(join(dir, page)) ? page : "index.html"
-      return reply.set("Cache-Control", "no-cache").sendFile(join(dir, file))
+      // a project's startup screen, written into the page it opens (`startupScreen.ts`);  none, the file as it is
+      const screen = await startupScreenFor(request.originalUrl, { builtins: environment.spaceFolders.builtins })
+      if (!screen) return reply.set("Cache-Control", "no-cache").sendFile(join(dir, file))
+      const html = withStartupScreen(readFileSync(join(dir, file), "utf8"), screen, file)
+      return reply.set("Cache-Control", "no-cache").type("html").send(html)
     })
     return web
   }
@@ -762,7 +769,10 @@ export function builtEditorStamp(kit: string = APP_KIT): string | undefined {
   const head = git("rev-parse", "HEAD")
   if (head.status !== 0) return undefined
   const diff = git("diff", "HEAD", "--", ".", ":(exclude)*.md")
-  const changes = createHash("sha256").update(diff.stdout ?? "").digest("hex").slice(0, 16)
+  const changes = createHash("sha256")
+    .update(diff.stdout ?? "")
+    .digest("hex")
+    .slice(0, 16)
   return `${head.stdout.trim()} ${changes}`
 }
 

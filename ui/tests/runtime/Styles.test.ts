@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { Fixture } from "spell/test-helpers/Fixture"
 import { Styles } from "spell/ui/runtime/Styles"
@@ -64,6 +64,21 @@ describe("Styles.register()", () => {
       marker.remove()
       document.adoptedStyleSheets = document.adoptedStyleSheets.filter((each) => each !== sheet)
     }
+  })
+
+  it("a new component sheet reaches the roots that list it, and touches no other root (system-page I84)", () => {
+    const listing = Fixture.render("<div></div>").attachShadow({ mode: "open" })
+    const other = Fixture.render("<div></div>").attachShadow({ mode: "open" })
+    styles.adoptInto(listing, ["late-family"])
+    styles.adoptInto(other, ["other-family"])
+    const push = vi.spyOn(styles as unknown as { push(root: ShadowRoot): void }, "push")
+    const sheet = styles.register("late-family", ".probe { color: red }")
+    expect(listing.adoptedStyleSheets).toContain(sheet)
+    expect(push.mock.calls.map(([root]) => root)).toEqual([listing])
+    // a foundation sheet registered later still reaches every root
+    styles.setFoundation(["late-base"])
+    const base = styles.register("late-base", ".probe { color: blue }")
+    expect(other.adoptedStyleSheets).toContain(base)
   })
 
   it("is idempotent and updates sheets in place", () => {

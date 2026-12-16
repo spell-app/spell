@@ -61,6 +61,29 @@ describe("PendingChanges, out of date", () => {
     expect(failures).toEqual([])
   })
 
+  test("theirs moves on again between my merge and its resend:  one notice, from the merge that was taken", async () => {
+    const { pending, someoneElse, place, conflicts, failures, allSent } = await cookbook()
+    await someoneElse({ title: "Theirs" })
+    const apply = place.apply.bind(place)
+    let sends = 0
+    let isElsewhere = false
+    vi.spyOn(place, "apply").mockImplementation(async (changes, options) => {
+      // the first resend, after the first merge:  someone else writes just before it lands, so it's out of date again
+      if (!isElsewhere && ++sends === 2) {
+        isElsewhere = true
+        await someoneElse({ title: "Theirs again" })
+        isElsewhere = false
+      }
+      return apply(changes, options)
+    })
+    pending.setField(title("Stew", "Soup"))
+    await allSent()
+    expect(sends).toBe(3)
+    expect((await place.list("recipes", {}, {})).rows[0]).toMatchObject({ title: "Stew" })
+    expect(conflicts).toMatchObject([{ field: "title", was: "Soup", mine: "Stew", theirs: "Theirs again" }])
+    expect(failures).toEqual([])
+  })
+
   test("a group, on a place that does all or nothing, merges whole", async () => {
     const { pending, someoneElse, place, conflicts, failures, allSent } = await cookbook()
     await someoneElse({ title: "Theirs" })

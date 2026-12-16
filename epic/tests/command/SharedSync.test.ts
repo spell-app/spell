@@ -12,7 +12,7 @@ import { afterAll, describe, expect, test } from "vite-plus/test"
 
 import { GitHubVisibility } from "spell/epic/command/GitHubVisibility"
 import { Shared, syncLines } from "spell/epic/command/Shared"
-import { PUBLIC_REFUSED } from "spell/epic/command/SharedSync"
+import { PUBLIC_REFUSED, SharedSync } from "spell/epic/command/SharedSync"
 import { SyncState } from "spell/epic/command/SyncState"
 import { PlanDoc } from "spell/epic/tool/PlanDoc"
 import { PlanDocFiles } from "spell/epic/tool/PlanDocFiles"
@@ -295,5 +295,28 @@ describe("GitHubVisibility", () => {
     } finally {
       GitHubVisibility.ask = ask
     }
+  })
+
+  test("an id clash between items and change marks written with single quotes is found too", () => {
+    const dir = mkdtempSync(join(TEMP, "quotes-"))
+    git(dir, "init", "-q", "-b", "main")
+    const page = (item: string) =>
+      `<epic-page><epic-item id='${item}' title='a "todo"'></epic-item></epic-page>`
+    const write = (item: string, change: string) => {
+      mkdirSync(join(dir, "epics", EPIC, "requests"), { recursive: true })
+      writeFileSync(join(dir, "epics", EPIC, `${EPIC}.plan.html`), page(item))
+      writeFileSync(join(dir, "epics", EPIC, "log.html"), `<epic-change id='${change}'></epic-change>`)
+      git(dir, "add", "-A")
+      git(dir, "commit", "-q", "-m", item)
+    }
+    write("t1", "ch1")
+    const base = git(dir, "rev-parse", "HEAD")
+    git(dir, "checkout", "-q", "-b", "theirs")
+    write("t2", "ch2")
+    const theirs = git(dir, "rev-parse", "HEAD")
+    git(dir, "checkout", "-q", "main")
+    write("t2", "ch2")
+    const sync = new SharedSync({ config: { dir } } as unknown as Shared)
+    expect(sync.duplicates(EPIC, base, theirs)).toEqual({ t2: "t3", ch2: "ch3" })
   })
 })

@@ -4,7 +4,7 @@ import { dirname, join } from "path"
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vite-plus/test"
 
 import { GROUP_FILE } from "spell/parser/spell/spell.types"
-import { groupDepthOf, groupFileFor, mergedOver, withGroupDefaults } from "spell/parser/spell/node/projectFile"
+import { groupDepthOf, groupFileFor, mergedOver, withGroupDefaults } from "spell/parser/spell/node/groupDefaults"
 
 /**
  * A group's defaults (`__group.json5`):  every project under a group folder gets its settings, its own project file
@@ -164,6 +164,21 @@ describe("a group's defaults, under a project's settings", () => {
     expect(forBoard.jobs.dev.fixtures).toBe("fixtures/dev")
     expect(forJobs.status.prod.fixtures).toBe("/var/saved")
     expect(forJobs.status.dev.fixtures).toBe("~/saved")
+  })
+
+  test("the startup screen's logo and the tab's icon are from the group's folder too, handed on the same way", async () => {
+    write(
+      `@acme/tools/${GROUP_FILE}`,
+      JSON.stringify({ startup: { name: "Acme", logo: "static/logo.svg" }, icon: "static/tab.png" })
+    )
+    const forJobs = (await withGroupDefaults(none(), projectAt("@acme/tools/jobs"))) as Record<string, any>
+    expect(forJobs.startup).toEqual({ name: "Acme", logo: "../static/logo.svg" })
+    expect(forJobs.icon).toBe("../static/tab.png")
+    // a project's own, from its own folder, as it is
+    const own = { ...none(), startup: { logo: "jobs.svg" }, icon: "/tab.png" }
+    const mine = (await withGroupDefaults(own, projectAt("@acme/tools/jobs"))) as Record<string, any>
+    expect(mine.startup).toEqual({ name: "Acme", logo: "jobs.svg" })
+    expect(mine.icon).toBe("/tab.png")
   })
 
   test("read fresh each time:  an edit to the group file shows on the next read", async () => {
