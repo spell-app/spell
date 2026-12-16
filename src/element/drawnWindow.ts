@@ -323,7 +323,11 @@ class ListWindow<Item> {
       more.style.pointerEvents = "none"
     }
     this.observer = new IntersectionObserver(
-      (entries) => entries.some((entry) => entry.isIntersecting) && this.drawMore(),
+      // where the end is, as the observer measured it:  read again now, the page may have to be laid out afresh
+      (entries) => {
+        const near = entries.findLast((entry) => entry.isIntersecting)
+        if (near) this.drawMore(near.boundingClientRect.top)
+      },
       {
         rootMargin: AHEAD_OF_THE_VIEW,
         // the same reach inside something that scrolls:  a browser without it just reaches the end of the list first
@@ -449,11 +453,14 @@ class ListWindow<Item> {
   /** What `through` asked for last. */
   private throughBefore = -1
 
-  /** Draw more:  the next lot in hand, else the next page. */
-  private drawMore() {
+  /**
+   * Draw more:  the next lot in hand, else the next page.
+   * - `endTop`:  where the end is, when its observer says;  else measured.
+   */
+  private drawMore(endTop?: number) {
     const total = this.lotsIn(this.items().length)
     if (this.to < total) {
-      this.endBefore = (this.moreBelow.node as Element).getBoundingClientRect().top
+      this.endBefore = endTop ?? (this.moreBelow.node as Element).getBoundingClientRect().top
       this.to++
       this.countChanged.changed()
     } else void this.settings.more?.()?.readNextPage()

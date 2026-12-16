@@ -1,4 +1,4 @@
-import { isScreenHeld } from "spell/util"
+import { flatParentFor, isScreenHeld } from "spell/util"
 import { E } from "spell/ui/core"
 
 /****************
@@ -58,10 +58,8 @@ export class Glides {
       const element = Glides.elementOf(thing)
       if (element) Glides.gapAround.set(thing, Glides.whereSiblingsAre(element, moving))
     }
-    for (const thing of noted) {
-      // drawn again in the same element (moved within its list):  `drawn()` never hears of it
-      E.beforeNextPaint(() => Glides.glide(thing))
-    }
+    // drawn again in the same element (moved within its list):  `drawn()` never hears of it
+    if (noted.length) E.beforeNextPaint(() => Glides.glideAll(noted))
   }
 
   /**
@@ -78,9 +76,7 @@ export class Glides {
 
   /** Each of `things` noted (`noteForLater()`) slides from there to where it is now, before the next paint. */
   static glideNoted(things: unknown[]): void {
-    E.beforeNextPaint(() => {
-      for (const thing of things) if (thing && typeof thing === "object") Glides.glide(thing)
-    })
+    E.beforeNextPaint(() => Glides.glideAll(things.filter((thing) => !!thing && typeof thing === "object")))
   }
 
   /** Note where each of `things` with an element on the page is now:  returns them -- none with reduced motion. */
@@ -103,16 +99,48 @@ export class Glides {
   }
 
   /**
-   * Slide `thing`'s element from where it was noted to where it is now.
+   * Slide each of `things` (`glide()`):  every one measured first, then every one started.
+   * - A slide started is a style change:  a measure after it would make the browser restyle the page again,
+   *   once per thing and per element beside it.
+   * - An element beside two of them closes up once, for the first:  as when the second measured it mid-slide.
+   * - One inside another's element (a list in a moving item) is measured after the outer one starts, as it always was:
+   *   it rides inside it, so it glides from where the outer slide puts it.
+   */
+  private static glideAll(things: object[]): void {
+    const elements = new Set(things.map((thing) => Glides.elementOf(thing)))
+    const isInsideAnother = (thing: object) => {
+      const element = Glides.elementOf(thing)
+      for (let at = element && flatParentFor(element); at; at = flatParentFor(at)) {
+        if (elements.has(at as HTMLElement)) return true
+      }
+      return false
+    }
+    const measured = things.map((thing) => (isInsideAnother(thing) ? undefined : Glides.measure(thing)))
+    const closed = new Set<HTMLElement>()
+    things.forEach((thing, index) => Glides.glide(thing, measured[index] ?? Glides.measure(thing), closed))
+  }
+
+  /** Where `thing`'s element is now, and each element of its gap:  `undefined` if it isn't moving or isn't on the page. */
+  private static measure(thing: object): Measured | undefined {
+    const element = Glides.elementOf(thing)
+    if (!Glides.startedAt.has(thing) || !element?.isConnected) return undefined
+    const gap = (Glides.gapAround.get(thing) ?? []).map((noted) => ({
+      ...noted,
+      now: noted.element.isConnected ? noted.element.getBoundingClientRect() : undefined
+    }))
+    return { element, to: element.getBoundingClientRect(), gap }
+  }
+
+  /**
+   * Slide `thing`'s element from where it was noted to where it is now (`measured`, else measured here).
+   * - `closed`:  the elements beside things that already closed up in this batch (`glideAll()`).
    * - Once:  the note is used up, so a second call does nothing.
    * - Raised above everything while it slides, so it passes over the piles between.
    */
-  private static glide(thing: object): void {
+  private static glide(thing: object, measured = Glides.measure(thing), closed = new Set<HTMLElement>()): void {
     const from = Glides.startedAt.get(thing)
-    const element = Glides.elementOf(thing)
-    const gap = Glides.gapAround.get(thing) ?? []
-    if (!from || !element?.isConnected) return
-    const to = element.getBoundingClientRect()
+    if (!from || !measured || measured.element !== Glides.elementOf(thing)) return
+    const { element, to, gap } = measured
     const dx = from.left - to.left
     const dy = from.top - to.top
     // not drawn yet:  the program's action holds the screen until it ends, or pauses
@@ -124,13 +152,13 @@ export class Glides {
     Glides.startedAt.delete(thing)
     Glides.sideAt.delete(thing)
     Glides.gapAround.delete(thing)
-    if (!dx && !dy) return Glides.closeGap(gap, { waitMs: 0, durationMs: GLIDE_MS, easing: GLIDE_EASING })
+    if (!dx && !dy) return Glides.closeGap(gap, { waitMs: 0, durationMs: GLIDE_MS, easing: GLIDE_EASING }, closed)
     const side = element.getAttribute(SIDE_ATTRIBUTE)
     if (wasSide && side && side !== wasSide) {
-      Glides.closeGap(gap, { waitMs: TURN_BEAT_MS, durationMs: TURN_MS, easing: TURN_EASING })
+      Glides.closeGap(gap, { waitMs: TURN_BEAT_MS, durationMs: TURN_MS, easing: TURN_EASING }, closed)
       return Glides.turnAndGlide(element, `${dx}px ${dy}px`, wasSide, side)
     }
-    Glides.closeGap(gap, { waitMs: 0, durationMs: GLIDE_MS, easing: GLIDE_EASING })
+    Glides.closeGap(gap, { waitMs: 0, durationMs: GLIDE_MS, easing: GLIDE_EASING }, closed)
     element.animate(
       [
         { translate: `${dx}px ${dy}px`, zIndex: GLIDING_Z_INDEX },
@@ -177,10 +205,13 @@ export class Glides {
    * the list closes up once the thing has gone, not the moment it moved.
    * - One that moved too (taken in the same step, so no longer on the page), or didn't shift, is left alone.
    */
-  private static closeGap(gap: NotedElement[], how: { waitMs: number; durationMs: number; easing: string }): void {
-    for (const { element, at } of gap) {
-      if (!element.isConnected) continue
-      const now = element.getBoundingClientRect()
+  private static closeGap(
+    gap: MeasuredElement[],
+    how: { waitMs: number; durationMs: number; easing: string },
+    closed: Set<HTMLElement>
+  ): void {
+    for (const { element, at, now } of gap) {
+      if (!now || !element.isConnected || closed.has(element)) continue
       const dx = at.left - now.left
       const dy = at.top - now.top
       if (!dx && !dy) continue
@@ -190,6 +221,7 @@ export class Glides {
         easing: how.easing,
         fill: "backwards"
       })
+      closed.add(element)
     }
   }
 
@@ -228,6 +260,22 @@ interface NotedElement {
   element: HTMLElement
   /** where it was */
   at: DOMRect
+}
+
+/** An element of a gap, measured again just before it closes:  `now` is `undefined` once it's off the page. */
+interface MeasuredElement extends NotedElement {
+  /** where it is now */
+  now: DOMRect | undefined
+}
+
+/** A moving thing's element and its gap, measured before any slide starts (`Glides.glideAll()`). */
+interface Measured {
+  /** its element */
+  element: HTMLElement
+  /** where it is now */
+  to: DOMRect
+  /** the elements beside it where it was */
+  gap: MeasuredElement[]
 }
 
 /** How long a slide takes, in milliseconds. */

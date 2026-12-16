@@ -58,6 +58,18 @@ describe("Visibility.observe()", () => {
     stop()
   })
 
+  it("takes the target's box from its observers:  a check reads none itself", async () => {
+    const { context, target } = frame()
+    const reads = vi.spyOn(target, "getBoundingClientRect")
+    const calls: string[] = []
+    const stop = visibility.observe(target, { context, ...recorder(calls) })
+    await expect.poll(() => calls).toEqual(["onOffScreen"])
+    await scrollTo(context, 150)
+    expect(calls.slice(1)).toEqual(["onOnScreen", "onTopVisible"])
+    expect(reads).not.toHaveBeenCalled()
+    stop()
+  })
+
   it("fires again each time with once: false", async () => {
     const { context, target } = frame()
     const onScreen: number[] = []
