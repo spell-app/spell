@@ -16,6 +16,9 @@
  *   - checked with CLI 2.1.287
  * - Names agree:  worktree `../<repo>.worktrees/<name>`, branch `<name>` (Claude's own adds `worktree-`).
  * - Branches from the LOCAL base branch (unpushed work included), not `origin/main`.
+ *   - a helper's worktree, `<owner>-<what>` made from epic worktree `<owner>`, branches from branch `<owner>` instead:
+ *     a helper works off its epic's branch and merges back into it;  `base` on stdin (`epic worktree create --from`)
+ *     names any other branch
  *   - where it takes only pull requests (`baseBranchProtected`), fast-forwarded from `origin` first when that's safe
  *     (`BaseBranch.catchUp()`):  nothing else ever moves it there
  * - The folders and the branch come from the repo's `.epic/config.json5` (`EpicConfig`):
@@ -25,7 +28,7 @@
  *
  * ## create
  * - stdin `{ name, cwd, session_id, transcript_path, ... }`
- *   (CLI 2.1.287:  no branch or base field, whatever the docs say).
+ *   (CLI 2.1.287:  no branch or base field, whatever the docs say);  `base` from `epic worktree create --from` alone.
  * - Prints the worktree's absolute path on stdout, the ONLY thing on stdout;  progress goes to stderr.
  * - An agent's worktree (`isolation: "worktree"`, name `agent-<id>`) started by a session in worktree `<owner>`
  *   (an epic's) is named `<owner>-agent-<id>`, worktree and branch (2026-10-05):
@@ -224,13 +227,15 @@ class Worktree {
    * `create`:  make (or reuse) worktree `<name>` on branch `<name>`;  returns its path.
    * - a repo not set up for epics:  Claude Code's own plain worktree (`createPlain()`)
    */
-  static create({ name, cwd }) {
+  static create({ name, cwd, base }) {
     if (!NAME.test(name ?? "")) throw new Error(`worktree name must match ${NAME}:  got "${name}"`)
     const root = Worktree.root(cwd)
     const config = EpicConfig.ofSetUp(root)
     if (!config) return Worktree.createPlain(name, root)
     const owner = AGENT.test(name) ? Worktree.owner(config, cwd) : ""
     if (owner) name = `${owner}-${name}`
+    if (base && !Worktree.hasBranch(root, base)) throw new Error(`no branch ${base} to make ${name} from`)
+    const from = base || Worktree.helperBase(config, root, cwd, name)
     // ANOTHER repo's epic:  never a worktree of its name here, even one made before (epic `epic-engine` I47)
     const home = owner || AGENT.test(name) ? undefined : EpicRepo.elsewhere(name, root)
     if (home) throw new Error(EpicRepo.refusal(home))
@@ -243,8 +248,8 @@ class Worktree {
       return path
     }
     const reused = Worktree.hasBranch(root, name)
-    if (!reused) Worktree.catchUpBase(root, config)
-    const args = reused ? [path, name] : ["-b", name, path, config.baseBranch]
+    if (!reused && !from) Worktree.catchUpBase(root, config)
+    const args = reused ? [path, name] : ["-b", name, path, from || config.baseBranch]
     console.error(`worktree hook:  git worktree add ${args.join(" ")}`)
     mkdirSync(dirname(path), { recursive: true })
     Worktree.git(root, "worktree", "add", "--quiet", ...args)
@@ -468,13 +473,42 @@ class Worktree {
   }
 
   /**
+   * The branch a helper's worktree `name` is made from:  branch `<owner>` when `cwd` is in epic worktree `<owner>` and
+   * `name` is `<owner>-<what>` (a helper of that epic, as the repo's agents name theirs);  else `""`, the base branch.
+   */
+  static helperBase(config, root, cwd, name) {
+    const owner = Worktree.owner(config, cwd)
+    return owner && name.startsWith(`${owner}-`) && Worktree.hasBranch(root, owner) ? owner : ""
+  }
+
+  /**
    * Install worktree `path`:  `installCommand` at its root (`install()`), then in each of its `extraInstalls`
    * (`installExtra()`, epic `epic-engine` I65).
+   * - a lock file the install rewrote is put back as committed (`keepLocks()`)
    */
   static installAll(path, config) {
     Worktree.shareInstalls(path, config)
     Worktree.install(path, config)
     for (const folder of config.extraInstalls) Worktree.installExtra(path, folder, config)
+    Worktree.keepLocks(path)
+  }
+
+  /**
+   * Put back each lock file the new worktree's install rewrote:  a fresh worktree starts clean, so a change there is
+   * the install's alone (a linked checkout's packages moved on since the lock was committed), never work to commit.
+   * - its packages stay as installed;  NEVER throws:  a lock it can't put back is a warning
+   */
+  static keepLocks(path) {
+    const locks = ["yarn.lock", "package-lock.json", "pnpm-lock.yaml", "uv.lock"]
+    let changed = []
+    try {
+      changed = Worktree.git(path, "diff", "--name-only", "--", ...locks).split("\n").filter(Boolean)
+      if (changed.length) Worktree.git(path, "checkout", "--", ...changed)
+    } catch (error) {
+      console.error(`worktree hook:  ${changed.join(", ")} left as the install wrote it (${error.message.split("\n")[0]})`)
+      return
+    }
+    if (changed.length) console.error(`worktree hook:  ${changed.join(", ")} put back as committed:  the install had rewritten it`)
   }
 
   /**

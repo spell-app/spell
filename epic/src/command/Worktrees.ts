@@ -127,7 +127,7 @@ export class Worktrees {
         return EXIT.OK
       case "create": {
         if (!name) throw new EpicCommandError("create:  which name?  (the epic's, for its worktree and branch)")
-        CLI.out(Worktrees.create(name))
+        CLI.out(Worktrees.create(name, process.cwd(), stringFlag(flags.from)))
         return EXIT.OK
       }
       case "path": {
@@ -201,12 +201,13 @@ export class Worktrees {
    * - the SAME code:  it runs the hook ([worktree.mjs](../../hooks/worktree.mjs) `create`), so links, the install and the
    *   other-repo refusal are all the hook's;  its progress goes to stderr
    * - for an agent with no worktree hook (Codex, epic `epic-friend` P12), which then works from that folder
+   * - `base`:  the branch to cut it from (`--from`), not the base branch;  a helper's is its epic's by itself (the hook)
    * - throws `EpicCommandError` when the hook fails, with its last words
    */
-  static create(name: string, cwd = process.cwd()): string {
+  static create(name: string, cwd = process.cwd(), base?: string): string {
     const result = spawnSync(process.execPath, [WORKTREE_HOOK, "create"], {
       cwd,
-      input: JSON.stringify({ name, cwd }),
+      input: JSON.stringify({ name, cwd, ...(base ? { base } : {}) }),
       encoding: "utf8",
       stdio: ["pipe", "pipe", "inherit"]
     })

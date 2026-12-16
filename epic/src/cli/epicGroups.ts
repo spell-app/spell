@@ -676,13 +676,16 @@ export const GROUP_VERBS: Record<GroupName, GroupVerb[]> = {
     },
     {
       name: "create",
-      usage: "<name>",
+      usage: "<name> [--from <branch>]",
       description:
         "make worktree <name> on branch <name>, from the local base branch, as Claude Code's EnterWorktree does " +
-        "through the worktree hook, and print its folder:  for Codex or any agent with no worktree hook;  reused when " +
-        "there already",
-      example: "epic worktree create seo",
-      flags: {}
+        "through the worktree hook, linked and installed, and print its folder:  for Codex or any agent with no " +
+        "worktree hook, and for a helper (made from epic <epic>'s worktree as <epic>-<what>, it's cut from branch " +
+        "<epic>);  reused when there already",
+      example: "epic worktree create seo-spacing",
+      flags: {
+        "--from <branch>": "the branch to cut it from, not the base branch (a helper's:  its epic's, by itself)"
+      }
     },
     {
       name: "path",

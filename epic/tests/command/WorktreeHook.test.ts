@@ -97,6 +97,27 @@ describe("worktree hook", () => {
     expect(made.stdout).toBe(join(BESIDE, "seo-agent-a1b2"))
   })
 
+  test("a helper's worktree, <epic>-<what> from epic <epic>'s worktree, is cut from the epic's branch", () => {
+    config({})
+    const epic = join(BESIDE, "seo")
+    writeFileSync(join(epic, "epic-work.txt"), "the epic's\n")
+    git(epic, "add", "epic-work.txt")
+    git(epic, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "epic work")
+    const helper = hook("create", { name: "seo-spacing", cwd: epic })
+    expect(helper.status, helper.stderr).toBe(0)
+    expect(git(helper.stdout, "rev-parse", "HEAD")).toBe(git(epic, "rev-parse", "HEAD"))
+    // another name from there:  the base branch, as before
+    const other = hook("create", { name: "docs-other", cwd: epic })
+    expect(git(other.stdout, "rev-parse", "HEAD")).toBe(git(MAIN, "rev-parse", "main"))
+  })
+
+  test("epic worktree create --from <branch>:  cut from that branch;  one that isn't there, refused", () => {
+    config({})
+    const made = Worktrees.create("from-seo", MAIN, "seo")
+    expect(git(made, "rev-parse", "HEAD")).toBe(git(MAIN, "rev-parse", "seo"))
+    expect(hook("create", { name: "from-none", cwd: MAIN, base: "no-such" }).stderr).toMatch(/no branch no-such/)
+  })
+
   test("an epic folder beside the repo:  the worktrees' folder gets ONE link to it (T31), its folders in the worktree", () => {
     const content = join(TEMP, "repo.epics")
     mkdirSync(join(content, "agents"), { recursive: true })
@@ -250,6 +271,20 @@ describe("worktree hook", () => {
     const kept = hook("remove", { worktree_path: made.stdout, cwd: MAIN })
     expect(kept.status).toBe(1)
     expect(kept.stderr).toMatch(/uncommitted changes/)
+  })
+
+  test("an install that rewrites the lock file:  it's put back as committed, the new worktree clean", () => {
+    writeFileSync(join(MAIN, "yarn.lock"), "# committed\n")
+    git(MAIN, "add", "yarn.lock")
+    git(MAIN, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "lock")
+    config({ installOnCreate: true, installCommand: "echo '# moved on' >> yarn.lock" })
+    const made = hook("create", { name: "locked", cwd: MAIN })
+    expect(made.status, made.stderr).toBe(0)
+    expect(made.stderr).toMatch(/yarn\.lock put back as committed/)
+    expect(git(made.stdout, "status", "--porcelain")).toBe("")
+    git(MAIN, "rm", "-q", "yarn.lock")
+    git(MAIN, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "no lock")
+    config({})
   })
 })
 
