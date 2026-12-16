@@ -1060,37 +1060,35 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
     const popupShows = () =>
       page.evaluate((panel) => !!document.querySelector<HTMLElement & { visible?: boolean }>(panel)?.visible, ADD_PANEL)
 
-    // the bar's last tab, then 16px to its tools (I250, C5), in two groups (P51, Owen's order):  the Inspector's button
-    // (T188), the code, the compiled code and Anatomy, 1px apart;  then Inspect app (T189) and the add bar's + (T190),
-    // their menu after Anatomy's by the bar's tools gap, 20px less the room a circle keeps round a 1em glyph (`chrome.css`);
+    // the bar's last tab, then 16px to its tools (I250, C5), in two groups (P51, Owen's order):  the code,
+    // the compiled code, the add bar's + (T190) and the Inspector's button (T188), 1px apart;  then Inspect
+    // app (T189), its menu after the Inspector's by the bar's tools gap, 20px less the room a circle keeps round a 1em glyph (`chrome.css`);
     // no "+ Add a View" since T167:  ⌥⌘V opens the add panel
     const modeBar = await page.evaluate(() => {
       const drawn = (selector: string) =>
         document.querySelector(selector)!.shadowRoot!.querySelector("[part~=item]")!.getBoundingClientRect()
       const tabs = [...document.querySelectorAll("ui-menu.ModeTabs > ui-item:not([appearance~=circular])")]
       const lastTab = tabs.at(-1)!.shadowRoot!.querySelector("[part~=item]")!.getBoundingClientRect()
-      const [inspector, code, compiled, anatomy, inspect, plus] = [
-        ".InspectorToggle",
+      const [code, compiled, plus, inspector, inspect] = [
         ".CodeToggle",
         ".CompiledCodeToggle",
-        ".AnatomyButton",
-        ".InspectAppButton",
-        ".AddBarToggle"
+        ".AddBarToggle",
+        ".InspectorToggle",
+        ".InspectAppButton"
       ].map((name) => drawn(`ui-menu.ModeTools ${name}`))
       const em = Number.parseFloat(getComputedStyle(document.querySelector("ui-menu.ModeTools")!).fontSize)
       return {
         gaps: [
-          inspector.left - lastTab.right,
-          code.left - inspector.right,
+          code.left - lastTab.right,
           compiled.left - code.right,
-          anatomy.left - compiled.right,
-          plus.left - inspect.right
+          plus.left - compiled.right,
+          inspector.left - plus.right
         ].map(Math.round),
-        toolsGap: Math.round(inspect.left - anatomy.right + em),
+        toolsGap: Math.round(inspect.left - inspector.right + em),
         addButtons: document.querySelectorAll(".AddPartButton").length
       }
     })
-    expect(modeBar).toEqual({ gaps: [16, 1, 1, 1, 1], toolsGap: 20, addButtons: 0 })
+    expect(modeBar).toEqual({ gaps: [16, 1, 1, 1], toolsGap: 20, addButtons: 0 })
 
     expect(await popupShows()).toBe(false)
 

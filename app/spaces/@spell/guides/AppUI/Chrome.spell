@@ -35,7 +35,6 @@
 			    current={props.mode}
 			    inspector={<InspectorButton />}
 			    compiled={<CompiledCodeButton />}
-			    anatomy={<AnatomyButton />}
 			    inspect={<InspectAppButton id={INSPECT_APP_ID} />}
 			    addBar={<AddBarButton />}
 			  />

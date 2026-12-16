@@ -375,10 +375,10 @@ export const APP_TEXTS = {
   tourAnatomy: "Anatomy",
   tourAnatomyMenu: "Anatomy Tour",
   tourAnatomySummary: "See your app pulled apart into layers.",
-  tourAnatomy1: "Press Anatomy to pull your app apart into layers.",
+  tourAnatomy1: "Choose View › Anatomy (⌥⌘A) to pull your app apart into layers.",
   tourAnatomy2: "Each layer is one piece of your app's screen.\nIt sits on top of the piece it belongs to.",
   tourAnatomy3: "Click a layer to select it.\nDouble-click it to see it on its own.\nPress Esc to go back.",
-  tourAnatomy4: "Press Anatomy again to put your app back together.",
+  tourAnatomy4: "Choose View › Anatomy again to put your app back together.",
   // the Inspect app tour
   tourInspect: "Inspect app",
   tourInspectMenu: "Inspect App Tour",

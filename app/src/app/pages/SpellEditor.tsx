@@ -20,7 +20,6 @@ import {
   InspectorPane,
   InspectHelp,
   AddBarButton,
-  AnatomyButton,
   AppAnatomy,
   AppAnatomyView,
   DesignStage,
@@ -609,8 +608,8 @@ function tabFor(id: ProgramTabId): RunnerTab<ProgramTabId> {
  * The editor's top bar (epic `debut` P32, as Owen drew it):
  * - left:  Spell's menu (its hat and name:  the group's projects, Home), the project's menu (its name),
  *   then File · Edit · View · Run · Help (`MenuBar.tsx`), then the draft's pill while you have drafts (T107)
- * - middle:  Run | Edit | Design | Site, then in Edit and Design, the Inspector's button, the code's icon,
- *   the compiled code's (its language's icon) and Anatomy;  then 20px on, Inspect app and the add bar's `+`
+ * - middle:  Run | Edit | Design | Site, then in Edit and Design, the code's icon,
+ *   the compiled code's (its language's icon), the add bar's `+` and the Inspector's button;  then 20px on, Inspect app
  *   (epic `editor` P51:  T188, T189, T190);  ⌥⌘V or View › Add a View… opens the add panel, out of the add bar's `+` (T175)
  * - right, ONE group of icons:  Restart, the theme, you
  * - `mode`:  the page's, pressed in `<ModeButtons>`.
@@ -632,7 +631,6 @@ export function EditorToolbar(props: { mode: Mode }) {
           current={props.mode}
           inspector={<InspectorButton />}
           compiled={<CompiledCodeButton />}
-          anatomy={<AnatomyButton />}
           inspect={<InspectAppButton id={INSPECT_APP_ID} />}
           addBar={<AddBarButton />}
         />

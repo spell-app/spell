@@ -230,10 +230,10 @@ export const EDITOR_TOURS: readonly EditorTour[] = [
     summary: "tourAnatomySummary",
     prepare: intoEdit,
     steps: [
-      { target: "anatomy", text: "tourAnatomy1", waitFor: "click" },
+      { text: "tourAnatomy1" },
       { target: "app", text: "tourAnatomy2", placement: "left" },
       { target: "app", text: "tourAnatomy3", placement: "left" },
-      { target: "anatomy", text: "tourAnatomy4" }
+      { text: "tourAnatomy4" }
     ]
   },
   {

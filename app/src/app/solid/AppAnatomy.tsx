@@ -4,7 +4,6 @@ import type { JSX } from "@solidjs/web"
 import { setDebugGlobal } from "spell/util"
 import { editorPrefs } from "spell/app/app/editorPrefs"
 import { appTexts } from "spell/app/app/ui/AppTexts"
-import { barTooltip } from "./chrome"
 import { Inspector } from "./Inspector"
 import { LazyPiece } from "./LazyPiece"
 
@@ -12,7 +11,7 @@ import { LazyPiece } from "./LazyPiece"
  * ### `AppAnatomy`
  * The running app pulled apart into floors, in 3D (epic `editor` P34, after React Anatomy):
  * each view it draws lifted over the view that holds it, labelled with its type.
- * - Its switch is beside Inspect app in the top bar (`<AnatomyButton>`), and View › Anatomy (⌥⌘A).
+ * - Its switch is View › Anatomy (⌥⌘A);  the top bar has no button for it.
  * - The app itself turns and lifts (Q42 A):  the game keeps running on its floors, a live edit shows at once.
  *   - Turned off, every style it set is put back as it was (`AnatomyStyles`).
  * - Views | Named | Outlines, a switch in its bar (T121):  the layers alone, the layers with their types' tags,
@@ -238,27 +237,6 @@ export function stopTurning(): void {
   clearTimeout(opening.timer)
   cancelAnimationFrame(opening.frame)
   opening = undefined
-}
-
-/****************
- * ### `<AnatomyButton>`
- * Anatomy's switch, in the top bar's Run | Edit group right after Inspect app (Q43 A):  pressed while it shows.
- * - A circled item, as Inspect app's is.
- ****************/
-export function AnatomyButton(): JSX.Element {
-  return (
-    <ui-item
-      icon={ANATOMY_ICON}
-      appearance="circular"
-      class={["AnatomyButton", { showing: AppAnatomy.isShowing }]}
-      data-tour="anatomy"
-      label={appTexts.text("anatomy")}
-      pressed={AppAnatomy.isShowing ? "true" : "false"}
-      {...barTooltip(appTexts.text(AppAnatomy.isShowing ? "anatomyStopTip" : "anatomyTip"))}
-      onClick={() => AppAnatomy.toggle()}
-      ref={(button: Element) => AppAnatomy.views.ahead(button)}
-    />
-  )
 }
 
 /** Anatomy's icon:  floors stacked. */
