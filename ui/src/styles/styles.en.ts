@@ -362,7 +362,8 @@ export const sizes = {
  *   so a 13px editor gets 4px and 8px, not 3.25px and 6.5px (Owen, 2026-11-16, epic `editor` I213:
  *   "We should be using multiples of 4 when not explicitly directed otherwise").
  *   - At the default 16px every step is already a multiple of 4:  nothing moves.
- *   - `3xs` (2px at 16px) is a hairline, under the grid:  left as it is.
+ *   - `3xs` (2px at 16px) is a hairline, under the grid:  rounded UP to a whole pixel instead, so it's 2px from 9px
+ *     text to 16px, never a fraction (Owen, 2026-12-16:  "whole pixels, round up").
  */
 export const spacing = {
   "3xs": 0.125,

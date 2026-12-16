@@ -275,6 +275,14 @@ describe("src/styles/*.css", () => {
     }
   })
 
+  // every step is a whole pixel where it's used:  a hairline rounded up, the rest to the 4px grid
+  it("rounds every spacing step to whole pixels", () => {
+    const steps = [...withoutComments(tokensRaw).matchAll(/--ui-space-([\w-]+):\s*([^;]+);/g)]
+    expect(steps.length).toBeGreaterThan(5)
+    for (const [, name, value] of steps) expect(value, name).toMatch(/^round\((up, [\d.]+em, 1px|[\d.]+em, var\(--ui-grid\))\)$/)
+    expect(tokensRaw).toContain("--ui-space-3xs: round(up, 0.125em, 1px);")
+  })
+
   it("keeps the shared sheets' class words current (run `yarn gen:styles`;  solid-2-final P4)", () => {
     expect(SHEET_WORDS).toEqual(new StyleGenerator().sheetWords())
   })

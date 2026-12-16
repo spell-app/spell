@@ -302,9 +302,11 @@ export class DesignTokens {
     for (const name of this.values.keys()) {
       if (!pattern.test(name)) continue
       const literal = this.literal(name)
-      // a spacing step on the grid (`round(0.25em, var(--ui-grid))`):  its em, rounded below
+      // a spacing step on the grid (`round(0.25em, var(--ui-grid))`), or a hairline rounded up to a whole pixel
+      // (`round(up, 0.125em, 1px)`):  its em, rounded below
       const onGrid = literal && /^round\((-?[\d.]+em),\s*var\(--ui-grid\)\)$/.exec(literal)
-      const value = onGrid ? onGrid[1] : literal
+      const roundedUp = literal && /^round\(up,\s*(-?[\d.]+em),\s*1px\)$/.exec(literal)
+      const value = onGrid ? onGrid[1] : roundedUp ? roundedUp[1] : literal
       const match = value && /^(-?[\d.]+)(px|em|%)?$/.exec(value)
       if (!match) {
         this.skip(name, "length", `not a plain length:  \`${this.values.get(name)}\``)
@@ -312,7 +314,11 @@ export class DesignTokens {
       }
       const amount = parseFloat(match[1]!)
       const grid = parseFloat(this.values.get("--ui-grid") ?? "4") || 4
-      const ems = onGrid ? Math.round((amount * base) / grid) * grid : Math.round(amount * base * 100) / 100
+      const ems = onGrid
+        ? Math.round((amount * base) / grid) * grid
+        : roundedUp
+          ? Math.ceil(amount * base)
+          : Math.round(amount * base * 100) / 100
       const px = match[2] === "em" ? `${ems}px` : match[2] ? value! : `${amount}px`
       const usage = match[2] === "em" ? `\`${name}\` (${value} at the ${base}px base)` : `\`${name}\``
       tokens.push({ name: this.exported(name), value: px, usage: this.usage(name, usage) })

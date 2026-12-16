@@ -51,6 +51,8 @@ const SPACE_ATTRIBUTES: Readonly<Record<string, readonly string[]>> = {
 /**
  * The theme's space steps that a stack's `spacing` and a space's `width` name, and their size in em
  * (`--ui-space-3xs` ... `--ui-space-xl`, Spell UI's `SpaceSteps`);  `0` is `none`.
+ * - Each is a whole pixel where it's used, as Spell UI's tokens round it:  `3xs` rounded up (2px from 9px text to
+ *   16px), the rest to the 4px grid.  At 16px text, where `spaceStepOf()` reckons them, rounding moves none.
  */
 const SPACE_STEPS_EM: ReadonlyArray<readonly [step: string, em: number]> = [
   ["none", 0],
@@ -1459,6 +1461,7 @@ export class SpellJSX extends P.TokenType<never, JSXMatchData> {
    * scale:  `spacing="16px"` is the step `md` (epic `spell-main` T4;  Owen, 2026-12-10:  "a warning too").
    * - Said as a warning (`space-is-a-step`):  a step grows with the text, a pixel length doesn't.
    * - Only an exact match, in pixels at 16px text (a bare number is pixels) or in em:  `15px` is no step, and is left.
+   *   - The steps are whole pixels at any size (`SPACE_STEPS_EM`), so `2px` is `3xs` on 13px text too.
    * - Its name in the program's language (`<es-pila separacion>`);  a value worked out (`{...}`) is left unchecked.
    */
   private static warnIfSpaceIsAStep(scope: P.Scope, match: P.MatchFor<SpellJSX>, element: P.JSXElementToken) {

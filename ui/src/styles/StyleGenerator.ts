@@ -700,11 +700,11 @@ export class StyleGenerator {
   /**
    * A spacing step's value:  `em` rounded to the grid (`--ui-grid`) where it's used, so it lands on a multiple of 4px
    * at any font size.
-   * - A hairline step, under the grid at the default size (`3xs`, 2px), stays plain `em`:  rounding would make it 0
-   *   or 4px.
+   * - A hairline step, under the grid at the default size (`3xs`, 2px), is rounded up to a whole pixel instead:  the
+   *   grid would make it 0 or 4px, and plain `em` a fraction (1.625px at 13px text).
    */
   private onGrid(em: number): string {
-    return em * fontSize < spacingGrid ? `${em}em` : `round(${em}em, var(--ui-grid))`
+    return em * fontSize < spacingGrid ? `round(up, ${em}em, 1px)` : `round(${em}em, var(--ui-grid))`
   }
 
   /** `font-family` value:  quote names with spaces, leave keywords / identifiers bare. */

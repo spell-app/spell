@@ -5089,7 +5089,7 @@
         },
         {
           "name": "--ui-space-3xs",
-          "default": "0.125em",
+          "default": "round(up, 0.125em, 1px)",
           "description": "Spacing step `3xs`.",
           "type": "length"
         },

@@ -35,7 +35,7 @@
       --ui-heading-ratio: 1.5;
       --ui-caption-ratio: 0.875;
       --ui-grid: 4px;
-      --ui-space-3xs: 0.125em;
+      --ui-space-3xs: round(up, 0.125em, 1px);
       --ui-space-2xs: round(0.25em, var(--ui-grid));
       --ui-space-xs: round(0.5em, var(--ui-grid));
       --ui-space-s: round(0.75em, var(--ui-grid));
