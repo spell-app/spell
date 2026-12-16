@@ -148,7 +148,7 @@ describe.skipIf(!SERVING)("Anatomy, over Solitaire", { timeout: 180_000 }, () =>
     const before = await stylesNow()
     // the add bar, under the top bar in Edit (epic `editor` T190;  down the left edge from T151 until then)
     await page.waitForSelector(".PaletteRailPlace")
-    await page.locator(".AnatomyButton [part~=item]").first().click()
+    await page.keyboard.press("ControlOrMeta+Alt+a")
     // the add bar hidden while Anatomy shows (I263)
     await page.waitForTimeout(300)
     expect(await page.locator(".PaletteRailPlace").count()).toBe(0)
@@ -335,7 +335,7 @@ describe.skipIf(!SERVING)("Anatomy, over Solitaire", { timeout: 180_000 }, () =>
     await page.waitForTimeout(300)
 
     // off:  every element as it was
-    await page.locator(".AnatomyButton [part~=item]").first().click()
+    await page.keyboard.press("ControlOrMeta+Alt+a")
     await page.waitForTimeout(800)
     expect(await stylesNow()).toEqual(before)
     // and the add bar back, without its first arrival again (I263)
@@ -345,7 +345,7 @@ describe.skipIf(!SERVING)("Anatomy, over Solitaire", { timeout: 180_000 }, () =>
 
   test("in Play, a click on the stock deals a card, a drag off the cards turns it, and a card drags in 3D", async () => {
     const turn = () => page.evaluate(() => (window as unknown as TestWindow).AppAnatomy.view)
-    await page.locator(".AnatomyButton [part~=item]").first().click()
+    await page.keyboard.press("ControlOrMeta+Alt+a")
     await page.waitForTimeout(2500)
     await page.locator(".AnatomyClicks ui-item[value=play] [part~=item]").click()
     await page.waitForTimeout(300)
@@ -444,7 +444,7 @@ describe.skipIf(!SERVING)("Anatomy, over Solitaire", { timeout: 180_000 }, () =>
       await page.waitForTimeout(800)
       expect(await page.evaluate((id) => document.getElementById(id)!.parentElement!.id, move.card)).toBe(move.to)
     }
-    await page.locator(".AnatomyButton [part~=item]").first().click()
+    await page.keyboard.press("ControlOrMeta+Alt+a")
     await page.waitForTimeout(800)
     expect(warnings).toEqual([])
   })

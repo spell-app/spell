@@ -182,12 +182,12 @@ export function toggleCode() {
  *   a screen reader hears the modes as tabs, and each icon as a button, on or off.
  *   - None of the icons is ever chosen:  each one's `pressed` says whether it's on (`aria-pressed` on its button).
  * - `current`:  the mode the page is in, e.g. `"run"` on the run page.
- * - `inspector`, `compiled`, `anatomy`, `inspect`, `addBar`:  each tool's item, handed in, so this file needs nothing
- *   of theirs (`<InspectorButton>`, `<CompiledCodeButton>`, `<AnatomyButton>`, `<InspectAppButton item>`,
+ * - `inspector`, `compiled`, `inspect`, `addBar`:  each tool's item, handed in, so this file needs nothing
+ *   of theirs (`<InspectorButton>`, `<CompiledCodeButton>`, `<InspectAppButton item>`,
  *   `<AddBarButton>`).
  * - Header segmented menus (`appearance="segmented link header"`), inside the bar's own:
  *   the modes' thumb slides to the mode chosen, the same look as every header's tabs.
- * - Its spacing is the top bar's one rule (`chrome.css`):  the two groups of tools `--spell-bar-tools-gap` apart.
+ * - Its spacing is the top bar's one rule (`chrome.css`):  the two groups of tools the icons' 1px and `--spell-bar-tools-gap` apart.
  * - Not on a phone, which only runs (`chrome.css`).
  * - Glides to its new place across the bar as its icons come and go (Run <-> Edit),
  *   or as the draft's pill comes and goes on the left (`BarGlide`, epic `editor` T184).
@@ -196,7 +196,6 @@ export function ModeButtons(props: {
   current: Mode
   inspector?: JSX.Element
   compiled?: JSX.Element
-  anatomy?: JSX.Element
   inspect?: JSX.Element
   addBar?: JSX.Element
 }): JSX.Element {
@@ -225,7 +224,6 @@ export function ModeButtons(props: {
           // a toggle is pressed, never chosen:  its click turns it on or off, as `pressed` says
           ref={on("ui-choosing", (event) => event.preventDefault())}
         >
-          {props.inspector}
           <ui-item
             icon="code"
             appearance="circular"
@@ -236,7 +234,8 @@ export function ModeButtons(props: {
             onClick={() => toggleCode()}
           />
           {props.compiled}
-          {props.anatomy}
+          {props.addBar}
+          {props.inspector}
         </ui-menu>
         <ui-menu
           appearance="segmented link header"
@@ -245,7 +244,6 @@ export function ModeButtons(props: {
           ref={on("ui-choosing", (event) => event.preventDefault())}
         >
           {props.inspect}
-          {props.addBar}
         </ui-menu>
       </Show>
     </ui-item>

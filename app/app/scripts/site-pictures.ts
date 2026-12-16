@@ -139,7 +139,7 @@ const PICTURES: Picture[] = [
     prefs: DEBUG,
     // Anatomy on (epic `editor` P34):  Solitaire pulled apart into layers, in the app pane
     prepare: async (page) => {
-      await page.locator(".AnatomyButton [part~=item]").first().click()
+      await page.keyboard.press("ControlOrMeta+Alt+a")
       // off the button, so its tooltip doesn't show
       await page.mouse.move(0, 400)
       await page.waitForTimeout(1500)
