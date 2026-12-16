@@ -240,10 +240,10 @@ ui-app-menu.AppMenu ui-item.ModeButtons::part(item) {
 ui-menu.ModeTools::part(menu) {
   margin-inline-start: 16px;
 }
-/* ... Inspect app and the add bar's `+`, after Anatomy:  the bar's tools gap, glyph to glyph (T189);  the room each
-   circle keeps round its 1em glyph, half of a 2em circle's spare em either side, taken off it */
+/* ... Inspect app, after the Inspector's button:  the icons' own 1px, and `--spell-bar-tools-gap` more (Owen: "20px of
+   extra space between properties and inspect") */
 ui-app-menu.AppMenu ui-menu.ModeTools.AddTools::part(menu) {
-  margin-inline-start: calc(var(--spell-bar-tools-gap) - (var(--ui-menu-circular-item-size, 2em) - 1em));
+  margin-inline-start: calc(1px + var(--spell-bar-tools-gap));
 }
 /* ... a header's tabs:  the bar's rule takes every item's block padding, a nested menu's too:  the tabs' own back
    (`:not(...)` only to outweigh the bar's rule) */

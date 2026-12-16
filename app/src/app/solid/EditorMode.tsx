@@ -187,7 +187,7 @@ export function toggleCode() {
  *   `<AddBarButton>`).
  * - Header segmented menus (`appearance="segmented link header"`), inside the bar's own:
  *   the modes' thumb slides to the mode chosen, the same look as every header's tabs.
- * - Its spacing is the top bar's one rule (`chrome.css`):  the two groups of tools `--spell-bar-tools-gap` apart.
+ * - Its spacing is the top bar's one rule (`chrome.css`):  the two groups of tools the icons' 1px and `--spell-bar-tools-gap` apart.
  * - Not on a phone, which only runs (`chrome.css`).
  * - Glides to its new place across the bar as its icons come and go (Run <-> Edit),
  *   or as the draft's pill comes and goes on the left (`BarGlide`, epic `editor` T184).

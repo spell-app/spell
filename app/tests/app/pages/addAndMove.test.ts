@@ -1062,7 +1062,7 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
 
     // the bar's last tab, then 16px to its tools (I250, C5), in two groups (P51, Owen's order):  the code,
     // the compiled code, the add bar's + (T190) and the Inspector's button (T188), 1px apart;  then Inspect
-    // app (T189), its menu after the Inspector's by the bar's tools gap, 20px less the room a circle keeps round a 1em glyph (`chrome.css`);
+    // app (T189), its menu after the Inspector's by the icons' 1px and the bar's tools gap, 20px more (`chrome.css`);
     // no "+ Add a View" since T167:  ⌥⌘V opens the add panel
     const modeBar = await page.evaluate(() => {
       const drawn = (selector: string) =>
@@ -1084,11 +1084,11 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
           plus.left - compiled.right,
           inspector.left - plus.right
         ].map(Math.round),
-        toolsGap: Math.round(inspect.left - inspector.right + em),
+        toolsGap: Math.round(inspect.left - inspector.right),
         addButtons: document.querySelectorAll(".AddPartButton").length
       }
     })
-    expect(modeBar).toEqual({ gaps: [16, 1, 1, 1], toolsGap: 20, addButtons: 0 })
+    expect(modeBar).toEqual({ gaps: [16, 1, 1, 1], toolsGap: 21, addButtons: 0 })
 
     expect(await popupShows()).toBe(false)
 
