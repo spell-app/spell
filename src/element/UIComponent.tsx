@@ -22,6 +22,7 @@ import { DOMElement, type TagSetup } from "./DOMElement"
 import { controlled, cssState, on, onChange, state, untracked } from "./Reactive"
 // a leaf of its own (Solid only), not part of `E`
 import { ShadowEvents } from "./ShadowEvents"
+import { whenBoxKnown } from "./whenBoxKnown"
 
 /****************
  * ### `UIComponent`
@@ -491,7 +492,8 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
    *   `:state(opacity)` ...), which
    *   `reset.css` draws:  on the element itself where it draws a box, else on its shadow root's top-level boxes
    *   (`:state(sized-inside)`).
-   * - Which it is, the element's computed `display`:  so only once its sheets are in (`isReady`).
+   * - Which it is, `whenBoxKnown()`:  only once its sheets are in (`isReady`), and its `display` read with every other
+   *   element's asked in the same drawing, a microtask later, never one style recalculation each.
    * - `height="fluid"`:  no length, but `:state(fluid-height)`, which `SharedHeights.css`
    *   draws as taking what's left of its parent's height (Fomantic's `fluid`, a container's full size).
    * - SIDE EFFECT:  writes them in the element's `style` and states;  removes them again once they're gone.
@@ -515,9 +517,12 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
       domElement.setState(name, size !== undefined)
     }
     domElement.setState(FLUID_HEIGHT_STATE, sizes.height === FLUID)
-    const isContents = isSized && isReady && getComputedStyle(domElement).display === "contents"
-    domElement.setState(SIZED_INSIDE_STATE, isContents)
     internalState.wroteSizes = isSized
+    if (!isSized || !isReady) {
+      domElement.setState(SIZED_INSIDE_STATE, false)
+      return
+    }
+    return whenBoxKnown(domElement, (drawsNoBox) => domElement.setState(SIZED_INSIDE_STATE, drawsNoBox))
   }
 
   /**
@@ -654,14 +659,14 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
   }
 
   /**
-   * Hook:  the box `resizable` resizes.
+   * Hook:  the box `resizable` resizes, given whether the element draws a box of its own (`whenBoxKnown()`).
    * - Default:  the element itself where it draws a box;  else (`display: contents`) the first box at the top of its
    *   shadow root (a segment's, a card's, a modal's `<dialog>`).
-   * - Read once its sheets are in, so its `display` is known.
+   * - Asked once its sheets are in, so its `display` is known.
    */
-  protected get resizeBox(): HTMLElement {
+  protected resizeBox(drawsNoBox: boolean): HTMLElement {
     const { domElement } = this
-    if (getComputedStyle(domElement).display !== "contents") return domElement
+    if (!drawsNoBox) return domElement
     const top = [...(domElement.shadowRoot?.children ?? [])].find(
       (child): child is HTMLElement => child instanceof HTMLElement && !child.matches(NOT_A_BOX)
     )
@@ -682,8 +687,16 @@ export abstract class UIComponent<V extends E.ComponentVocabulary = E.ComponentV
     resize: E.MoveWay | undefined
   ) {
     if (!isConnected || isServer || (!move && !resize)) return
-    if (resize && !isReady) return
-    return E.MoveAndResize.start(this.domElement, { move, resize, box: resize ? this.resizeBox : undefined })
+    if (!resize) return E.MoveAndResize.start(this.domElement, { move })
+    if (!isReady) return
+    let stop: (() => void) | undefined
+    const cancel = whenBoxKnown(this.domElement, (drawsNoBox) => {
+      stop = E.MoveAndResize.start(this.domElement, { move, resize, box: this.resizeBox(drawsNoBox) })
+    })
+    return () => {
+      cancel()
+      stop?.()
+    }
   }
 
   ////////////////

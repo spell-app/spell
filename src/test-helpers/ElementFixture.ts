@@ -1,4 +1,4 @@
-import { flushTrackers, type DOMElement } from "spell/element"
+import { flushTrackers, whenBoxKnown, type DOMElement } from "spell/element"
 
 import { Fixture } from "./Fixture"
 
@@ -21,12 +21,18 @@ export class ElementFixture {
     return element
   }
 
-  /** Wait for every element under `root` (inclusive) to be ready, then flush pending updates. */
+  /**
+   * Wait for every element under `root` (inclusive) to be ready, then flush pending updates.
+   * - Answers whatever asked whether it has a box of its own (`whenBoxKnown()`), as the next frame would.
+   */
   static async settle(root: Element = document.body) {
     const hosts = [root, ...root.querySelectorAll("*")].filter((element): element is DOMElement => "ready" in element)
     await Promise.all(hosts.map((host) => host.ready))
     flushTrackers()
     await Promise.resolve()
+    flushTrackers()
+    // what asked whether it has a box hears now, not at the next frame (`whenBoxKnown()`)
+    whenBoxKnown.now()
     flushTrackers()
   }
 

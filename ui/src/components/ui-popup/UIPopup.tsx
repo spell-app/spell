@@ -130,7 +130,7 @@ export class UIPopup extends E.UIComponent<Vocabulary> {
    * - `animation`:
    *   - the family's own (`elementSetup.animation`):  the sheet's transition (`UIPopup.css`)
    *   - another one (the element's own `animation`):  run on the popup box through `UI.transitions`
-   *   - `none`:  at once
+   *   - `none`:  at once, waiting for no transition (a popup's first draw, hidden)
    */
   protected async onVisibleChange(visible: boolean, animation: UIT.Animation): Promise<void> {
     const box = this.box
@@ -149,6 +149,9 @@ export class UIPopup extends E.UIComponent<Vocabulary> {
     // shown again while the keyframes ran
     if (this.isVisible) return
     this.hide()
+    // at once:  no transition to wait for, and asking for one would style the page now, once per popup as a page of
+    // them first draws, hidden (`getAnimations()`)
+    if (animation === E.NO_ANIMATION) return
     const animations = [...this.domElement.getAnimations(), ...(box?.getAnimations() ?? [])]
     await Promise.allSettled(animations.map((each) => each.finished))
   }

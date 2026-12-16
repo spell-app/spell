@@ -1364,8 +1364,8 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   private scroller: HTMLDivElement | undefined
 
   /** The shared `resizable` resizes the scroller, which holds the cap and scrolls. */
-  protected override get resizeBox(): HTMLElement {
-    return this.scroller ?? super.resizeBox
+  protected override resizeBox(drawsNoBox: boolean): HTMLElement {
+    return this.scroller ?? super.resizeBox(drawsNoBox)
   }
 
   /**

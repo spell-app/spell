@@ -13,6 +13,7 @@
  * - `ParentLink`:  the `parent` attribute, an element joining the container with that id
  * - `followAsLink()`:  follow a link from code as a click on an `<a>` would be, so a running site keeps it
  * - `PartContext` and `OwnerContext`:  the generic content parts, and the elements they belong to
+ * - `whenBoxKnown()`:  does an element draw no box of its own, asked without a style recalculation each
  * - `SpellSolid`:  the settings a set's runtime hands it as it loads (Spell UI's, as `spell/ui/core` loads)
  * - the vocabulary's types (`ComponentVocabulary` ...)
  * - `flushTrackers()`, from the trackers under every reactive member (`spell/util/reactive`):  pending derived checks,
@@ -58,6 +59,7 @@ export * from "./SlotContent"
 export * from "./Disclosure"
 export * from "./OwnControls"
 export * from "./MoveAndResize"
+export * from "./whenBoxKnown"
 export * from "./ParentLink"
 export * from "./followAsLink"
 

@@ -1337,6 +1337,7 @@ export class TSWriter extends JSWriter {
     "sharedLabel",
     "sharedLink",
     "sharedMovable",
+    "sharedOpacity",
     "sharedPlatforms",
     "sharedResizable",
     "sharedShadow",
