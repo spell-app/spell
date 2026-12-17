@@ -369,7 +369,7 @@
       "name": "--ui-button-labeled-icon-width",
       "description": {
         "kind": "markdown",
-        "value": "`<ui-button>`'s token.  Default:  `calc(1em + 2 * var(--ui-button-padding-block))`"
+        "value": "`<ui-button>`'s token.  Default:  `var(--_ui-control-height)`"
       }
     },
     {
@@ -2133,7 +2133,7 @@
       "name": "--ui-dropdown-min-height",
       "description": {
         "kind": "markdown",
-        "value": "`<ui-dropdown>`'s token.  Default:  `max( var(--ui-control-height, 0px) * var(--ui-scale, 1), calc(var(--ui-dropdown-line-height) * 1em + 2 * var(--ui-dropdown-padding-block)) )`"
+        "value": "the control height of its room and size (`--_ui-control-height`, `sizes.shared.css`; epic `spell-main` P12)\n\n`<ui-dropdown>`'s token.  Default:  `var(--_ui-control-height)`"
       }
     },
     {
@@ -5206,7 +5206,7 @@
       "name": "--ui-list-font-size",
       "description": {
         "kind": "markdown",
-        "value": "`<ui-list>`'s token.  Default:  `calc(var(--ui-font-size) * var(--ui-scale, 1))`"
+        "value": "`<ui-list>`'s token.  Default:  `round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px)`"
       }
     },
     {
@@ -6634,7 +6634,7 @@
       "name": "--ui-menu-segmented-item-padding",
       "description": {
         "kind": "markdown",
-        "value": "`<ui-menu>`'s token.  Default:  `0.78571em 1.14286em`"
+        "value": "no room above and below: the options fill the control height (below), their words centred\n\n`<ui-menu>`'s token.  Default:  `0px 1.14286em`"
       }
     },
     {
@@ -6704,7 +6704,7 @@
       "name": "--ui-menu-segmented-header-item-padding",
       "description": {
         "kind": "markdown",
-        "value": "its sides on the spacing grid (`--ui-grid`): 8px at 13px, was 9.1px (epic `editor` I213); above and below, 0.42em: with the 13px line, a 24px pill\n\n`<ui-menu>`'s token.  Default:  `0.42em round(0.7em, var(--ui-grid, 4px))`"
+        "value": "its sides on the spacing grid (`--ui-grid`): 8px at 13px, was 9.1px (epic `editor` I213); above and below none: the control height of its 13px text, a 24px pill (epic `spell-main` P12)\n\n`<ui-menu>`'s token.  Default:  `0px round(0.7em, var(--ui-grid, 4px))`"
       }
     },
     {

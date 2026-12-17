@@ -51,11 +51,13 @@
 
   /* a button in an app menu:  32px tall in the 40px bar, 4px above and below, on the 4px grid in every theme
      (epic `mockup` I36, Owen:  "Menus and other components should be multiples of 4")
-     - a tertiary button's room above and below is its padding less its tertiary padding, and it fills the bar's height:
-       so with these, 8px of padding inside it and 4px round it, whatever the theme's button padding
+     - the bar's height its control height (epic `spell-main` P12), whatever the theme's
+     - a tertiary button's room outside it is what that height leaves of its line and its tertiary padding:  so with
+       these, 8px of padding inside it and 4px round it
      - an ordinary button fills the bar's height, as before */
   .ui.header.menu ::slotted(ui-button) {
-    --ui-button-padding-block: 12px;
+    --ui-control-height: 40px;
+    --ui-control-height-compact: 40px;
     --ui-button-tertiary-padding: 8px;
   }
   /* an item of an app menu:  it fills the bar's height, with no room of its own above or below

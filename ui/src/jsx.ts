@@ -4021,7 +4021,7 @@ export interface UIButtonEventMap {
 /** `<ui-button>`'s own attributes, from its vocabulary. */
 export interface UIButtonAttributes {
   /**
-   * How big it is, from `mini` to `massive`.  The default is `medium`.  `poster` is bigger still, for a logo:  it grows with the window, from 2 to 3.2 times the text.
+   * How big it is, from `mini` to `massive`.  The default is `medium`.  Each size makes its text bigger or smaller and its height 4px a step taller or shorter than `medium`'s (`--ui-control-height`).  `poster` is bigger still, for a logo:  it grows with the window, from 2 to 3.2 times the text.
    * - takes:  `mini` · `tiny` · `small` · `medium` · `large` · `big` · `huge` · `massive` · `poster`
    * - default:  `medium`
    */
@@ -4166,7 +4166,7 @@ export interface UIButtonAttributes {
    */
   "prop:fluid"?: boolean | ""
   /**
-   * Room inside it:  `compact` (reduced) or `none` (hugs its content).  Old names:  `compact`, `unpadded`.
+   * Room inside it:  `compact` (the compact control height, `--ui-control-height-compact`, and less room at the sides) or `none` (hugs its content).  Old names:  `compact`, `unpadded`.
    * - takes:  `none` · `compact`
    */
   padding?: "none" | "compact"
@@ -15456,7 +15456,7 @@ export interface UIDropdownAttributes {
    */
   "prop:labeled"?: boolean | ""
   /**
-   * `compact`:  no minimum width;  the menu sizes to its items.  A `selection` box has less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`.
+   * `compact`:  no minimum width;  the menu sizes to its items.  A `selection` box takes the compact control height (`--ui-control-height-compact`):  as tall as a compact button or input, the text its usual size.  Old name:  `compact`.
    * - takes:  `compact`
    */
   padding?: "compact"
@@ -24815,7 +24815,7 @@ export interface UIInputAttributes {
    */
   "prop:fluid"?: boolean | ""
   /**
-   * Less room above and below the text, as a button's `compact` has:  as tall as a compact button, the text its usual size.
+   * The compact control height (`--ui-control-height-compact`), as a button's `compact` has:  as tall as a compact button, the text its usual size.
    * - takes:  flag (present / absent)
    */
   compact?: boolean | ""
@@ -46264,7 +46264,7 @@ export interface UISelectAttributes {
    */
   "prop:fluid"?: boolean | ""
   /**
-   * `compact`:  no minimum width, as wide as its longest option, and less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`.
+   * `compact`:  no minimum width, as wide as its longest option, and the compact control height (`--ui-control-height-compact`):  as tall as a compact button or input, the text its usual size.  Old name:  `compact`.
    * - takes:  `compact`
    */
   padding?: "compact"

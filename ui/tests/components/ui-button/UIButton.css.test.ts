@@ -96,10 +96,11 @@ describe("UIButton.css examples", () => {
     adoptIntoPage([...foundationCSS, buttonCSS])
     const root = Sheets.render(
       `<div style="--ui-button-radius: 20px"><button class="ui button">A</button></div>` +
-        `<button class="ui button" style="--ui-button-padding-block: 20px">B</button>`
+        `<button class="ui button" style="--ui-control-height: 56px">B</button>`
     )
     const wrapped = root.querySelector(".ui.button")!
     expect(getComputedStyle(wrapped).borderTopLeftRadius).toBe("20px")
+    // the control height a page sets:  its 16px line centred in 56px
     expect(getComputedStyle(root.nextElementSibling!).paddingTop).toBe("20px")
   })
 

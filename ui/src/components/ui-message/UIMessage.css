@@ -133,7 +133,7 @@
         var(--_message-border, var(--ui-color-border, var(--_ui-message-border-color))),
       var(--_message-shadow, var(--_ui-message-shadow));
     color: var(--ui-color-text, var(--_ui-message-color));
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     line-height: var(--ui-line-height);
     text-align: var(--_message-text-align, start);
     transition:
@@ -170,6 +170,7 @@
     --ui-color-on: initial;
     --ui-color-inverted-on: initial;
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 }
 

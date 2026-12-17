@@ -54,8 +54,9 @@ export const selectVocabulary = {
       values: ["compact"],
       replaces: [{ from: "compact", value: "compact" }],
       description:
-        "`compact`:  no minimum width, as wide as its longest option, and less room above and below the text:  as tall " +
-        "as a compact input, the text its usual size.  Old name:  `compact`."
+        "`compact`:  no minimum width, as wide as its longest option, and the compact control height " +
+        "(`--ui-control-height-compact`):  as tall as a compact button or input, the text its usual size.  " +
+        "Old name:  `compact`."
     },
     {
       name: "inverted",

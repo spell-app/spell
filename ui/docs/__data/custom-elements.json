@@ -2310,7 +2310,7 @@
           "attributes": [
             {
               "name": "size",
-              "description": "How big it is, from `mini` to `massive`.  The default is `medium`.  `poster` is bigger still, for a logo:  it grows with the window, from 2 to 3.2 times the text.",
+              "description": "How big it is, from `mini` to `massive`.  The default is `medium`.  Each size makes its text bigger or smaller and its height 4px a step taller or shorter than `medium`'s (`--ui-control-height`).  `poster` is bigger still, for a logo:  it grows with the window, from 2 to 3.2 times the text.",
               "type": {
                 "text": "\"mini\" | \"tiny\" | \"small\" | \"medium\" | \"large\" | \"big\" | \"huge\" | \"massive\" | \"poster\""
               },
@@ -2399,7 +2399,7 @@
             },
             {
               "name": "padding",
-              "description": "Room inside it:  `compact` (reduced) or `none` (hugs its content).  Old names:  `compact`, `unpadded`.",
+              "description": "Room inside it:  `compact` (the compact control height, `--ui-control-height-compact`, and less room at the sides) or `none` (hugs its content).  Old names:  `compact`, `unpadded`.",
               "type": {
                 "text": "\"none\" | \"compact\""
               },
@@ -2875,7 +2875,7 @@
             },
             {
               "name": "--ui-button-labeled-icon-width",
-              "default": "calc(1em + 2 * var(--ui-button-padding-block))"
+              "default": "var(--_ui-control-height)"
             },
             {
               "name": "--ui-button-labeled-icon-background",
@@ -11149,7 +11149,7 @@
             },
             {
               "name": "padding",
-              "description": "`compact`:  no minimum width;  the menu sizes to its items.  A `selection` box has less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`.",
+              "description": "`compact`:  no minimum width;  the menu sizes to its items.  A `selection` box takes the compact control height (`--ui-control-height-compact`):  as tall as a compact button or input, the text its usual size.  Old name:  `compact`.",
               "type": {
                 "text": "\"compact\""
               },
@@ -11700,7 +11700,8 @@
             },
             {
               "name": "--ui-dropdown-min-height",
-              "default": "max( var(--ui-control-height, 0px) * var(--ui-scale, 1), calc(var(--ui-dropdown-line-height) * 1em + 2 * var(--ui-dropdown-padding-block)) )"
+              "default": "var(--_ui-control-height)",
+              "description": "the control height of its room and size (`--_ui-control-height`, `sizes.shared.css`; epic `spell-main` P12)"
             },
             {
               "name": "--ui-dropdown-icon-size",
@@ -20348,7 +20349,7 @@
             },
             {
               "name": "compact",
-              "description": "Less room above and below the text, as a button's `compact` has:  as tall as a compact button, the text its usual size.",
+              "description": "The compact control height (`--ui-control-height-compact`), as a button's `compact` has:  as tall as a compact button, the text its usual size.",
               "type": {
                 "text": "boolean"
               },
@@ -24621,7 +24622,7 @@
           "cssProperties": [
             {
               "name": "--ui-list-font-size",
-              "default": "calc(var(--ui-font-size) * var(--ui-scale, 1))"
+              "default": "round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px)"
             },
             {
               "name": "--ui-list-margin",
@@ -26734,7 +26735,8 @@
             },
             {
               "name": "--ui-menu-segmented-item-padding",
-              "default": "0.78571em 1.14286em"
+              "default": "0px 1.14286em",
+              "description": "no room above and below: the options fill the control height (below), their words centred"
             },
             {
               "name": "--ui-menu-segmented-item-color",
@@ -26774,8 +26776,8 @@
             },
             {
               "name": "--ui-menu-segmented-header-item-padding",
-              "default": "0.42em round(0.7em, var(--ui-grid, 4px))",
-              "description": "its sides on the spacing grid (`--ui-grid`): 8px at 13px, was 9.1px (epic `editor` I213); above and below, 0.42em: with the 13px line, a 24px pill"
+              "default": "0px round(0.7em, var(--ui-grid, 4px))",
+              "description": "its sides on the spacing grid (`--ui-grid`): 8px at 13px, was 9.1px (epic `editor` I213); above and below none: the control height of its 13px text, a 24px pill (epic `spell-main` P12)"
             },
             {
               "name": "--ui-menu-segmented-header-item-color",
@@ -43581,7 +43583,7 @@
             },
             {
               "name": "padding",
-              "description": "`compact`:  no minimum width, as wide as its longest option, and less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`.",
+              "description": "`compact`:  no minimum width, as wide as its longest option, and the compact control height (`--ui-control-height-compact`):  as tall as a compact button or input, the text its usual size.  Old name:  `compact`.",
               "type": {
                 "text": "\"compact\""
               },

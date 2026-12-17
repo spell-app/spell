@@ -41,7 +41,8 @@ export const buttonVocabulary = {
       values: UIT.PosterSizes,
       default: "medium",
       description:
-        "How big it is, from `mini` to `massive`.  The default is `medium`.  " +
+        "How big it is, from `mini` to `massive`.  The default is `medium`.  Each size makes its text bigger or " +
+        "smaller and its height 4px a step taller or shorter than `medium`'s (`--ui-control-height`).  " +
         "`poster` is bigger still, for a logo:  it grows with the window, from 2 to 3.2 times the text."
     },
     {
@@ -136,7 +137,8 @@ export const buttonVocabulary = {
         { from: "unpadded", value: "none" }
       ],
       description:
-        "Room inside it:  `compact` (reduced) or `none` (hugs its content).  Old names:  `compact`, `unpadded`."
+        "Room inside it:  `compact` (the compact control height, `--ui-control-height-compact`, and less room at the " +
+        "sides) or `none` (hugs its content).  Old names:  `compact`, `unpadded`."
     },
     {
       name: "wrap",

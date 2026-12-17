@@ -874,7 +874,8 @@ describe("<ui-dropdown> compact", () => {
       const rect = shadow.querySelector(selector)!.getBoundingClientRect()
       return rect.top + rect.height / 2
     }
-    expect(box(host.querySelector("ui-dropdown")!).getBoundingClientRect().height).toBeGreaterThan(40)
+    // the input's 40px, past its own compact 32px
+    expect(box(host.querySelector("ui-dropdown")!).getBoundingClientRect().height).toBe(40)
     expect(middle(".dropdown.icon")).toBeCloseTo(middle(".ui.dropdown"), 0)
     expect(middle(".text")).toBeCloseTo(middle(".ui.dropdown"), 0)
   })

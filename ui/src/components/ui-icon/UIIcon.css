@@ -83,6 +83,7 @@
     line-height: 0;
     /* Don't inherit a parent component's scale or colour:  icons follow the surrounding TEXT. */
     --ui-scale: initial;
+    --_ui-size-step: initial;
     --ui-color: initial;
     --ui-color-inverted: initial;
     --ui-color-on: initial;
@@ -212,6 +213,7 @@
   /* Static markup only:  an unsized child doesn't inherit the group's scale (an element resets it). */
   .ui.icons > .icon:not(.mini, .tiny, .small, .large, .big, .huge, .massive) {
     --ui-scale: 1;
+    --_ui-size-step: 0;
   }
 
   /* Corner icon:  a small badge on one corner of the group (bottom right by default). */

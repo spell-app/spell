@@ -87,15 +87,18 @@
   *******************************/
 
   /*
-   * `<ui-root app>`:  a Mac's 13px text and one 28px height per control, so a short laptop screen holds more.
+   * `<ui-root app>`:  a Mac's 13px text and one 28px height per control (24px compact), so a short laptop screen
+   *   holds more.  Each size steps it 4px (`--ui-size-steps-<size>`):  small 24px, large 32px.
    * - Docs pages have no marker, so they keep their size.
-   * - The controls' own padding goes:  the height alone decides (`--ui-control-height`).
+   * - The controls' own padding goes:  the height alone decides (`--ui-control-height`, `--ui-control-height-compact`).
+   * - The controls' heights are the theme's on every page (`controls`), so what the app shows keeps them too.
    * - `.ui-content-size`:  what the app SHOWS keeps the theme's own sizes.
    *   A program in the editor looks as it will on its own page, and an app of its own reads it too.
    */
   :root:has(ui-root:state(app)) {
     --ui-font-size: var(--glass-app-font-size);
     --ui-control-height: var(--glass-app-control-height);
+    --ui-control-height-compact: var(--glass-app-control-height-compact);
     --ui-button-padding-block: 0px;
     --ui-input-padding-block: 0px;
     --ui-select-padding-block: 0px;
@@ -103,7 +106,6 @@
   }
   :root:has(ui-root:state(app)) :where(.ui-content-size) {
     --ui-font-size: var(--glass-content-font-size);
-    --ui-control-height: 0px;
     --ui-button-padding-block: initial;
     --ui-input-padding-block: initial;
     --ui-select-padding-block: initial;

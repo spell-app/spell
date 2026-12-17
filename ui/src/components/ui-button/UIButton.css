@@ -150,10 +150,7 @@
     --_ui-button-inverted-border-width: var(--ui-button-inverted-border-width, 2px);
     --_ui-button-tertiary-padding: var(--ui-button-tertiary-padding, var(--ui-space-xs));
     --_ui-button-tertiary-line: var(--ui-button-tertiary-line, 0.2em);
-    --_ui-button-labeled-icon-width: var(
-      --ui-button-labeled-icon-width,
-      calc(1em + 2 * var(--_ui-button-padding-block))
-    );
+    --_ui-button-labeled-icon-width: var(--ui-button-labeled-icon-width, var(--_ui-control-height));
     --_ui-button-labeled-icon-background: var(
       --ui-button-labeled-icon-background,
       oklch(from var(--ui-shadow-ink) l c h / 0.06)
@@ -189,17 +186,15 @@
     display: inline-block;
     flex: var(--_ui-buttons-flex, 0 1 auto);
     min-width: var(--_button-min-width, auto);
-    min-height: 1em;
+    /*
+     * Its height:  the control height of its room and size (`--_ui-control-height`, `sizes.shared.css`;  epic
+     * `spell-main` P12), its line centred in it;  the least, so a wrapped label grows it.
+     * - Less the group's inset (`--_buttons-trim`) above and below, so a group stands as tall as a lone button.
+     * - A type with room of its own (`tertiary`, `padding="none"`) says its padding (`--_button-pad-fixed`).
+     */
+    min-height: max(0px, var(--_button-min-height, var(--_ui-control-height)) - 2 * var(--_buttons-trim, 0px));
     margin: var(--_ui-buttons-margin, var(--_button-margin, 0 var(--_ui-button-margin-inline) 0 0));
-    /* less the group's inset (`--_buttons-trim`), so a group stands as tall as a lone button */
-    padding-block: max(
-      0px,
-      max(
-          var(--_button-pad-block, var(--_ui-button-padding-block)),
-          (var(--ui-control-height, 0px) * var(--ui-scale, 1) - 1lh) / 2
-        ) *
-        var(--_button-density, 1) - var(--_buttons-trim, 0px)
-    );
+    padding-block: max(0px, var(--_button-pad-fixed, (var(--_ui-control-height) - 1lh) / 2) - var(--_buttons-trim, 0px));
     /* on the spacing grid (`--ui-grid`) after `compact`'s ratio:  a small compact button in the 13px Inspector had 10.24px (I213) */
     padding-inline-start: calc(
       round(
@@ -243,7 +238,7 @@
     color: var(--_button-fg, var(--ui-color-on, var(--_ui-button-color)));
     box-shadow: var(--_button-edge, 0 0 #0000), var(--_ui-buttons-divider, 0 0 #0000);
     font-family: var(--_ui-button-font-family);
-    font-size: calc(var(--_ui-button-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--_ui-button-font-size) * var(--ui-scale, 1), 1px);
     font-style: normal;
     font-weight: var(--_ui-font-weight, var(--_button-weight, var(--_ui-button-font-weight)));
     line-height: var(--_ui-button-line-height);
@@ -300,10 +295,15 @@
       var(--ui-color, color-mix(in oklab, currentColor 40%, transparent));
     --_button-edge-active: inset 0 calc(var(--_ui-button-tertiary-line) * -1) 0 var(--ui-color-active, currentColor);
     --_button-radius: 0px;
-    --_button-pad-block: var(--_ui-button-tertiary-padding);
+    /* its own room around its words, and the rest of the control height outside, so it stands as tall as the rest */
+    --_button-pad-fixed: var(--_ui-button-tertiary-padding);
+    --_button-min-height: 0px;
+    /* a bare icon's box in it:  its line and its own room, on the grid (the margin outside stays) */
+    --_button-tertiary-box: round(1lh + 2 * var(--_ui-button-tertiary-padding), var(--ui-grid, 4px));
     --_button-pad-inline: var(--_ui-button-tertiary-padding);
-    --_button-margin: calc(var(--_ui-button-padding-block) - var(--_ui-button-tertiary-padding))
-      var(--_ui-button-margin-inline) calc(var(--_ui-button-padding-block) - var(--_ui-button-tertiary-padding)) 0;
+    --_button-margin: max(0px, (var(--_ui-control-height) - 1lh) / 2 - var(--_ui-button-tertiary-padding))
+      var(--_ui-button-margin-inline)
+      max(0px, (var(--_ui-control-height) - 1lh) / 2 - var(--_ui-button-tertiary-padding)) 0;
   }
 
   /* Inverted:  for dark surfaces -- an outline that fills on interaction, in the `onDark` colour. */
@@ -337,22 +337,17 @@
     --_button-icon-margin: 0;
     --_button-icon-opacity: 0.9;
     --_button-icon-align: top;
+    --_button-icon-trim: 0em;
   }
   /*
    * A lone icon-only button is SQUARE:  as wide as it is tall, the icon centred
    * (so a theme with pill-shaped buttons draws it as a circle).
    * - In a group (`--_buttons-icon-pad-inline` set), it keeps the group's square padding instead.
-   * - Its height:  one line of text plus its padding, top and bottom.
+   * - Its height:  the control height, as any button's;  its width the same.
    */
   .ui.icon.button:not(.labeled) {
     --_button-pad-inline: var(--_buttons-icon-pad-inline, 0px);
-    --_button-min-width: var(
-      --_buttons-icon-min-width,
-      calc(
-        var(--_ui-button-line-height) * 1em + 2 * var(--_button-pad-block, var(--_ui-button-padding-block)) *
-          var(--_button-density, 1)
-      )
-    );
+    --_button-min-width: var(--_buttons-icon-min-width, var(--_ui-control-height));
   }
 
   /*
@@ -361,23 +356,14 @@
    * - No ring, pill or fill at rest, on hover or pressed down:  pointing at it only changes the icon's colour.
    * - Its icon a step bigger than its words' would be:  1.5em, on the spacing grid (12px in a mini button at 13px,
    *   24px at 16px).
-   * - Its box stays what it was, at least 24px (a finger's target), see-through:  the icon centred in it.
+   * - Its box the control height beside it, at least 24px (a finger's target), see-through:  the icon centred in it.
    * - Keyboard focus:  the focus ring hugs the icon, 2px out, never the whole box.
    * - Still fills while pressed on (`selected`, `.active`):  a toolbar's on state.
    * - Never `circular`, `toggle`, coloured, labeled or in a group:  their box is the point (the component decides).
    */
   .ui.bare.icon.button {
     --_button-bare-icon: round(1.5em, var(--ui-grid, 4px));
-    --_button-bare-box: max(
-      24px,
-      round(
-        max(
-          1em + 2 * var(--_button-pad-block, var(--_ui-button-padding-block)) * var(--_button-density, 1),
-          var(--ui-control-height, 0px) * var(--ui-scale, 1)
-        ),
-        var(--ui-grid, 4px)
-      )
-    );
+    --_button-bare-box: max(24px, var(--_button-tertiary-box, var(--_ui-control-height)));
     --_button-bg: transparent;
     --_button-bg-hover: transparent;
     --_button-bg-down: transparent;
@@ -390,6 +376,8 @@
     --_button-icon-height: var(--_button-bare-icon);
     --_button-icon-opacity: 1;
     --_button-min-width: var(--_button-bare-box);
+    --_button-min-height: var(--_button-bare-box);
+    --_button-pad-fixed: calc((var(--_button-bare-box) - var(--_button-bare-icon)) / 2);
     padding: calc((var(--_button-bare-box) - var(--_button-bare-icon)) / 2);
     outline-offset: calc((var(--_button-bare-icon) - var(--_button-bare-box)) / 2 + var(--ui-focus-offset, 0px));
   }
@@ -405,11 +393,12 @@
     --_button-pad-end: 0em;
     --_button-overflow: hidden;
     --_button-icon-position: absolute;
+    --_button-icon-trim: 0em;
     --_button-icon-start: 0;
     --_button-icon-end: auto;
     --_button-icon-width: var(--_ui-button-labeled-icon-width);
     --_button-icon-height: 100%;
-    --_button-icon-pad: calc(var(--_ui-button-padding-block) * var(--_button-density, 1));
+    --_button-icon-pad: calc((var(--_ui-control-height) - 1em) / 2);
     --_button-icon-bg: var(--_ui-button-labeled-icon-background);
     /* its glyph a plain button's size, centred in the block (below, "Icon") */
     --_button-glyph-position: absolute;
@@ -546,7 +535,7 @@
     padding: var(--_ui-button-group-padding);
     border-radius: var(--_buttons-radius);
     background-color: var(--_button-bg, var(--ui-color, var(--_ui-button-background)));
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     vertical-align: baseline;
   }
 
@@ -594,10 +583,10 @@
     box-sizing: border-box;
     width: var(--_ui-button-or-gap);
     /* as tall as the buttons beside it, which lose the track's inset (`--_buttons-trim`) */
-    height: calc(1em + 2 * max(0px, var(--_ui-button-padding-block) - var(--_buttons-trim, 0px)));
+    height: max(0px, var(--_ui-control-height) - 2 * var(--_buttons-trim, 0px));
     z-index: 3;
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
   }
   .or::before {
     content: "or";
@@ -638,13 +627,15 @@
     display: inline-block;
     width: var(--_button-icon-width, 1.18em);
     height: var(--_button-icon-height, 1em);
-    margin-block: 0;
+    /* inside the line:  an eighth of an em off its top and bottom for the line's height, its baseline raised to match,
+       so it no longer made a button a fraction of a pixel taller (29.38px for 29px;  epic `spell-main` P12) */
+    margin-block: var(--_button-icon-trim, -0.125em);
     margin-inline: var(--_button-icon-margin, calc(var(--_ui-button-icon-spacing) / -2) var(--_ui-button-icon-spacing));
     padding-block: var(--_button-icon-pad, 0);
     background: var(--_button-icon-bg, none);
     fill: currentColor;
     opacity: var(--_button-icon-opacity, var(--_ui-button-icon-opacity));
-    vertical-align: var(--_button-icon-align, -0.125em);
+    vertical-align: var(--_button-icon-align, 0em);
     transition: opacity var(--_ui-button-duration) var(--ui-ease);
   }
   .ui.button:not(.icon) > .right.icon {
@@ -711,14 +702,17 @@
     font-size: clamp(var(--_ui-button-poster-min), var(--_ui-button-poster-grow), var(--_ui-button-poster-max));
   }
 
-  /* Compact:  three quarters of the padding. */
+  /* Compact:  the compact room's height (`--_ui-control-compact`), three quarters of the room at the sides. */
   .ui.compact:is(.button, .buttons) {
+    --_ui-control-room: var(--_ui-control-compact);
     --_button-density: var(--_ui-button-compact-ratio);
   }
 
-  /* Unpadded:  no padding at all (a `labeled icon` button keeps room for its icon block). */
+  /* Unpadded:  no padding at all, no height but its line's (a `labeled icon` button keeps room for its icon block). */
   .ui.unpadded.button {
     --_button-density: 0;
+    --_button-pad-fixed: 0px;
+    --_button-min-height: 0px;
   }
 
   /* Wrapped:  a long label wraps onto more lines;  a button stays on one line without it. */

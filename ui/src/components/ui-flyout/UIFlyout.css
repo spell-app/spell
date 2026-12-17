@@ -152,6 +152,7 @@
     --ui-color-on: initial;
     --ui-color-inverted-on: initial;
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 }
 

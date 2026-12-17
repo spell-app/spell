@@ -65,8 +65,6 @@ const EXCEPTIONS: Record<string, Record<string, string>> = {
       "the menu beside the drawer's top has no blur of its own:  over a see-through fill it read lighter than the drawer (epic `editor` I219)",
     "--ui-menu-header-bar-shadow":
       "the menu's own hairline gives way to the layout's soft shadow, drawn by the menu's box or the page side's (epic `mockup` I36)",
-    "--ui-button-padding-block":
-      "its own menu button 32px tall, on the 4px grid, so the page starts 40px down as under a menu (I36)",
     "--ui-button-line-height": "its own menu button 32px tall, on the 4px grid, so the page starts 40px down (I36)",
     "--ui-toc-head-background":
       "a table of contents in a floating side bar is headed as the editor's panels are:  it sets the nested toc's head (epic `mockup` T55)",
@@ -77,8 +75,6 @@ const EXCEPTIONS: Record<string, Record<string, string>> = {
     "--ui-toc-padding": "the same:  the links on the card's own fill, 12px in from its edges"
   },
   "ui-app-menu/UIAppMenu.css": {
-    "--ui-button-padding-block":
-      "a button in the bar 32px tall, 4px above and below, whatever the theme's button padding (epic `mockup` I36)",
     "--ui-button-tertiary-padding":
       "a button in the bar 32px tall, 4px above and below, whatever the theme's button padding (epic `mockup` I36)"
   },
@@ -87,12 +83,8 @@ const EXCEPTIONS: Record<string, Record<string, string>> = {
       "a zoom's backdrop is dark whatever the page's theme (its own `--ui-zoom-backdrop`):  it sets its modal's dimmer"
   },
   "ui-property-editor/UIPropertyEditor.css": {
-    "--ui-button-padding-block": "a compact editor's buttons, as its inputs:  it sets no control height for them",
-    "--ui-input-padding-block": "a compact editor's inputs are tight, about 24px tall, as an inspector's",
-    "--ui-input-padding-inline": "a compact editor's inputs are tight, about 24px tall, as an inspector's",
-    "--ui-select-padding-block": "a compact editor's selects are tight, as its inputs",
-    "--ui-select-padding-inline": "a compact editor's selects are tight, as its inputs",
-    "--ui-dropdown-padding-block": "a compact editor's dropdowns (pills) are tight, as its inputs",
+    "--ui-input-padding-inline": "a compact editor's inputs are tight at the sides, as an inspector's",
+    "--ui-select-padding-inline": "a compact editor's selects are tight at the sides, as its inputs",
     "--ui-dropdown-padding-inline": "a compact editor's dropdowns (pills) are tight, as its inputs",
     "--ui-menu-segmented-item-padding": "a compact editor's segmented rows (icons) fit half a row",
     "--ui-select-picker-max-height":
@@ -137,8 +129,7 @@ const EXCEPTIONS: Record<string, Record<string, string>> = {
     "--ui-icon-distance": "the same",
     "--ui-icon-link-opacity": "the same",
     "--ui-button-font-size":
-      "a segmented header's right slot sizes its buttons as the header's 13px pills, whatever the theme's font size",
-    "--ui-button-padding-block": "the same:  a button as tall as the pills"
+      "a segmented header's right slot sizes its buttons as the header's 13px pills, whatever the theme's font size"
   },
   "ui-site-nav/UISiteNav.css": {
     "--ui-button-toggle-background":

@@ -356,6 +356,23 @@ export const sizes = {
 } as const satisfies Record<string, number>
 
 /**
+ * Each size's steps from `medium` on the control heights' grid (`--ui-size-steps-<size>`):  a control of that size is
+ * that many `--ui-grid` steps (4px) taller or shorter than its room's `medium` height (`--ui-control-height`).
+ * - Written beside the ratios, which size the text:  `small` text in a box 4px shorter, `large` in one 4px taller.
+ * - Never under the least height, the text's line on the grid and at least 20px, so the text always fits.
+ */
+export const sizeSteps = {
+  mini: -3,
+  tiny: -2,
+  small: -1,
+  medium: 0,
+  large: 1,
+  big: 2,
+  huge: 3,
+  massive: 4
+} as const satisfies Record<keyof typeof sizes, number>
+
+/**
  * Spacing ladder in `em` of the LOCAL font size, named like Web Awesome's `--wa-space-*`.
  * - `em`, so a `large` component's padding grows with it.
  * - Each step from `2xs` up lands on the spacing grid (`--ui-grid`, 4px):  `round()`ed to it at the size it's used,
@@ -453,13 +470,22 @@ export const tooltipNextDelay = 0
 export const controlCursor = "pointer"
 
 /**
- * A control's height:  a button, an input, a dropdown, a select (`--ui-control-height`), at the `medium` size.
- * - `0px`:  no fixed height, so its padding says how tall it is, as the web does.
- * - A theme that wants a Mac's one height per size sets it (Glass, on a page that's an app), and sets those controls'
- *   padding to `0px` so the height alone decides.
- * - Each size follows:  the height times `--ui-scale`.
+ * A control's height:  a button, an icon button, an input, a dropdown, a select, a segmented switch
+ * (`--ui-control-height`), at the `medium` size, in its default room;  `--ui-control-height-compact` in its compact
+ * room (`padding="compact"`).
+ * - Unset by default:  each control works it out from the text size where it is (`--ui-font-size`), on the 4px grid,
+ *   so a part of the page with text of its own size has controls to match:
+ *   - default room:  a line of text plus `0.75em` above and below (on the grid), rounded up to the grid, a tie to the
+ *     shorter;  13px text:  28px, 14px:  36px, 15px and 16px:  40px
+ *   - compact room:  three quarters of that room;  13px text:  24px, 14px to 16px:  32px
+ * - A theme or a page sets either to fix it (Glass, on a page that's an app:  28px and 24px).
+ * - Each size steps it by the grid (`--ui-size-steps-<size>`):  `small` 4px shorter, `large` 4px taller ...
+ * - It's the least height:  a control with several lines (a wrapped button, chips, a text area) grows with them.
  */
-export const controlHeight = "0px"
+export const controlHeight = {
+  default: "--ui-control-height",
+  compact: "--ui-control-height-compact"
+} as const
 
 ////////////////
 // ## Layout
@@ -763,7 +789,7 @@ export const themeTree = {
     "tooltip-delay": "--ui-tooltip-delay"
   },
   cursors: { control: "--ui-control-cursor" },
-  controls: { height: "--ui-control-height" }
+  controls: { height: "--ui-control-height", compactHeight: "--ui-control-height-compact" }
 } as const satisfies ThemeTree
 
 /** Scale `scale`'s steps, each the token `<prefix><step>`:  `tokensFor(sizes, "--ui-size-")`. */

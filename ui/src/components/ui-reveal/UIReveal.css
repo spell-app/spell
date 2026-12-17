@@ -63,11 +63,12 @@
   }
 
   .ui.reveal > .content {
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
   }
   /* The contents aren't scaled twice. */
   .ui.reveal > .content > slot {
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
   /* A slotted image fills its content box, with no line gap under it (Fomantic's contents ARE the images). */
   .ui.reveal > .content ::slotted(img) {
@@ -193,6 +194,7 @@
   /* Sizes:  the generic `--ui-scale` remap sets the contents' font size;  static markup only for `medium`. */
   .ui.medium.reveal {
     --ui-scale: 1;
+    --_ui-size-step: 0;
   }
 }
 

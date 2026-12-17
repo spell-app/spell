@@ -160,7 +160,7 @@
   .ui.list {
     --_ui-list-layout: vertical;
     --_ui-list-align: top;
-    --_ui-list-font-size: var(--ui-list-font-size, calc(var(--ui-font-size) * var(--ui-scale, 1)));
+    --_ui-list-font-size: var(--ui-list-font-size, round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px));
     --_ui-list-margin: var(--ui-list-margin, 1em);
     --_ui-list-item-display: var(--ui-list-item-display, list-item);
     --_ui-list-stretch: stretch;
@@ -254,6 +254,7 @@
   /* Components inside items don't scale twice. */
   .list > slot {
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 
   /* `width: stretch` (fill the line, margins included):

@@ -174,28 +174,29 @@
     min-inline-size: 0;
     color: var(--_ui-input-color);
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     font-style: normal;
     /* its owner's weight (a property editor's `show-defaults` bolds a changed value) */
     font-weight: var(--_ui-input-owner-weight, var(--ui-font-weight-normal));
   }
 
   /*
-   * `compact`:  as tall as a compact button (`UIButton.css`:  a line of 1em, and its `compact` ratio of its padding
-   * above and below), the text its usual size:  the room above and below it what's left of that height once its
-   * line and frame are taken
+   * Its height:  the control height of its room and size (`--_ui-control-height`, `sizes.shared.css`;  epic
+   * `spell-main` P12), the text its usual size:  the room above and below it what's left of that height once its line
+   * and frame are taken
    * - the line a whole number of pixels (the native control's own line is never shorter than the font's), so the
-   *   heights are equal to the pixel, not a fraction off
+   *   room above and below is even
+   * - `compact`:  the compact room's (`--_ui-control-compact`), as tall as a compact button
    */
-  .ui.compact.input {
+  .ui.input {
     --_input-line-height: round(var(--_ui-input-line-height), 1px);
-    --_input-pad-block: calc(
-      (
-          1em + 2 * var(--ui-button-compact-ratio, 0.75) * var(--ui-button-padding-block, var(--ui-space-s)) -
-            var(--_input-line-height)
-        ) /
-        2 - var(--_ui-input-border-width)
+    --_input-pad-block: max(
+      0px,
+      (var(--_ui-control-height) - var(--_input-line-height)) / 2 - var(--_ui-input-border-width)
     );
+  }
+  .ui.compact.input {
+    --_ui-control-room: var(--_ui-control-compact);
   }
 
   /* The native control. */
@@ -205,10 +206,7 @@
     min-inline-size: 0;
     max-inline-size: 100%;
     margin: 0;
-    padding-block: max(
-      var(--_input-pad-block, var(--_ui-input-padding-block)),
-      (var(--ui-control-height, 0px) * var(--ui-scale, 1) - 1lh) / 2 - var(--_ui-input-border-width)
-    );
+    padding-block: var(--_input-pad-block);
     padding-inline: var(--_input-pad-start, var(--_ui-input-padding-inline))
       var(--_input-pad-end, var(--_ui-input-padding-inline));
     border: var(--_ui-input-border-width) solid
@@ -246,9 +244,7 @@
   .ui.input > input[type="color"] {
     --_input-swatch-gap: 3px;
     padding: var(--_input-swatch-gap);
-    block-size: calc(
-      var(--_ui-input-line-height) + 2 * var(--_ui-input-padding-block) + 2 * var(--_ui-input-border-width)
-    );
+    block-size: var(--_ui-control-height);
     cursor: var(--ui-control-cursor);
   }
   .ui.input > input[type="color"]::-webkit-color-swatch-wrapper {
@@ -514,7 +510,7 @@
     display: flex;
     align-items: center;
     margin: 0;
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
   }
   .ui.labeled.input > .ui.label:not(.corner) {
     padding-block: 0.78571em;
@@ -550,7 +546,7 @@
     display: block;
     top: var(--_ui-input-border-width);
     right: var(--_ui-input-border-width);
-    font-size: calc(var(--ui-font-size) * var(--_ui-input-corner-ratio) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--_ui-input-corner-ratio) * var(--ui-scale, 1), 1px);
     border-start-end-radius: var(--_ui-input-radius);
   }
   .ui.labeled.input > .ui.left.corner.label {

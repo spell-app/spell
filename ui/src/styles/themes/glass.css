@@ -24,6 +24,7 @@
     --glass-blur: blur(28px) saturate(1.7);
     --glass-app-font-size: 13px;
     --glass-app-control-height: 28px;
+    --glass-app-control-height-compact: 24px;
     --glass-content-font-size: 15px;
     --glass-bar: light-dark(#fffffff2, #1e1c26f2);
     --glass-wallpaper: none;
@@ -98,11 +99,12 @@
     --ui-shadow-overlay: var(--ui-shadow-floating-hover);
     --ui-ease-out: cubic-bezier(0.25, 1, 0.5, 1);
     --ui-control-cursor: default;
+    --ui-control-height: var(--glass-app-control-height);
+    --ui-control-height-compact: var(--glass-app-control-height-compact);
     --ui-button-radius: var(--ui-radius-s);
     --ui-button-or-background: var(--glass-track-solid);
     --ui-button-or-color: var(--ui-text-muted);
     --ui-button-or-gap: 0.25em;
-    --ui-button-padding-block: 0.4em;
     --ui-button-padding-inline: 0.9em;
     --ui-button-font-weight: 500;
     --ui-button-background: light-dark(#ffffffd9, #ffffff1f);

@@ -311,9 +311,11 @@
   /* Its scale comes from its own size class only, never a parent's;  nor does it hand its own on. */
   .ui.header:not(.mini, .tiny, .small, .medium, .large, .big, .huge, .massive, .poster) {
     --ui-scale: 1;
+    --_ui-size-step: 0;
   }
   .ui.header > slot {
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
   /* A poster's title (`size="poster"`):  bigger than massive on a desktop, smaller on a phone, on tight lines */
   .ui.poster.header {

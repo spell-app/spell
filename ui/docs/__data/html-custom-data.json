@@ -4419,7 +4419,7 @@
           "name": "size",
           "description": {
             "kind": "markdown",
-            "value": "How big it is, from `mini` to `massive`.  The default is `medium`.  `poster` is bigger still, for a logo:  it grows with the window, from 2 to 3.2 times the text.\n\nTakes:  `mini` · `tiny` · `small` · `medium` · `large` · `big` · `huge` · `massive` · `poster`\nDefault:  `medium`"
+            "value": "How big it is, from `mini` to `massive`.  The default is `medium`.  Each size makes its text bigger or smaller and its height 4px a step taller or shorter than `medium`'s (`--ui-control-height`).  `poster` is bigger still, for a logo:  it grows with the window, from 2 to 3.2 times the text.\n\nTakes:  `mini` · `tiny` · `small` · `medium` · `large` · `big` · `huge` · `massive` · `poster`\nDefault:  `medium`"
           },
           "values": [
             {
@@ -4595,7 +4595,7 @@
           "name": "padding",
           "description": {
             "kind": "markdown",
-            "value": "Room inside it:  `compact` (reduced) or `none` (hugs its content).  Old names:  `compact`, `unpadded`.\n\nTakes:  `none` · `compact`"
+            "value": "Room inside it:  `compact` (the compact control height, `--ui-control-height-compact`, and less room at the sides) or `none` (hugs its content).  Old names:  `compact`, `unpadded`.\n\nTakes:  `none` · `compact`"
           },
           "values": [
             {
@@ -17371,7 +17371,7 @@
           "name": "padding",
           "description": {
             "kind": "markdown",
-            "value": "`compact`:  no minimum width;  the menu sizes to its items.  A `selection` box has less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`.\n\nTakes:  `compact`"
+            "value": "`compact`:  no minimum width;  the menu sizes to its items.  A `selection` box takes the compact control height (`--ui-control-height-compact`):  as tall as a compact button or input, the text its usual size.  Old name:  `compact`.\n\nTakes:  `compact`"
           },
           "values": [
             {
@@ -27773,7 +27773,7 @@
           "name": "compact",
           "description": {
             "kind": "markdown",
-            "value": "Less room above and below the text, as a button's `compact` has:  as tall as a compact button, the text its usual size.\n\nTakes:  flag (present / absent)"
+            "value": "The compact control height (`--ui-control-height-compact`), as a button's `compact` has:  as tall as a compact button, the text its usual size.\n\nTakes:  flag (present / absent)"
           }
         },
         {
@@ -51304,7 +51304,7 @@
           "name": "padding",
           "description": {
             "kind": "markdown",
-            "value": "`compact`:  no minimum width, as wide as its longest option, and less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`.\n\nTakes:  `compact`"
+            "value": "`compact`:  no minimum width, as wide as its longest option, and the compact control height (`--ui-control-height-compact`):  as tall as a compact button or input, the text its usual size.  Old name:  `compact`.\n\nTakes:  `compact`"
           },
           "values": [
             {

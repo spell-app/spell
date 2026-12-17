@@ -71,7 +71,7 @@
     box-sizing: border-box;
     width: var(--_ui-dial-size);
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     line-height: 1.25;
   }
 

@@ -119,7 +119,7 @@
     margin: var(--_items-margin-top, var(--_ui-items-margin)) 0 var(--_items-margin-bottom, var(--_ui-items-margin));
     padding: 0;
     color: var(--ui-text-color);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
   }
   .ui.items:first-child {
     --_items-margin-top: 0;
@@ -139,6 +139,7 @@
   /* Components inside items don't scale twice. */
   .ui.items > slot {
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 
   /*******************************

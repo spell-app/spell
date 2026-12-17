@@ -153,8 +153,9 @@ describe("UIMenu.css examples", () => {
     Sheets.adopt([...foundationCSS, menuCSS])
     const root = Sheets.render(EXAMPLES["./examples/variations.html"]!)
     const size = (selector: string) => parseFloat(getComputedStyle(root.querySelector(selector)!).fontSize)
-    expect(size(".ui.mini.menu")).toBeCloseTo(16 * Math.sqrt(0.625), 1)
-    expect(size(".ui.huge.menu")).toBeCloseTo(16 * Math.sqrt(1.5), 1)
+    // a whole pixel, the nearest (epic `spell-main` P12)
+    expect(size(".ui.mini.menu")).toBe(Math.round(16 * Math.sqrt(0.625)))
+    expect(size(".ui.huge.menu")).toBe(Math.round(16 * Math.sqrt(1.5)))
     expect(size(".ui.borderless.menu")).toBe(16)
   })
 

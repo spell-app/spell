@@ -235,20 +235,20 @@
   /* Roles;  sizes (`ui-body-large` ...) remap `--ui-scale` in `sizes.css`. */
   :is(.ui-body, [class*="ui-body-"]) {
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     font-weight: var(--ui-font-weight-normal);
     line-height: var(--ui-line-height);
   }
   :is(.ui-heading, [class*="ui-heading-"]) {
     font-family: var(--ui-font-family-heading);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1) * var(--ui-heading-ratio));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1) * var(--ui-heading-ratio), 1px);
     font-weight: var(--ui-font-weight-bold);
     line-height: var(--ui-line-height-heading);
     text-wrap: balance;
   }
   :is(.ui-caption, [class*="ui-caption-"]) {
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1) * var(--ui-caption-ratio));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1) * var(--ui-caption-ratio), 1px);
     font-weight: var(--ui-font-weight-normal);
     line-height: var(--ui-line-height-tight);
     color: var(--ui-text-muted);

@@ -27,7 +27,6 @@ import {
   tooltipDelay,
   tooltipNextDelay,
   controlCursor,
-  controlHeight,
   durations,
   easings,
   focusRing,
@@ -47,6 +46,7 @@ import {
   semanticColors,
   semanticRoles,
   shadows,
+  sizeSteps,
   sizes,
   spacing,
   spacingGrid,
@@ -206,7 +206,6 @@ export class StyleGenerator {
       ["--ui-tooltip-delay", `${tooltipDelay}ms`],
       ["--ui-tooltip-next-delay", `${tooltipNextDelay}ms`],
       ["--ui-control-cursor", controlCursor],
-      ["--ui-control-height", controlHeight],
       ...this.entries(durations).map(([name, ms]): GeneratedDeclaration => [`--ui-duration-${name}`, `${ms}ms`]),
       ...this.entries(easings).map(([name, curve]): GeneratedDeclaration => [this.token("ease", name), curve]),
       ...this.entries(zIndices).map(([name, z]): GeneratedDeclaration => [`--ui-z-${name}`, String(z)]),
@@ -218,8 +217,14 @@ export class StyleGenerator {
     const reach = `${Math.max(0, focusRing.width + focusRing.offset)}px`
     return {
       page: [
-        ...this.comment("A focus ring's reach past a box:  registered, so it computes to a length where it's declared."),
-        ...this.block("@property --ui-focus-reach", ['syntax: "<length>";', "inherits: true;", `initial-value: ${reach};`]),
+        ...this.comment(
+          "A focus ring's reach past a box:  registered, so it computes to a length where it's declared."
+        ),
+        ...this.block("@property --ui-focus-reach", [
+          'syntax: "<length>";',
+          "inherits: true;",
+          `initial-value: ${reach};`
+        ]),
         "",
         ...this.layer(
           "ui.tokens",
@@ -230,10 +235,7 @@ export class StyleGenerator {
         )
       ],
       shared: [],
-      fallback: this.layer(
-        "ui.tokens",
-        this.fallbackTokens("tokens", [...declarations, ["--ui-focus-reach", reach]])
-      )
+      fallback: this.layer("ui.tokens", this.fallbackTokens("tokens", [...declarations, ["--ui-focus-reach", reach]]))
     }
   }
 
@@ -430,29 +432,42 @@ export class StyleGenerator {
   ////////////////
 
   /**
-   * `sizes.css`:  size ratio tokens;  `sizes.shared.css`:  the `--ui-scale` remaps, and the size / spacing driven
-   * utilities;  and the tokens' fallback part.
-   * - Components set `font-size: calc(var(--ui-font-size) * var(--ui-scale, 1))` on their root and use `em`
-   *   inside, so ONE remap per size replaces Fomantic's per-component size rules.
+   * `sizes.css`:  size ratio and step tokens;  `sizes.shared.css`:  the `--ui-scale` remaps, the control heights, and
+   * the size / spacing driven utilities;  and the tokens' fallback part.
+   * - Components set their root's font size to `--ui-font-size` times `--ui-scale`, rounded to a whole pixel, and use
+   *   `em` inside, so ONE remap per size replaces Fomantic's per-component size rules.
+   * - Each remap sets the size's steps on the heights' grid too (`--_ui-size-step`), from `--ui-size-steps-<size>`.
    * - `medium` emits `--ui-scale: 1`, a no-op that also resets a size inherited from a wrapper.
    */
   sizesParts(): SheetParts {
-    const declarations = this.entries(sizes).map(([name, ratio]): GeneratedDeclaration => [
-      `--ui-size-${name}`,
-      String(ratio)
-    ])
+    const declarations = [
+      ...this.entries(sizes).map(([name, ratio]): GeneratedDeclaration => [`--ui-size-${name}`, String(ratio)]),
+      ...this.entries(sizeSteps).map(([name, steps]): GeneratedDeclaration => [
+        `--ui-size-steps-${name}`,
+        String(steps)
+      ])
+    ]
     const remaps: string[] = []
     for (const [name] of this.entries(sizes)) {
       const selectors = [`.ui.${name}`, `.ui-${name}`, `.ui-body-${name}`, `.ui-heading-${name}`, `.ui-caption-${name}`]
-      remaps.push(...this.rule(selectors, [["--ui-scale", name === "medium" ? "1" : `var(--ui-size-${name})`]]))
+      remaps.push(
+        ...this.rule(selectors, [
+          ["--ui-scale", name === "medium" ? "1" : `var(--ui-size-${name})`],
+          ["--_ui-size-step", name === "medium" ? "0" : `var(--ui-size-steps-${name})`]
+        ])
+      )
     }
     for (const [name] of this.entries(sizes)) {
       remaps.push(...this.rule([`[data-variation~="${name}"]`], [["--ui-variation-scale", `var(--ui-size-${name})`]]))
     }
+    remaps.push(...this.controlHeights())
     const utilities: string[] = []
     for (const [name] of this.entries(sizes)) {
       utilities.push(
-        ...this.rule([`.ui-font-size-${name}`], [["font-size", `calc(var(--ui-font-size) * var(--ui-size-${name}))`]])
+        ...this.rule(
+          [`.ui-font-size-${name}`],
+          [["font-size", `round(nearest, var(--ui-font-size) * var(--ui-size-${name}), 1px)`]]
+        )
       )
     }
     for (const [name] of this.entries(spacing)) {
@@ -626,6 +641,45 @@ export class StyleGenerator {
   /** Join `lines` into a sheet with the banner. */
   private sheet(lines: string[]): string {
     return [BANNER, "", ...lines, ""].join("\n")
+  }
+
+  /**
+   * The control heights every button, select, dropdown, input and segmented switch reads (epic `spell-main` P12):  on
+   * each class-grammar root (`.ui`), worked out where it is, from the text size there, so a part of a page with text of
+   * its own size has controls to match.
+   * - `--_ui-control-base`:  the text size the heights are worked out from, the page's (`--ui-font-size`);  a control
+   *   whose text is fixed (the segmented header's 13px) sets its own, on its root.
+   * - `--_ui-control-default` / `--_ui-control-compact`:  the room's `medium` height, a theme's or a page's
+   *   (`--ui-control-height`, `--ui-control-height-compact`), else
+   *   - default:  a line plus `0.75em` above and below (that on the grid), rounded up to the grid, a tie to the shorter
+   *     (the `- 2px`):  13px text 28px, 16px 40px
+   *   - compact:  three quarters of that room:  13px text 24px, 16px 32px
+   * - `--_ui-control-room`:  which room the control is in, default unless it says compact (on its root).
+   * - `--_ui-control-least`:  the text's line on the grid, at least 20px, so the text always fits.
+   * - `--_ui-control-height`:  the room's height, the size's steps (`--_ui-size-step`) on the grid from it, never under
+   *   the least (nor over the room's own height, when that's set to less:  `0px`, no height at all).
+   */
+  private controlHeights(): string[] {
+    const grid = "var(--ui-grid, 4px)"
+    const base = "var(--_ui-control-base)"
+    const room = (above: number) => `round(up, ${base} + ${above} * round(0.75 * ${base}, ${grid}) - 2px, ${grid})`
+    return this.rule(
+      [".ui"],
+      [
+        ["--_ui-control-base", "var(--ui-font-size)"],
+        ["--_ui-control-default", `var(--ui-control-height, ${room(2)})`],
+        ["--_ui-control-compact", `var(--ui-control-height-compact, ${room(1.5)})`],
+        ["--_ui-control-room", "var(--_ui-control-default)"],
+        [
+          "--_ui-control-least",
+          `max(20px, round(up, var(--ui-line-height, 1.5) * round(nearest, ${base} * var(--ui-scale, 1), 1px), ${grid}))`
+        ],
+        [
+          "--_ui-control-height",
+          `max(min(var(--_ui-control-least), var(--_ui-control-room)), var(--_ui-control-room) + var(--_ui-size-step, 0) * ${grid})`
+        ]
+      ]
+    )
   }
 
   /**

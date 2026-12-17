@@ -21,7 +21,7 @@ import type { RootSkeleton } from "./UIRoot.types"
  * - Sizes go through the placeholder's public tokens, so its own sheet draws them:
  *   `--ui-placeholder-max-width`, `--ui-placeholder-image-height`.
  * - Sized as the component it stands for sizes itself, from the theme's base size:  a placeholder takes the font size
- *   around it, so this one is given `calc(var(--ui-font-size) * var(--ui-scale, 1))`.
+ *   around it, so this one is given `round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px)`.
  *   The element's `size` scales it (`--ui-scale`), and `fluid` fills the width.
  * - Static:  an app swaps the CLASS (`UIRoot.Skeleton`), and it keeps no state of its own.
  ****************/
@@ -86,7 +86,7 @@ const FLUID: E.AttributeName<typeof placeholderVocabulary> = "fluid"
 const SIZE = "size"
 
 /** A component's font size:  the theme's base, scaled by its `size` (`StyleGenerator`, "sizes"). */
-const COMPONENT_FONT_SIZE = "calc(var(--ui-font-size) * var(--ui-scale, 1))"
+const COMPONENT_FONT_SIZE = "round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px)"
 
 /** The size that changes nothing. */
 const MEDIUM = "medium"

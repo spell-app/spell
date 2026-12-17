@@ -3826,7 +3826,7 @@
             "poster"
           ],
           "default": "medium",
-          "description": "How big it is, from `mini` to `massive`.  The default is `medium`.  `poster` is bigger still, for a logo:  it grows with the window, from 2 to 3.2 times the text."
+          "description": "How big it is, from `mini` to `massive`.  The default is `medium`.  Each size makes its text bigger or smaller and its height 4px a step taller or shorter than `medium`'s (`--ui-control-height`).  `poster` is bigger still, for a logo:  it grows with the window, from 2 to 3.2 times the text."
         },
         {
           "name": "color",
@@ -3912,7 +3912,7 @@
             "none",
             "compact"
           ],
-          "description": "Room inside it:  `compact` (reduced) or `none` (hugs its content).  Old names:  `compact`, `unpadded`."
+          "description": "Room inside it:  `compact` (the compact control height, `--ui-control-height-compact`, and less room at the sides) or `none` (hugs its content).  Old names:  `compact`, `unpadded`."
         },
         {
           "name": "wrap",
@@ -14313,7 +14313,7 @@
           "values": [
             "compact"
           ],
-          "description": "`compact`:  no minimum width;  the menu sizes to its items.  A `selection` box has less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`."
+          "description": "`compact`:  no minimum width;  the menu sizes to its items.  A `selection` box takes the compact control height (`--ui-control-height-compact`):  as tall as a compact button or input, the text its usual size.  Old name:  `compact`."
         },
         {
           "name": "fluid",
@@ -23019,7 +23019,7 @@
         {
           "name": "compact",
           "kind": "keyOnly",
-          "description": "Less room above and below the text, as a button's `compact` has:  as tall as a compact button, the text its usual size."
+          "description": "The compact control height (`--ui-control-height-compact`), as a button's `compact` has:  as tall as a compact button, the text its usual size."
         },
         {
           "name": "loading",
@@ -43222,7 +43222,7 @@
           "values": [
             "compact"
           ],
-          "description": "`compact`:  no minimum width, as wide as its longest option, and less room above and below the text:  as tall as a compact input, the text its usual size.  Old name:  `compact`."
+          "description": "`compact`:  no minimum width, as wide as its longest option, and the compact control height (`--ui-control-height-compact`):  as tall as a compact button or input, the text its usual size.  Old name:  `compact`."
         },
         {
           "name": "inverted",
@@ -66028,7 +66028,7 @@
         },
         {
           "name": "--ui-button-labeled-icon-width",
-          "default": "calc(1em + 2 * var(--ui-button-padding-block))",
+          "default": "var(--_ui-control-height)",
           "type": "length"
         },
         {
@@ -67927,7 +67927,8 @@
         },
         {
           "name": "--ui-dropdown-min-height",
-          "default": "max( var(--ui-control-height, 0px) * var(--ui-scale, 1), calc(var(--ui-dropdown-line-height) * 1em + 2 * var(--ui-dropdown-padding-block)) )",
+          "default": "var(--_ui-control-height)",
+          "description": "the control height of its room and size (`--_ui-control-height`, `sizes.shared.css`; epic `spell-main` P12)",
           "type": "length"
         },
         {
@@ -70229,7 +70230,7 @@
       "tokens": [
         {
           "name": "--ui-list-font-size",
-          "default": "calc(var(--ui-font-size) * var(--ui-scale, 1))",
+          "default": "round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px)",
           "type": "length"
         },
         {
@@ -71300,7 +71301,8 @@
         },
         {
           "name": "--ui-menu-segmented-item-padding",
-          "default": "0.78571em 1.14286em",
+          "default": "0px 1.14286em",
+          "description": "no room above and below: the options fill the control height (below), their words centred",
           "type": "length"
         },
         {
@@ -71350,8 +71352,8 @@
         },
         {
           "name": "--ui-menu-segmented-header-item-padding",
-          "default": "0.42em round(0.7em, var(--ui-grid, 4px))",
-          "description": "its sides on the spacing grid (`--ui-grid`): 8px at 13px, was 9.1px (epic `editor` I213); above and below, 0.42em: with the 13px line, a 24px pill",
+          "default": "0px round(0.7em, var(--ui-grid, 4px))",
+          "description": "its sides on the spacing grid (`--ui-grid`): 8px at 13px, was 9.1px (epic `editor` I213); above and below none: the control height of its 13px text, a 24px pill (epic `spell-main` P12)",
           "type": "length"
         },
         {
@@ -76010,7 +76012,7 @@
     {
       "id": "sizes",
       "title": "Sizes",
-      "description": "Component sizes, as ratios of `--ui-font-size`:  `size=\"large\"` sets `--ui-scale` to one.",
+      "description": "Component sizes, as ratios of `--ui-font-size`:  `size=\"large\"` sets `--ui-scale` to one, its text a whole pixel;  and each size's steps of the control height, 4px each.",
       "tokens": [
         {
           "name": "--ui-size-mini",
@@ -76058,6 +76060,54 @@
           "name": "--ui-size-massive",
           "default": "2",
           "description": "`massive` size ratio.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-mini",
+          "default": "-3",
+          "description": "`mini` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-tiny",
+          "default": "-2",
+          "description": "`tiny` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-small",
+          "default": "-1",
+          "description": "`small` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-medium",
+          "default": "0",
+          "description": "`medium` control height:  its 4px steps from `medium`'s.",
+          "type": "length"
+        },
+        {
+          "name": "--ui-size-steps-large",
+          "default": "1",
+          "description": "`large` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-big",
+          "default": "2",
+          "description": "`big` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-huge",
+          "default": "3",
+          "description": "`huge` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-massive",
+          "default": "4",
+          "description": "`massive` control height:  its 4px steps from `medium`'s.",
           "type": "number"
         }
       ]
@@ -78398,12 +78448,6 @@
           "default": "pointer",
           "description": "The cursor over a control:  a button, a menu item, a tab.",
           "type": "other"
-        },
-        {
-          "name": "--ui-control-height",
-          "default": "0px",
-          "description": "A control's height at the medium size;  `0px`:  its padding says how tall it is.",
-          "type": "length"
         },
         {
           "name": "--ui-duration-fast",

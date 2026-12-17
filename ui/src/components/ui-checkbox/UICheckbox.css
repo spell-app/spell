@@ -135,7 +135,7 @@
     min-height: var(--_ui-checkbox-size);
     outline: none;
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     font-style: normal;
     line-height: var(--_ui-checkbox-size);
     vertical-align: baseline;

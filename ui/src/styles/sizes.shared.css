@@ -7,6 +7,7 @@
   .ui-heading-mini,
   .ui-caption-mini {
     --ui-scale: var(--ui-size-mini);
+    --_ui-size-step: var(--ui-size-steps-mini);
   }
   .ui.tiny,
   .ui-tiny,
@@ -14,6 +15,7 @@
   .ui-heading-tiny,
   .ui-caption-tiny {
     --ui-scale: var(--ui-size-tiny);
+    --_ui-size-step: var(--ui-size-steps-tiny);
   }
   .ui.small,
   .ui-small,
@@ -21,6 +23,7 @@
   .ui-heading-small,
   .ui-caption-small {
     --ui-scale: var(--ui-size-small);
+    --_ui-size-step: var(--ui-size-steps-small);
   }
   .ui.medium,
   .ui-medium,
@@ -28,6 +31,7 @@
   .ui-heading-medium,
   .ui-caption-medium {
     --ui-scale: 1;
+    --_ui-size-step: 0;
   }
   .ui.large,
   .ui-large,
@@ -35,6 +39,7 @@
   .ui-heading-large,
   .ui-caption-large {
     --ui-scale: var(--ui-size-large);
+    --_ui-size-step: var(--ui-size-steps-large);
   }
   .ui.big,
   .ui-big,
@@ -42,6 +47,7 @@
   .ui-heading-big,
   .ui-caption-big {
     --ui-scale: var(--ui-size-big);
+    --_ui-size-step: var(--ui-size-steps-big);
   }
   .ui.huge,
   .ui-huge,
@@ -49,6 +55,7 @@
   .ui-heading-huge,
   .ui-caption-huge {
     --ui-scale: var(--ui-size-huge);
+    --_ui-size-step: var(--ui-size-steps-huge);
   }
   .ui.massive,
   .ui-massive,
@@ -56,6 +63,7 @@
   .ui-heading-massive,
   .ui-caption-massive {
     --ui-scale: var(--ui-size-massive);
+    --_ui-size-step: var(--ui-size-steps-massive);
   }
   [data-variation~="mini"] {
     --ui-variation-scale: var(--ui-size-mini);
@@ -81,32 +89,64 @@
   [data-variation~="massive"] {
     --ui-variation-scale: var(--ui-size-massive);
   }
+  .ui {
+    --_ui-control-base: var(--ui-font-size);
+    --_ui-control-default: var(
+      --ui-control-height,
+      round(
+        up,
+        var(--_ui-control-base) + 2 * round(0.75 * var(--_ui-control-base), var(--ui-grid, 4px)) - 2px,
+        var(--ui-grid, 4px)
+      )
+    );
+    --_ui-control-compact: var(
+      --ui-control-height-compact,
+      round(
+        up,
+        var(--_ui-control-base) + 1.5 * round(0.75 * var(--_ui-control-base), var(--ui-grid, 4px)) - 2px,
+        var(--ui-grid, 4px)
+      )
+    );
+    --_ui-control-room: var(--_ui-control-default);
+    --_ui-control-least: max(
+      20px,
+      round(
+        up,
+        var(--ui-line-height, 1.5) * round(nearest, var(--_ui-control-base) * var(--ui-scale, 1), 1px),
+        var(--ui-grid, 4px)
+      )
+    );
+    --_ui-control-height: max(
+      min(var(--_ui-control-least), var(--_ui-control-room)),
+      var(--_ui-control-room) + var(--_ui-size-step, 0) * var(--ui-grid, 4px)
+    );
+  }
 }
 
 @layer ui.utilities {
   .ui-font-size-mini {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-mini));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-mini), 1px);
   }
   .ui-font-size-tiny {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-tiny));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-tiny), 1px);
   }
   .ui-font-size-small {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-small));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-small), 1px);
   }
   .ui-font-size-medium {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-medium));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-medium), 1px);
   }
   .ui-font-size-large {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-large));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-large), 1px);
   }
   .ui-font-size-big {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-big));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-big), 1px);
   }
   .ui-font-size-huge {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-huge));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-huge), 1px);
   }
   .ui-font-size-massive {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-massive));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-massive), 1px);
   }
   .ui-gap-3xs {
     gap: var(--ui-space-3xs);

@@ -26,7 +26,7 @@
     grid-template-columns: repeat(4, minmax(0, calc(var(--_ui-sides-box-width) / 2)));
     gap: var(--_ui-sides-gap);
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
   }
   .ui.row.sides {
     grid-template-areas: none;

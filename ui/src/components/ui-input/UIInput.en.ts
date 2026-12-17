@@ -87,8 +87,8 @@ export const inputVocabulary = {
       group: "layout",
       kind: "keyOnly",
       description:
-        "Less room above and below the text, as a button's `compact` has:  as tall as a compact button, " +
-        "the text its usual size."
+        "The compact control height (`--ui-control-height-compact`), as a button's `compact` has:  as tall as a " +
+        "compact button, the text its usual size."
     },
     {
       name: "loading",

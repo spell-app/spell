@@ -67,7 +67,7 @@
     padding: 0;
     border: none;
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     line-height: 1;
     white-space: nowrap;
     vertical-align: baseline;

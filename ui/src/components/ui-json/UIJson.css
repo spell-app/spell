@@ -197,7 +197,10 @@
     --ui-font-family: var(--_ui-json-font-family);
     --ui-font-size: 1em;
     --ui-scale: 1;
+    --_ui-size-step: 0;
+    /* no control height:  its line's, so it's no taller than the line */
     --ui-control-height: 0px;
+    --ui-control-height-compact: 0px;
     margin: 0;
     font-size: 1em;
     text-indent: 0;

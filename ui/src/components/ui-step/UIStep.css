@@ -236,7 +236,7 @@
     margin: 1em 0;
     padding: 0;
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     line-height: var(--_ui-step-line-height);
     list-style: none;
     counter-reset: ui-step;
@@ -249,6 +249,7 @@
   }
   .ui.steps > slot {
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
   :host(:first-child) > .ui.steps,
   .ui.steps:first-child {
@@ -419,6 +420,7 @@
   /* Sizes:  the generic `--ui-scale` remap sets the group's font size;  static markup only for `medium`. */
   .ui.medium.steps {
     --ui-scale: 1;
+    --_ui-size-step: 0;
   }
 
   /* --------------

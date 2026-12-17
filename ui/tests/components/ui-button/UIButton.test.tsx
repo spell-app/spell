@@ -711,10 +711,11 @@ describe("<ui-button> tokens from outside", () => {
       `<ui-button appearance="circular" style="--ui-button-radius: 20px">Go</ui-button>`
     )
     expect(getComputedStyle(circular).borderTopLeftRadius).not.toBe("20px")
+    // compact takes the compact room's height, not the default's:  its line of 16px centred in 40px
     const { control: compact } = await button(
-      `<ui-button padding="compact" style="--ui-button-padding-block: 20px">Go</ui-button>`
+      `<ui-button padding="compact" style="--ui-control-height: 60px; --ui-control-height-compact: 40px">Go</ui-button>`
     )
-    expect(getComputedStyle(compact).paddingTop).toBe("15px")
+    expect(getComputedStyle(compact).paddingTop).toBe("12px")
   })
 
   it("`raised`:  stands on a lip of its own colour, darker, which takes room of its own", async () => {

@@ -149,7 +149,7 @@
     max-width: 100%;
     anchor-scope: all;
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     text-align: start;
   }
 

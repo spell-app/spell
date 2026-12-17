@@ -54,6 +54,7 @@
     line-height: 0;
     /* Don't inherit a parent component's scale:  flags follow the surrounding TEXT. */
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 
   /* Tokens:  one per `flag.variables` entry that still matters, each the private alias of its public token. */

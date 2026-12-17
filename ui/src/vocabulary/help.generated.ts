@@ -166,7 +166,8 @@ export const HELP_TABLE: Readonly<
       disabled: "Can't be used; dimmed and inert.",
       loading: "Shows a spinner in place of the content; `aria-busy`.",
       fluid: "Takes the full width of its container.",
-      padding: "Room inside it: `compact` (reduced) or `none` (hugs its content).",
+      padding:
+        "Room inside it: `compact` (the compact control height, `--ui-control-height-compact`, and less room at the sides) or `none` (hugs its content).",
       wrap: "Lets a long text wrap onto more lines.",
       ellipsis: "One line, cut off with `…` where it doesn't fit.",
       labeled: 'With `icon`, the icon gets a block of its own: at the start, or at the end with `labeled="right"`.',
@@ -969,7 +970,7 @@ export const HELP_TABLE: Readonly<
       appearance: "`transparent`: no box, text only, e.g.",
       fluid: "Takes the full width of its container.",
       compact:
-        "Less room above and below the text, as a button's `compact` has: as tall as a compact button, the text its usual size.",
+        "The compact control height (`--ui-control-height-compact`), as a button's `compact` has: as tall as a compact button, the text its usual size.",
       loading: "Busy: the icon becomes a spinner (with or without `icon`).",
       disabled: "Can't be used; dimmed, left out of the form.",
       inverted: "For dark backgrounds.",
@@ -1900,7 +1901,7 @@ export const HELP_TABLE: Readonly<
       state: "Form state, tinting the box and text.",
       fluid: "Takes the full width of its container.",
       padding:
-        "`compact`: no minimum width, as wide as its longest option, and less room above and below the text: as tall as a compact input, the text its usual size.",
+        "`compact`: no minimum width, as wide as its longest option, and the compact control height (`--ui-control-height-compact`): as tall as a compact button or input, the text its usual size.",
       inverted: "For dark backgrounds: the dark scheme's colours.",
       disabled: "Can't be used; dimmed, and left out of the form.",
       readonly: "Shows its value but can't be changed (a change is undone); still focusable and submitted.",

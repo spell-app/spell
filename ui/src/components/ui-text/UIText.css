@@ -53,6 +53,7 @@
     line-height: 0;
     /* Don't inherit a parent component's scale or colour:  text follows the surrounding TEXT. */
     --ui-scale: initial;
+    --_ui-size-step: initial;
     --ui-color: initial;
     --ui-color-text: initial;
     --ui-color-inverted: initial;

@@ -80,7 +80,7 @@
     border-bottom: var(--_ui-divider-line-width) solid var(--_ui-divider-highlight);
     color: var(--ui-color-text, var(--_ui-divider-text-color));
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     font-weight: var(--_ui-divider-font-weight);
     letter-spacing: var(--_ui-divider-letter-spacing);
     line-height: 1;

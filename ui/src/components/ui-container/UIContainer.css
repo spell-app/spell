@@ -71,7 +71,7 @@
     --_ui-container-scrolling-height-widescreen: var(--ui-container-scrolling-height-widescreen, 30em);
     /* The padding steps are a segment's ems:  of Spell UI's font size (`--ui-font-size`, scaled by `size`),
        not of the text the container inherits, so a padded container lines up with a segment. */
-    --_container-em: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    --_container-em: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     --_ui-container-lightly-padded: var(--ui-container-lightly-padded, var(--_container-em));
     --_ui-container-padded: var(--ui-container-padded, calc(var(--_container-em) * 1.5));
     --_ui-container-very-padded: var(--ui-container-very-padded, calc(var(--_container-em) * 3));
@@ -172,10 +172,11 @@
    * - Only a sized container:  a plain one leaves its font alone, as it always has.
    */
   .ui:is(.mini, .tiny, .small, .large, .big, .huge, .massive).container {
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
   }
   .ui:is(.mini, .tiny, .small, .large, .big, .huge, .massive).container slot {
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 
   /*

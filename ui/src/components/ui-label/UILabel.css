@@ -241,7 +241,7 @@
     background-image: none;
     color: var(--_label-fg, var(--ui-color-on, var(--_ui-label-color)));
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--_ui-label-font-ratio) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--_ui-label-font-ratio) * var(--ui-scale, 1), 1px);
     font-weight: var(--_ui-font-weight, var(--_ui-label-font-weight));
     line-height: 1;
     text-align: var(--_label-text-align, start);
@@ -518,7 +518,7 @@
 
   .ui.labels {
     display: block;
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
   }
   .ui.labels > *,
   .ui.labels > ::slotted(*) {

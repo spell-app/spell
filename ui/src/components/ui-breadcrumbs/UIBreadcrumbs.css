@@ -95,7 +95,7 @@
     margin: var(--_breadcrumb-margin-top, var(--_ui-breadcrumb-margin)) 0
       var(--_breadcrumb-margin-bottom, var(--_ui-breadcrumb-margin));
     color: var(--_ui-breadcrumb-color);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     line-height: var(--_ui-breadcrumb-line-height);
     vertical-align: middle;
   }
@@ -123,6 +123,7 @@
   /* Sections don't scale twice. */
   .ui.breadcrumb slot {
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 }
 

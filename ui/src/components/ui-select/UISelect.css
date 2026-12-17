@@ -126,15 +126,11 @@
     display: inline-block;
     min-width: var(--_ui-select-min-width);
     max-width: 100%;
-    min-height: calc(
-      var(--_select-line-height, var(--_ui-select-line-height) * 1em) + 2 *
-        var(--_select-pad-block, var(--_ui-select-padding-block))
-    );
+    /* the control height of its room and size (`--_ui-control-height`, `sizes.shared.css`;  epic `spell-main` P12),
+       its line centred in it:  the room above and below what's left of the height */
+    min-height: var(--_ui-control-height);
     margin: 0;
-    padding-block: max(
-      var(--_select-pad-block, var(--_ui-select-padding-block)),
-      (var(--ui-control-height, 0px) * var(--ui-scale, 1) - 1lh) / 2 - var(--ui-border-width)
-    );
+    padding-block: max(0px, (var(--_ui-control-height) - 1lh) / 2 - var(--ui-border-width));
     padding-inline: var(--_ui-select-padding-inline) var(--_ui-select-icon-distance);
     border: var(--ui-border-width) solid var(--_ui-select-border-color);
     border-radius: var(--_ui-select-radius);
@@ -152,7 +148,7 @@
     box-shadow: none;
     color: var(--_ui-select-color);
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     /* its owner's weight (a property editor's `show-defaults` bolds a changed value) */
     font-weight: var(--_ui-input-owner-weight, var(--ui-font-weight-normal));
     line-height: var(--_select-line-height, var(--_ui-select-line-height));
@@ -336,7 +332,7 @@
       background: var(--_ui-select-picker-background);
       box-shadow: var(--_ui-select-picker-shadow);
       color: var(--_ui-select-picker-color);
-      font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+      font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
       /* the menu's words upright, whatever the closed box shows (a placeholder's `font-style`) */
       font-style: normal;
       position-area: block-end span-inline-end;
@@ -437,26 +433,26 @@
 
 @layer ui.components.select.variations {
   /*
-   * Compact:  no minimum width, and as tall as a compact input (`UIInput.css`), so a compact button's height
-   * (`UIButton.css`:  a line of 1em, and its `compact` ratio of its padding above and below), the text its usual
-   * size:  the room above and below it what's left of that height once its line and frame are taken
-   * - the line a whole number of pixels, so the heights are equal to the pixel, not a fraction off
-   * - the room before the text as the room above and below it (the caret keeps its distance from the end)
+   * Compact:  no minimum width, and the compact room's control height (`--_ui-control-compact`), as a compact button
+   * and input, the text its usual size
+   * - the line a whole number of pixels, so the room above and below it is even
+   * - the room before the text as it was:  a compact button's line of 1em and its `compact` ratio of its padding,
+   *   less the line and the frame, halved (the caret keeps its distance from the end)
    * - not `multiple`:  a list box keeps its rows
    */
   .ui.compact.select {
     min-width: 0;
   }
   .ui.compact.select:not(.multiple) {
+    --_ui-control-room: var(--_ui-control-compact);
     --_select-line-height: round(var(--_ui-select-line-height) * 1em, 1px);
-    --_select-pad-block: calc(
+    --_ui-select-padding-inline: calc(
       (
           1em + 2 * var(--ui-button-compact-ratio, 0.75) * var(--ui-button-padding-block, var(--ui-space-s)) -
             var(--_select-line-height)
         ) /
         2 - var(--ui-border-width)
     );
-    --_ui-select-padding-inline: var(--_select-pad-block);
   }
 
   /* Fluid:  full width. */

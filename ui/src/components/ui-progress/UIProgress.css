@@ -103,7 +103,7 @@
     background: var(--_ui-progress-background);
     box-shadow: none;
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
   }
   .ui.progress:first-child {
     --_progress-margin-top: 0;

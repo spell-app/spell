@@ -173,8 +173,11 @@ const GROUPS: GroupDefinition[] = [
   {
     id: "sizes",
     title: "Sizes",
-    description: 'Component sizes, as ratios of `--ui-font-size`:  `size="large"` sets `--ui-scale` to one.',
+    description:
+      'Component sizes, as ratios of `--ui-font-size`:  `size="large"` sets `--ui-scale` to one, its text a whole ' +
+      "pixel;  and each size's steps of the control height, 4px each.",
     rules: [
+      [/^--ui-size-steps-(\w+)$/, (match) => `\`${match[1]}\` control height:  its 4px steps from \`medium\`'s.`],
       [/^--ui-size-(\w+)$/, (match) => `\`${match[1]}\` size ratio${match[1] === "medium" ? ":  the default" : ""}.`]
     ]
   },
@@ -311,7 +314,11 @@ const GROUPS: GroupDefinition[] = [
       [/^--ui-tooltip-next-delay$/, () => "How long a tooltip waits, moving on from one that shows:  at once."],
       [
         /^--ui-control-height$/,
-        () => "A control's height at the medium size;  `0px`:  its padding says how tall it is."
+        () => "A control's height at the medium size;  unset:  worked out from the text size where it is, on the grid."
+      ],
+      [
+        /^--ui-control-height-compact$/,
+        () => "A compact control's height at the medium size;  unset:  three quarters of the room, on the grid."
       ],
       [/^--ui-control-cursor$/, () => "The cursor over a control:  a button, a menu item, a tab."],
       [/^--ui-ease$/, () => "Default easing."],

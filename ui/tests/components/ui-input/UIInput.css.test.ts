@@ -96,7 +96,9 @@ describe("UIInput.css examples", () => {
     const style = getComputedStyle(input)
     const em = parseFloat(style.fontSize)
     expect(parseFloat(style.paddingLeft)).toBeCloseTo(em, 1)
-    expect(parseFloat(style.paddingTop)).toBeCloseTo(0.67857 * em, 1)
+    // the room above its line (rounded to a whole px) that the control height leaves, less its frame:  40px at 16px
+    const line = Math.round(1.21428 * em)
+    expect(parseFloat(style.paddingTop)).toBeCloseTo((40 - line) / 2 - 1, 1)
     expect(parseFloat(style.borderTopLeftRadius)).toBeGreaterThan(0)
     const before = style.borderTopColor
     input.focus()

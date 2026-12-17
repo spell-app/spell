@@ -614,12 +614,17 @@ export class UITabs extends E.UIComponent<typeof tabsVocabulary> implements TabO
     const tab = UITabs.componentOf(pane)
     const isSelected = () => index() === this.selectedIndex
     const glyph = new E.IconGlyph({ owner: this, name: () => tab.icon })
+    const words = () => tab.label ?? this.values[index()]
+    // an icon and no words:  an icon-only item, its icon centred with no gap after it (`UIMenu.css`, epic `spell-main` I34)
+    const iconOnly = () => Boolean(glyph.svg) && !words()
     return (
       <button
         ref={(button: HTMLButtonElement) => (button.ariaControlsElements = [pane])}
         type="button"
         role="tab"
-        class={[isSelected() && UIT.ACTIVE, tab.disabled && UIT.DISABLED, UIT.ITEM].filter(Boolean).join(" ")}
+        class={[isSelected() && UIT.ACTIVE, tab.disabled && UIT.DISABLED, iconOnly() && UIT.ICON, UIT.ITEM]
+          .filter(Boolean)
+          .join(" ")}
         part={this.partForName("tab")}
         aria-selected={isSelected() ? "true" : "false"}
         aria-disabled={tab.disabled ? "true" : undefined}
@@ -633,7 +638,7 @@ export class UITabs extends E.UIComponent<typeof tabsVocabulary> implements TabO
             </i>
           )}
         </Show>
-        {tab.label ?? this.values[index()]}
+        {words()}
       </button>
     )
   }

@@ -251,7 +251,7 @@
       0 var(--_ui-card-colored-width) 0 0 var(--_card-accent, var(--ui-color, transparent)),
       var(--_card-shadow, var(--_ui-card-shadow));
     color: var(--_ui-card-color);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     overflow-wrap: break-word;
     /* What's inside keeps to the rounded corners, a picture at its top above all;  the ring and shadow are outside this */
     overflow: clip;
@@ -344,6 +344,7 @@
     --ui-color-on: initial;
     --ui-color-inverted-on: initial;
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 
   /*******************************
@@ -367,14 +368,17 @@
     margin: var(--_cards-item-margin, calc(var(--_cards-row-spacing) / 2) var(--_cards-spacing));
     width: var(--_cards-item-width, var(--_cards-width, var(--_card-width, var(--_ui-card-width))));
     break-inside: avoid;
-    font-size: var(--_cards-font-size, calc(var(--ui-font-size) * var(--ui-scale, 1)));
+    font-size: var(--_cards-font-size, round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px));
   }
   /* An element's:  its DOM element is the row item (`:host(:state(in-cards))` above);  the root fills it. */
   :host(:state(in-cards)) > .ui.card {
     flex: 1 1 auto;
-    margin: var(--_cards-root-margin, var(--_cards-item-margin, calc(var(--_cards-row-spacing) / 2) var(--_cards-spacing)));
+    margin: var(
+      --_cards-root-margin,
+      var(--_cards-item-margin, calc(var(--_cards-row-spacing) / 2) var(--_cards-spacing))
+    );
     width: var(--_card-width, var(--_ui-card-width));
-    font-size: var(--_cards-font-size, calc(var(--ui-font-size) * var(--ui-scale, 1)));
+    font-size: var(--_cards-font-size, round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px));
   }
 }
 

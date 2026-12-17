@@ -111,7 +111,8 @@
   :host(:is(:state(height), :state(min-height), :state(max-height), :state(fluid-height))) {
     display: flex;
   }
-  :host(:is(:state(height), :state(min-height), :state(max-height), :state(fluid-height))) > :is(.ui.segment, .ui.segments) {
+  :host(:is(:state(height), :state(min-height), :state(max-height), :state(fluid-height)))
+    > :is(.ui.segment, .ui.segments) {
     flex: 1 1 auto;
     min-height: 0;
   }
@@ -237,7 +238,7 @@
       var(--_ui-segments-divider, 0 0 #0000),
       var(--_ui-segments-shadow, var(--_segment-shadow, var(--_ui-segment-shadow)));
     color: var(--_segment-fg, var(--_ui-segment-color));
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     /* Inherits unless aligned:  Fomantic's segment sets none, so a `right aligned` grid column reaches its text. */
     text-align: var(--_segment-text-align, inherit);
   }
@@ -326,6 +327,7 @@
     --ui-color-on: initial;
     --ui-color-inverted-on: initial;
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 
   /* Vertical:  a band of a page, divided from the next by a rule. */
@@ -454,7 +456,7 @@
     background: var(--_ui-segment-background);
     box-shadow: var(--_segments-shadow, var(--_segment-shadow, var(--_ui-segment-shadow)));
     color: var(--_ui-segment-color);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
   }
   .ui.segments:first-child {
     margin-top: 0;

@@ -240,7 +240,7 @@
     box-shadow: none;
     background: var(--_ui-table-background);
     color: var(--_ui-table-color);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     line-height: var(--ui-line-height);
     text-align: start;
     vertical-align: middle;
@@ -271,6 +271,7 @@
     --ui-color-on: initial;
     --ui-color-inverted-on: initial;
     --ui-scale: initial;
+    --_ui-size-step: initial;
     --_table-hosted: initial;
     --_table-stack-by: initial;
     --_link-underline: var(--_ui-table-link-underline);
@@ -1684,6 +1685,7 @@
     --ui-color-on: initial;
     --ui-color-inverted-on: initial;
     --ui-scale: initial;
+    --_ui-size-step: initial;
     --_table-hosted: initial;
     --_table-stack-by: initial;
     --_link-underline: var(--_ui-table-link-underline);

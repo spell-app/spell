@@ -44,22 +44,22 @@
     text-wrap: balance;
   }
   :where(.ui-typography) :where(h1) {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-massive));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-massive), 1px);
   }
   :where(.ui-typography) :where(h2) {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-huge));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-huge), 1px);
   }
   :where(.ui-typography) :where(h3) {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-big));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-big), 1px);
   }
   :where(.ui-typography) :where(h4) {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-large));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-large), 1px);
   }
   :where(.ui-typography) :where(h5) {
     font-size: var(--ui-font-size);
   }
   :where(.ui-typography) :where(h6) {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-small));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-small), 1px);
   }
 
   /*******************************
@@ -88,7 +88,7 @@
     font-weight: var(--ui-font-weight-bold);
   }
   :where(.ui-typography) :where(small) {
-    font-size: calc(var(--ui-font-size) * var(--ui-size-small));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-size-small), 1px);
   }
   :where(.ui-typography) :where(blockquote) {
     padding-inline-start: 1em;

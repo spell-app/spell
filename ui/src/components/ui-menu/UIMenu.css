@@ -252,7 +252,7 @@
     margin: var(--_menu-margin-top, var(--_ui-menu-margin)) 0 var(--_menu-margin-bottom, var(--_ui-menu-margin));
     padding: 0;
     font-family: var(--ui-menu-font-family, var(--ui-font-family));
-    font-size: calc(var(--ui-font-size) * sqrt(var(--ui-scale, 1)));
+    font-size: round(nearest, var(--ui-font-size) * sqrt(var(--ui-scale, 1)), 1px);
     font-weight: var(--ui-font-weight-normal);
     line-height: normal;
     list-style: none;
@@ -306,6 +306,7 @@
   /* Items' components aren't scaled twice. */
   .ui.menu slot {
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 
   /* ## Sub-menu:  a `.menu` inside a menu (`.right.menu`, a vertical menu's `.item > .menu`). */
@@ -1047,7 +1048,8 @@
     --_ui-menu-segmented-padding: var(--ui-menu-segmented-padding, 0px);
     --_ui-menu-segmented-gap: var(--ui-menu-segmented-gap, 0px);
     --_ui-menu-segmented-divider: var(--ui-menu-segmented-divider, var(--ui-border-color-strong));
-    --_ui-menu-segmented-item-padding: var(--ui-menu-segmented-item-padding, 0.78571em 1.14286em);
+    /* no room above and below:  the options fill the control height (below), their words centred */
+    --_ui-menu-segmented-item-padding: var(--ui-menu-segmented-item-padding, 0px 1.14286em);
     --_ui-menu-segmented-item-color: var(--ui-menu-segmented-item-color, var(--ui-text-color));
     --_ui-menu-segmented-item-radius: var(--ui-menu-segmented-item-radius, 0px);
     --_ui-menu-segmented-active-background: var(
@@ -1068,7 +1070,10 @@
     );
     --_ui-menu-background: var(--_ui-menu-segmented-background);
     --_ui-menu-border: var(--_ui-menu-segmented-border);
-    --_ui-menu-min-height: 0;
+    /* the compact control height (`--_ui-control-height`, `sizes.shared.css`;  epic `spell-main` P12):  a switch in a
+       row of buttons, menus and search boxes is as tall as they are;  the options stretch to fill it */
+    --_ui-control-room: var(--_ui-control-compact);
+    --_ui-menu-min-height: var(--_ui-control-height);
     --_ui-menu-gap: var(--_ui-menu-segmented-gap);
     --_ui-menu-item-padding: var(--_ui-menu-segmented-item-padding);
     --_ui-menu-item-color: var(--_ui-menu-segmented-item-color);
@@ -1143,11 +1148,12 @@
     --_ui-menu-segmented-header-background: var(--ui-menu-segmented-header-background, transparent);
     --_ui-menu-segmented-header-font-size: var(--ui-menu-segmented-header-font-size, 13px);
     /* its sides on the spacing grid (`--ui-grid`):  8px at 13px, was 9.1px (epic `editor` I213);
-       above and below, 0.42em:  with the 13px line, a 24px pill */
+       above and below none:  the control height of its 13px text, a 24px pill (epic `spell-main` P12) */
     --_ui-menu-segmented-header-item-padding: var(
       --ui-menu-segmented-header-item-padding,
-      0.42em round(0.7em, var(--ui-grid, 4px))
+      0px round(0.7em, var(--ui-grid, 4px))
     );
+    --_ui-control-base: var(--_ui-menu-segmented-header-font-size);
     --_ui-menu-segmented-header-item-color: var(
       --ui-menu-segmented-header-item-color,
       var(--ui-text-dark, var(--ui-text-color))
@@ -1856,7 +1862,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     font-family: var(--ui-menu-font-family, var(--ui-font-family));
-    font-size: calc(var(--ui-font-size) * sqrt(var(--ui-scale, 1)));
+    font-size: round(nearest, var(--ui-font-size) * sqrt(var(--ui-scale, 1)), 1px);
     line-height: normal;
     color: var(--ui-text-color);
     background: var(--ui-surface);

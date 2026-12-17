@@ -11,5 +11,13 @@
     --ui-size-big: 1.25;
     --ui-size-huge: 1.5;
     --ui-size-massive: 2;
+    --ui-size-steps-mini: -3;
+    --ui-size-steps-tiny: -2;
+    --ui-size-steps-small: -1;
+    --ui-size-steps-medium: 0;
+    --ui-size-steps-large: 1;
+    --ui-size-steps-big: 2;
+    --ui-size-steps-huge: 3;
+    --ui-size-steps-massive: 4;
   }
 }

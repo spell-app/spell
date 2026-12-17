@@ -56,6 +56,7 @@
     line-height: 0;
     /* Don't inherit a parent component's scale:  emoji follow the surrounding TEXT. */
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 
   /* Tokens:  one per `emoji.variables` entry that still matters, each the private alias of its public token. */

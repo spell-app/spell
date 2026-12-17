@@ -158,7 +158,7 @@
     margin: 0;
     translate: -50% -50%;
     color: var(--_ui-loader-text-color);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     font-style: normal;
     text-align: center;
   }

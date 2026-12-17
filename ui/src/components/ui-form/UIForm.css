@@ -150,7 +150,7 @@
     container: ui-form / inline-size;
     color: var(--ui-text-color);
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     line-height: var(--ui-line-height);
   }
   .ui.form ::slotted(form) {

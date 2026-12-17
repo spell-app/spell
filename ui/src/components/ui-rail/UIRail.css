@@ -48,11 +48,12 @@
     box-sizing: border-box;
     width: var(--_ui-rail-width);
     height: 100%;
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
   }
   /* The rail's content isn't scaled twice. */
   .ui.rail > slot {
     --ui-scale: initial;
+    --_ui-size-step: initial;
   }
 
   .ui.left.rail {

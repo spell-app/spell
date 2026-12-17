@@ -132,13 +132,8 @@
     --_ui-dropdown-padding-inline: var(--ui-dropdown-padding-inline, var(--ui-space-m));
     --_ui-dropdown-line-height: var(--ui-dropdown-line-height, 1.2);
     --_ui-dropdown-min-width: var(--ui-dropdown-min-width, 14em);
-    --_ui-dropdown-min-height: var(
-      --ui-dropdown-min-height,
-      max(
-        var(--ui-control-height, 0px) * var(--ui-scale, 1),
-        calc(var(--_ui-dropdown-line-height) * 1em + 2 * var(--_ui-dropdown-padding-block))
-      )
-    );
+    /* the control height of its room and size (`--_ui-control-height`, `sizes.shared.css`;  epic `spell-main` P12) */
+    --_ui-dropdown-min-height: var(--ui-dropdown-min-height, var(--_ui-control-height));
     --_ui-dropdown-icon-size: var(--ui-dropdown-icon-size, 0.875em);
     --_ui-dropdown-icon-spacing: var(--ui-dropdown-icon-spacing, var(--ui-space-m));
     --_ui-dropdown-icon-distance: var(
@@ -202,7 +197,7 @@
     display: inline-block;
     anchor-scope: all;
     font-family: var(--ui-font-family);
-    font-size: calc(var(--ui-font-size) * var(--ui-scale, 1));
+    font-size: round(nearest, var(--ui-font-size) * var(--ui-scale, 1), 1px);
     text-align: start;
     cursor: var(--ui-control-cursor);
     outline: none;
@@ -414,7 +409,11 @@
     color: var(--_ui-dropdown-description-color);
   }
 
-  /* Selection:  looks like a select box. */
+  /* Selection:  looks like a select box.  One line high, its room above and below is what the control height leaves
+     of its line (1em) and frame. */
+  .ui.selection.dropdown:not(.multiple) {
+    --_ui-dropdown-padding-block: max(0px, (var(--_ui-dropdown-min-height) - 1em) / 2 - var(--ui-border-width));
+  }
   /* centred top to bottom:  its text sits mid-box whenever its min-height is taller than its line (a menu's, no padding) */
   .ui.selection.dropdown {
     display: inline-block;
@@ -930,23 +929,23 @@
   }
 
   /*
-   * Compact:  no minimum width;  the menu sizes to its items.  The box as tall as a compact input (`UIInput.css`), so
-   * a compact button's height (`UIButton.css`:  a line of 1em, and its `compact` ratio of its padding above and
-   * below), the text its usual size:  the room above and below it what's left of that height once its line (1em) and
-   * frame are taken;  the search input's room follows (`--_dropdown-search-padding-block`)
-   * - the room before the text as the room above and below it (the caret's inset follows)
+   * Compact:  no minimum width;  the menu sizes to its items.  The box the compact room's control height
+   * (`--_ui-control-compact`), as a compact button and input, the text its usual size:  the room above and below it
+   * what's left of that height once its line (1em) and frame are taken;  the search input's room follows
+   * (`--_dropdown-search-padding-block`)
    * - not `multiple`:  its chips keep their room;  nor the menu's items
    */
   .ui.compact.dropdown {
     min-width: 0;
   }
   .ui.compact.dropdown:not(.multiple) {
-    --_dropdown-compact-height: calc(
-      1em + 2 * var(--ui-button-compact-ratio, 0.75) * var(--ui-button-padding-block, var(--ui-space-s))
+    --_ui-control-room: var(--_ui-control-compact);
+    /* the room before the text as it was:  a compact button's line of 1em and its `compact` ratio of its padding, less
+       the line and the frame, halved */
+    --_ui-dropdown-padding-inline: calc(
+      (1em + 2 * var(--ui-button-compact-ratio, 0.75) * var(--ui-button-padding-block, var(--ui-space-s)) - 1em) / 2 -
+        var(--ui-border-width)
     );
-    --_ui-dropdown-padding-block: calc((var(--_dropdown-compact-height) - 1em) / 2 - var(--ui-border-width));
-    --_ui-dropdown-padding-inline: var(--_ui-dropdown-padding-block);
-    --_ui-dropdown-min-height: max(var(--ui-control-height, 0px) * var(--ui-scale, 1), var(--_dropdown-compact-height));
   }
   /* its icons mid-box, as its text:  stretched taller in a row (an input's `action` slot), they stayed a compact box's
      half down */

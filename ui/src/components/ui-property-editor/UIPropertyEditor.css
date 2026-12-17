@@ -63,16 +63,11 @@
     --_ui-form-label-font-weight: var(--ui-font-weight-normal, 400);
     /* its controls size their text from the base size:  the editor's */
     --ui-font-size: var(--_ui-property-editor-font-size);
-    /* controls about 26px tall */
-    --ui-control-height: 0px;
-    --ui-button-padding-block: 0.3em;
-    --ui-input-padding-block: 0.3em;
+    /* its controls the control height of its text (28px at 13px, epic `spell-main` P12), their sides tighter */
     --ui-input-padding-inline: round(0.6em, var(--ui-grid, 4px));
-    --ui-select-padding-block: 0.3em;
     --ui-select-padding-inline: round(0.6em, var(--ui-grid, 4px));
-    --ui-dropdown-padding-block: 0.3em;
     --ui-dropdown-padding-inline: round(0.6em, var(--ui-grid, 4px));
-    --ui-menu-segmented-item-padding: 0.4em round(0.6em, var(--ui-grid, 4px));
+    --ui-menu-segmented-item-padding: 0px round(0.6em, var(--ui-grid, 4px));
     /* its selects' menus:  every choice shown (up to the window's room), no line between them (epic `editor` I198) */
     --ui-select-picker-max-height: 100dvh;
     --ui-select-item-divider-color: transparent;

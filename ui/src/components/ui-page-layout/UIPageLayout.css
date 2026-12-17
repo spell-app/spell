@@ -614,7 +614,8 @@
 
     /* its own menu button 32px tall, 8px above what's under it:  the page starts 40px down, as under a menu (I36) */
     .menu-button {
-      --ui-button-padding-block: 8px;
+      --ui-control-height: 32px;
+      --ui-control-height-compact: 32px;
       --ui-button-line-height: 16px;
       display: inline-flex;
       align-self: start;
