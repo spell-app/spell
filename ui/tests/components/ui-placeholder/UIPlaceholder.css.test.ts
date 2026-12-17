@@ -126,12 +126,12 @@ describe("UIPlaceholder.css examples", () => {
     ])
     expect(getComputedStyle(bars[0]!).marginTop).toBe("0px")
     const gap = parseFloat(getComputedStyle(bars[1]!).marginTop)
-    expect(gap).toBeCloseTo((16 * 12) / 14, 1)
+    expect(gap).toBe(14)
     expect(bars[1]!.getBoundingClientRect().top - bars[0]!.getBoundingClientRect().bottom).toBeCloseTo(gap, 1)
     expect(bars[0]!.getBoundingClientRect().height).toBeCloseTo(8, 1)
     const [first, second] = paragraphs!.querySelectorAll<HTMLElement>(".paragraph")
     expect(getComputedStyle(first!).marginTop).toBe("0px")
-    expect(parseFloat(getComputedStyle(second!).marginTop)).toBeCloseTo((16 * 20) / 14, 1)
+    expect(getComputedStyle(second!).marginTop).toBe("23px")
   })
 
   it("draws headers with taller, shorter lines, and an image header's square beside them", () => {
@@ -140,7 +140,7 @@ describe("UIPlaceholder.css examples", () => {
     const [header, imageHeader] = root.querySelectorAll<HTMLElement>(".ui.placeholder .header")
     const [one, two] = header!.querySelectorAll<HTMLElement>(".line")
     const width = header!.getBoundingClientRect().width
-    expect(one!.getBoundingClientRect().height).toBeCloseTo((16 * 9) / 14, 1)
+    expect(one!.getBoundingClientRect().height).toBe(11)
     expect(one!.getBoundingClientRect().width / width).toBeCloseTo(0.8, 2)
     expect(two!.getBoundingClientRect().width / width).toBeCloseTo(0.4, 2)
     const square = getComputedStyle(imageHeader!, "::before")
@@ -171,6 +171,48 @@ describe("UIPlaceholder.css examples", () => {
     expect(percents).toEqual([100, 90, 65, 50, 35, 20])
     expect(getComputedStyle(fluid!).maxWidth).toBe("none")
     expect(fluid!.getBoundingClientRect().width).toBeCloseTo(fluid!.parentElement!.getBoundingClientRect().width, 0)
+  })
+
+  // the text it stands in for sizes it, and every bar and gap is a whole pixel, rounded up (7px bars on 13px text)
+  it.each([
+    [13, { bar: 7, header: 9, gap: 12, spacing: 19, consecutive: 26, indent: 9 }],
+    [15, { bar: 8, header: 10, gap: 13, spacing: 22, consecutive: 30, indent: 10 }]
+  ])("sizes bars and gaps from %ipx text, in whole pixels", (size, px) => {
+    Sheets.adopt([...foundationCSS, placeholderCSS])
+    const placeholder =
+      `<div class="ui placeholder"><div class="image header"><div class="line"></div><div class="line"></div></div>` +
+      `<div class="paragraph"><div class="line"></div><div class="line"></div><div class="line"></div></div></div>`
+    const root = Sheets.render(`<div style="font-size: ${size}px">${placeholder}${placeholder}</div>`)
+    const [first, second] = root.querySelectorAll<HTMLElement>(".ui.placeholder")
+    expect(getComputedStyle(first!).fontSize).toBe(`${size}px`)
+    const header = first!.querySelector<HTMLElement>(".header")!
+    const headerBars = [...header.querySelectorAll<HTMLElement>(".line")]
+    const paragraph = first!.querySelector<HTMLElement>(".paragraph")!
+    const bars = [...paragraph.querySelectorAll<HTMLElement>(".line")]
+    const height = (bar: HTMLElement) => bar.getBoundingClientRect().height
+    const gap = (above: HTMLElement, below: HTMLElement) =>
+      below.getBoundingClientRect().top - above.getBoundingClientRect().bottom
+    expect(bars.map(height)).toEqual(bars.map(() => px.bar))
+    expect(headerBars.map(height)).toEqual(headerBars.map(() => px.header))
+    expect([gap(bars[0]!, bars[1]!), gap(bars[1]!, bars[2]!), gap(headerBars[0]!, headerBars[1]!)]).toEqual([
+      px.gap,
+      px.gap,
+      px.gap
+    ])
+    expect(gap(header, paragraph)).toBe(px.spacing)
+    expect(gap(first!, second!)).toBe(px.consecutive)
+    expect(parseFloat(getComputedStyle(header).paddingInlineStart) - parseFloat(getComputedStyle(header, "::before").width)).toBe(px.indent)
+  })
+
+  it("lets a theme value set from outside win over the whole-pixel defaults", () => {
+    Sheets.adopt([...foundationCSS, placeholderCSS])
+    const root = Sheets.render(
+      `<div style="font-size: 13px; --ui-placeholder-line-height: 6.5px; --ui-placeholder-line-margin: 3px">` +
+        `<div class="ui placeholder"><div class="line"></div><div class="line"></div></div></div>`
+    )
+    const [one, two] = root.querySelectorAll<HTMLElement>(".line")
+    expect(one!.getBoundingClientRect().height).toBe(6.5)
+    expect(getComputedStyle(two!).marginTop).toBe("3px")
   })
 
   it("spaces consecutive placeholders apart", () => {
@@ -241,21 +283,21 @@ describe("UIPlaceholder.css in shadow roots", () => {
 
     const bars = paragraphLines.map((host) => Sheets.inner(host))
     expect(getComputedStyle(bars[0]!).marginTop).toBe("0px")
-    expect(parseFloat(getComputedStyle(bars[1]!).marginTop)).toBeCloseTo((16 * 12) / 14, 1)
+    expect(getComputedStyle(bars[1]!).marginTop).toBe("14px")
     expect(getComputedStyle(bars[0]!).animationName).toBe("ui-placeholder-shimmer")
     expect(getComputedStyle(bars[0]!).backgroundAttachment).toBe("fixed")
     const width = Sheets.inner(paragraph).getBoundingClientRect().width
     expect(bars.map((bar) => Math.round((bar.getBoundingClientRect().width / width) * 100))).toEqual([100, 50, 90, 35])
 
     const headerBars = headerLines.map((host) => Sheets.inner(host))
-    expect(headerBars[0]!.getBoundingClientRect().height).toBeCloseTo((16 * 9) / 14, 1)
+    expect(headerBars[0]!.getBoundingClientRect().height).toBe(11)
     expect(bars[0]!.getBoundingClientRect().height).toBeCloseTo(8, 1)
     expect(getComputedStyle(headerBars[0]!).marginTop).toBe("0px")
     expect(getComputedStyle(headerBars[1]!).marginTop).not.toBe("0px")
     const headerRoot = Sheets.inner(header)
     expect(getComputedStyle(headerRoot, "::before").animationName).toBe("ui-placeholder-shimmer")
     expect(getComputedStyle(headerRoot).marginTop).toBe("0px")
-    expect(parseFloat(getComputedStyle(Sheets.inner(paragraph)).marginTop)).toBeCloseTo((16 * 20) / 14, 1)
+    expect(getComputedStyle(Sheets.inner(paragraph)).marginTop).toBe("23px")
   })
 
   it("hands the dark scheme to its shapes, and spaces consecutive placeholder hosts by their state", () => {

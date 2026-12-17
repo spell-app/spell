@@ -34697,23 +34697,23 @@
             },
             {
               "name": "--ui-placeholder-line-margin",
-              "default": "calc(12em / 14)"
+              "default": "round(up, calc(12em / 14), 1px)"
             },
             {
               "name": "--ui-placeholder-line-height",
-              "default": "0.5em"
+              "default": "round(up, 0.5em, 1px)"
             },
             {
               "name": "--ui-placeholder-header-line-height",
-              "default": "calc(9em / 14)"
+              "default": "round(up, calc(9em / 14), 1px)"
             },
             {
               "name": "--ui-placeholder-spacing",
-              "default": "calc(20em / 14)"
+              "default": "round(up, calc(20em / 14), 1px)"
             },
             {
               "name": "--ui-placeholder-consecutive-spacing",
-              "default": "2em"
+              "default": "round(up, 2em, 1px)"
             },
             {
               "name": "--ui-placeholder-image-height",
@@ -34725,7 +34725,7 @@
             },
             {
               "name": "--ui-placeholder-image-text-indent",
-              "default": "0.625em"
+              "default": "round(up, 0.625em, 1px)"
             },
             {
               "name": "--ui-placeholder-header-line-one-outdent",
@@ -34765,7 +34765,7 @@
             },
             {
               "name": "--ui-placeholder-gradient-width",
-              "default": "75em"
+              "default": "calc(var(--ui-font-size) * 75)"
             },
             {
               "name": "--ui-placeholder-color",
