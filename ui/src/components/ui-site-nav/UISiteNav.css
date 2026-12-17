@@ -31,7 +31,10 @@
   :host {
     /* a row's height, in the nav's own text:  the tree's, at its smaller text (2.25em of 0.875em, `appearance="nav"`),
        on the 4px grid as the tree's is (epic `mockup` I36) */
-    --_site-nav-row-height: round(2.25em * 0.875, var(--ui-grid, 4px));
+    --_site-nav-row-height: round(
+      var(--_ui-site-nav-font-size, 0.875em) * 2.25,
+      var(--ui-grid, 4px)
+    );
     /* beside a bar, the room above its first row that puts the row's middle on the bar's;  else half its text
        - on the 4px grid (I36):  exact where the bar and the row differ by a multiple of 8 (a 40px bar, 32px rows:
          4px), else 2px off the bar's middle (28px rows, from text near 14px) */
@@ -53,6 +56,12 @@
     --_ui-site-nav-group-radius: var(--ui-site-nav-group-radius, var(--ui-radius-l));
     /* unset, none:  the tree beneath (inherited through its shadow root) keeps its own em sizes */
     --_ui-site-nav-font-size: var(--ui-site-nav-font-size, initial);
+    /* and, set, the room the rules below take in em of the tree's text, from inside the rows' smaller text (each is
+       0.875 or 0.8125 of it), is that size's instead, rounded to whole px:  a well's inset, a group's pages,
+       a heading's guide line (unset, each is invalid, and its rule's fallback is the em one) */
+    --_site-nav-well-inset: round(calc(var(--_ui-site-nav-font-size) / 3), 1px);
+    --_site-nav-page-inset: round(calc(var(--_ui-site-nav-font-size) * 1.25), 1px);
+    --_site-nav-guide-inset: round(calc(var(--_ui-site-nav-font-size) * 1.875), 1px);
     display: flex;
     flex-direction: column;
     /* in a column (a `<ui-page-layout>`'s drawer):  the whole of it, so its foot is at the bottom */
@@ -159,16 +168,18 @@
   }
   /* 4px of the tree's text, from inside each row's smaller text (a label's 0.8125em, a page's 0.875em) */
   :host(:not(:state(headings))) ui-tree-item[band="group"]:state(open)::part(row) {
-    margin-inline: calc(0.25em / 0.8125);
+    margin-inline: var(--_site-nav-well-inset, calc(0.25em / 0.8125));
   }
   :host(:not(:state(headings))) ui-tree-item[band="group"]:state(open) ui-tree-item::part(row) {
-    margin-inline: calc(0.25em / 0.875);
+    margin-inline: var(--_site-nav-well-inset, calc(0.25em / 0.875));
   }
 
   /* a group's pages 8px in from its label (Owen, I31:  "move the inset items 8px to the right"):
      its label 0.75em of the tree's text in, its pages 1.25em, from inside the rows' smaller text */
   :host(:not(:state(collapsed)):not(:state(headings))) ui-tree-item[band="group"] ui-tree-item::part(row) {
-    padding-inline-start: calc((0.75em + 0.5em) / 0.875 + var(--_ui-tree-depth, 0) * var(--_ui-tree-indent));
+    padding-inline-start: calc(
+      var(--_site-nav-page-inset, (0.75em + 0.5em) / 0.875) + var(--_ui-tree-depth, 0) * var(--_ui-tree-indent)
+    );
   }
 
   /* ## `groups="headings"`:  a group a plain heading, going nowhere;  a page's pages beside a guide line (I35) */
@@ -182,7 +193,7 @@
      row's margin, then the row's 0.75em and half its 1.25em icon, in the row's 0.875em text */
   :host(:state(headings):not(:state(collapsed))) ui-tree-item:not([band])::part(group) {
     background: linear-gradient(var(--ui-border-color), var(--ui-border-color)) no-repeat
-      calc(0.5em + (0.75em + 0.625em) * 0.875) 0 / 1px 100%;
+      var(--_site-nav-guide-inset, calc(0.5em + (0.75em + 0.625em) * 0.875)) 0 / 1px 100%;
   }
 
   /* ## `collapsed`:  the icons alone, in one column, the titles their tooltips */
@@ -217,7 +228,7 @@
     padding-inline: 0.75em;
   }
   :host(:state(collapsed)) ui-tree-item:state(nav)[band="group"]::part(row) {
-    padding-inline: calc(0.75em / 0.8125);
+    padding-inline: var(--_ui-tree-nav-group-inset, calc(0.75em / 0.8125));
   }
   /* a group with no icon, a thin line across:  still a row to click, its line drawn through its middle */
   :host(:state(collapsed)) ui-tree-item[band="group"]:not([icon])::part(row) {
