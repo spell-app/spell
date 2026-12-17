@@ -18,6 +18,13 @@
  *         <div class="[active] [selected] [disabled] [addition] item" role="option" part="item">
  *           <span class="icon">, <img class="image">, <span class="flag">, <span class="description">,
  *           <span class="text">, <mark> around matches
+ *         <div class="group" role="group">  (`<ui-item-group>`:  its header and items, as above;  a column with
+ *                                           `columns`)
+ *       </div>
+ *       With a `footer` slot:  the menu holds the listbox and the footer, a listbox holding only options and groups:
+ *       <div class="menu" popover part="menu">
+ *         <div class="listbox" role="listbox">  (the rows, as above)
+ *         <div class="footer"><slot name="footer"></div>
  *       </div>
  *     </div>
  *
@@ -303,7 +310,7 @@
     pointer-events: none;
     background: linear-gradient(to top, var(--_ui-dropdown-menu-background), transparent);
   }
-  .ui.dropdown > .menu > * {
+  .ui.dropdown > :is(.menu, .listbox, .group) > * {
     white-space: nowrap;
   }
 
@@ -663,7 +670,7 @@
   }
 
   /* Items */
-  .ui.dropdown .menu > .item {
+  .ui.dropdown :is(.menu, .listbox, .group) > .item {
     position: relative;
     box-sizing: border-box;
     display: block;
@@ -680,22 +687,22 @@
     cursor: var(--ui-control-cursor);
     -webkit-touch-callout: none;
   }
-  .ui.dropdown .menu > .item.vertical {
+  .ui.dropdown :is(.menu, .listbox, .group) > .item.vertical {
     display: flex;
     flex-direction: column-reverse;
   }
-  .ui.dropdown .menu > .item.vertical > .text {
+  .ui.dropdown :is(.menu, .listbox, .group) > .item.vertical > .text {
     margin-bottom: 0.25em;
   }
-  .ui.dropdown .menu > .item > .description {
+  .ui.dropdown :is(.menu, .listbox, .group) > .item > .description {
     float: inline-end;
     margin-inline-start: 1em;
     color: var(--_ui-dropdown-description-color);
   }
-  .ui.dropdown .menu > .item.vertical > .description {
+  .ui.dropdown :is(.menu, .listbox, .group) > .item.vertical > .description {
     margin: 0;
   }
-  .ui.dropdown .menu > .item mark {
+  .ui.dropdown :is(.menu, .listbox, .group) > .item mark {
     background: var(--ui-highlight);
     color: inherit;
   }
@@ -703,7 +710,7 @@
   /* Item sub-elements:  icon, image, flag, label, before the text. */
   .ui.dropdown > .text :is(.icon, .icons, .label, .flag, .image, img),
   .ui.dropdown > .text ::slotted(:is(.icon, .icons, .label, .flag, .image, img, ui-icon)),
-  .ui.dropdown .menu > :is(.item, .header) > :is(.icon, .icons, .label, .flag, .image, img) {
+  .ui.dropdown :is(.menu, .listbox, .group) > :is(.item, .header) > :is(.icon, .icons, .label, .flag, .image, img) {
     float: none;
     margin-block: 0;
     margin-inline: 0 var(--_ui-dropdown-item-element-spacing);
@@ -711,7 +718,7 @@
   .ui.dropdown > .text .icon,
   .ui.dropdown > .text ::slotted(svg),
   .ui.dropdown > .text ::slotted(ui-icon),
-  .ui.dropdown .menu > :is(.item, .header) > .icon {
+  .ui.dropdown :is(.menu, .listbox, .group) > :is(.item, .header) > .icon {
     box-sizing: border-box;
     display: inline-block;
     width: 1.18em;
@@ -725,10 +732,10 @@
    * - in a menu whose other rows have one:  its words start where theirs do
    * - in every menu that asks, `--ui-dropdown-icon-column: 1`:  even with no row ticked
    */
-  .ui.dropdown .menu:has(> .item > .icon) {
+  .ui.dropdown .menu:has(.item > .icon) {
     --_ui-dropdown-icon-column: 1;
   }
-  .ui.dropdown .menu > .item:not(:has(> :is(.icon, .icons, .flag, .image, img))) {
+  .ui.dropdown :is(.menu, .listbox, .group) > .item:not(:has(> :is(.icon, .icons, .flag, .image, img))) {
     padding-inline-start: calc(
       var(--_ui-dropdown-item-padding-inline) + var(--_ui-dropdown-icon-column) *
         (1.18em + var(--_ui-dropdown-item-element-spacing))
@@ -736,7 +743,7 @@
   }
   .ui.dropdown > .text :is(img, .image:not(.icon)),
   .ui.dropdown > .text ::slotted(:is(img, .image:not(.icon))),
-  .ui.dropdown .menu > :is(.item, .header) > :is(img, .image:not(.icon)) {
+  .ui.dropdown :is(.menu, .listbox, .group) > :is(.item, .header) > :is(img, .image:not(.icon)) {
     display: inline-block;
     width: auto;
     max-height: 2em;
@@ -745,26 +752,26 @@
   }
   .ui.dropdown > .text .flag,
   .ui.dropdown > .text ::slotted(.flag),
-  .ui.dropdown .menu > :is(.item, .header) > .flag {
+  .ui.dropdown :is(.menu, .listbox, .group) > :is(.item, .header) > .flag {
     display: inline-block;
     font-family: var(--_ui-flag-font-family);
     line-height: 1;
   }
   .ui.dropdown > .text .right-floated,
   .ui.dropdown > .text ::slotted([class*="right floated"]),
-  .ui.dropdown .menu > :is(.item, .header) > .right-floated {
+  .ui.dropdown :is(.menu, .listbox, .group) > :is(.item, .header) > .right-floated {
     float: inline-end;
     margin-inline: 1em 0;
   }
   .ui.dropdown > .text .left-floated,
   .ui.dropdown > .text ::slotted([class*="left floated"]),
-  .ui.dropdown .menu > :is(.item, .header) > .left-floated {
+  .ui.dropdown :is(.menu, .listbox, .group) > :is(.item, .header) > .left-floated {
     float: inline-start;
     margin-inline: 0 1em;
   }
 
   /* Header, divider, message */
-  .ui.dropdown .menu > .header {
+  .ui.dropdown :is(.menu, .listbox, .group) > .header {
     margin: 1.25em 0 0.75em;
     padding: 0 calc(var(--_ui-dropdown-item-padding-inline) / 0.8);
     color: var(--_ui-dropdown-header-color);
@@ -772,14 +779,14 @@
     font-weight: var(--ui-font-weight-bold);
     text-transform: uppercase;
   }
-  .ui.dropdown .menu > .divider {
+  .ui.dropdown :is(.menu, .listbox, .group) > .divider {
     height: 0;
     margin: 0.5em 0;
     border: 0;
     border-top: var(--ui-border-width) solid var(--_ui-dropdown-item-divider-color);
   }
   /* a dashed divider (`appearance="dashed"`):  2px dashed, a shade darker, as `<ui-divider appearance="dashed">` */
-  .ui.dropdown .menu > .divider.dashed {
+  .ui.dropdown :is(.menu, .listbox, .group) > .divider.dashed {
     border-top: 2px dashed var(--ui-border-color-strong);
   }
   .ui.dropdown .menu > .message {
@@ -787,6 +794,16 @@
     color: var(--_ui-dropdown-message-color);
     font-weight: var(--ui-font-weight-normal);
     cursor: default;
+  }
+
+  /* A group's heading at its top;  the footer under the rows, across the menu, a line above it. */
+  .ui.dropdown .menu > .group > .header:first-child {
+    margin-top: 0.75em;
+  }
+  .ui.dropdown .menu > .footer {
+    padding: var(--_ui-dropdown-item-padding-block) var(--_ui-dropdown-item-padding-inline);
+    border-top: var(--ui-border-width) solid var(--_ui-dropdown-item-divider-color);
+    text-align: center;
   }
 
   /* Input inside the menu (search in menu). */
@@ -824,10 +841,10 @@
   }
 
   /* Addition:  the synthesized "Add ..." item. */
-  .ui.dropdown .menu > .hidden.addition.item {
+  .ui.dropdown :is(.menu, .listbox, .group) > .hidden.addition.item {
     display: none;
   }
-  .ui.dropdown .menu > .stuck.addition.item:first-child {
+  .ui.dropdown :is(.menu, .listbox, .group) > .stuck.addition.item:first-child {
     position: sticky;
     top: 0;
     z-index: 14;
@@ -887,14 +904,14 @@
     width: calc(100% + 2 * var(--ui-border-width));
     margin-inline: calc(var(--ui-border-width) * -1);
   }
-  .ui.selection.dropdown .menu > .item {
+  .ui.selection.dropdown :is(.menu, .listbox, .group) > .item {
     padding: var(--_ui-dropdown-item-padding-block) var(--_ui-dropdown-item-padding-inline);
     border-top: var(--ui-border-width) solid var(--_ui-dropdown-item-divider-color);
     white-space: normal;
     overflow-wrap: normal;
   }
-  .ui.selection.dropdown .menu > .item:first-child,
-  .ui.selection:is(.pointing, .floating).dropdown .menu > .item:first-child {
+  .ui.selection.dropdown :is(.menu, .listbox, .group) > .item:first-child,
+  .ui.selection:is(.pointing, .floating).dropdown :is(.menu, .listbox, .group) > .item:first-child {
     border-top: none;
   }
 
@@ -918,7 +935,7 @@
     overflow: hidden auto;
     overscroll-behavior: contain;
   }
-  .ui.scrolling.dropdown .menu > .item {
+  .ui.scrolling.dropdown :is(.menu, .listbox, .group) > .item {
     border-top: none;
   }
   .ui.scrolling.resizable.dropdown > .menu,
@@ -956,7 +973,7 @@
   .ui.compact.dropdown > .menu {
     width: max-content;
   }
-  .ui.compact.dropdown .menu > .item {
+  .ui.compact.dropdown :is(.menu, .listbox, .group) > .item {
     white-space: normal;
   }
 
@@ -970,21 +987,57 @@
     float: inline-end;
   }
 
-  /* Columnar:  `columnar="3"` => `three column`, items in a grid. */
+  /* Columns:  `columns="3"` => `three column`, items flowing across them. */
   .ui.column.dropdown > .menu {
     flex-wrap: wrap;
   }
-  .ui.two-column.dropdown .menu > .item {
+  .ui.two-column.dropdown :is(.menu, .listbox) > .item {
     width: 50%;
   }
-  .ui.three-column.dropdown .menu > .item {
+  .ui.three-column.dropdown :is(.menu, .listbox) > .item {
     width: 33.333%;
   }
-  .ui.four-column.dropdown .menu > .item {
+  .ui.four-column.dropdown :is(.menu, .listbox) > .item {
     width: 25%;
   }
-  .ui.five-column.dropdown .menu > .item {
+  .ui.five-column.dropdown :is(.menu, .listbox) > .item {
     width: 20%;
+  }
+  /* with a footer:  the rows' box (the listbox) and the footer each a whole line */
+  .ui.column.dropdown .menu > :is(.listbox, .footer) {
+    width: 100%;
+  }
+  .ui.column.dropdown .menu > .listbox {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  /*
+   * Columns of groups (`<ui-item-group>`):  each group a column, as wide as its widest row, `columns` of them across,
+   * more on a next row;  what isn't a group (the header slot, the no-results message) runs across them all.
+   */
+  .ui.column.dropdown :is(.menu, .listbox):has(> .group) {
+    grid-template-columns: repeat(var(--_ui-dropdown-columns), auto);
+    align-items: start;
+  }
+  .ui.column.dropdown .menu > .listbox:has(> .group) {
+    display: grid;
+  }
+  .ui.two-column.dropdown > .menu {
+    --_ui-dropdown-columns: 2;
+  }
+  .ui.three-column.dropdown > .menu {
+    --_ui-dropdown-columns: 3;
+  }
+  .ui.four-column.dropdown > .menu {
+    --_ui-dropdown-columns: 4;
+  }
+  .ui.five-column.dropdown > .menu {
+    --_ui-dropdown-columns: 5;
+  }
+  .ui.column.dropdown :is(.menu, .listbox):has(> .group) > :not(.group),
+  .ui.column.dropdown > .menu:has(> .group) > slot::slotted(*),
+  .ui.column.dropdown > .menu:has(> .group)::after {
+    grid-column: 1 / -1;
   }
 
   /* Upward:  opens above. */
@@ -1243,6 +1296,11 @@
   .ui.column.dropdown > .visible.menu:not([popover]) {
     display: flex;
   }
+  .ui.column.dropdown > .menu[popover]:popover-open:has(> .group),
+  .ui.column.active.dropdown > .menu:not([popover]):has(> .group),
+  .ui.column.dropdown > .visible.menu:not([popover]):has(> .group) {
+    display: grid;
+  }
   @starting-style {
     .ui.dropdown > .menu[popover]:popover-open {
       opacity: 0;
@@ -1255,26 +1313,26 @@
   }
 
   /* Items:  hover, keyboard highlight (`selected`), chosen (`active`), disabled, filtered out. */
-  .ui.dropdown .menu > .item:hover {
+  .ui.dropdown :is(.menu, .listbox, .group) > .item:hover {
     z-index: 13;
     background: var(--_ui-dropdown-item-background-hover);
     color: var(--_ui-dropdown-item-color-hover);
   }
-  .ui.dropdown .menu > .selected.item {
+  .ui.dropdown :is(.menu, .listbox, .group) > .selected.item {
     background: var(--_ui-dropdown-item-background-selected);
     color: var(--_ui-dropdown-item-color-hover);
   }
-  .ui.dropdown .menu > :is(.active, [aria-selected="true"]).item {
+  .ui.dropdown :is(.menu, .listbox, .group) > :is(.active, [aria-selected="true"]).item {
     z-index: 12;
     color: var(--_ui-dropdown-item-color-hover);
     font-weight: var(--_ui-dropdown-item-font-weight-active);
   }
-  .ui.dropdown .menu > :is(.disabled, [aria-disabled="true"]).item {
+  .ui.dropdown :is(.menu, .listbox, .group) > :is(.disabled, [aria-disabled="true"]).item {
     cursor: default;
     opacity: var(--_ui-dropdown-disabled-opacity);
     pointer-events: none;
   }
-  .ui.dropdown .menu > .filtered.item {
+  .ui.dropdown :is(.menu, .listbox, .group) > .filtered.item {
     display: none;
   }
 

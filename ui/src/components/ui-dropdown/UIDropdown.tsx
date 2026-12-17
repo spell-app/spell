@@ -7,7 +7,7 @@ import { E, UI, UIT } from "spell/ui/core"
 import { F } from "spell/ui/forms"
 import { dropdownVocabulary } from "./UIDropdown.en"
 import { DropdownFallback } from "./UIDropdown.fallback"
-import { SlottedItems } from "./SlottedItems"
+import { SlottedItems, type MenuGroup } from "./SlottedItems"
 
 import buttonCSS from "spell/ui/components/ui-button/UIButton.css?inline"
 import dropdownCSS from "./UIDropdown.css?inline"
@@ -29,6 +29,12 @@ import dropdownCSS from "./UIDropdown.css?inline"
  *   as a person's action;  a disabled or read-only dropdown ignores them.
  * - The menu's rows render only while it's open (`<For>`, keyed by option);
  *   `aria-activedescendant` points at the highlighted row.
+ * - `<ui-item-group>`s (`SlottedItems.groups`):  each a named group of rows (`role="group"`) under its heading,
+ *   a column with `columns`;  a group with no row left (a search) is left out, heading too.
+ *   - Up and Down still step through every row in order;  Left and Right (not in `search`) go to the same row of the
+ *     column beside, else its last.
+ * - The `footer` slot:  under the rows, across the menu.  Tab moves into it;  a click there closes the menu,
+ *   choosing nothing.
  * - Escape and outside clicks come from `UI.overlays`.
  * - A form control:  `multiple` submits one `FormData` entry per value;  `required` => `valueMissing`.
  *   Named by `label`, else by the DOM element's `<label for>` / `aria-label` (`ControlLabels`).
@@ -36,7 +42,7 @@ import dropdownCSS from "./UIDropdown.css?inline"
  *   Fomantic's country names (`france`) are `<ui-flag>`'s alone, so a flag that isn't a code shows as its text.
  *
  * - In a static server render (`spell/ui/static`):
- *   - the menu is closed, with its rows rendered (their text is in the page)
+ *   - the menu is closed, with its rows rendered (their text is in the page), in their groups, and its footer
  *   - the `<ui-item>`s are dropped
  *   - the value goes in hidden inputs, so a static form submits it
  *   - choosing needs script
@@ -76,7 +82,7 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
   /** Options from slotted `<ui-item>`s. */
   readonly items = new SlottedItems(this.domElement)
 
-  /** Which slots have light-DOM children (`icon`, `trigger`, `header`). */
+  /** Which slots have light-DOM children (`icon`, `trigger`, `header`, `footer`). */
   readonly slots = new E.SlotContent(this.domElement)
 
   /** Values added with `allow-additions`, as options. */
@@ -247,6 +253,64 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
       .withAdditions(query, { allowAdditions: this.allowAdditions && this.hasRoomForMore })
   }
 
+  /** The options `visibleOptions` offers now, as a set:  which of a group's rows show. */
+  @E.derived
+  get shownOptions(): ReadonlySet<E.MenuOption> {
+    return new Set<E.MenuOption>(this.visibleOptions.options)
+  }
+
+  /** A group's rows now:  its separators unless searching, and its options offered now. */
+  private rowsOf(group: MenuGroup): readonly E.MenuEntry[] {
+    const shown = this.shownOptions
+    const isSearching = !!this.effectiveQuery
+    return group.entries.filter((entry) => ("type" in entry ? !isSearching : shown.has(entry)))
+  }
+
+  /** Options offered now that no slotted item gives (`options`, the addition):  drawn around a menu's groups. */
+  @E.derived({ equals: E.isSameList })
+  get ungroupedRows(): readonly (E.MenuOption | E.MenuAddition)[] {
+    const slotted = new Set<E.MenuEntry>(this.items.entries)
+    return this.visibleOptions.options.filter((option) => !slotted.has(option))
+  }
+
+  /** The addition of a menu with groups, above them, as it's first to Down. */
+  @E.derived({ equals: E.isSameList })
+  get rowsAboveGroups(): readonly E.MenuAddition[] {
+    return this.ungroupedRows.filter((row): row is E.MenuAddition => "addition" in row)
+  }
+
+  /** The `options` property's options of a menu with groups, below them, as they're last to Down. */
+  @E.derived({ equals: E.isSameList })
+  get rowsBelowGroups(): readonly E.MenuOption[] {
+    return this.ungroupedRows.filter((row) => !("addition" in row))
+  }
+
+  /** The columns of a `columns` dropdown with groups:  each group's options offered now, groups with none left out. */
+  @E.derived
+  get columnOptions(): readonly (readonly E.MenuOption[])[] {
+    if (!this.columns) return []
+    const shown = this.shownOptions
+    return this.items.groups
+      .map((group) => group.entries.filter((entry): entry is E.MenuOption => shown.has(entry as E.MenuOption)))
+      .filter((options) => options.length > 0)
+  }
+
+  /**
+   * Left / Right:  highlight the same row of the column `step` beside the highlighted option's, else that column's
+   * last enabled option above it, else its first below.
+   */
+  @E.untracked
+  private moveAcross(step: 1 | -1) {
+    const option = this.highlightedOption
+    const columns = this.columnOptions
+    const column = option ? columns.findIndex((options) => options.includes(option)) : -1
+    const next = columns[column + step]
+    if (column < 0 || !next) return
+    const row = Math.min(columns[column]!.indexOf(option!), next.length - 1)
+    const target = [...next.slice(0, row + 1).reverse(), ...next.slice(row + 1)].find((choice) => !choice.disabled)
+    if (target) this.highlighted.highlight(target)
+  }
+
   /** Menu rows:  separators in place unless searching, else the visible options;  the same list while equal. */
   @E.derived({ equals: E.isSameList })
   get menuRows(): readonly (E.MenuEntry | E.MenuAddition)[] {
@@ -330,6 +394,8 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
   private onOpenedOrClosed(open: boolean) {
     if (!open) {
       this.query = ""
+      // closed from its footer (Escape, a click there):  focus back on the combobox, not on a hidden button
+      if (this.footer?.matches(":focus-within")) this.combobox?.focus({ preventScroll: true })
       return
     }
     const options = this.visibleOptions
@@ -401,6 +467,9 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
 
   /** The listbox popover. */
   private menu?: HTMLElement
+
+  /** The menu's footer, while the `footer` slot has content. */
+  private footer?: HTMLElement
 
   render(): JSX.Element {
     this.ids = { menu: UI.ids.next(ID_PREFIX), text: UI.ids.next(ID_PREFIX) }
@@ -583,35 +652,98 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
     )
   }
 
-  /** The listbox popover. */
+  /** Has the `footer` slot content?  Then the menu holds its listbox and the footer, side by side in the tree. */
+  private get hasFooter(): boolean {
+    return this.slots.hasContent(this.slotForName("footer"))
+  }
+
+  /** The listbox's role and names:  on the menu, else (with a footer) on the box of rows inside it. */
+  private get listboxAttributes() {
+    return {
+      id: this.ids.menu,
+      role: "listbox",
+      "aria-label": this.accessibleName,
+      "aria-multiselectable": this.multiple ? "true" : undefined
+    } as const
+  }
+
+  /**
+   * The menu popover:  the listbox itself;  with a footer, the listbox (`.listbox`) and the footer under it, as a
+   * listbox may hold only options and groups (axe `aria-required-children`).
+   */
   private listbox(): JSX.Element {
     return (
       <div
         ref={(element) => (this.menu = element)}
-        id={this.ids.menu}
         class={[MENU, { [UIT.LEFT]: this.opensLeft }]}
         style={this.popover.panelStyle}
-        role="listbox"
+        {...(this.hasFooter ? {} : this.listboxAttributes)}
         // a server render can't show a popover:  an open menu is a plain one, shown by the root's `active`
         popover={this.isSimple || (isServer && this.isOpen) ? undefined : "manual"}
         part={this.partForName("menu")}
-        aria-label={this.accessibleName}
-        aria-multiselectable={this.multiple ? "true" : undefined}
         onMouseDown={UIDropdown.preventDefault}
         onScroll={this.onMenuScroll}
       >
         <slot name={this.slotForName("header")} />
-        {/* a server render's rows:  the text is in the page, the menu stays closed */}
-        <Show when={this.isOpen || this.isSimple || isServer}>
-          <For each={this.menuRows}>{(row) => this.row(row)}</For>
-          <Show when={!this.visibleOptions.length}>
-            {/* an option (disabled) rather than a bare div:  a listbox must own options (axe `aria-required-children`) */}
-            <div class={UIT.MESSAGE} role="option" aria-disabled="true" aria-selected="false">
-              {this.noResultsText ?? this.translationForKey("noResults")}
+        <Show when={this.hasFooter} fallback={this.rows()}>
+          <div class={LISTBOX} {...this.listboxAttributes}>
+            {this.rows()}
+          </div>
+          <div
+            ref={(element) => (this.footer = element)}
+            class={FOOTER}
+            onClick={this.onFooterClick}
+            onFocusOut={this.onBlur}
+          >
+            <slot name={this.slotForName("footer")} />
+          </div>
+        </Show>
+      </div>
+    )
+  }
+
+  /** The menu's rows, in their groups when it has `<ui-item-group>`s. */
+  private rows(): JSX.Element {
+    return (
+      // a server render's rows:  the text is in the page, the menu stays closed
+      <Show when={this.isOpen || this.isSimple || isServer}>
+        <Show when={this.items.groups.length} fallback={<For each={this.menuRows}>{(row) => this.row(row)}</For>}>
+          <For each={this.rowsAboveGroups}>{(row) => this.row(row)}</For>
+          <For each={this.items.groups}>{(group) => this.group(group)}</For>
+          <Show when={this.rowsBelowGroups.length}>
+            <div class={GROUP} role="presentation">
+              <For each={this.rowsBelowGroups}>{(row) => this.row(row)}</For>
             </div>
           </Show>
         </Show>
-      </div>
+        <Show when={!this.visibleOptions.length}>
+          {/* an option (disabled) rather than a bare div:  a listbox must own options (axe `aria-required-children`) */}
+          <div class={UIT.MESSAGE} role="option" aria-disabled="true" aria-selected="false">
+            {this.noResultsText ?? this.translationForKey("noResults")}
+          </div>
+        </Show>
+      </Show>
+    )
+  }
+
+  /**
+   * One group of rows (`<ui-item-group>`), under its heading:  a named group (`role="group"`), a column with
+   * `columns`;  left out while it has no option to offer (a search).
+   */
+  private group(group: MenuGroup): JSX.Element {
+    const headerId = UI.ids.next(ID_PREFIX)
+    const isHeaded = group.header !== undefined
+    return (
+      <Show when={this.rowsOf(group).some(UIDropdown.isOption)}>
+        <div class={GROUP} role={isHeaded ? "group" : "presentation"} aria-labelledby={isHeaded ? headerId : undefined}>
+          <Show when={isHeaded}>
+            <div id={headerId} class={UIT.HEADER} role="presentation">
+              {group.header}
+            </div>
+          </Show>
+          <For each={this.rowsOf(group)}>{(row) => this.row(row)}</For>
+        </div>
+      </Show>
     )
   }
 
@@ -745,7 +877,7 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
     this.pressingText =
       this.isOpen && !this.search && !this.multiple && !!target?.closest?.(".text") && !this.menu?.contains(target)
     // the click follows the press at once;  one that ends outside the box never reaches `onRootClick`
-    if (this.pressingText) setTimeout(() => (this.pressingText = false), 1000)
+    if (this.pressingText) void E.after(1, () => (this.pressingText = false))
   }
 
   /** Click on the root outside the combobox (caret, text of a search dropdown):  focus + toggle. */
@@ -760,9 +892,26 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
       return
     }
     if (!this.search || target === this.combobox || this.menu?.contains(target as Node)) return
+    if (this.footer && event.composedPath().includes(this.footer)) return
     if ((target as Element).closest?.("button")) return
     this.combobox?.focus()
     this.requestOpen(!this.isOpen, event)
+  }
+
+  /** A click in the footer:  its own action has run;  the menu closes, choosing nothing. */
+  @E.untracked
+  private readonly onFooterClick = (event: MouseEvent) => {
+    this.requestOpen(false, event)
+  }
+
+  /**
+   * Tab into the footer:  its first tabbable element focused;  true when there was one.
+   * - Its content is slotted, after the menu in the page's order:  so Tab would close the menu first.
+   */
+  private focusFooter(): boolean {
+    const target = this.footer && UI.focus.first(this.footer)
+    target?.focus({ preventScroll: true })
+    return !!target
   }
 
   /** Clear button. */
@@ -844,7 +993,18 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
         if (option) this.select(option, event)
         return
       }
+      case UIT.Key.arrowLeft:
+      case UIT.Key.arrowRight:
+        // a search's text cursor moves;  only a `columns` dropdown with groups has columns to move across
+        if (!isOpen || this.search || !this.columnOptions.length) return
+        event.preventDefault()
+        this.moveAcross(key === UIT.Key.arrowRight ? 1 : -1)
+        return
       case UIT.Key.tab:
+        if (isOpen && !event.shiftKey && this.focusFooter()) {
+          event.preventDefault()
+          return
+        }
         if (isOpen) this.requestOpen(false, event)
         return
       case UIT.Key.backspace: {
@@ -933,6 +1093,15 @@ const FILTERED = "filtered"
 
 /** Class word of the listbox. */
 const MENU = "menu"
+
+/** Class word of a group of rows (`<ui-item-group>`). */
+const GROUP = "group"
+
+/** Class word of the box of rows in a menu with a footer:  the listbox. */
+const LISTBOX = "listbox"
+
+/** Class word of the menu's footer (the `footer` slot). */
+const FOOTER = "footer"
 
 /** Class word of the "Add …" row. */
 const ADDITION = "addition"

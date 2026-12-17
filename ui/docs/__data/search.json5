@@ -1858,7 +1858,7 @@
         {"id":"fluid","title":"Fluid","parent":33},
         {"id":"height","title":"Height","parent":33},
         {"id":"menu-direction","title":"Menu Direction","parent":33},
-        {"id":"columnar-menu","title":"Columnar Menu","parent":33},
+        {"id":"columns","title":"Columns","parent":33},
         {"id":"colored","title":"Colored","parent":33},
         {"id":"basic","title":"Basic","parent":33},
         {"id":"selection-dropdowns","title":"Selection Dropdowns"},

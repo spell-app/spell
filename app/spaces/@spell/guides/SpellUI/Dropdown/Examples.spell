@@ -1197,9 +1197,9 @@
 			</example>
 		</>
 
-		<section label="Columnar Menu" sticky="stack" collapsible dividing>
-			<example "Columnar Menu" description="A selection dropdown can allow its menu to be equally divided so that more items can be glanced: `columnar=\"2\"` ... `\"5\"`.">
-				<dropdown columnar="2" multiple selection placeholder="Two columns">
+		<section label="Columns" sticky="stack" collapsible dividing>
+			<example "Columns" description="A selection dropdown can allow its menu to be equally divided so that more items can be glanced: `columns=\"2\"` ... `\"5\"`.">
+				<dropdown columns="2" multiple selection placeholder="Two columns">
 					<item value="1">one</item>
 					<item value="2">two</item>
 					<item value="3">three</item>
@@ -1213,8 +1213,8 @@
 					<item value="0">zero</item>
 				</dropdown>
 			</example>
-			<example "Columnar Menu" description="Three columns.">
-				<dropdown columnar="3" fluid multiple search selection placeholder="State">
+			<example "Columns" description="Three columns.">
+				<dropdown columns="3" fluid multiple search selection placeholder="State">
 					<item value="AL">Alabama</item>
 					<item value="AK">Alaska</item>
 					<item value="AZ">Arizona</item>
@@ -1268,8 +1268,8 @@
 					<item value="WY">Wyoming</item>
 				</dropdown>
 			</example>
-			<example "Columnar Menu" description="Four columns.">
-				<dropdown columnar="4" fluid multiple search selection placeholder="State">
+			<example "Columns" description="Four columns.">
+				<dropdown columns="4" fluid multiple search selection placeholder="State">
 					<item value="AL">Alabama</item>
 					<item value="AK">Alaska</item>
 					<item value="AZ">Arizona</item>
@@ -1323,8 +1323,8 @@
 					<item value="WY">Wyoming</item>
 				</dropdown>
 			</example>
-			<example "Columnar Menu" description="Five columns.">
-				<dropdown columnar="5" fluid multiple search selection placeholder="State">
+			<example "Columns" description="Five columns.">
+				<dropdown columns="5" fluid multiple search selection placeholder="State">
 					<item value="AL">Alabama</item>
 					<item value="AK">Alaska</item>
 					<item value="AZ">Arizona</item>
@@ -1376,6 +1376,22 @@
 					<item value="WV">West Virginia</item>
 					<item value="WI">Wisconsin</item>
 					<item value="WY">Wyoming</item>
+				</dropdown>
+			</example>
+			<example "Columns" description="With `<item-group>`s, each group is a column under its `<item-header>`, `columns` of them across. Whatever is in the `footer` slot sits under them, across the menu: a click there does what it says and picks nothing.">
+				<dropdown columns="2" selection placeholder="Produce">
+					<item-group>
+						<item-header>Fruits</item-header>
+						<item value="apple">Apple</item>
+						<item value="banana">Banana</item>
+						<item value="cherry">Cherry</item>
+					</item-group>
+					<item-group>
+						<item-header>Vegetables</item-header>
+						<item value="carrot">Carrot</item>
+						<item value="leek">Leek</item>
+					</item-group>
+					<button slot="footer" size="small" icon="plus">Add produce</button>
 				</dropdown>
 			</example>
 		</>

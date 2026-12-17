@@ -63,6 +63,23 @@ describe("DropdownFallback", () => {
     expect(select().querySelectorAll("option").length).toBe(4)
   })
 
+  it("builds an <optgroup> per <ui-item-group>, labelled by its <ui-item-header>, leaving out the footer", () => {
+    const { select } = dropdown(`<x-fb-dropdown placeholder="Pick" aria-label="x" columns="2">
+      <ui-item-group><ui-item-header>Fruits</ui-item-header><ui-item>Apple</ui-item><ui-item>Banana</ui-item></ui-item-group>
+      <ui-item-group><ui-item-header>Vegetables</ui-item-header><ui-item>Carrot</ui-item></ui-item-group>
+      <ui-item>Loose</ui-item>
+      <button slot="footer">Add</button>
+    </x-fb-dropdown>`)
+    const groups = [...select().querySelectorAll("optgroup")]
+    expect(groups.map((group) => group.label)).toEqual(["Fruits", "Vegetables"])
+    expect(groups.map((group) => [...group.children].map((option) => option.textContent))).toEqual([
+      ["Apple", "Banana"],
+      ["Carrot"]
+    ])
+    expect(select().lastElementChild!.textContent).toBe("Loose")
+    expect(select().textContent).not.toContain("Add")
+  })
+
   it("reads its items as the component does:  an item's old names, `text` and `type`, read nothing (ui-gaps Q28)", () => {
     const { select } = dropdown(`<x-fb-dropdown aria-label="x">
       <ui-item type="header" text="Old" value="a" selected>Apple</ui-item>

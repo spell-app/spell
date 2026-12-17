@@ -494,7 +494,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "length",
       "open",
       "pointing",
-      "columnar",
+      "columns",
       "direction",
       "icon",
       "placeholder",
@@ -797,6 +797,8 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "closable"
     ]
   },
+  "ui-item-group": { folder: "ui-dropdown", attributes: [] },
+  "ui-item-header": { folder: "ui-dropdown", attributes: [] },
   "ui-items": {
     folder: "ui-items",
     skeleton: {

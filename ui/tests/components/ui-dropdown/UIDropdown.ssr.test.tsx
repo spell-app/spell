@@ -43,6 +43,26 @@ describe("<ui-dropdown> static render", () => {
     )
   })
 
+  it("draws its groups, named by their headings, and its footer into the closed menu", () => {
+    const html = StaticRender.fragment(
+      `<ui-dropdown selection columns="2" placeholder="Produce">` +
+        `<ui-item-group><ui-item-header>Fruits</ui-item-header><ui-item>Apple</ui-item></ui-item-group>` +
+        `<ui-item-group><ui-item-header>Vegetables</ui-item-header><ui-item>Carrot</ui-item></ui-item-group>` +
+        `<b slot="footer">Add produce</b></ui-dropdown>`
+    )
+    expect(html).toMatch(/^<div [^>]*class="ui selection two column dropdown/)
+    const groups = html.match(/<div class="group" role="group" aria-labelledby="([^"]+)">/g)!
+    expect(groups).toHaveLength(2)
+    for (const [index, heading] of ["Fruits", "Vegetables"].entries()) {
+      const id = groups[index]!.match(/aria-labelledby="([^"]+)"/)![1]
+      expect(html).toContain(`<div id="${id}" class="header" role="presentation">${heading}</div>`)
+    }
+    expect(html).toMatch(/Fruits<\/div><div [^>]*role="option"[^>]*>.*Apple/)
+    expect(html).toMatch(/<div class="listbox" [^>]*role="listbox"[^>]*>.*<\/div><div class="footer">.*Add produce/)
+    expect(html.indexOf("Add produce")).toBeGreaterThan(html.indexOf("Carrot"))
+    expect(html).not.toContain("<ui-")
+  })
+
   it("submits its value without JS:  one hidden input per value, the host's id on the combobox", () => {
     const html = StaticRender.fragment(
       `<ui-dropdown id="skills" multiple selection name="skills" value="css,html">` +

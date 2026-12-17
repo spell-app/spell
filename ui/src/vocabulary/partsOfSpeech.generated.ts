@@ -66,6 +66,8 @@ export const PARTS_OF_SPEECH: Readonly<Record<string, PartOfSpeech>> = {
   "ui-include": "structure",
   "ui-input": "action",
   "ui-item": "action",
+  "ui-item-group": "structure",
+  "ui-item-header": "structure",
   "ui-items": "structure",
   "ui-json": "property",
   "ui-json-buttons": "action",
