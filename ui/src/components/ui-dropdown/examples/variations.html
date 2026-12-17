@@ -1,6 +1,6 @@
 <!--
   Dropdown variations, after Fomantic's docs (modules/dropdown.html, "Variations"):  scrolling, compact, fluid,
-  upward, direction, pointing (every position), floating, columnar, sizes, inverted, short / long.
+  upward, direction, pointing (every position), floating, columns (and columns of groups, with a footer), sizes, inverted, short / long.
   Menus are popovers (`popover="manual"`);  the CSS tests open them with `showPopover()`.
 -->
 <div class="ui-stack">
@@ -116,7 +116,7 @@
   </section>
 
   <section>
-    <h4>Columnar</h4>
+    <h4>Columns</h4>
     <div class="ui three column selection dropdown">
       <button class="trigger" role="combobox" aria-expanded="false" aria-label="Columns"></button>
       <span class="default text">Three columns</span>
@@ -128,6 +128,26 @@
         <div class="item" role="option">D</div>
         <div class="item" role="option">E</div>
         <div class="item" role="option">F</div>
+      </div>
+    </div>
+    <div class="ui two column selection dropdown">
+      <button class="trigger" role="combobox" aria-expanded="false" aria-label="Produce"></button>
+      <span class="default text">Produce</span>
+      <span class="dropdown icon"></span>
+      <div class="menu" popover="manual">
+        <div class="listbox" role="listbox" aria-label="Produce">
+          <div class="group" role="group" aria-labelledby="produce-fruits">
+            <div class="header" id="produce-fruits" role="presentation">Fruits</div>
+            <div class="item" role="option">Apple</div>
+            <div class="item" role="option">Banana</div>
+            <div class="item" role="option">Cherry</div>
+          </div>
+          <div class="group" role="group" aria-labelledby="produce-vegetables">
+            <div class="header" id="produce-vegetables" role="presentation">Vegetables</div>
+            <div class="item" role="option">Carrot</div>
+          </div>
+        </div>
+        <div class="footer"><button type="button">Add produce</button></div>
       </div>
     </div>
   </section>

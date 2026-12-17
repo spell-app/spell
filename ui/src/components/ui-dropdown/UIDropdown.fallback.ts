@@ -10,6 +10,7 @@ import { SlottedItems } from "./SlottedItems"
  * - Its shadow DOM:  a native `<select part="trigger select" class="ui … dropdown">`, `multiple` when `multiple`.
  * - The options come from the DOM element's light-DOM `<ui-item>`s (`header` => `<optgroup>`, `divider` skipped),
  *   read as the component reads them (`SlottedItems`), then its `options` PROPERTY.
+ *   - A `<ui-item-group>` is an `<optgroup>` too, labelled by its `<ui-item-header>`;  the `footer` slot is left out.
  * - The chosen values come from the `value` property, else the attribute (a comma / space list).
  * - A single select starts with an empty `<option>` (the `placeholder` text) when nothing is chosen,
  *   so the browser doesn't silently choose the first option.
@@ -49,7 +50,13 @@ export class DropdownFallback extends E.NativeFallback<typeof dropdownVocabulary
     this.nameFromPlaceholder(select)
 
     const chosen = new Set(SlottedItems.valuesIn(domElement.value ?? this.attr("value"), isMultiple))
-    const entries = [...SlottedItems.itemsOf(domElement).map(SlottedItems.entryOf), ...(domElement.options ?? [])]
+    const sections: Section[] = SlottedItems.itemsAndGroupsOf(domElement).map((element) =>
+      SlottedItems.isGroup(element)
+        ? { label: SlottedItems.headerOf(element), entries: SlottedItems.itemsOf(element).map(SlottedItems.entryOf) }
+        : { entries: [SlottedItems.entryOf(element)] }
+    )
+    sections.push({ entries: domElement.options ?? [] })
+    const entries = sections.flatMap((section) => section.entries)
     const picked = entries.filter(
       (entry): entry is E.MenuOption => !("type" in entry) && (!!entry.selected || chosen.has(entry.value))
     )
@@ -57,13 +64,21 @@ export class DropdownFallback extends E.NativeFallback<typeof dropdownVocabulary
       select.append(this.create("option", { value: "", selected: true }, placeholder ?? ""))
     }
 
+    // a `header` item starts an <optgroup> that runs on to the next;  a group is one of its own
     let group: HTMLElement = select
-    for (const entry of entries) {
-      if (!("type" in entry)) {
-        const option = this.create("option", { value: entry.value, disabled: entry.disabled }, entry.text)
-        option.selected = picked.includes(entry) && (isMultiple || entry === picked[0])
-        group.append(option)
-      } else if (entry.type === UIT.HEADER) select.append((group = this.create("optgroup", { label: entry.text })))
+    for (const section of sections) {
+      const parent = section.label === undefined ? undefined : this.create("optgroup", { label: section.label })
+      if (parent) select.append((group = parent))
+      for (const entry of section.entries) {
+        if (!("type" in entry)) {
+          const option = this.create("option", { value: entry.value, disabled: entry.disabled }, entry.text)
+          option.selected = picked.includes(entry) && (isMultiple || entry === picked[0])
+          group.append(option)
+        } else if (entry.type === UIT.HEADER && !parent) {
+          select.append((group = this.create("optgroup", { label: entry.text })))
+        }
+      }
+      if (parent) group = select
     }
 
     this.listen(select, "change", (event) => {
@@ -95,6 +110,14 @@ type DropdownDOMElement = HTMLElement & {
   value?: UIT.DropdownValue
   /** the `options` property, once set */
   options?: readonly E.MenuOption[]
+}
+
+/** The items in order:  a `<ui-item-group>`'s, labelled;  an item outside one, or the `options` property's, not. */
+type Section = {
+  /** a group's heading, its <optgroup>'s label */
+  label?: string
+  /** its entries */
+  entries: readonly E.MenuEntry[]
 }
 
 /** The select's second part name, beside the vocabulary's `trigger`:  `::part(select)` styles the native one. */

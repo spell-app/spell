@@ -602,7 +602,7 @@ export const HELP_TABLE: Readonly<
       open: "The menu is open.",
       pointing:
         "An arrow on the menu pointing at the dropdown; the value says where the menu's arrow sits (`top left` => below, arrow at its top left).",
-      columnar: 'Lays the menu items out in columns: `columnar="3"` => `three column`.',
+      columns: 'Lays the menu out in columns: `columns="3"` => `three column`.',
       direction:
         "Which way the menu opens: `up` above the dropdown (it still flips when there's no room); `left` extends it leftward from the dropdown's edge, `right` (the default) rightward; `up left` both.",
       icon: "Icon name for a `labeled` dropdown's icon block.",
@@ -1032,6 +1032,12 @@ export const HELP_TABLE: Readonly<
         "A tab you can close: a ✕ in its icon's place while it's hovered, taking no room of its own, so no tab grows or moves; a middle click or Delete closes it too."
     }
   },
+  "ui-item-group": {
+    description:
+      "A group of a dropdown's choices, under its `<ui-item-header>`: a column when the dropdown has `columns`, else a headed block in its list.",
+    attributes: {}
+  },
+  "ui-item-header": { description: "The heading of a dropdown's `<ui-item-group>`: never picked.", attributes: {} },
   "ui-items": {
     description: "A group of items: site content, each an image beside its header, meta, description and extra.",
     attributes: {

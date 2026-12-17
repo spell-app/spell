@@ -39,10 +39,23 @@
   </section>
 
   <section>
-    <h4>Columnar</h4>
-    <ui-dropdown columnar="3" selection placeholder="Three columns">
+    <h4>Columns</h4>
+    <ui-dropdown columns="3" selection placeholder="Three columns">
       <ui-item>A</ui-item><ui-item>B</ui-item><ui-item>C</ui-item> <ui-item>D</ui-item><ui-item>E</ui-item
       ><ui-item>F</ui-item>
+    </ui-dropdown>
+    <ui-dropdown columns="2" selection placeholder="Produce">
+      <ui-item-group>
+        <ui-item-header>Fruits</ui-item-header>
+        <ui-item value="apple">Apple</ui-item>
+        <ui-item value="banana">Banana</ui-item>
+        <ui-item value="cherry">Cherry</ui-item>
+      </ui-item-group>
+      <ui-item-group>
+        <ui-item-header>Vegetables</ui-item-header>
+        <ui-item value="carrot">Carrot</ui-item>
+      </ui-item-group>
+      <ui-button slot="footer" size="small">Add produce</ui-button>
     </ui-dropdown>
   </section>
 

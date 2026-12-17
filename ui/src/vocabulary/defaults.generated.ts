@@ -488,7 +488,7 @@ export const DEFAULTS_TABLE: Readonly<
       group: "layout",
       values: ["top", "top left", "top right", "left", "right", "bottom", "bottom left", "bottom right"]
     },
-    { name: "columnar", kind: "width", group: "appearance", values: ["2", "3", "4", "5"] },
+    { name: "columns", kind: "width", group: "appearance", values: ["2", "3", "4", "5"] },
     { name: "direction", kind: "multiple", group: "layout", values: ["up", "left", "right"] },
     { name: "icon", kind: "icon", group: "content" },
     { name: "placeholder", kind: "string", group: "form" },
@@ -843,6 +843,8 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "kind", kind: "enum", group: "content", values: ["item", "header", "divider"] },
     { name: "closable", kind: "string", group: "behaviour" }
   ],
+  "ui-item-group": [],
+  "ui-item-header": [],
   "ui-items": [
     { name: "size", kind: "size", group: "appearance" },
     { name: "divided", kind: "keyOnly", group: "layout" },

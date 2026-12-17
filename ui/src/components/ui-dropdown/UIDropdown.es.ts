@@ -14,14 +14,13 @@ export const dropdownEs = {
   attributes: {
     search: "busqueda",
     button: "boton",
-    columnar: "en-columnas",
     "allow-additions": "permitir-adiciones",
     "max-selections": "max-selecciones",
     "no-results-text": "texto-sin-resultados",
     "addition-text": "texto-adicion"
   },
   events: { "ui-added": "agregado" },
-  slots: { trigger: "disparador", header: "encabezado" },
+  slots: { trigger: "disparador", header: "encabezado", footer: "pie" },
   texts: {
     noResults: "No se encontraron resultados.",
     addItem: "Añadir {value}",

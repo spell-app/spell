@@ -6,6 +6,19 @@ import { isOnPlatform, onPlatformChange } from "spell/util/platform"
 
 import { E, UIT } from "spell/ui/core"
 import { itemVocabulary } from "spell/ui/components/ui-item/UIItem.en"
+import { itemGroupVocabulary } from "./UIItemGroup.en"
+import { itemHeaderVocabulary } from "./UIItemHeader.en"
+
+/**
+ * A group of a dropdown's items, in order:  a `<ui-item-group>` (its `<ui-item-header>`'s words as `header`),
+ * or a run of items outside any group (no `header`).
+ */
+export type MenuGroup = {
+  /** the group's heading;  `undefined` for a run of items outside any group */
+  header?: string
+  /** its entries, in order */
+  entries: readonly E.MenuEntry[]
+}
 
 /****************
  * ### `SlottedItems`
@@ -29,10 +42,19 @@ import { itemVocabulary } from "spell/ui/components/ui-item/UIItem.en"
  * - An item whose shared `on-platform` leaves out this device is no option at all (epic `mockup` T53):
  *   its row is drawn here, not by the item, so the item's own hiding wouldn't reach it.
  *   Read again as the device changes (`onPlatformChange()`).
+ * - `<ui-item-group>`s:  their items are entries too, in document order, and `groups` says which group each is in
+ *   (its `<ui-item-header>`'s words, the group's heading).
+ *   - A rich item in a group draws its text only:  a slot takes only the dropdown's own children.
  ****************/
 export class SlottedItems {
-  /** Entries in document order;  tracked. */
+  /** Entries in document order, the items of every group too;  tracked. */
   @E.state accessor entries: readonly E.MenuEntry[] = []
+
+  /**
+   * The groups the entries are in, in order:  each `<ui-item-group>`, and each run of items outside one;
+   * none while there's no `<ui-item-group>`.  Tracked;  the same list while equal.
+   */
+  @E.state({ equals: isSameGroups }) accessor groups: readonly MenuGroup[] = []
 
   /** Generated slot name of each rich option. */
   readonly slots = new WeakMap<E.MenuOption, string>()
@@ -49,13 +71,13 @@ export class SlottedItems {
   /** Read `domElement`'s items now, and again on every change to its subtree once settled. */
   constructor(domElement: E.DOMElement) {
     this.domElement = domElement
-    this.entries = this.read()
+    this.update()
     onSettled(() => {
       // oxlint-disable-next-line spell-ui/no-mutation-observer -- a helper class:  `@E.watches` is for components
-      const observer = new MutationObserver(() => (this.entries = this.read()))
+      const observer = new MutationObserver(() => this.update())
       observer.observe(domElement, { childList: true, subtree: true, attributes: true, characterData: true })
-      const stopPlatform = onPlatformChange(() => (this.entries = this.read()))
-      this.entries = this.read()
+      const stopPlatform = onPlatformChange(() => this.update())
+      this.update()
       return () => {
         observer.disconnect()
         stopPlatform()
@@ -68,11 +90,34 @@ export class SlottedItems {
     return SlottedItems.selectedValueIn(this.entries, isMultiple)
   }
 
-  /** Every item child on this device (`on-platform`), read now. */
-  private read(): E.MenuEntry[] {
-    return SlottedItems.itemsOf(this.domElement)
-      .filter((element) => SlottedItems.isOnThisPlatform(element))
-      .map((element) => this.cachedEntryOf(element))
+  /** `entries` and `groups`, read now. */
+  private update() {
+    const groups = this.read()
+    this.entries = groups.flatMap((group) => group.entries)
+    this.groups = groups.some((group) => group.header !== undefined) ? groups : []
+  }
+
+  /**
+   * Every item child on this device (`on-platform`), read now, in its groups:
+   * each `<ui-item-group>`'s, and each run of items outside one.
+   */
+  private read(): MenuGroup[] {
+    const groups: MenuGroup[] = []
+    let loose: E.MenuEntry[] | undefined
+    for (const element of SlottedItems.itemsAndGroupsOf(this.domElement)) {
+      if (!SlottedItems.isOnThisPlatform(element)) continue
+      if (SlottedItems.isGroup(element)) {
+        loose = undefined
+        const entries = SlottedItems.itemsOf(element)
+          .filter((item) => SlottedItems.isOnThisPlatform(item))
+          .map((item) => this.cachedEntryOf(item, false))
+        groups.push({ header: SlottedItems.headerOf(element), entries })
+      } else {
+        if (!loose) groups.push({ entries: (loose = []) })
+        loose.push(this.cachedEntryOf(element, true))
+      }
+    }
+    return groups
   }
 
   /**
@@ -85,13 +130,16 @@ export class SlottedItems {
     return isOnPlatform(element.getAttribute(attribute) ?? undefined)
   }
 
-  /** Entry for one `<ui-item>`, reusing the cached object when nothing changed. */
-  private cachedEntryOf(element: Element): E.MenuEntry {
+  /**
+   * Entry for one `<ui-item>`, reusing the cached object when nothing changed.
+   * - `canSlot`:  a child of the dropdown itself, so a rich one's markup can be slotted into its row.
+   */
+  private cachedEntryOf(element: Element, canSlot: boolean): E.MenuEntry {
     const next = SlottedItems.entryOf(element)
     const cached = this.cache.get(element)
     const entry = cached && SlottedItems.isSameEntry(cached, next) ? cached : next
     this.cache.set(element, entry)
-    if (element.children.length > 0 && !("type" in entry)) {
+    if (canSlot && element.children.length > 0 && !("type" in entry)) {
       let slot = this.slots.get(entry)
       if (!slot) this.slots.set(entry, (slot = `${SLOT_PREFIX}${++this.counter}`))
       if (element.slot !== slot) element.slot = slot
@@ -108,10 +156,42 @@ export class SlottedItems {
    * - STATIC:  pure DOM reading, for the components and their native fallbacks alike.
    */
   static itemsOf(domElement: Element): Element[] {
+    return [...domElement.children].filter((element) => SlottedItems.isTag(element, itemVocabulary))
+  }
+
+  /**
+   * The item and `<ui-item-group>` children of `domElement`, in order (or translated aliases of them).
+   * - STATIC:  pure DOM reading, as `itemsOf()`.
+   */
+  static itemsAndGroupsOf(domElement: Element): Element[] {
     return [...domElement.children].filter(
-      (element) =>
-        element.localName === itemVocabulary.tag || SlottedItems.definitionOf(element)?.vocabulary === itemVocabulary
+      (element) => SlottedItems.isTag(element, itemVocabulary) || SlottedItems.isGroup(element)
     )
+  }
+
+  /**
+   * Is `element` a `<ui-item-group>`, or a translated alias of it?
+   * - STATIC:  pure.
+   */
+  static isGroup(element: Element): boolean {
+    return SlottedItems.isTag(element, itemGroupVocabulary)
+  }
+
+  /**
+   * The words of group `element`'s first `<ui-item-header>` (or a translated alias of it);  `""` for none.
+   * - STATIC:  pure DOM reading.
+   */
+  static headerOf(element: Element): string {
+    const header = [...element.children].find((child) => SlottedItems.isTag(child, itemHeaderVocabulary))
+    return header?.textContent?.trim() ?? ""
+  }
+
+  /**
+   * Is `element` the tag of `vocabulary`, or a translated alias of it?
+   * - STATIC:  pure.
+   */
+  private static isTag(element: Element, vocabulary: E.ComponentVocabulary): boolean {
+    return element.localName === vocabulary.tag || SlottedItems.definitionOf(element)?.vocabulary === vocabulary
   }
 
   /**
@@ -213,3 +293,19 @@ export class SlottedItems {
 const SLOT_PREFIX = "ui-item-"
 /** The shared attribute naming the devices an item is for. */
 const ON_PLATFORM = "on-platform"
+
+/**
+ * Equality of two lists of groups:  the same headings, and the same entries (by identity:  `cachedEntryOf()`).
+ * - `SlottedItems.groups`' `equals`:  a module function, as a decorator can't read its own class while it's defined.
+ */
+function isSameGroups(a: readonly MenuGroup[], b: readonly MenuGroup[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every(
+      (group, index) =>
+        group.header === b[index]!.header &&
+        group.entries.length === b[index]!.entries.length &&
+        group.entries.every((entry, at) => entry === b[index]!.entries[at])
+    )
+  )
+}

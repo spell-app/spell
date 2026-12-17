@@ -151,6 +151,27 @@ describe("UIDropdown.css examples", () => {
     expect(getComputedStyle(menu.querySelector(".filtered.item")!).display).toBe("none")
   })
 
+  it("lays groups out as columns, `columns` across, their rows full width, a footer under them with a line above", () => {
+    adoptIntoPage(SHEETS)
+    const root = Sheets.render(EXAMPLES["./examples/variations.html"]!)
+    const dropdown = root.querySelector<HTMLElement>(".ui.two.column.dropdown")!
+    const menu = open(dropdown)
+    const listbox = menu.querySelector<HTMLElement>(":scope > .listbox")!
+    expect(getComputedStyle(listbox).display).toBe("grid")
+    expect(getComputedStyle(listbox).gridTemplateColumns.split(" ")).toHaveLength(2)
+    const [fruits, vegetables] = [...listbox.querySelectorAll<HTMLElement>(".group")]
+    expect(vegetables!.getBoundingClientRect().top).toBe(fruits!.getBoundingClientRect().top)
+    expect(vegetables!.getBoundingClientRect().left).toBeGreaterThanOrEqual(fruits!.getBoundingClientRect().right - 1)
+    const item = fruits!.querySelector<HTMLElement>(".item")!
+    expect(item.getBoundingClientRect().width).toBeCloseTo(fruits!.getBoundingClientRect().width, 0)
+    expect(getComputedStyle(fruits!.querySelector(".header")!).textTransform).toBe("uppercase")
+    const footer = menu.querySelector<HTMLElement>(":scope > .footer")!
+    expect(getComputedStyle(footer).borderTopStyle).toBe("solid")
+    expect(getComputedStyle(footer).textAlign).toBe("center")
+    expect(footer.getBoundingClientRect().top).toBeGreaterThanOrEqual(listbox.getBoundingClientRect().bottom - 1)
+    expect(footer.getBoundingClientRect().width).toBeCloseTo(menu.clientWidth, 0)
+  })
+
   it("takes a public token from a wrapper (static markup)", () => {
     adoptIntoPage(SHEETS)
     const root = Sheets.render(

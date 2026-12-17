@@ -159,12 +159,14 @@ export const dropdownVocabulary = {
         "(`top left` => below, arrow at its top left).  Pointing menus never flip."
     },
     {
-      name: "columnar",
+      name: "columns",
       group: "appearance",
       kind: "width",
       widthClass: "column",
       values: ["2", "3", "4", "5"],
-      description: 'Lays the menu items out in columns:  `columnar="3"` => `three column`.'
+      description:
+        'Lays the menu out in columns:  `columns="3"` => `three column`.  Its items flow across them;  ' +
+        "with `<ui-item-group>`s, each group is a column, that many across, more on a next row."
     },
     {
       name: "direction",
@@ -276,10 +278,19 @@ export const dropdownVocabulary = {
     }
   ],
   slots: [
-    { name: "", description: "`<ui-item>`s:  the options, headers and dividers, in order." },
+    {
+      name: "",
+      description: "`<ui-item>`s:  the options, headers and dividers, in order;  or `<ui-item-group>`s of them."
+    },
     { name: "trigger", description: "Custom trigger content, e.g. an icon and a word, instead of the text." },
     { name: "header", description: "Content at the top of the menu, e.g. a header or a search input." },
-    { name: "icon", description: "Replaces the caret, or the `labeled` icon." }
+    { name: "icon", description: "Replaces the caret, or the `labeled` icon." },
+    {
+      name: "footer",
+      description:
+        "Content under the menu's items, across the whole menu, a line above it, e.g. a button:  " +
+        "a click there does what it says, picks nothing, and closes the menu."
+    }
   ],
   parts: [
     { name: "trigger", description: "The combobox `<button>` covering the dropdown (not `search`)." },

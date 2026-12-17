@@ -76,6 +76,8 @@ export const ROOT_SHEETS: Readonly<Record<string, readonly OptionalSheetName[]>>
   "ui-include": ["colors-shared", "sizes-shared", "utilities", "animations"],
   "ui-input": [],
   "ui-item": [],
+  "ui-item-group": [],
+  "ui-item-header": [],
   "ui-items": [],
   "ui-json": [],
   "ui-json-buttons": [],

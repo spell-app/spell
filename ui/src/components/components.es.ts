@@ -43,6 +43,8 @@ import { containerEs } from "spell/ui/components/ui-container/UIContainer.es"
 import { dimmerEs } from "spell/ui/components/ui-dimmer/UIDimmer.es"
 import { dividerEs } from "spell/ui/components/ui-divider/UIDivider.es"
 import { dropdownEs } from "spell/ui/components/ui-dropdown/UIDropdown.es"
+import { itemGroupEs } from "spell/ui/components/ui-dropdown/UIItemGroup.es"
+import { itemHeaderEs } from "spell/ui/components/ui-dropdown/UIItemHeader.es"
 import { embedEs } from "spell/ui/components/ui-embed/UIEmbed.es"
 import { emojiEs } from "spell/ui/components/ui-emoji/UIEmoji.es"
 import { feedEs } from "spell/ui/components/ui-feed/UIFeed.es"
@@ -735,6 +737,8 @@ export const es: Dictionary = Vocabulary.dictionaryFrom(sharedEs, [
   dimmerEs,
   dividerEs,
   dropdownEs,
+  itemGroupEs,
+  itemHeaderEs,
   embedEs,
   emojiEs,
   feedEs,

@@ -384,6 +384,185 @@ describe("<ui-dropdown> keyboard", () => {
 })
 
 ////////////////
+// ## Columns and groups
+////////////////
+
+/** Two headed columns, the first longer, and a footer button. */
+const PRODUCE = `<ui-dropdown selection columns="2" placeholder="Produce">
+  <ui-item-group>
+    <ui-item-header>Fruits</ui-item-header>
+    <ui-item value="apple">Apple</ui-item><ui-item value="banana">Banana</ui-item><ui-item value="cherry">Cherry</ui-item>
+  </ui-item-group>
+  <ui-item-group>
+    <ui-item-header>Vegetables</ui-item-header>
+    <ui-item value="carrot">Carrot</ui-item><ui-item value="leek">Leek</ui-item>
+  </ui-item-group>
+  <button slot="footer" type="button">Add produce</button>
+</ui-dropdown>`
+
+describe("<ui-dropdown> columns and groups", () => {
+  /** Open `html`'s dropdown by keyboard, and return its pieces. */
+  async function opened(html: string) {
+    const pieces = await dropdown(html)
+    pieces.combobox.focus()
+    await userEvent.keyboard("{ArrowDown}")
+    await ElementFixture.tick()
+    return pieces
+  }
+
+  /** The rendered groups:  each one's name (its heading's words) and its rows' words. */
+  function groupsOf(menu: HTMLElement) {
+    return [...menu.querySelectorAll<HTMLElement>(":scope > .group")].map((group) => ({
+      name:
+        menu.getRootNode() instanceof ShadowRoot && group.getAttribute("aria-labelledby")
+          ? (menu.getRootNode() as ShadowRoot).getElementById(group.getAttribute("aria-labelledby")!)!.textContent
+          : undefined,
+      rows: [...group.querySelectorAll("[role=option]")].map((row) => row.textContent)
+    }))
+  }
+
+  it("draws each group as a named column, `columns` of them across, the footer under them", async () => {
+    const { root, menu } = await opened(PRODUCE)
+    const popover = root.querySelector<HTMLElement>(".menu")!
+    // a listbox holds only options and groups:  with a footer, it's a box inside the menu, the footer beside it
+    expect(popover.role).toBe(null)
+    expect(menu.parentElement).toBe(popover)
+    expect(groupsOf(menu)).toEqual([
+      { name: "Fruits", rows: ["Apple", "Banana", "Cherry"] },
+      { name: "Vegetables", rows: ["Carrot", "Leek"] }
+    ])
+    expect([...menu.querySelectorAll(".group")].map((group) => group.getAttribute("role"))).toEqual(["group", "group"])
+    expect(getComputedStyle(menu).display).toBe("grid")
+    const [fruits, vegetables] = [...menu.querySelectorAll<HTMLElement>(".group")].map((group) =>
+      group.getBoundingClientRect()
+    )
+    expect(vegetables!.left).toBeGreaterThanOrEqual(fruits!.right - 1)
+    expect(vegetables!.top).toBe(fruits!.top)
+    const footer = popover.querySelector<HTMLElement>(":scope > .footer")!.getBoundingClientRect()
+    expect(footer.top).toBeGreaterThanOrEqual(fruits!.bottom - 1)
+    expect(footer.width).toBeCloseTo(popover.clientWidth, 0)
+    expect(getComputedStyle(popover.querySelector(".footer")!).borderTopStyle).toBe("solid")
+  })
+
+  it("puts a third group on a next row", async () => {
+    const { menu } = await opened(
+      PRODUCE.replace(
+        "</ui-item-group>\n  <button",
+        "</ui-item-group><ui-item-group><ui-item-header>Herbs</ui-item-header><ui-item>Basil</ui-item></ui-item-group>\n  <button"
+      )
+    )
+    const [fruits, , herbs] = [...menu.querySelectorAll<HTMLElement>(".group")].map((group) =>
+      group.getBoundingClientRect()
+    )
+    expect(herbs!.left).toBe(fruits!.left)
+    expect(herbs!.top).toBeGreaterThanOrEqual(fruits!.bottom - 1)
+  })
+
+  it("without `columns`, draws its groups as headed blocks in one list", async () => {
+    const { menu } = await opened(PRODUCE.replace(' columns="2"', ""))
+    expect(getComputedStyle(menu).display).toBe("block")
+    expect(groupsOf(menu).map((group) => group.name)).toEqual(["Fruits", "Vegetables"])
+    const [fruits, vegetables] = [...menu.querySelectorAll<HTMLElement>(".group")].map((group) =>
+      group.getBoundingClientRect()
+    )
+    expect(vegetables!.top).toBeGreaterThanOrEqual(fruits!.bottom - 1)
+  })
+
+  it("`columns` with no groups flows its items across the columns, as before", async () => {
+    const { rows } = await opened(
+      `<ui-dropdown selection columns="2" placeholder="Pick"><ui-item>A</ui-item><ui-item>B</ui-item><ui-item>C</ui-item></ui-dropdown>`
+    )
+    const [a, b, c] = rows().map((row) => row.getBoundingClientRect())
+    expect(b!.top).toBe(a!.top)
+    expect(b!.left).toBeGreaterThan(a!.left)
+    expect(c!.left).toBe(a!.left)
+  })
+
+  it("Down goes on from a column's last choice to the next column's first;  Up comes back", async () => {
+    const { highlighted } = await opened(PRODUCE)
+    expect(highlighted()).toBe("Apple")
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}")
+    await ElementFixture.tick()
+    expect(highlighted()).toBe("Cherry")
+    await userEvent.keyboard("{ArrowDown}")
+    await ElementFixture.tick()
+    expect(highlighted()).toBe("Carrot")
+    await userEvent.keyboard("{ArrowUp}")
+    await ElementFixture.tick()
+    expect(highlighted()).toBe("Cherry")
+  })
+
+  it("Right and Left go to the same row of the column beside, else its last;  not past the ends", async () => {
+    const { highlighted } = await opened(PRODUCE)
+    await userEvent.keyboard("{ArrowDown}{ArrowRight}")
+    await ElementFixture.tick()
+    expect(highlighted()).toBe("Leek")
+    await userEvent.keyboard("{ArrowRight}")
+    await ElementFixture.tick()
+    expect(highlighted()).toBe("Leek")
+    await userEvent.keyboard("{ArrowLeft}")
+    await ElementFixture.tick()
+    expect(highlighted()).toBe("Banana")
+    await userEvent.keyboard("{ArrowDown}{ArrowRight}")
+    await ElementFixture.tick()
+    expect(highlighted()).toBe("Leek")
+  })
+
+  it("a search hides a column with no match, heading too, and Left / Right stay the text cursor's", async () => {
+    const { host, combobox, menu, highlighted } = await dropdown(
+      PRODUCE.replace("<ui-dropdown selection", "<ui-dropdown search selection")
+    )
+    await userEvent.type(combobox, "err")
+    await ElementFixture.tick()
+    expect(groupsOf(menu)).toEqual([{ name: "Fruits", rows: ["Cherry"] }])
+    expect(menu.textContent).not.toContain("Vegetables")
+    await userEvent.clear(combobox)
+    await userEvent.type(combobox, "a")
+    await ElementFixture.tick()
+    expect(highlighted()).toBe("Apple")
+    await userEvent.keyboard("{ArrowRight}")
+    await ElementFixture.tick()
+    expect(highlighted()).toBe("Apple")
+    expect(host.value).toBeFalsy()
+  })
+
+  it("Tab moves into the footer;  its click runs its own action, picks nothing and closes the menu", async () => {
+    const { host, combobox, highlighted } = await opened(PRODUCE)
+    const button = host.querySelector("button")!
+    const clicks = vi.fn()
+    button.addEventListener("click", clicks)
+    const changes = record(host, "ui-changed")
+    expect(highlighted()).toBe("Apple")
+    await userEvent.keyboard("{Tab}")
+    await ElementFixture.tick()
+    expect(document.activeElement).toBe(button)
+    expect(combobox.getAttribute("aria-expanded")).toBe("true")
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
+    await ElementFixture.tick()
+    expect(host.shadowRoot!.activeElement).toBe(combobox)
+    expect(combobox.getAttribute("aria-expanded")).toBe("true")
+    await userEvent.click(button)
+    await ElementFixture.tick()
+    expect(clicks).toHaveBeenCalledTimes(1)
+    expect(changes).toEqual([])
+    expect(host.value).toBeFalsy()
+    expect(combobox.getAttribute("aria-expanded")).toBe("false")
+  })
+
+  it("without a footer, Tab closes the menu as before", async () => {
+    const { combobox } = await opened(PRODUCE.replace(/<button slot="footer"[^]*?<\/button>/, ""))
+    await userEvent.keyboard("{Tab}")
+    await ElementFixture.tick()
+    expect(combobox.getAttribute("aria-expanded")).toBe("false")
+  })
+
+  it("passes axe open, with its groups and footer", async () => {
+    const { host } = await opened(PRODUCE)
+    await expectAccessible(host)
+  })
+})
+
+////////////////
 // ## Search
 ////////////////
 
