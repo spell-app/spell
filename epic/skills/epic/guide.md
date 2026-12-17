@@ -73,6 +73,9 @@ Tests come in three tiers, never a full run per commit (epic `epic-engine` T90; 
 3. after merging into `main`:  the full suite (`epic turns run test -- yarn test`, at the repo's root) only when
    `epic agents last <name>` exits 0:  no other agent of the epic still runs;  what it finds becomes an issue
 - the parser's speed test only for a change on its hot path (`parser/src/parser/`, the spell rules' matching)
+- a small change (a CSS value, a theme token, a few words, in one or two files;  no new markup or logic) takes the
+  light routine:  the quickest check on just what it touches, merge, then the full check in the background, not
+  waited on;  no before / after measuring or pictures unless asked (the epic skill's same section)
 Each piece of work goes into `main` the moment it's done and merges cleanly (`epic merge <epic>`), never held for the
 phase's end, so the person sees it at once (the same section;  a standing rule).  Never ask whether to merge:
 `epic worktree merge-main` first, always;  failures that aren't this work's don't hold it.  It can't:  say why on its

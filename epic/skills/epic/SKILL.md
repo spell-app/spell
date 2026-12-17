@@ -633,6 +633,15 @@ Owen, 2026-11-15:  "the main session should just respond to me rather than doing
       once, before merging, never again after `merge-main`
       - this narrows the standing "speed test on parser changes":  not for writers, compiled output, core, docs or
         tests
+    - a SMALL change takes the light routine (epic `spell-main` T16;  Owen, 2026-12-17, on a 2-line gap change that
+      took a helper 10+ minutes, mostly setup and checks:  "This should take very little time at all, why so long?"):
+      - small:  a CSS value, a theme token, a word or two of text, in one or two files;  no new markup, no logic, no
+        change to the kit itself.  Anything else takes the tiers above
+      - the routine:  make the change, run the repo's quickest check on just what it touches (a page check with
+        `--only <those pages>`, or the one test file beside it), merge;  then start the full check in the background
+        without waiting on it, and fix and merge again only if it fails
+      - no before / after measuring, no pictures, unless the person asked for one
+      - the brief says it's small, and gives it to a cheaper model (`model: "sonnet"`)
     - why turns at all:  three full runs at once drove the load to about 50, and failed tests on their 5-second
       timeouts;  the root's `yarn review` over every folder held the turn 30+ minutes while every other agent waited
       (epic `epic-engine` I313)
