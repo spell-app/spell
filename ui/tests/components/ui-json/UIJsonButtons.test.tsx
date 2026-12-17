@@ -37,11 +37,12 @@ describe("<ui-json-buttons>", () => {
     const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue()
     onTestFinished(() => writeText.mockRestore())
     const { buttons, viewer } = await render(
-      `<ui-json-buttons for="meta"></ui-json-buttons><ui-json id="meta" no-header>{ "name": "a" }</ui-json>`
+      `<ui-json-buttons for="meta"></ui-json-buttons><ui-json id="meta">{ "name": "a" }</ui-json>`
     )
     const { copy } = await tools(buttons)
     expect(getComputedStyle(buttons).display).toBe("inline-flex")
-    expect(viewer.shadowRoot!.querySelector("[part~=header]")).toBeNull()
+    // the viewer draws no Copy of its own while a `<ui-json-buttons>` has it
+    expect(viewer.shadowRoot!.querySelector("[part~=floating]")).toBeNull()
     expect(copy.getAttribute("exportparts")).toBe("button: button")
 
     const copied = vi.fn()
@@ -54,7 +55,7 @@ describe("<ui-json-buttons>", () => {
 
   test("without `for`:  the viewer just after it", async () => {
     const { buttons, viewer } = await render(
-      `<ui-json-buttons></ui-json-buttons><ui-json no-header>{ "name": "a" }</ui-json>`
+      `<ui-json-buttons></ui-json-buttons><ui-json>{ "name": "a" }</ui-json>`
     )
     const { copy } = await tools(buttons)
     const copied = vi.fn()
@@ -85,7 +86,7 @@ describe("<ui-json-buttons>", () => {
 
   test("a viewer added just after it, in the same frame, is found", async () => {
     const root = await ElementFixture.render<HTMLElement>(`<div><ui-json-buttons for="late"></ui-json-buttons></div>`)
-    root.insertAdjacentHTML("beforeend", `<ui-json id="late" no-header>{ "a": 1 }</ui-json>`)
+    root.insertAdjacentHTML("beforeend", `<ui-json id="late">{ "a": 1 }</ui-json>`)
     await ElementFixture.settle()
     await tools(root.querySelector<HTMLElement>("ui-json-buttons")!)
   })

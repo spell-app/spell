@@ -22305,24 +22305,6 @@
               "fieldName": "quotes"
             },
             {
-              "name": "no-header",
-              "description": "Hides the header row, which holds the Copy button.  A `<ui-json-buttons>` that names it can draw Copy somewhere else, such as a panel's top right;  `copy` floats it over the text.",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "noHeader"
-            },
-            {
-              "name": "copy",
-              "description": "Draws the Copy button floating over the top right of the JSON text, with no header row:  it is always shown, and may overlap a closed first line.  `no-header copy` is the usual pair.",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "copyButton"
-            },
-            {
               "name": "editable",
               "description": "Double-click a key or a value to edit it, in a control that fits the value:  a text field for a string, a number field for a number, a date picker for an ISO date, a checkbox for `true` / `false`, a pick list for a key `editors` gives choices.  Enter (or leaving it) keeps the edit, Escape drops it.  `value` changes and `ui-changed` is sent;  what's open stays open.",
               "type": {
@@ -22592,15 +22574,11 @@
               "description": "The box round it all."
             },
             {
-              "name": "header",
-              "description": "The bar above the data, holding Copy.  `<ui-json-buttons>` draws Copy elsewhere."
-            },
-            {
               "name": "floating",
-              "description": "The box round Copy when it floats over the text (`copy`)."
+              "description": "The box round Copy, floating over the top right of the text."
             },
             {
-              "name": "header-button",
+              "name": "copy-button",
               "description": "The Copy button's inner button (`<ui-button>`'s `button` part), so a page can size it."
             },
             {
@@ -22738,8 +22716,8 @@
           "name": "UIJsonButtons",
           "tagName": "ui-json-buttons",
           "customElement": true,
-          "summary": "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  Give that viewer `no-header`, or it shows twice.",
-          "description": "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  Give that viewer `no-header`, or it shows twice.\n\nAlso known as:  json toolbar, copy json button, json header buttons.",
+          "summary": "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  The viewer then draws no Copy of its own.",
+          "description": "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  The viewer then draws no Copy of its own.\n\nAlso known as:  json toolbar, copy json button, json header buttons.",
           "attributes": [
             {
               "name": "for",

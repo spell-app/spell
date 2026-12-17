@@ -1058,8 +1058,6 @@ export const HELP_TABLE: Readonly<
         "What it shows, as a PROPERTY: any value, or a thing as its data, every field it holds (a json document's whole file, every key as it was sent), and Spell's own `$type`, as its JSON says it.",
       depth: "How many levels start open: `1`, the top object or array alone; `0`, everything closed.",
       quotes: 'Keys in quotes, as JSON writes them: `"type": "optical"`.',
-      "no-header": "Hides the header row, which holds the Copy button.",
-      copy: "Draws the Copy button floating over the top right of the JSON text, with no header row: it is always shown, and may overlap a closed first line.",
       editable:
         "Double-click a key or a value to edit it, in a control that fits the value: a text field for a string, a number field for a number, a date picker for an ISO date, a checkbox for `true` / `false`, a pick list for a key `editors` gives choices.",
       editors: 'With `editable`, the control for each key, as a PROPERTY: `{ direction: ["in", "out"], when: "date" }`.'

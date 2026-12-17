@@ -29418,20 +29418,6 @@
           }
         },
         {
-          "name": "no-header",
-          "description": {
-            "kind": "markdown",
-            "value": "Hides the header row, which holds the Copy button.  A `<ui-json-buttons>` that names it can draw Copy somewhere else, such as a panel's top right;  `copy` floats it over the text.\n\nTakes:  flag (present / absent)\nDefault:  `false`"
-          }
-        },
-        {
-          "name": "copy",
-          "description": {
-            "kind": "markdown",
-            "value": "Draws the Copy button floating over the top right of the JSON text, with no header row:  it is always shown, and may overlap a closed first line.  `no-header copy` is the usual pair.\n\nTakes:  flag (present / absent)\nDefault:  `false`"
-          }
-        },
-        {
           "name": "editable",
           "description": {
             "kind": "markdown",
@@ -29804,7 +29790,7 @@
       "name": "ui-json-buttons",
       "description": {
         "kind": "markdown",
-        "value": "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  Give that viewer `no-header`, or it shows twice.\n\nAlso known as:  json toolbar, copy json button, json header buttons."
+        "value": "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  The viewer then draws no Copy of its own.\n\nAlso known as:  json toolbar, copy json button, json header buttons."
       },
       "attributes": [
         {

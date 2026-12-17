@@ -859,8 +859,6 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "value", kind: "json", group: "behaviour" },
     { name: "depth", kind: "number", group: "behaviour" },
     { name: "quotes", kind: "boolean", group: "appearance" },
-    { name: "no-header", kind: "boolean", group: "appearance" },
-    { name: "copy", kind: "boolean", group: "appearance" },
     { name: "editable", kind: "boolean", group: "behaviour" },
     { name: "editors", kind: "json", group: "behaviour" }
   ],

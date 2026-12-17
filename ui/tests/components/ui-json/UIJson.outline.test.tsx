@@ -123,30 +123,14 @@ describe("<ui-json> outline", () => {
     expect(copy.shadowRoot!.querySelector("button")!.getAttribute("aria-label")).toBe("Copied")
   })
 
-  test("the header holds Copy alone, its inner button part `header-button`;  no quotes button", async () => {
+  test("Copy floats over the text with no header row, its inner button part `copy-button`;  no quotes button", async () => {
     const element = await json(`<ui-json>{ "name": "a" }</ui-json>`)
-    const buttons = [...element.shadowRoot!.querySelectorAll<HTMLElement>("ui-button.tool")]
-    expect(buttons.map((button) => button.getAttribute("exportparts"))).toEqual(["button: header-button"])
-    expect(buttons[0]!.classList.contains("copy")).toBe(true)
-    expect(element.shadowRoot!.querySelector("ui-button.quotes")).toBeNull()
-    expect(element.shadowRoot!.querySelector("[part~=header]")).not.toBeNull()
-  })
-
-  test("`copy`:  no header row;  Copy floats over the text, still copying with its label", async () => {
-    const element = await json(`<ui-json copy>{ "name": "a" }</ui-json>`)
-    expect(element.shadowRoot!.querySelector("[part~=header]")).toBeNull()
-    const floating = element.shadowRoot!.querySelector("[part~=floating]")!
-    const copy = floating.querySelector("ui-button.copy")!
-    expect(copy.getAttribute("title")).toBe("Copy JSON")
-    expect(element.shadowRoot!.querySelectorAll("ui-button.tool")).toHaveLength(1)
-  })
-
-  test("`no-header copy`:  no row, Copy floats;  `no-header` alone:  no Copy at all", async () => {
-    const both = await json(`<ui-json no-header copy>{ "name": "a" }</ui-json>`)
-    expect(both.shadowRoot!.querySelector("[part~=header]")).toBeNull()
-    expect(both.shadowRoot!.querySelector("[part~=floating] ui-button.copy")).not.toBeNull()
-    const neither = await json(`<ui-json no-header>{ "name": "a" }</ui-json>`)
-    expect(neither.shadowRoot!.querySelector("ui-button")).toBeNull()
+    const root = element.shadowRoot!
+    expect(root.querySelector("[part~=header]")).toBeNull()
+    const buttons = [...root.querySelectorAll<HTMLElement>("ui-button.tool")]
+    expect(buttons.map((button) => button.getAttribute("exportparts"))).toEqual(["button: copy-button"])
+    expect(root.querySelector("[part~=floating] ui-button.copy")!.getAttribute("title")).toBe("Copy JSON")
+    expect(root.querySelector("ui-button.quotes")).toBeNull()
   })
 
   test("`quotes` and `setQuotes()` still work with no button", async () => {

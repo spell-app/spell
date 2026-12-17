@@ -22,7 +22,7 @@ export const jsonButtonsVocabulary = {
   partOfSpeech: "action",
   description:
     "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's " +
-    'top right (`in="actions"`), for the viewer `for` names.  Give that viewer `no-header`, or it shows twice.',
+    'top right (`in="actions"`), for the viewer `for` names.  The viewer then draws no Copy of its own.',
   attributes: [
     {
       name: "for",

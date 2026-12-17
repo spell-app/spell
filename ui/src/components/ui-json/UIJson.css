@@ -1,9 +1,8 @@
 /*
  * The style sheet of `<ui-json>`:  ours, not Fomantic's.
  * - It styles the component's shadow DOM:  `<div class="ui json" part="viewer">`, holding
- *   - its `<div class="header tools">`:  one `<ui-button class="tool">`, its inner button part `header-button`
- *     (styled by `UIJsonButtons.css`, which `<ui-json-buttons>` draws the same button with)
- *   - or, with `copy`, a `<div class="floating tools">` over the text's top right, always shown
+ *   - its `<div class="floating tools">` over the text's top right, always shown:  one `<ui-button class="tool">`,
+ *     its inner button part `copy-button` (styled by `UIJsonButtons.css`, which `<ui-json-buttons>` draws it with)
  *   - its `<div class="body">`:  a `<div class="row" style="--level: n">` per line
  *   - An object's or array's line is also `.container`,
  *     with a `<button class="toggle">` (a chevron `<ui-icon>`) in the gutter and, closed, `<span class="preview">`.
@@ -94,16 +93,8 @@
     background: var(--_ui-json-hover-background);
   }
 
-  /* at the start:  a box's top end is where a host's own buttons sit (an example's code button);
-     its button, and its row, are `UIJsonButtons.css`'s */
-  .header {
-    padding-block-end: 0.25em;
-    margin-block-end: 0.25em;
-    border-block-end: 1px solid var(--ui-border-color, transparent);
-  }
-
   /*
-   * `copy`:  Copy floats over the top right of the text, always shown.  The first line is generally `{` or `[`, so it
+   * Copy floats over the top right of the text, always shown.  The first line is generally `{` or `[`, so it
    * rarely meets text;  where it does, it overlaps.  Its backing keeps it legible, and the 2px round it keeps its
    * focus ring whole.
    */

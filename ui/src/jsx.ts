@@ -26365,28 +26365,6 @@ export interface UIJsonAttributes {
    */
   "prop:quotes"?: boolean | "" | "false"
   /**
-   * Hides the header row, which holds the Copy button.  A `<ui-json-buttons>` that names it can draw Copy somewhere else, such as a panel's top right;  `copy` floats it over the text.
-   * - takes:  flag (present / absent)
-   * - default:  `false`
-   */
-  "no-header"?: boolean | ""
-  /**
-   * `no-header`, as the DOM element's property.
-   * @deprecated write `no-header` -- `prop:` stays only for compiled spell
-   */
-  "prop:noHeader"?: boolean | ""
-  /**
-   * Draws the Copy button floating over the top right of the JSON text, with no header row:  it is always shown, and may overlap a closed first line.  `no-header copy` is the usual pair.
-   * - takes:  flag (present / absent)
-   * - default:  `false`
-   */
-  copy?: boolean | ""
-  /**
-   * `copy`, as the DOM element's property.
-   * @deprecated write `copy` -- `prop:` stays only for compiled spell
-   */
-  "prop:copyButton"?: boolean | ""
-  /**
    * Double-click a key or a value to edit it, in a control that fits the value:  a text field for a string, a number field for a number, a date picker for an ISO date, a checkbox for `true` / `false`, a pick list for a key `editors` gives choices.  Enter (or leaving it) keeps the edit, Escape drops it.  `value` changes and `ui-changed` is sent;  what's open stays open.
    * - takes:  flag (present / absent)
    * - default:  `false`
@@ -66664,7 +66642,7 @@ declare module "@solidjs/web/types/jsx.js" {
        */
       "ui-json": UIJsonJSXAttributes
       /**
-       * `<ui-json-buttons>`:  JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in="actions"`), for the viewer `for` names.  Give that viewer `no-header`, or it shows twice.
+       * `<ui-json-buttons>`:  JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in="actions"`), for the viewer `for` names.  The viewer then draws no Copy of its own.
        * - also known as:  json toolbar, copy json button, json header buttons
        */
       "ui-json-buttons": UIJsonButtonsJSXAttributes

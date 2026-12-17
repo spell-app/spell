@@ -12,10 +12,9 @@
 			- Its text is the data, or `source` loads it from a file on the same site.
 			- `load` says when:  `eager` (at once), `visible` or `idle`.
 			- `depth` says how many levels start open, `quotes="no"` drops the quotes round keys,
-			  `no-header` hides the header row that holds Copy,
-			  and `copy` floats Copy over the top right of the text (`no-header copy` is the usual pair).
+			  and Copy floats over the top right of the text.
 			- `<ui-json-buttons for="id">` draws a viewer's Copy button somewhere else,
-			  such as a panel's top right:  give the viewer an `id` and `no-header`.
+			  such as a panel's top right:  give the viewer an `id`.
 			- `hidden` holds the data without showing it.
 			- An element that takes JSON reads a `<ui-json>` child by itself, and keeps it out of sight.
 			  `<ui-tree-diagram>` does, and follows it as it changes.
@@ -33,21 +32,21 @@
 
 	<section label="Buttons elsewhere">
 		<markdown>
-			A viewer's Copy button sits above its data, in its header;  `copy` floats it over the text.
+			A viewer's Copy button floats over the top right of its data.
 			To put it in a panel's top right instead, beside its title,
-			write a `<json-buttons>` in the panel's actions, and `no-header` on the viewer:
+			write a `<json-buttons>` in the panel's actions:
 
 			```spell
 			<section label="Board">
 				<json-buttons for="board" in="actions" />
-				<json id="board" no-header>{ "name": "demo", "ports": 4 }</json>
+				<json id="board">{ "name": "demo", "ports": 4 }</json>
 			</section>
 			```
 
 			- `for` names the viewer, by its `id`, in the same page;  without it, the viewer just after it.
 			- The button is the viewer's own:  Copy shows its tick once it has copied.
 			- No viewer there:  no button, and a warning in the console.
-			- Without `no-header`, Copy shows twice:  above the data too.
+			- The viewer it names draws no Copy of its own, so Copy never shows twice.
 			- In Spanish it's `<botones-json para="...">`.
 		</>
 	</>

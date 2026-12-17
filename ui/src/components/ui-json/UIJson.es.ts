@@ -14,11 +14,9 @@ export const jsonEs = {
   attributes: {
     depth: "profundidad",
     quotes: "comillas",
-    "no-header": "sin-encabezado",
-    copy: "copiar",
     editors: "editores"
   },
-  parts: { viewer: "visor", floating: "flotante", "header-button": "boton-de-encabezado", toggle: "plegador", preview: "vista-previa" },
+  parts: { viewer: "visor", floating: "flotante", "copy-button": "boton-de-copiar", toggle: "plegador", preview: "vista-previa" },
   texts: {
     sourceLoading: "Cargando {source}",
     sourceLoadError: "No se pudo cargar {source}.",

@@ -11869,6 +11869,13 @@
       }
     },
     {
+      "name": "::part(copy-button)",
+      "description": {
+        "kind": "markdown",
+        "value": "Part of:\n\n- `<ui-json>`:  The Copy button's inner button (`<ui-button>`'s `button` part), so a page can size it."
+      }
+    },
+    {
       "name": "::part(count)",
       "description": {
         "kind": "markdown",
@@ -12166,7 +12173,7 @@
       "name": "::part(floating)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-json>`:  The box round Copy when it floats over the text (`copy`)."
+        "value": "Part of:\n\n- `<ui-json>`:  The box round Copy, floating over the top right of the text."
       }
     },
     {
@@ -12257,14 +12264,7 @@
       "name": "::part(header)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-calendar>`:  The row with previous / title / next.\n- `<ui-card>`:  The `header` shorthand.\n- `<ui-example>`:  The `<ui-header>` title.\n- `<ui-flyout>`:  The `header` shorthand.\n- `<ui-header>`:  The header box (`<div>`, `<h1>` ... `<h6>`, or `<a>`).\n- `<ui-json>`:  The bar above the data, holding Copy.  `<ui-json-buttons>` draws Copy elsewhere.\n- `<ui-message>`:  The `header` shorthand.\n- `<ui-modal>`:  The `header` shorthand.\n- `<ui-page>`:  The header region.\n- `<ui-panel>`:  The title text box.\n- `<ui-placeholder-header>`:  The header block;  with `image`, its `::before` is the square.\n- `<ui-popup>`:  The `header` shorthand.\n- `<ui-property-editor>`:  The title text box.\n- `<ui-property-group>`:  The title text box.\n- `<ui-section>`:  The title text box.\n- `<ui-toast>`:  The `header` shorthand.\n- `<ui-toc>`:  The `<ui-header>` with `heading`'s text."
-      }
-    },
-    {
-      "name": "::part(header-button)",
-      "description": {
-        "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-json>`:  The Copy button's inner button (`<ui-button>`'s `button` part), so a page can size it."
+        "value": "Part of:\n\n- `<ui-calendar>`:  The row with previous / title / next.\n- `<ui-card>`:  The `header` shorthand.\n- `<ui-example>`:  The `<ui-header>` title.\n- `<ui-flyout>`:  The `header` shorthand.\n- `<ui-header>`:  The header box (`<div>`, `<h1>` ... `<h6>`, or `<a>`).\n- `<ui-message>`:  The `header` shorthand.\n- `<ui-modal>`:  The `header` shorthand.\n- `<ui-page>`:  The header region.\n- `<ui-panel>`:  The title text box.\n- `<ui-placeholder-header>`:  The header block;  with `image`, its `::before` is the square.\n- `<ui-popup>`:  The `header` shorthand.\n- `<ui-property-editor>`:  The title text box.\n- `<ui-property-group>`:  The title text box.\n- `<ui-section>`:  The title text box.\n- `<ui-toast>`:  The `header` shorthand.\n- `<ui-toc>`:  The `<ui-header>` with `heading`'s text."
       }
     },
     {

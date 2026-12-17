@@ -14,13 +14,13 @@ import buttonsCSS from "./UIJsonButtons.css?inline"
  * the `<ui-json>` it names (epic `spell-main` T9).
  *
  * - So a panel can put it in its top right:  `<ui-json-buttons for="meta" slot="actions">` beside
- *   `<ui-json id="meta" no-header>`;  in Spell, `<json-buttons for="meta" in="actions" />`.
+ *   `<ui-json id="meta">`;  in Spell, `<json-buttons for="meta" in="actions" />`.
  * - Its viewer:  the one `for` names, in its own tree (`Invoker.resolve()`, as a button's `commandfor`);
  *   without `for`, the element just after it.
  *   - Looked for once connected, and again before the next paint (the viewer may be added just after it);
  *     none then:  no buttons, `display: none`, and one console warning.
- * - The button is the viewer's own (`UIJson.buttons()`):  its `copy()`, its texts and its Copied tick, live.  Its inner buttons are part `button`.
- * - Nothing turns the viewer's header off:  the page writes `no-header` on it.
+ * - The button is the viewer's own (`UIJson.buttons()`):  its `copy()`, its texts and its Copied tick, live.  Its inner button is part `button`.
+ * - While it's bound, the viewer's own floating Copy isn't drawn (`externalButtons`):  no attribute, Copy never twice.
  ****************/
 export class UIJsonButtons extends E.UIComponent<typeof jsonButtonsVocabulary> {
   @E.proto static vocabulary = jsonButtonsVocabulary
@@ -28,6 +28,14 @@ export class UIJsonButtons extends E.UIComponent<typeof jsonButtonsVocabulary> {
 
   /** The viewer whose buttons these are, once found and drawn. */
   @E.state accessor viewer: UIJson | undefined = undefined
+
+  /** While bound, the viewer draws no Copy of its own. */
+  @E.onChange("viewer")
+  protected onViewerChanged(viewer: UIJson | undefined) {
+    if (!viewer) return
+    viewer.externalButtons++
+    return () => void viewer.externalButtons--
+  }
 
   /** Always `:state(json-buttons)`:  its sheet's host rules match it, never a viewer's. */
   @E.cssState("json-buttons")
