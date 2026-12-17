@@ -56,13 +56,19 @@
 		</>
 
 		<section label="No quotes" sticky="stack" collapsible dividing>
-			<example "No quotes" description="`quotes=\"no\"` shows keys without quotes, as JSON5 allows;  the header's quotes button does the same.  Copy always copies JSON.">
+			<example "No quotes" description="`quotes=\"no\"` shows keys without quotes, as JSON5 allows;  Copy always copies JSON.">
 				<json quotes="no">{ "name": "port-a", "two words": 2, "lanes": [0, 1, 2, 3] }</json>
 			</example>
 		</>
 
+		<section label="Copy over the text" sticky="stack" collapsible dividing>
+			<example "Copy over the text" description="`no-header copy` draws no header row:  Copy floats over the top right of the text.">
+				<json no-header copy>{ "name": "demo", "kind": "optical", "ports": 4 }</json>
+			</example>
+		</>
+
 		<section label="Buttons elsewhere" sticky="stack" collapsible dividing>
-			<example "Buttons elsewhere" description="`<json-buttons for>` draws a viewer's Copy and quotes buttons where it's written:  here in a section's actions, at its top right.  The viewer has `no-header`, so they don't show twice.">
+			<example "Buttons elsewhere" description="`<json-buttons for>` draws a viewer's Copy button where it's written:  here in a section's actions, at its top right.  The viewer has `no-header`, so it doesn't show twice.">
 				<section label="Board">
 					<json-buttons for="board-data" in="actions" />
 					<json id="board-data" no-header>{ "name": "demo", "kind": "optical", "ports": 4, "tags": ["in", "test"] }</json>

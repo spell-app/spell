@@ -22297,7 +22297,7 @@
             },
             {
               "name": "quotes",
-              "description": "Keys in quotes, as JSON writes them:  `\"type\": \"optical\"`.  `quotes=\"no\"`:  `type: \"optical\"`, as JSON5 allows (a key that isn't a name keeps its quotes).  The header's quotes button sets it.  Copy always copies JSON.",
+              "description": "Keys in quotes, as JSON writes them:  `\"type\": \"optical\"`.  `quotes=\"no\"`:  `type: \"optical\"`, as JSON5 allows (a key that isn't a name keeps its quotes).  Copy always copies JSON.",
               "type": {
                 "text": "boolean"
               },
@@ -22306,12 +22306,21 @@
             },
             {
               "name": "no-header",
-              "description": "Hides the header:  the Copy and quotes buttons.  A `<ui-json-buttons>` that names it draws them somewhere else, such as a panel's top right.",
+              "description": "Hides the header row, which holds the Copy button.  A `<ui-json-buttons>` that names it can draw Copy somewhere else, such as a panel's top right;  `copy` floats it over the text.",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
               "fieldName": "noHeader"
+            },
+            {
+              "name": "copy",
+              "description": "Draws the Copy button floating over the top right of the JSON text, with no header row:  it is always shown, and may overlap a closed first line.  `no-header copy` is the usual pair.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "copyButton"
             },
             {
               "name": "editable",
@@ -22584,11 +22593,15 @@
             },
             {
               "name": "header",
-              "description": "The bar above the data:  Copy, then the quotes button.  `<ui-json-buttons>` draws the same two elsewhere."
+              "description": "The bar above the data, holding Copy.  `<ui-json-buttons>` draws Copy elsewhere."
+            },
+            {
+              "name": "floating",
+              "description": "The box round Copy when it floats over the text (`copy`)."
             },
             {
               "name": "header-button",
-              "description": "Copy and the quotes button:  each one's inner button (`<ui-button>`'s `button` part), so a page can size them."
+              "description": "The Copy button's inner button (`<ui-button>`'s `button` part), so a page can size it."
             },
             {
               "name": "row",
@@ -22725,8 +22738,8 @@
           "name": "UIJsonButtons",
           "tagName": "ui-json-buttons",
           "customElement": true,
-          "summary": "JSON buttons are a JSON viewer's Copy and quotes buttons, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  Give that viewer `no-header`, or they show twice.",
-          "description": "JSON buttons are a JSON viewer's Copy and quotes buttons, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  Give that viewer `no-header`, or they show twice.\n\nAlso known as:  json toolbar, copy json button, json header buttons.",
+          "summary": "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  Give that viewer `no-header`, or it shows twice.",
+          "description": "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  Give that viewer `no-header`, or it shows twice.\n\nAlso known as:  json toolbar, copy json button, json header buttons.",
           "attributes": [
             {
               "name": "for",
@@ -22887,11 +22900,11 @@
           "cssParts": [
             {
               "name": "buttons",
-              "description": "The box round the two buttons."
+              "description": "The box round the button."
             },
             {
               "name": "button",
-              "description": "Copy and the quotes button:  each one's inner button (`<ui-button>`'s `button` part), so a page can size them."
+              "description": "The Copy button's inner button (`<ui-button>`'s `button` part), so a page can size it."
             }
           ],
           "cssStates": [

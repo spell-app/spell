@@ -81,7 +81,7 @@ export class DOMJsonElement extends E.DOMLoadableElement<UIJson> {
    */
   @E.untracked
   copy(): Promise<boolean> {
-    return this.component?.copy() ?? Promise.resolve(false)
+    return this.component?.copyJson() ?? Promise.resolve(false)
   }
 
   /** Quotes round keys or not:  the `quotes` attribute. */
@@ -108,9 +108,12 @@ export class DOMJsonElement extends E.DOMLoadableElement<UIJson> {
  *
  * The outline:
  * - Two spaces per level, monospace, coloured by the theme's code tokens (`--ui-code-attr`, `--ui-code-string` ...).
- * - A header (part `header`;  `no-header` hides it), of mini `<ui-button>`s with no ring:
- *   Copy, and a toggle for the quotes round keys (`quotes`).
- *   - A `<ui-json-buttons for>` draws the same two somewhere else, such as a panel's actions (`buttons()`).
+ * - A header (part `header`;  `no-header` hides it), holding Copy, a mini `<ui-button>` with no ring.
+ *   - `copy`:  no header row;  Copy floats over the top right of the text (part `floating`), always shown:  the first
+ *     line is generally `{` or `[`, so it rarely meets text, and where it does it overlaps.
+ *     `no-header copy` is the usual pair.
+ *   - A `<ui-json-buttons for>` draws Copy somewhere else, such as a panel's actions (`buttons()`).
+ *   - The `quotes` attribute (and `setQuotes()`) sets the quotes round keys:  no button toggles it.
  * - Each object and array has a toggle in the gutter just before its own indent:
  *   a real `<button aria-expanded>` (part `toggle`) holding a chevron;  Alt-click opens or closes its branch.
  *   - Closed, it's one line:  `[ 1, 2, 3, ... ]`, `{ "a": 1, ... }`, cut to the characters that fit (`columns`).
@@ -299,7 +302,7 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
    * - NEVER throws
    */
   @E.untracked
-  async copy(): Promise<boolean> {
+  async copyJson(): Promise<boolean> {
     const content = JSON.stringify(this.value, null, 2) ?? ""
     const isCopied = await this.clipboard.copy(content)
     if (isCopied) this.send("ui-copied", { content })
@@ -320,7 +323,12 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
   protected renderContent(): JSX.Element {
     return (
       <div class="ui json" part={this.partForName("viewer")} ref={(div: HTMLElement) => (this.box = div)}>
-        <Show when={!this.noHeader && this.value !== undefined}>{this.header()}</Show>
+        <Show when={!this.noHeader && !this.copy && this.value !== undefined}>{this.header()}</Show>
+        <Show when={this.copy && this.value !== undefined}>
+          <div class="floating tools" part={this.partForName("floating")}>
+            {this.buttons(`button: ${this.partForName("header-button")}`)}
+          </div>
+        </Show>
         <span class="probe" aria-hidden="true">
           0000000000
         </span>
@@ -356,7 +364,7 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
     return () => observer.disconnect()
   }
 
-  /** The header:  its two buttons, above the data. */
+  /** The header:  its Copy button, above the data. */
   private header(): JSX.Element {
     return (
       <div class="header tools" part={this.partForName("header")}>
@@ -366,41 +374,26 @@ export class UIJson extends E.LoadableComponent<typeof jsonVocabulary> {
   }
 
   /**
-   * Copy and the quotes toggle:  mini basic `<ui-button>`s, as big as an example's code button.
-   * - Drawn by its header, and by a `<ui-json-buttons>` that names it, in its own place:  the same two, live
-   *   (the Copied tick, the quotes toggle lit while on), in this viewer's language.
-   *   `UIJsonButtons.css` styles them, in either.
-   * - The sheet takes their ring off:  a background only on hover, a fill while the quotes toggle is pressed.
-   * - The quotes toggle is a `toggle`, so its inner button says `aria-pressed`;  `selected` follows `quotes`.
-   * - `exportParts`:  each one's inner button as the drawer's part (`header-button` here), so a page can size them.
+   * The Copy button:  a mini basic `<ui-button>`, as big as an example's code button.
+   * - Drawn by its header, by the `copy` attribute's float over the text, and by a `<ui-json-buttons>` that names
+   *   this viewer, in its own place:  live (the Copied tick), in this viewer's language.
+   *   `UIJsonButtons.css` styles it, in each.
+   * - The sheet takes its ring off:  a background only on hover.
+   * - `exportParts`:  its inner button as the drawer's part (`header-button` here), so a page can size it.
    */
   buttons(exportParts: string): JSX.Element {
     const copyLabel = () => this.translationForKey(this.clipboard.isCopied ? "jsonCopied" : "jsonCopy")
     return (
-      <>
-        <ui-button
-          class="tool copy"
-          exportparts={exportParts}
-          size="mini"
-          appearance="basic"
-          icon={this.clipboard.isCopied ? COPIED_ICON : COPY_ICON}
-          aria-label={copyLabel()}
-          title={copyLabel()}
-          onClick={() => void this.copy()}
-        />
-        <ui-button
-          class="tool quotes"
-          exportparts={exportParts}
-          size="mini"
-          appearance="basic"
-          toggle=""
-          icon={QUOTES_ICON}
-          selected={this.quotes ? "" : undefined}
-          aria-label={this.translationForKey("jsonQuotes")}
-          title={this.translationForKey(this.quotes ? "jsonQuotesOff" : "jsonQuotesOn")}
-          onClick={() => this.setQuotes(!this.quotes)}
-        />
-      </>
+      <ui-button
+        class="tool copy"
+        exportparts={exportParts}
+        size="mini"
+        appearance="basic"
+        icon={this.clipboard.isCopied ? COPIED_ICON : COPY_ICON}
+        aria-label={copyLabel()}
+        title={copyLabel()}
+        onClick={() => void this.copyJson()}
+      />
     )
   }
 
@@ -915,8 +908,6 @@ type EditorHost = HTMLElement & { value?: unknown; selected?: boolean; ready?: P
 /** Copy's icons:  outline, as an example's code button is a line drawing;  the check at the same weight. */
 const COPY_ICON = "clipboard outline"
 const COPIED_ICON = "check circle outline"
-/** The quotes toggle's icon:  an opening quote mark. */
-const QUOTES_ICON = "quote-left"
 /** How many characters a closed object or array shows at least;  and before it's measured. */
 const PREVIEW_MIN = 24
 const PREVIEW_CHARS = 90

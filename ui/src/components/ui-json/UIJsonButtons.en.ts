@@ -1,16 +1,16 @@
 /**
  * The English vocabulary of `<ui-json-buttons>`:  every name the tag uses.
  * - The shape is `E.ComponentVocabulary` (`spell/ui/vocabulary`).
- * - Its buttons' names and tooltips are the viewer's own texts (`jsonCopy`, `jsonQuotes` ... in `UIJson.en.ts`):
- *   the same two buttons, drawn somewhere else.
+ * - Its buttons' names and tooltips are the viewer's own texts (`jsonCopy` ... in `UIJson.en.ts`):
+ *   the same button, drawn somewhere else.
  */
 
 import type { E } from "spell/ui/core"
 
 /****************
  * ### `jsonButtonsVocabulary`
- * The names of `<ui-json-buttons>`, a JSON viewer's Copy and quotes buttons, drawn where it's written (a panel's
- * actions, `in="actions"`) for the `<ui-json>` it names:  `<div class="tools" part="buttons">` holding the two.
+ * The names of `<ui-json-buttons>`, a JSON viewer's Copy button, drawn where it's written (a panel's
+ * actions, `in="actions"`) for the `<ui-json>` it names:  `<div class="tools" part="buttons">` holding it.
  ****************/
 export const jsonButtonsVocabulary = {
   tag: "ui-json-buttons",
@@ -21,8 +21,8 @@ export const jsonButtonsVocabulary = {
   noun: "JSON buttons",
   partOfSpeech: "action",
   description:
-    "JSON buttons are a JSON viewer's Copy and quotes buttons, drawn where they're written, such as a panel's " +
-    'top right (`in="actions"`), for the viewer `for` names.  Give that viewer `no-header`, or they show twice.',
+    "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's " +
+    'top right (`in="actions"`), for the viewer `for` names.  Give that viewer `no-header`, or it shows twice.',
   attributes: [
     {
       name: "for",
@@ -37,11 +37,10 @@ export const jsonButtonsVocabulary = {
   events: [],
   slots: [],
   parts: [
-    { name: "buttons", description: "The box round the two buttons." },
+    { name: "buttons", description: "The box round the button." },
     {
       name: "button",
-      description:
-        "Copy and the quotes button:  each one's inner button (`<ui-button>`'s `button` part), so a page can size them."
+      description: "The Copy button's inner button (`<ui-button>`'s `button` part), so a page can size it."
     }
   ],
   states: [

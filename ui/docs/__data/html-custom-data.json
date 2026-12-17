@@ -29414,14 +29414,21 @@
           "name": "quotes",
           "description": {
             "kind": "markdown",
-            "value": "Keys in quotes, as JSON writes them:  `\"type\": \"optical\"`.  `quotes=\"no\"`:  `type: \"optical\"`, as JSON5 allows (a key that isn't a name keeps its quotes).  The header's quotes button sets it.  Copy always copies JSON.\n\nTakes:  flag (present / absent)\nDefault:  `true`"
+            "value": "Keys in quotes, as JSON writes them:  `\"type\": \"optical\"`.  `quotes=\"no\"`:  `type: \"optical\"`, as JSON5 allows (a key that isn't a name keeps its quotes).  Copy always copies JSON.\n\nTakes:  flag (present / absent)\nDefault:  `true`"
           }
         },
         {
           "name": "no-header",
           "description": {
             "kind": "markdown",
-            "value": "Hides the header:  the Copy and quotes buttons.  A `<ui-json-buttons>` that names it draws them somewhere else, such as a panel's top right.\n\nTakes:  flag (present / absent)\nDefault:  `false`"
+            "value": "Hides the header row, which holds the Copy button.  A `<ui-json-buttons>` that names it can draw Copy somewhere else, such as a panel's top right;  `copy` floats it over the text.\n\nTakes:  flag (present / absent)\nDefault:  `false`"
+          }
+        },
+        {
+          "name": "copy",
+          "description": {
+            "kind": "markdown",
+            "value": "Draws the Copy button floating over the top right of the JSON text, with no header row:  it is always shown, and may overlap a closed first line.  `no-header copy` is the usual pair.\n\nTakes:  flag (present / absent)\nDefault:  `false`"
           }
         },
         {
@@ -29797,7 +29804,7 @@
       "name": "ui-json-buttons",
       "description": {
         "kind": "markdown",
-        "value": "JSON buttons are a JSON viewer's Copy and quotes buttons, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  Give that viewer `no-header`, or they show twice.\n\nAlso known as:  json toolbar, copy json button, json header buttons."
+        "value": "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  Give that viewer `no-header`, or it shows twice.\n\nAlso known as:  json toolbar, copy json button, json header buttons."
       },
       "attributes": [
         {

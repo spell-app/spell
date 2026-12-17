@@ -123,33 +123,38 @@ describe("<ui-json> outline", () => {
     expect(copy.shadowRoot!.querySelector("button")!.getAttribute("aria-label")).toBe("Copied")
   })
 
-  test("the quotes button turns quotes off and on", async () => {
-    const element = await json(`<ui-json>{ "name": "a" }</ui-json>`)
-    const quotes = element.shadowRoot!.querySelector<HTMLElement>("ui-button.quotes")!
-    // its inner button says whether it's pressed:  a `toggle`
-    const pressed = () => quotes.shadowRoot!.querySelector("button")!.getAttribute("aria-pressed")
-    expect(pressed()).toBe("true")
-    quotes.click()
-    await ElementFixture.settle()
-    expect(element.getAttribute("quotes")).toBe("no")
-    expect(pressed()).toBe("false")
-    expect(lines(element)[1]).toBe('name: "a"')
-    quotes.click()
-    await ElementFixture.settle()
-    expect(element.hasAttribute("quotes")).toBe(false)
-    expect(pressed()).toBe("true")
-  })
-
-  test("the header's buttons:  each inner button is part `header-button`;  the quotes button shows an icon", async () => {
+  test("the header holds Copy alone, its inner button part `header-button`;  no quotes button", async () => {
     const element = await json(`<ui-json>{ "name": "a" }</ui-json>`)
     const buttons = [...element.shadowRoot!.querySelectorAll<HTMLElement>("ui-button.tool")]
-    expect(buttons.map((button) => button.getAttribute("exportparts"))).toEqual([
-      "button: header-button",
-      "button: header-button"
-    ])
-    const quotes = element.shadowRoot!.querySelector<HTMLElement>("ui-button.quotes")!
-    expect(quotes.getAttribute("icon")).toBe("quote-left")
-    expect(quotes.querySelector(".glyph")).toBeNull()
+    expect(buttons.map((button) => button.getAttribute("exportparts"))).toEqual(["button: header-button"])
+    expect(buttons[0]!.classList.contains("copy")).toBe(true)
+    expect(element.shadowRoot!.querySelector("ui-button.quotes")).toBeNull()
+    expect(element.shadowRoot!.querySelector("[part~=header]")).not.toBeNull()
+  })
+
+  test("`copy`:  no header row;  Copy floats over the text, still copying with its label", async () => {
+    const element = await json(`<ui-json copy>{ "name": "a" }</ui-json>`)
+    expect(element.shadowRoot!.querySelector("[part~=header]")).toBeNull()
+    const floating = element.shadowRoot!.querySelector("[part~=floating]")!
+    const copy = floating.querySelector("ui-button.copy")!
+    expect(copy.getAttribute("title")).toBe("Copy JSON")
+    expect(element.shadowRoot!.querySelectorAll("ui-button.tool")).toHaveLength(1)
+  })
+
+  test("`no-header copy`:  no row, Copy floats;  `no-header` alone:  no Copy at all", async () => {
+    const both = await json(`<ui-json no-header copy>{ "name": "a" }</ui-json>`)
+    expect(both.shadowRoot!.querySelector("[part~=header]")).toBeNull()
+    expect(both.shadowRoot!.querySelector("[part~=floating] ui-button.copy")).not.toBeNull()
+    const neither = await json(`<ui-json no-header>{ "name": "a" }</ui-json>`)
+    expect(neither.shadowRoot!.querySelector("ui-button")).toBeNull()
+  })
+
+  test("`quotes` and `setQuotes()` still work with no button", async () => {
+    const element = await json(`<ui-json>{ "name": "a" }</ui-json>`)
+    ;(element as unknown as { setQuotes(on: boolean): void }).setQuotes(false)
+    await ElementFixture.settle()
+    expect(element.getAttribute("quotes")).toBe("no")
+    expect(lines(element)[1]).toBe('name: "a"')
   })
 
   test("nothing to show:  says so", async () => {

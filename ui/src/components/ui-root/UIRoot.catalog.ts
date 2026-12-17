@@ -810,7 +810,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
   "ui-json": {
     folder: "ui-json",
     skeleton: { parts: [{ shape: "paragraph", lines: 4 }] },
-    attributes: ["source", "load", "value", "depth", "quotes", "no-header", "editable", "editors"]
+    attributes: ["source", "load", "value", "depth", "quotes", "no-header", "copy", "editable", "editors"]
   },
   "ui-json-buttons": {
     folder: "ui-json",

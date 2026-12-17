@@ -76,7 +76,7 @@ export const jsonVocabulary = {
       default: true,
       description:
         'Keys in quotes, as JSON writes them:  `"type": "optical"`.  `quotes="no"`:  `type: "optical"`, as JSON5 ' +
-        "allows (a key that isn't a name keeps its quotes).  The header's quotes button sets it.  Copy always copies JSON."
+        "allows (a key that isn't a name keeps its quotes).  Copy always copies JSON."
     },
     {
       name: "no-header",
@@ -84,8 +84,18 @@ export const jsonVocabulary = {
       kind: "boolean",
       default: false,
       description:
-        "Hides the header:  the Copy and quotes buttons.  A `<ui-json-buttons>` that names it draws them somewhere " +
-        "else, such as a panel's top right."
+        "Hides the header row, which holds the Copy button.  A `<ui-json-buttons>` that names it can draw Copy " +
+        "somewhere else, such as a panel's top right;  `copy` floats it over the text."
+    },
+    {
+      name: "copy",
+      group: "appearance",
+      kind: "boolean",
+      default: false,
+      property: "copyButton",
+      description:
+        "Draws the Copy button floating over the top right of the JSON text, with no header row:  it is always " +
+        "shown, and may overlap a closed first line.  `no-header copy` is the usual pair."
     },
     {
       name: "editable",
@@ -142,12 +152,12 @@ export const jsonVocabulary = {
     {
       name: "header",
       description:
-        "The bar above the data:  Copy, then the quotes button.  `<ui-json-buttons>` draws the same two elsewhere."
+        "The bar above the data, holding Copy.  `<ui-json-buttons>` draws Copy elsewhere."
     },
+    { name: "floating", description: "The box round Copy when it floats over the text (`copy`)." },
     {
       name: "header-button",
-      description:
-        "Copy and the quotes button:  each one's inner button (`<ui-button>`'s `button` part), so a page can size them."
+      description: "The Copy button's inner button (`<ui-button>`'s `button` part), so a page can size it."
     },
     { name: "row", description: "Each line." },
     {
@@ -168,9 +178,6 @@ export const jsonVocabulary = {
     ...UIT.SourceTexts,
     { key: "jsonCopy", text: "Copy JSON", description: "The header's Copy button." },
     { key: "jsonCopied", text: "Copied", description: "The Copy button, for a moment after it copied." },
-    { key: "jsonQuotes", text: "Quotes round keys", description: "The quotes button's name (a toggle)." },
-    { key: "jsonQuotesOff", text: "Hide the quotes round keys", description: "The quotes button's tooltip, on." },
-    { key: "jsonQuotesOn", text: "Show the quotes round keys", description: "The quotes button's tooltip, off." },
     { key: "jsonEditKey", text: "Key", description: "The field a key is edited in." },
     { key: "jsonEditValue", text: "Value", description: "The control a value is edited in." },
     { key: "jsonOpen", text: "Open {key}", description: "A closed object's or array's toggle." },

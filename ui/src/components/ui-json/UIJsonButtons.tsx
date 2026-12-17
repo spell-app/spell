@@ -10,17 +10,16 @@ import buttonsCSS from "./UIJsonButtons.css?inline"
 
 /****************
  * ### `UIJsonButtons`
- * The component behind `<ui-json-buttons>`:  a JSON viewer's Copy and quotes buttons, drawn where it's written, for
+ * The component behind `<ui-json-buttons>`:  a JSON viewer's Copy button, drawn where it's written, for
  * the `<ui-json>` it names (epic `spell-main` T9).
  *
- * - So a panel can put them in its top right:  `<ui-json-buttons for="meta" slot="actions">` beside
+ * - So a panel can put it in its top right:  `<ui-json-buttons for="meta" slot="actions">` beside
  *   `<ui-json id="meta" no-header>`;  in Spell, `<json-buttons for="meta" in="actions" />`.
  * - Its viewer:  the one `for` names, in its own tree (`Invoker.resolve()`, as a button's `commandfor`);
  *   without `for`, the element just after it.
  *   - Looked for once connected, and again before the next paint (the viewer may be added just after it);
  *     none then:  no buttons, `display: none`, and one console warning.
- * - The buttons are the viewer's own (`UIJson.buttons()`):  its `copy()` and `setQuotes()`, its texts, its Copied
- *   tick and its quotes state, live.  Its inner buttons are part `button`.
+ * - The button is the viewer's own (`UIJson.buttons()`):  its `copy()`, its texts and its Copied tick, live.  Its inner buttons are part `button`.
  * - Nothing turns the viewer's header off:  the page writes `no-header` on it.
  ****************/
 export class UIJsonButtons extends E.UIComponent<typeof jsonButtonsVocabulary> {
