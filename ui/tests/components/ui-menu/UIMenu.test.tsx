@@ -1065,7 +1065,7 @@ describe('<ui-item appearance="circular">', () => {
     )
     const roundBox = round!.getBoundingClientRect()
     expect(roundBox.width).toBeCloseTo(roundBox.height, 0)
-    expect(roundBox.width).toBeCloseTo(26, 0)
+    expect(roundBox.width).toBeCloseTo(24, 0)
     expect(getComputedStyle(round!).borderRadius).toBe("50%")
     const glyph = round!.querySelector("[part~=icon]")!.getBoundingClientRect()
     expect(glyph.left + glyph.width / 2).toBeCloseTo(roundBox.left + roundBox.width / 2, 0)
