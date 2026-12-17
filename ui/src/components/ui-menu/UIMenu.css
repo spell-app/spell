@@ -1606,14 +1606,16 @@
   /*
    * Circular:  an item of its icon alone, in a circle (`<ui-item appearance="circular">`;  epic `editor` T90, T91:
    * the editor's top bar's code, compiled code, Inspect app and Add, and the Inspector card's Inspect app)
-   * - as wide as it's tall, `--ui-menu-circular-item-size` (2em), its glyph centred
+   * - as wide as it's tall, `--ui-menu-circular-item-size`, else the compact control height of its menu
+   *   (`--_ui-control-compact`, `sizes.shared.css`;  epic `spell-main` P12:  24px at 13px, beside Run | Edit), its
+   *   glyph centred
    * - every surround round:  its hover, and pressed (above), as `<ui-button appearance="circular">` is
    * - NOT for an option a segmented menu chooses:  its sliding thumb keeps the options' corners
    */
   :host(:state(in-menu)) > .circular.item {
     box-sizing: border-box;
-    inline-size: var(--ui-menu-circular-item-size, 2em);
-    block-size: var(--ui-menu-circular-item-size, 2em);
+    inline-size: var(--ui-menu-circular-item-size, var(--_ui-control-compact, 2em));
+    block-size: var(--ui-menu-circular-item-size, var(--_ui-control-compact, 2em));
     padding: 0;
     gap: 0;
     justify-content: center;

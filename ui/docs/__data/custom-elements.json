@@ -26857,7 +26857,7 @@
             },
             {
               "name": "--ui-menu-circular-item-size",
-              "default": "2em"
+              "default": "var(--_ui-control-compact, 2em)"
             }
           ],
           "contentParts": [

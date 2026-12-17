@@ -5024,7 +5024,7 @@
     {
       "id": "sizes",
       "title": "Sizes",
-      "description": "Component sizes, as ratios of `--ui-font-size`:  `size=\"large\"` sets `--ui-scale` to one.",
+      "description": "Component sizes, as ratios of `--ui-font-size`:  `size=\"large\"` sets `--ui-scale` to one, its text a whole pixel;  and each size's steps of the control height, 4px each.",
       "tokens": [
         {
           "name": "--ui-size-mini",
@@ -5072,6 +5072,54 @@
           "name": "--ui-size-massive",
           "default": "2",
           "description": "`massive` size ratio.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-mini",
+          "default": "-3",
+          "description": "`mini` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-tiny",
+          "default": "-2",
+          "description": "`tiny` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-small",
+          "default": "-1",
+          "description": "`small` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-medium",
+          "default": "0",
+          "description": "`medium` control height:  its 4px steps from `medium`'s.",
+          "type": "length"
+        },
+        {
+          "name": "--ui-size-steps-large",
+          "default": "1",
+          "description": "`large` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-big",
+          "default": "2",
+          "description": "`big` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-huge",
+          "default": "3",
+          "description": "`huge` control height:  its 4px steps from `medium`'s.",
+          "type": "number"
+        },
+        {
+          "name": "--ui-size-steps-massive",
+          "default": "4",
+          "description": "`massive` control height:  its 4px steps from `medium`'s.",
           "type": "number"
         }
       ]
@@ -7412,12 +7460,6 @@
           "default": "pointer",
           "description": "The cursor over a control:  a button, a menu item, a tab.",
           "type": "other"
-        },
-        {
-          "name": "--ui-control-height",
-          "default": "0px",
-          "description": "A control's height at the medium size;  `0px`:  its padding says how tall it is.",
-          "type": "length"
         },
         {
           "name": "--ui-duration-fast",

@@ -6844,7 +6844,7 @@
       "name": "--ui-menu-circular-item-size",
       "description": {
         "kind": "markdown",
-        "value": "`<ui-menu>`'s token.  Default:  `2em`"
+        "value": "`<ui-menu>`'s token.  Default:  `var(--_ui-control-compact, 2em)`"
       }
     },
     {

@@ -249,7 +249,9 @@ ui-app-menu.AppMenu ui-menu.ModeTools.AddTools::part(menu) {
    (`:not(...)` only to outweigh the bar's rule) */
 ui-menu.ModeTabs ui-item:not([appearance~="circular"])::part(item) {
   gap: round(0.4em, var(--ui-grid, 4px));
-  padding-block: var(--ui-menu-segmented-header-bar-item-padding-block, 0.5em);
+  /* none above and below:  the tabs fill Spell UI's control height for a segmented header, 24px at 13px (epic
+     `spell-main` P12;  was 0.5em, 26px) */
+  padding-block: var(--ui-menu-segmented-header-bar-item-padding-block, 0px);
   padding-inline: var(--ui-menu-segmented-header-bar-item-padding-inline, round(0.9em, var(--ui-grid, 4px)));
 }
 /* ... its icons (Inspect app, the code, the compiled code, Anatomy) are Spell UI's circular items
