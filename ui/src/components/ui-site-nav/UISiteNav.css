@@ -51,6 +51,8 @@
       light-dark(oklch(0 0 0 / 0.04), oklch(0 0 0 / 0.18))
     );
     --_ui-site-nav-group-radius: var(--ui-site-nav-group-radius, var(--ui-radius-l));
+    /* unset, none:  the tree beneath (inherited through its shadow root) keeps its own em sizes */
+    --_ui-site-nav-font-size: var(--ui-site-nav-font-size, initial);
     display: flex;
     flex-direction: column;
     /* in a column (a `<ui-page-layout>`'s drawer):  the whole of it, so its foot is at the bottom */

@@ -74076,6 +74076,12 @@
           "type": "length"
         },
         {
+          "name": "--ui-site-nav-font-size",
+          "default": "initial",
+          "description": "unset, none: the tree beneath (inherited through its shadow root) keeps its own em sizes",
+          "type": "length"
+        },
+        {
           "name": "--ui-site-nav-bar-height",
           "default": "calc(var(--_site-nav-row-height) + 1em)",
           "type": "length"

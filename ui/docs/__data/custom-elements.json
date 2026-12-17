@@ -46750,6 +46750,11 @@
               "default": "var(--ui-radius-l)"
             },
             {
+              "name": "--ui-site-nav-font-size",
+              "default": "initial",
+              "description": "unset, none: the tree beneath (inherited through its shadow root) keeps its own em sizes"
+            },
+            {
               "name": "--ui-site-nav-bar-height",
               "default": "calc(var(--_site-nav-row-height) + 1em)"
             }

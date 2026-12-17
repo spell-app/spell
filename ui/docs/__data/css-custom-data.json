@@ -9557,6 +9557,13 @@
       }
     },
     {
+      "name": "--ui-site-nav-font-size",
+      "description": {
+        "kind": "markdown",
+        "value": "unset, none: the tree beneath (inherited through its shadow root) keeps its own em sizes\n\n`<ui-site-nav>`'s token.  Default:  `initial`"
+      }
+    },
+    {
       "name": "--ui-site-nav-bar-height",
       "description": {
         "kind": "markdown",

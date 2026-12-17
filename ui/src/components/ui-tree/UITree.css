@@ -19,7 +19,7 @@
  *   | `--ui-tree-nav-ease` | how they ease |
  *   | `--ui-tree-nav-font-size` | a row's words, against the tree's:  `0.875em` |
  *   | `--ui-tree-nav-row-height` | a row's least height:  `2.25em` of its words, on the 4px grid |
- *   - `--ui-site-nav-font-size` (a `<ui-site-nav>`'s, set on it or round it) draws a row's words, and a group's
+ *   - `--ui-site-nav-font-size` (a `<ui-site-nav>`'s, which hands it down as `--_ui-site-nav-font-size`) draws a row's words, and a group's
  *     heading, at exactly that size:  `12px`.  Unset, a row is `--ui-tree-nav-font-size` and a heading `0.8125em`.
  *     Set, the room round a row (its inset, its group heading's) is that size's, not the tree's, so it stays whole px.
  *   - A row's rows stay drawn while it's closed, a one-row grid 0fr tall, so they ease;  never under reduced motion.
@@ -37,12 +37,12 @@
     --_ui-tree-selected-color: var(--ui-tree-selected-color, var(--ui-primary-text, var(--ui-text-color)));
     --_ui-tree-muted-color: var(--ui-tree-muted-color, var(--ui-text-muted));
     --_ui-tree-path-background: var(--ui-tree-path-background, var(--ui-background));
-    --_ui-tree-nav-font-size: var(--ui-site-nav-font-size, var(--ui-tree-nav-font-size, 0.875em));
-    --_ui-tree-nav-group-font-size: var(--ui-site-nav-font-size, 0.8125em);
+    --_ui-tree-nav-font-size: var(--_ui-site-nav-font-size, var(--ui-tree-nav-font-size, 0.875em));
+    --_ui-tree-nav-group-font-size: var(--_ui-site-nav-font-size, 0.8125em);
     /* set, an absolute size:  the room round the words follows it (unset, these two are invalid, and each rule's
        fallback keeps the em of the tree's text) */
-    --_ui-tree-nav-row-inset: calc(var(--ui-site-nav-font-size) / 2);
-    --_ui-tree-nav-group-inset: calc(var(--ui-site-nav-font-size) * 0.75);
+    --_ui-tree-nav-row-inset: calc(var(--_ui-site-nav-font-size) / 2);
+    --_ui-tree-nav-group-inset: calc(var(--_ui-site-nav-font-size) * 0.75);
     --_ui-tree-nav-row-height: var(--ui-tree-nav-row-height, round(2.25em, var(--ui-grid, 4px)));
     /*
      * how far past a label's box what's in it may draw:  a focus ring's reach.  A label, its words and its which clip
