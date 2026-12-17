@@ -934,6 +934,7 @@
    * a compact button's height (`UIButton.css`:  a line of 1em, and its `compact` ratio of its padding above and
    * below), the text its usual size:  the room above and below it what's left of that height once its line (1em) and
    * frame are taken;  the search input's room follows (`--_dropdown-search-padding-block`)
+   * - the room before the text as the room above and below it (the caret's inset follows)
    * - not `multiple`:  its chips keep their room;  nor the menu's items
    */
   .ui.compact.dropdown {
@@ -944,6 +945,7 @@
       1em + 2 * var(--ui-button-compact-ratio, 0.75) * var(--ui-button-padding-block, var(--ui-space-s))
     );
     --_ui-dropdown-padding-block: calc((var(--_dropdown-compact-height) - 1em) / 2 - var(--ui-border-width));
+    --_ui-dropdown-padding-inline: var(--_ui-dropdown-padding-block);
     --_ui-dropdown-min-height: max(var(--ui-control-height, 0px) * var(--ui-scale, 1), var(--_dropdown-compact-height));
   }
   /* its icons mid-box, as its text:  stretched taller in a row (an input's `action` slot), they stayed a compact box's

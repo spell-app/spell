@@ -441,6 +441,7 @@
    * (`UIButton.css`:  a line of 1em, and its `compact` ratio of its padding above and below), the text its usual
    * size:  the room above and below it what's left of that height once its line and frame are taken
    * - the line a whole number of pixels, so the heights are equal to the pixel, not a fraction off
+   * - the room before the text as the room above and below it (the caret keeps its distance from the end)
    * - not `multiple`:  a list box keeps its rows
    */
   .ui.compact.select {
@@ -455,6 +456,7 @@
         ) /
         2 - var(--ui-border-width)
     );
+    --_ui-select-padding-inline: var(--_select-pad-block);
   }
 
   /* Fluid:  full width. */
