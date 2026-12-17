@@ -74617,6 +74617,12 @@
           "type": "length"
         },
         {
+          "name": "--ui-site-nav-font-size",
+          "default": "initial",
+          "description": "unset, none: the tree beneath (inherited through its shadow root) keeps its own em sizes",
+          "type": "length"
+        },
+        {
           "name": "--ui-site-nav-bar-height",
           "default": "calc(var(--_site-nav-row-height) + 1em)",
           "type": "length"
@@ -76089,11 +76095,6 @@
           "type": "color"
         },
         {
-          "name": "--ui-tree-nav-font-size",
-          "default": "0.875em",
-          "type": "length"
-        },
-        {
           "name": "--ui-tree-nav-row-height",
           "default": "round(2.25em, var(--ui-grid, 4px))",
           "type": "length"
@@ -76176,6 +76177,11 @@
         {
           "name": "--ui-tree-detail-max-width",
           "default": "50%",
+          "type": "length"
+        },
+        {
+          "name": "--ui-tree-nav-font-size",
+          "default": "0.875em",
           "type": "length"
         },
         {

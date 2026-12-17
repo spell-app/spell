@@ -47216,6 +47216,11 @@
               "default": "var(--ui-radius-l)"
             },
             {
+              "name": "--ui-site-nav-font-size",
+              "default": "initial",
+              "description": "unset, none: the tree beneath (inherited through its shadow root) keeps its own em sizes"
+            },
+            {
               "name": "--ui-site-nav-bar-height",
               "default": "calc(var(--_site-nav-row-height) + 1em)"
             }
@@ -59145,10 +59150,6 @@
               "default": "var(--ui-background)"
             },
             {
-              "name": "--ui-tree-nav-font-size",
-              "default": "0.875em"
-            },
-            {
               "name": "--ui-tree-nav-row-height",
               "default": "round(2.25em, var(--ui-grid, 4px))"
             },
@@ -59215,6 +59216,10 @@
             {
               "name": "--ui-tree-detail-max-width",
               "default": "50%"
+            },
+            {
+              "name": "--ui-tree-nav-font-size",
+              "default": "0.875em"
             },
             {
               "name": "--ui-tree-detail-background",

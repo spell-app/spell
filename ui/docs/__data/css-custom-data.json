@@ -9557,6 +9557,13 @@
       }
     },
     {
+      "name": "--ui-site-nav-font-size",
+      "description": {
+        "kind": "markdown",
+        "value": "unset, none: the tree beneath (inherited through its shadow root) keeps its own em sizes\n\n`<ui-site-nav>`'s token.  Default:  `initial`"
+      }
+    },
+    {
       "name": "--ui-site-nav-bar-height",
       "description": {
         "kind": "markdown",
@@ -11167,13 +11174,6 @@
       }
     },
     {
-      "name": "--ui-tree-nav-font-size",
-      "description": {
-        "kind": "markdown",
-        "value": "`<ui-tree>`'s token.  Default:  `0.875em`"
-      }
-    },
-    {
       "name": "--ui-tree-nav-row-height",
       "description": {
         "kind": "markdown",
@@ -11290,6 +11290,13 @@
       "description": {
         "kind": "markdown",
         "value": "`<ui-tree>`'s token.  Default:  `50%`"
+      }
+    },
+    {
+      "name": "--ui-tree-nav-font-size",
+      "description": {
+        "kind": "markdown",
+        "value": "`<ui-tree>`'s token.  Default:  `0.875em`"
       }
     },
     {
