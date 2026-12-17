@@ -51,21 +51,21 @@
 		<section label="Depth" sticky="stack" collapsible dividing>
 			<example "Depth" description="`depth` says how many levels start open:  `3` here, and `0` closes everything.">
 				<json depth="3">{ "board": { "name": "demo", "parts": { "a1": { "kind": "switch", "on": false }, "b2": { "kind": "lamp", "watts": 60 } } } }</json>
-				<json depth="0" no-header>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]</json>
+				<json depth="0">[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]</json>
 			</example>
 		</>
 
 		<section label="No quotes" sticky="stack" collapsible dividing>
-			<example "No quotes" description="`quotes=\"no\"` shows keys without quotes, as JSON5 allows;  the header's quotes button does the same.  Copy always copies JSON.">
+			<example "No quotes" description="`quotes=\"no\"` shows keys without quotes, as JSON5 allows;  Copy always copies JSON.">
 				<json quotes="no">{ "name": "port-a", "two words": 2, "lanes": [0, 1, 2, 3] }</json>
 			</example>
 		</>
 
 		<section label="Buttons elsewhere" sticky="stack" collapsible dividing>
-			<example "Buttons elsewhere" description="`<json-buttons for>` draws a viewer's Copy and quotes buttons where it's written:  here in a section's actions, at its top right.  The viewer has `no-header`, so they don't show twice.">
+			<example "Buttons elsewhere" description="`<json-buttons for>` draws a viewer's Copy button where it's written:  here in a section's actions, at its top right.  The viewer then draws no Copy of its own, so it doesn't show twice.">
 				<section label="Board">
 					<json-buttons for="board-data" in="actions" />
-					<json id="board-data" no-header>{ "name": "demo", "kind": "optical", "ports": 4, "tags": ["in", "test"] }</json>
+					<json id="board-data">{ "name": "demo", "kind": "optical", "ports": 4, "tags": ["in", "test"] }</json>
 				</section>
 			</example>
 		</>

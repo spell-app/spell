@@ -11676,14 +11676,14 @@
       "name": "::part(button)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-button>`:  The inner `<button>` (or `<a>`).\n- `<ui-json-buttons>`:  Copy and the quotes button:  each one's inner button (`<ui-button>`'s `button` part), so a page can size them.\n- `<ui-select>`:  The customizable select's button (not in browsers without one).\n- `<ui-uploader>`:  The button that opens the file dialog:  a `<ui-button>`.\n- `<ui-zoom>`:  The button over the shrunk view that shows it full size."
+        "value": "Part of:\n\n- `<ui-button>`:  The inner `<button>` (or `<a>`).\n- `<ui-json-buttons>`:  The Copy button's inner button (`<ui-button>`'s `button` part), so a page can size it.\n- `<ui-select>`:  The customizable select's button (not in browsers without one).\n- `<ui-uploader>`:  The button that opens the file dialog:  a `<ui-button>`.\n- `<ui-zoom>`:  The button over the shrunk view that shows it full size."
       }
     },
     {
       "name": "::part(buttons)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-device>`:  The thick bottom edge, holding its own buttons and the slotted ones.\n- `<ui-json-buttons>`:  The box round the two buttons."
+        "value": "Part of:\n\n- `<ui-device>`:  The thick bottom edge, holding its own buttons and the slotted ones.\n- `<ui-json-buttons>`:  The box round the button."
       }
     },
     {
@@ -11873,6 +11873,13 @@
       "description": {
         "kind": "markdown",
         "value": "Part of:\n\n- `<ui-code>`:  The copy button."
+      }
+    },
+    {
+      "name": "::part(copy-button)",
+      "description": {
+        "kind": "markdown",
+        "value": "Part of:\n\n- `<ui-json>`:  The Copy button's inner button (`<ui-button>`'s `button` part), so a page can size it."
       }
     },
     {
@@ -12170,6 +12177,13 @@
       }
     },
     {
+      "name": "::part(floating)",
+      "description": {
+        "kind": "markdown",
+        "value": "Part of:\n\n- `<ui-json>`:  The box round Copy, floating over the top right of the text."
+      }
+    },
+    {
       "name": "::part(flyout)",
       "description": {
         "kind": "markdown",
@@ -12257,14 +12271,7 @@
       "name": "::part(header)",
       "description": {
         "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-calendar>`:  The row with previous / title / next.\n- `<ui-card>`:  The `header` shorthand.\n- `<ui-example>`:  The `<ui-header>` title.\n- `<ui-flyout>`:  The `header` shorthand.\n- `<ui-header>`:  The header box (`<div>`, `<h1>` ... `<h6>`, or `<a>`).\n- `<ui-json>`:  The bar above the data:  Copy, then the quotes button.  `<ui-json-buttons>` draws the same two elsewhere.\n- `<ui-message>`:  The `header` shorthand.\n- `<ui-modal>`:  The `header` shorthand.\n- `<ui-page>`:  The header region.\n- `<ui-panel>`:  The title text box.\n- `<ui-placeholder-header>`:  The header block;  with `image`, its `::before` is the square.\n- `<ui-popup>`:  The `header` shorthand.\n- `<ui-property-editor>`:  The title text box.\n- `<ui-property-group>`:  The title text box.\n- `<ui-section>`:  The title text box.\n- `<ui-toast>`:  The `header` shorthand.\n- `<ui-toc>`:  The `<ui-header>` with `heading`'s text."
-      }
-    },
-    {
-      "name": "::part(header-button)",
-      "description": {
-        "kind": "markdown",
-        "value": "Part of:\n\n- `<ui-json>`:  Copy and the quotes button:  each one's inner button (`<ui-button>`'s `button` part), so a page can size them."
+        "value": "Part of:\n\n- `<ui-calendar>`:  The row with previous / title / next.\n- `<ui-card>`:  The `header` shorthand.\n- `<ui-example>`:  The `<ui-header>` title.\n- `<ui-flyout>`:  The `header` shorthand.\n- `<ui-header>`:  The header box (`<div>`, `<h1>` ... `<h6>`, or `<a>`).\n- `<ui-message>`:  The `header` shorthand.\n- `<ui-modal>`:  The `header` shorthand.\n- `<ui-page>`:  The header region.\n- `<ui-panel>`:  The title text box.\n- `<ui-placeholder-header>`:  The header block;  with `image`, its `::before` is the square.\n- `<ui-popup>`:  The `header` shorthand.\n- `<ui-property-editor>`:  The title text box.\n- `<ui-property-group>`:  The title text box.\n- `<ui-section>`:  The title text box.\n- `<ui-toast>`:  The `header` shorthand.\n- `<ui-toc>`:  The `<ui-header>` with `heading`'s text."
       }
     },
     {

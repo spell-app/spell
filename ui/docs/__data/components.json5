@@ -24881,13 +24881,7 @@
           "name": "quotes",
           "kind": "boolean",
           "default": true,
-          "description": "Keys in quotes, as JSON writes them:  `\"type\": \"optical\"`.  `quotes=\"no\"`:  `type: \"optical\"`, as JSON5 allows (a key that isn't a name keeps its quotes).  The header's quotes button sets it.  Copy always copies JSON."
-        },
-        {
-          "name": "no-header",
-          "kind": "boolean",
-          "default": false,
-          "description": "Hides the header:  the Copy and quotes buttons.  A `<ui-json-buttons>` that names it draws them somewhere else, such as a panel's top right."
+          "description": "Keys in quotes, as JSON writes them:  `\"type\": \"optical\"`.  `quotes=\"no\"`:  `type: \"optical\"`, as JSON5 allows (a key that isn't a name keeps its quotes).  Copy always copies JSON."
         },
         {
           "name": "editable",
@@ -25160,12 +25154,12 @@
           "description": "The box round it all."
         },
         {
-          "name": "header",
-          "description": "The bar above the data:  Copy, then the quotes button.  `<ui-json-buttons>` draws the same two elsewhere."
+          "name": "floating",
+          "description": "The box round Copy, floating over the top right of the text."
         },
         {
-          "name": "header-button",
-          "description": "Copy and the quotes button:  each one's inner button (`<ui-button>`'s `button` part), so a page can size them."
+          "name": "copy-button",
+          "description": "The Copy button's inner button (`<ui-button>`'s `button` part), so a page can size it."
         },
         {
           "name": "row",
@@ -25275,27 +25269,12 @@
         {
           "key": "jsonCopy",
           "text": "Copy JSON",
-          "description": "The header's Copy button."
+          "description": "The Copy button."
         },
         {
           "key": "jsonCopied",
           "text": "Copied",
           "description": "The Copy button, for a moment after it copied."
-        },
-        {
-          "key": "jsonQuotes",
-          "text": "Quotes round keys",
-          "description": "The quotes button's name (a toggle)."
-        },
-        {
-          "key": "jsonQuotesOff",
-          "text": "Hide the quotes round keys",
-          "description": "The quotes button's tooltip, on."
-        },
-        {
-          "key": "jsonQuotesOn",
-          "text": "Show the quotes round keys",
-          "description": "The quotes button's tooltip, off."
         },
         {
           "key": "jsonEditKey",
@@ -25356,7 +25335,7 @@
         "copy json button",
         "json header buttons"
       ],
-      "description": "JSON buttons are a JSON viewer's Copy and quotes buttons, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  Give that viewer `no-header`, or they show twice.",
+      "description": "JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in=\"actions\"`), for the viewer `for` names.  The viewer then draws no Copy of its own.",
       "noun": "JSON buttons",
       "attributes": [
         {
@@ -25556,11 +25535,11 @@
       "parts": [
         {
           "name": "buttons",
-          "description": "The box round the two buttons."
+          "description": "The box round the button."
         },
         {
           "name": "button",
-          "description": "Copy and the quotes button:  each one's inner button (`<ui-button>`'s `button` part), so a page can size them."
+          "description": "The Copy button's inner button (`<ui-button>`'s `button` part), so a page can size it."
         }
       ],
       "states": [

@@ -12,9 +12,9 @@
 			- Its text is the data, or `source` loads it from a file on the same site.
 			- `load` says when:  `eager` (at once), `visible` or `idle`.
 			- `depth` says how many levels start open, `quotes="no"` drops the quotes round keys,
-			  and `no-header` hides the Copy and quotes buttons.
-			- `<ui-json-buttons for="id">` draws a viewer's Copy and quotes buttons somewhere else,
-			  such as a panel's top right:  give the viewer an `id` and `no-header`.
+			  and Copy floats over the top right of the text.
+			- `<ui-json-buttons for="id">` draws a viewer's Copy button somewhere else,
+			  such as a panel's top right:  give the viewer an `id`.
 			- `hidden` holds the data without showing it.
 			- An element that takes JSON reads a `<ui-json>` child by itself, and keeps it out of sight.
 			  `<ui-tree-diagram>` does, and follows it as it changes.
@@ -32,22 +32,21 @@
 
 	<section label="Buttons elsewhere">
 		<markdown>
-			A viewer's Copy and quotes buttons sit above its data, in its header.
-			To put them in a panel's top right instead, beside its title,
-			write a `<json-buttons>` in the panel's actions, and `no-header` on the viewer:
+			A viewer's Copy button floats over the top right of its data.
+			To put it in a panel's top right instead, beside its title,
+			write a `<json-buttons>` in the panel's actions:
 
 			```spell
 			<section label="Board">
 				<json-buttons for="board" in="actions" />
-				<json id="board" no-header>{ "name": "demo", "ports": 4 }</json>
+				<json id="board">{ "name": "demo", "ports": 4 }</json>
 			</section>
 			```
 
 			- `for` names the viewer, by its `id`, in the same page;  without it, the viewer just after it.
-			- The buttons are the viewer's own:  Copy shows its tick once it has copied,
-			  and the quotes button is lit while the keys have quotes.
-			- No viewer there:  no buttons, and a warning in the console.
-			- Without `no-header`, the buttons show twice:  above the data too.
+			- The button is the viewer's own:  Copy shows its tick once it has copied.
+			- No viewer there:  no button, and a warning in the console.
+			- The viewer it names draws no Copy of its own, so Copy never shows twice.
 			- In Spanish it's `<botones-json para="...">`.
 		</>
 	</>

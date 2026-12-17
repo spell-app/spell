@@ -26942,7 +26942,7 @@ export interface UIJsonAttributes {
    */
   "prop:depth"?: number | `${number}`
   /**
-   * Keys in quotes, as JSON writes them:  `"type": "optical"`.  `quotes="no"`:  `type: "optical"`, as JSON5 allows (a key that isn't a name keeps its quotes).  The header's quotes button sets it.  Copy always copies JSON.
+   * Keys in quotes, as JSON writes them:  `"type": "optical"`.  `quotes="no"`:  `type: "optical"`, as JSON5 allows (a key that isn't a name keeps its quotes).  Copy always copies JSON.
    * - takes:  flag (present / absent)
    * - default:  `true`
    */
@@ -26952,17 +26952,6 @@ export interface UIJsonAttributes {
    * @deprecated write `quotes` -- `prop:` stays only for compiled spell
    */
   "prop:quotes"?: boolean | "" | "false"
-  /**
-   * Hides the header:  the Copy and quotes buttons.  A `<ui-json-buttons>` that names it draws them somewhere else, such as a panel's top right.
-   * - takes:  flag (present / absent)
-   * - default:  `false`
-   */
-  "no-header"?: boolean | ""
-  /**
-   * `no-header`, as the DOM element's property.
-   * @deprecated write `no-header` -- `prop:` stays only for compiled spell
-   */
-  "prop:noHeader"?: boolean | ""
   /**
    * Double-click a key or a value to edit it, in a control that fits the value:  a text field for a string, a number field for a number, a date picker for an ISO date, a checkbox for `true` / `false`, a pick list for a key `editors` gives choices.  Enter (or leaving it) keeps the edit, Escape drops it.  `value` changes and `ui-changed` is sent;  what's open stays open.
    * - takes:  flag (present / absent)
@@ -67256,7 +67245,7 @@ declare module "@solidjs/web/types/jsx.js" {
        */
       "ui-json": UIJsonJSXAttributes
       /**
-       * `<ui-json-buttons>`:  JSON buttons are a JSON viewer's Copy and quotes buttons, drawn where they're written, such as a panel's top right (`in="actions"`), for the viewer `for` names.  Give that viewer `no-header`, or they show twice.
+       * `<ui-json-buttons>`:  JSON buttons are a JSON viewer's Copy button, drawn where they're written, such as a panel's top right (`in="actions"`), for the viewer `for` names.  The viewer then draws no Copy of its own.
        * - also known as:  json toolbar, copy json button, json header buttons
        */
       "ui-json-buttons": UIJsonButtonsJSXAttributes

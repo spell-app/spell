@@ -123,33 +123,22 @@ describe("<ui-json> outline", () => {
     expect(copy.shadowRoot!.querySelector("button")!.getAttribute("aria-label")).toBe("Copied")
   })
 
-  test("the quotes button turns quotes off and on", async () => {
+  test("Copy floats over the text with no header row, its inner button part `copy-button`;  no quotes button", async () => {
     const element = await json(`<ui-json>{ "name": "a" }</ui-json>`)
-    const quotes = element.shadowRoot!.querySelector<HTMLElement>("ui-button.quotes")!
-    // its inner button says whether it's pressed:  a `toggle`
-    const pressed = () => quotes.shadowRoot!.querySelector("button")!.getAttribute("aria-pressed")
-    expect(pressed()).toBe("true")
-    quotes.click()
-    await ElementFixture.settle()
-    expect(element.getAttribute("quotes")).toBe("no")
-    expect(pressed()).toBe("false")
-    expect(lines(element)[1]).toBe('name: "a"')
-    quotes.click()
-    await ElementFixture.settle()
-    expect(element.hasAttribute("quotes")).toBe(false)
-    expect(pressed()).toBe("true")
+    const root = element.shadowRoot!
+    expect(root.querySelector("[part~=header]")).toBeNull()
+    const buttons = [...root.querySelectorAll<HTMLElement>("ui-button.tool")]
+    expect(buttons.map((button) => button.getAttribute("exportparts"))).toEqual(["button: copy-button"])
+    expect(root.querySelector("[part~=floating] ui-button.copy")!.getAttribute("title")).toBe("Copy JSON")
+    expect(root.querySelector("ui-button.quotes")).toBeNull()
   })
 
-  test("the header's buttons:  each inner button is part `header-button`;  the quotes button shows an icon", async () => {
+  test("`quotes` and `setQuotes()` still work with no button", async () => {
     const element = await json(`<ui-json>{ "name": "a" }</ui-json>`)
-    const buttons = [...element.shadowRoot!.querySelectorAll<HTMLElement>("ui-button.tool")]
-    expect(buttons.map((button) => button.getAttribute("exportparts"))).toEqual([
-      "button: header-button",
-      "button: header-button"
-    ])
-    const quotes = element.shadowRoot!.querySelector<HTMLElement>("ui-button.quotes")!
-    expect(quotes.getAttribute("icon")).toBe("quote-left")
-    expect(quotes.querySelector(".glyph")).toBeNull()
+    ;(element as unknown as { setQuotes(on: boolean): void }).setQuotes(false)
+    await ElementFixture.settle()
+    expect(element.getAttribute("quotes")).toBe("no")
+    expect(lines(element)[1]).toBe('name: "a"')
   })
 
   test("nothing to show:  says so", async () => {

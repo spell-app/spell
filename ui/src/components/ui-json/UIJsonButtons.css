@@ -1,7 +1,7 @@
 /*
- * The sheet of a JSON viewer's Copy and quotes buttons:  `<ui-json>`'s header draws them, and so does
+ * The sheet of a JSON viewer's Copy button:  `<ui-json>`'s header and its `copy` float draw it, and so does
  * `<ui-json-buttons>` wherever it's written (`UIJson.buttons()`;  both tags take this sheet).
- * - `<div class="... tools">`:  their row, two `<ui-button class="tool">`s.
+ * - `<div class="... tools">`:  its row, one `<ui-button class="tool">`.
  * - Colours:  the viewer's tokens (`--ui-json-color`, `--ui-json-muted-color`), read here too, as `<ui-json-buttons>`
  *   isn't inside the viewer.
  * - `<ui-json-buttons>`'s host:  `:state(json-buttons)`;  shown only once it found its viewer (`:state(bound)`).
@@ -34,8 +34,7 @@
   }
 
   /*
-   * Copy and quotes:  mini basic buttons with no ring, an example's code button's size;
-   * a background on hover, a fill while the quotes toggle is pressed (not the toggle's positive colour).
+   * Copy:  a mini basic button with no ring, an example's code button's size;  a background on hover.
    */
   .tool {
     margin: 0;
@@ -60,13 +59,5 @@
   }
   .tool::part(button):active {
     background: oklch(from var(--ui-ink) l c h / 0.14);
-  }
-  /* the quotes toggle while on:  a neutral fill, not the toggle's positive colour */
-  .tool:state(active)::part(button) {
-    color: var(--_json-tool-hover-color);
-    background: oklch(from var(--ui-ink) l c h / 0.14);
-  }
-  .tool:state(active)::part(button):hover {
-    background: oklch(from var(--ui-ink) l c h / 0.18);
   }
 }
