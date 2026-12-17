@@ -11167,13 +11167,6 @@
       }
     },
     {
-      "name": "--ui-tree-nav-font-size",
-      "description": {
-        "kind": "markdown",
-        "value": "`<ui-tree>`'s token.  Default:  `0.875em`"
-      }
-    },
-    {
       "name": "--ui-tree-nav-row-height",
       "description": {
         "kind": "markdown",
@@ -11290,6 +11283,13 @@
       "description": {
         "kind": "markdown",
         "value": "`<ui-tree>`'s token.  Default:  `50%`"
+      }
+    },
+    {
+      "name": "--ui-tree-nav-font-size",
+      "description": {
+        "kind": "markdown",
+        "value": "`<ui-tree>`'s token.  Default:  `0.875em`"
       }
     },
     {

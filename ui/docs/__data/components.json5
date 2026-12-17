@@ -75548,11 +75548,6 @@
           "type": "color"
         },
         {
-          "name": "--ui-tree-nav-font-size",
-          "default": "0.875em",
-          "type": "length"
-        },
-        {
           "name": "--ui-tree-nav-row-height",
           "default": "round(2.25em, var(--ui-grid, 4px))",
           "type": "length"
@@ -75635,6 +75630,11 @@
         {
           "name": "--ui-tree-detail-max-width",
           "default": "50%",
+          "type": "length"
+        },
+        {
+          "name": "--ui-tree-nav-font-size",
+          "default": "0.875em",
           "type": "length"
         },
         {

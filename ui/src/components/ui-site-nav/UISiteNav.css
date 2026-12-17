@@ -5,6 +5,7 @@
  *   | `--ui-site-nav-bar-height` | the height of a bar beside its top, whose middle its first row lines up with |
  *   | `--ui-site-nav-group-background` | the fill of an open group's well |
  *   | `--ui-site-nav-group-radius` | the corners of an open group's well |
+ *   | `--ui-site-nav-font-size` | an absolute size, `12px`, for a row's words and a group's heading both;  unset, the tree's (`--ui-tree-nav-font-size`, `0.875em`) and `0.8125em` |
  * - The rows' look is the tree's own (`--ui-tree-*`).
  * - An open group sits in a slight inset well, its label and its pages inside it (epic `mockup` I31, Owen's A):
  *   its label on the bar's own fill, as a header;  the well's darker fill only under it, round its pages (I32).

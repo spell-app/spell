@@ -58679,10 +58679,6 @@
               "default": "var(--ui-background)"
             },
             {
-              "name": "--ui-tree-nav-font-size",
-              "default": "0.875em"
-            },
-            {
               "name": "--ui-tree-nav-row-height",
               "default": "round(2.25em, var(--ui-grid, 4px))"
             },
@@ -58749,6 +58745,10 @@
             {
               "name": "--ui-tree-detail-max-width",
               "default": "50%"
+            },
+            {
+              "name": "--ui-tree-nav-font-size",
+              "default": "0.875em"
             },
             {
               "name": "--ui-tree-detail-background",
