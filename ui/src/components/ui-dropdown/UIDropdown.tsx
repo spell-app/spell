@@ -405,7 +405,12 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
   render(): JSX.Element {
     this.ids = { menu: UI.ids.next(ID_PREFIX), text: UI.ids.next(ID_PREFIX) }
     return (
-      <div class={this.rootClass} style={this.popover.anchorStyle} onClick={this.onRootClick}>
+      <div
+        class={this.rootClass}
+        style={this.popover.anchorStyle}
+        onMouseDown={this.onRootMouseDown}
+        onClick={this.onRootClick}
+      >
         <Show when={this.multiple}>
           <For each={this.chosenValues}>{(value) => this.chip(value)}</For>
         </Show>
@@ -730,10 +735,30 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
     this.requestOpen(!this.isOpen, event)
   }
 
+  /**
+   * An open menu's chosen text can be selected (to copy):  the press lands on the text, not the covering trigger
+   * (`UIDropdown.css`), and keeps the combobox's blur from closing the menu (`pressingText`).
+   */
+  private pressingText = false
+  private readonly onRootMouseDown = (event: MouseEvent) => {
+    const target = event.composedPath()[0] as Element | undefined
+    this.pressingText =
+      this.isOpen && !this.search && !this.multiple && !!target?.closest?.(".text") && !this.menu?.contains(target)
+    // the click follows the press at once;  one that ends outside the box never reaches `onRootClick`
+    if (this.pressingText) setTimeout(() => (this.pressingText = false), 1000)
+  }
+
   /** Click on the root outside the combobox (caret, text of a search dropdown):  focus + toggle. */
   @E.untracked
   private readonly onRootClick = (event: MouseEvent) => {
     const target = event.composedPath()[0]
+    if (this.pressingText) {
+      // the open menu's text, the trigger out of the way:  a click closes it, a drag that selected text keeps it
+      this.pressingText = false
+      if (this.isOpen && window.getSelection()?.isCollapsed !== false) this.requestOpen(false, event)
+      else this.combobox?.focus({ preventScroll: true })
+      return
+    }
     if (!this.search || target === this.combobox || this.menu?.contains(target as Node)) return
     if ((target as Element).closest?.("button")) return
     this.combobox?.focus()
@@ -768,6 +793,7 @@ export class UIDropdown extends F.FormComponent<typeof dropdownVocabulary> {
    */
   private readonly onBlur = (event: FocusEvent) => {
     const next = event.relatedTarget as Node | null
+    if (this.pressingText) return
     if (next && (this.domElement.contains(next) || this.domElement.renderRoot.contains(next))) return
     const id = this.domElement.id
     if (id && (next as Element | null)?.closest?.(`[commandfor="${CSS.escape(id)}"]`)) return

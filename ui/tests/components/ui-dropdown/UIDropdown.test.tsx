@@ -224,6 +224,39 @@ describe("<ui-dropdown> open / close", () => {
     expect(menu.matches(":popover-open")).toBe(false)
   })
 
+  it("lets the chosen text be selected while open, and a plain click on it still closes", async () => {
+    const { menu, combobox, text, root } = await dropdown(GENDER)
+    expect(getComputedStyle(combobox).pointerEvents).toBe("auto")
+    await userEvent.click(combobox)
+    await ElementFixture.tick()
+    expect(menu.matches(":popover-open")).toBe(true)
+    // open:  the trigger is out of the way and the text selectable
+    expect(getComputedStyle(combobox).pointerEvents).toBe("none")
+    expect(getComputedStyle(root).userSelect).toBe("text")
+    // a press, a selection, a release:  the menu stays, focus returns to the combobox
+    text.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }))
+    combobox.dispatchEvent(new FocusEvent("blur", { relatedTarget: null }))
+    window.getSelection()?.selectAllChildren(text)
+    text.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }))
+    await ElementFixture.tick()
+    expect(menu.matches(":popover-open")).toBe(true)
+    // a click that selects nothing closes it
+    window.getSelection()?.removeAllRanges()
+    text.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }))
+    text.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }))
+    await ElementFixture.tick()
+    expect(menu.matches(":popover-open")).toBe(false)
+    expect(getComputedStyle(combobox).pointerEvents).toBe("auto")
+    // the keyboard still works
+    combobox.focus()
+    await userEvent.keyboard("{ArrowDown}")
+    await ElementFixture.tick()
+    expect(menu.matches(":popover-open")).toBe(true)
+    await userEvent.keyboard("{Escape}")
+    await ElementFixture.tick()
+    expect(menu.matches(":popover-open")).toBe(false)
+  })
+
   it("releases its overlay when removed while open, and takes it back when re-attached (keepAlive)", async () => {
     const { host, combobox } = await dropdown(GENDER)
     combobox.click()

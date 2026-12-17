@@ -213,6 +213,18 @@
     transition-timing-function: var(--ui-ease);
   }
 
+  /*
+   * Open, its box's text can be selected and copied:  the trigger steps aside (the press lands on the text, and
+   * `onRootClick` closes the menu on a click that selected nothing)
+   * - a search or `multiple` dropdown keeps its own input / chips
+   */
+  .ui.selection.dropdown:not(.search, .multiple):is(.active, :has(> .menu:popover-open)) {
+    user-select: text;
+  }
+  .ui.selection.dropdown:not(.search, .multiple):is(.active, :has(> .menu:popover-open)) > .trigger {
+    pointer-events: none;
+  }
+
   /* Trigger:  a real `<button>` covering the root, so the whole box is one focusable combobox. */
   .ui.dropdown > .trigger {
     position: absolute;
