@@ -53,12 +53,16 @@
      (epic `mockup` I36, Owen:  "Menus and other components should be multiples of 4")
      - the bar's height its control height (epic `spell-main` P12), whatever the theme's
      - a tertiary button's room outside it is what that height leaves of its line and its tertiary padding:  so with
-       these, 8px of padding inside it and 4px round it
-     - an ordinary button fills the bar's height, as before */
+       these (its line 16px at any text size), 8px of padding inside it and 4px round it
+     - an ordinary button fills the bar's height, as before
+     - every size the bar's height (`--_ui-size-step-all`, `sizes.shared.css`):  the bar stretches its buttons, so a
+       size a step under (small, 36px) would be stretched to 40px and its room outside would no longer be even */
   .ui.header.menu ::slotted(ui-button) {
     --ui-control-height: 40px;
     --ui-control-height-compact: 40px;
     --ui-button-tertiary-padding: 8px;
+    --ui-button-line-height: 16px;
+    --_ui-size-step-all: 0;
   }
   /* an item of an app menu:  it fills the bar's height, with no room of its own above or below
      - its own items only:  a sub-menu's items adopt the sub-menu's sheets, not these */

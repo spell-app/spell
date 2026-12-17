@@ -76,7 +76,8 @@ const EXCEPTIONS: Record<string, Record<string, string>> = {
   },
   "ui-app-menu/UIAppMenu.css": {
     "--ui-button-tertiary-padding":
-      "a button in the bar 32px tall, 4px above and below, whatever the theme's button padding (epic `mockup` I36)"
+      "a button in the bar 32px tall, 4px above and below, whatever the theme's button padding (epic `mockup` I36)",
+    "--ui-button-line-height": "the same:  its line 16px at any text size, so a tertiary button's box is 32px"
   },
   "ui-zoom/UIZoom.css": {
     "--ui-modal-dimmer-background":

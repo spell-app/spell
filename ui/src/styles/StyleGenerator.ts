@@ -658,6 +658,8 @@ export class StyleGenerator {
    * - `--_ui-control-least`:  the text's line on the grid, at least 20px, so the text always fits.
    * - `--_ui-control-height`:  the room's height, the size's steps (`--_ui-size-step`) on the grid from it, never under
    *   the least (nor over the room's own height, when that's set to less:  `0px`, no height at all).
+   *   - A bar whose controls all stand its one height, whatever their size, sets `--_ui-size-step-all: 0` round them
+   *     (the app menu's bar, a toolbar's header):  it stretches them, so a size a step under would be stretched.
    */
   private controlHeights(): string[] {
     const grid = "var(--ui-grid, 4px)"
@@ -676,7 +678,7 @@ export class StyleGenerator {
         ],
         [
           "--_ui-control-height",
-          `max(min(var(--_ui-control-least), var(--_ui-control-room)), var(--_ui-control-room) + var(--_ui-size-step, 0) * ${grid})`
+          `max(min(var(--_ui-control-least), var(--_ui-control-room)), var(--_ui-control-room) + var(--_ui-size-step-all, var(--_ui-size-step, 0)) * ${grid})`
         ]
       ]
     )

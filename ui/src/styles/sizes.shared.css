@@ -118,7 +118,7 @@
     );
     --_ui-control-height: max(
       min(var(--_ui-control-least), var(--_ui-control-room)),
-      var(--_ui-control-room) + var(--_ui-size-step, 0) * var(--ui-grid, 4px)
+      var(--_ui-control-room) + var(--_ui-size-step-all, var(--_ui-size-step, 0)) * var(--ui-grid, 4px)
     );
   }
 }

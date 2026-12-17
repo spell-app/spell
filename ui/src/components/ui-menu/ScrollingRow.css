@@ -49,8 +49,10 @@
    * a segmented row's chosen thumb has a shadow, which the box would cut (it scrolls, so it clips up and down too):
    * room for it above and below, which takes no room in the row (Owen, 2026-11-14, epic `editor` I91:  the chosen file
    * tab's shadow was cut off)
+   * - that room on top of its height, so its options keep the control height (epic `spell-main` P12)
    */
   .scrolling-row > .ui.segmented.menu {
+    min-height: calc(var(--_ui-menu-min-height) + 6px);
     padding-block: 3px;
     margin-block: -3px;
   }

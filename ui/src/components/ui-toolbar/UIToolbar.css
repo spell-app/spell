@@ -176,6 +176,8 @@
     --ui-button-font-size: var(--_toolbar-header-font-size);
     --ui-control-height: var(--_toolbar-header-height);
     --ui-control-height-compact: var(--_toolbar-header-height);
+    /* every size that height:  as tall as the items beside it (`sizes.shared.css`) */
+    --_ui-size-step-all: 0;
     gap: var(--ui-toolbar-header-action-gap, 10px);
     padding-inline-start: 8px;
     color: var(--ui-text-muted);

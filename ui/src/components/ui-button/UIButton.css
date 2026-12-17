@@ -378,6 +378,10 @@
     --_button-min-width: var(--_button-bare-box);
     --_button-min-height: var(--_button-bare-box);
     --_button-pad-fixed: calc((var(--_button-bare-box) - var(--_button-bare-icon)) / 2);
+    /* what's left of the control height outside its box, half above and half below (a tertiary one's box is on the
+       grid, so not its line's) */
+    --_button-margin: max(0px, (var(--_ui-control-height) - var(--_button-bare-box)) / 2)
+      var(--_ui-button-margin-inline) max(0px, (var(--_ui-control-height) - var(--_button-bare-box)) / 2) 0;
     padding: calc((var(--_button-bare-box) - var(--_button-bare-icon)) / 2);
     outline-offset: calc((var(--_button-bare-icon) - var(--_button-bare-box)) / 2 + var(--ui-focus-offset, 0px));
   }
