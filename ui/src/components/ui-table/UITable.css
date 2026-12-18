@@ -1961,6 +1961,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /*
+   * Columns people resize (`resizable-columns`):  each cell fills its column, the grid's track, never its own `width`,
+   * which a resized column's track no longer is (the header row's `width`s are the tracks already).
+   */
+  .ui.table:state(rows):state(resizable-columns) > :is(ui-row, es-fila) > :is(ui-cell, es-celda),
+  .ui.table:state(rows):state(resizable-columns)
+    > :is(ui-row, es-fila)
+    > :is(ui-row, es-fila)
+    > :is(ui-cell, es-celda) {
+    width: auto;
+  }
   .ui.fixed.table:state(rows) > :is(ui-row, es-fila) > :is(ui-cell, es-celda) :is(ui-stack, es-pila) > *,
   .ui.fixed.table:state(rows)
     > :is(ui-row, es-fila)

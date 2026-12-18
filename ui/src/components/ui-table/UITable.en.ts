@@ -260,6 +260,18 @@ export const tableVocabulary = {
         "server:  their boxes are marked, quietly."
     },
     {
+      name: "resizable-columns",
+      group: "behaviour",
+      kind: "boolean",
+      description:
+        "Rows and cells:  people drag a handle on each header cell's right edge to widen or narrow its column, never " +
+        "narrower than its heading's words;  a double-click fits the column to its widest value (the rows drawn), " +
+        "and the focused handle steps it with Left / Right (Shift:  ten steps).  Every other column keeps its width:  " +
+        "in a `fixed` table a column with no `width` gives up room as another grows, then the table scrolls " +
+        "sideways.  Each change is sent as `ui-column-resized`, to keep and hand back as the head's `width` (or " +
+        "`min-width`, a column sharing what's left).  Not `resizable`, which drags the table's height."
+    },
+    {
       name: "client-sort",
       group: "advanced",
       kind: "boolean",
@@ -304,6 +316,14 @@ export const tableVocabulary = {
         "`editable`:  cells were changed, a row added or removed, as `{ edits, originalEvent }` (`TableEdit[]`, " +
         "one keystroke, paste or click together).  Not cancelled, the table shows them in new `rows` of its own;  " +
         "`preventDefault()` when the page writes them itself (a Spell program's things), and hands the table its rows."
+    },
+    {
+      name: "ui-column-resized",
+      detail: "TableColumnResizeDetail",
+      description:
+        "`resizable-columns`:  a column's handle was let go, stepped with a key or double-clicked, as " +
+        "`{ column, key, width, flexible, originalEvent }`:  `width` in whole px, to keep and give back as its head's " +
+        "`width`, or with `flexible` (a `fixed` table's column with no `width`), its `min-width`."
     },
     {
       name: "ui-searching",
@@ -357,6 +377,12 @@ export const tableVocabulary = {
     {
       name: "rows",
       description: "Set while it holds `<ui-row>`s rather than a native table:  a CSS grid, its rows subgrids."
+    },
+    {
+      name: "resizable-columns",
+      description:
+        "Set while its columns are resized by people (`resizable-columns`, rows and cells):  each cell fills its " +
+        "column, never its own `width`."
     },
     {
       name: "captioned",

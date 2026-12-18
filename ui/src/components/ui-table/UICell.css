@@ -1,0 +1,47 @@
+/*
+ * `<ui-cell>` (`UICell.tsx`):  a bare slot, its look its table's page sheet's (`UITable.css`, "Rows and cells").
+ * - Only its column's resize handle is drawn here:  a header cell of a `<ui-table resizable-columns>`.
+ * - The handle:  8px wide, whole px, on the cell's right edge, inside it (a fixed table's cell clips what spills);
+ *   a thin line on the edge as its heading is hovered, stronger as the handle is hovered, dragged or focused.
+ * - Tokens:
+ *   | `--ui-table-resize-handle-color` | the line's colour;  the text's, faint, by default |
+ */
+@layer ui.components {
+  :host(:state(resizable)) {
+    position: relative;
+  }
+
+  .resize-handle {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 8px;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  .resize-handle::after {
+    content: "";
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-end: 0;
+    inline-size: 2px;
+    background: var(--ui-table-resize-handle-color, currentColor);
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  :host(:hover) .resize-handle::after {
+    opacity: 0.2;
+  }
+  .resize-handle:hover::after,
+  .resize-handle:focus-visible::after,
+  :host(:state(resizing)) .resize-handle::after {
+    opacity: 0.6;
+  }
+  /* inside the handle:  the cell clips what spills past its edge */
+  .resize-handle:focus-visible {
+    outline: var(--ui-focus-width, 2px) solid var(--ui-focus-color, Highlight);
+    outline-offset: calc(-1 * var(--ui-focus-width, 2px));
+  }
+}

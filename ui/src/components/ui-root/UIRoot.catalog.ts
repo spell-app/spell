@@ -1641,6 +1641,7 @@ export const ROOT_CATALOG: Readonly<Record<string, RootCatalogEntry>> = {
       "sort-direction",
       "sort",
       "search",
+      "resizable-columns",
       "client-sort",
       "column-defs",
       "caption",

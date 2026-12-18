@@ -673,6 +673,26 @@ export type TableSortValue = {
 }
 
 /**
+ * `detail` of `ui-column-resized`, from a `<ui-table resizable-columns>`, as a column's handle is let go, moved with a
+ * key or double-clicked:  what to keep, to give the column back its width (its head's `width`, or `min-width`).
+ */
+export type TableColumnResizeDetail = {
+  /** column index (0-based, counting `columns` spans) */
+  column: number
+  /** the head's `sort`, else its `data-key`, if any */
+  key?: string
+  /** its width now, in whole px */
+  width: number
+  /**
+   * a `fixed` table's column with no `width` of its own, which shares what's left:  the width is the least it narrows
+   * to now (`min-width`), and it still takes its share of any room left over
+   */
+  flexible: boolean
+  /** the pointer, key or double-click event */
+  originalEvent?: Event
+}
+
+/**
  * A `<ui-table>`'s `search`:  each header's box's text, by the header's `search`, the property it looks in.
  * - The page's own:  a Spell page's search (`its "searches" is a search`), shown and set by the table's boxes.
  * - An empty box is left out.

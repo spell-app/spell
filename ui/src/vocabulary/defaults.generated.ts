@@ -1844,6 +1844,7 @@ export const DEFAULTS_TABLE: Readonly<
     { name: "sort-direction", kind: "enum", group: "behaviour", values: ["ascending", "descending"] },
     { name: "sort", kind: "json", group: "behaviour" },
     { name: "search", kind: "json", group: "behaviour" },
+    { name: "resizable-columns", kind: "boolean", group: "behaviour" },
     { name: "client-sort", kind: "boolean", group: "advanced" },
     { name: "column-defs", kind: "json", group: "content" },
     { name: "caption", kind: "string", group: "content" },

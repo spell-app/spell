@@ -87,10 +87,28 @@ export const cellVocabulary = {
         "cell's name;  a select-all tick box.  A head holding a control doesn't sort."
     }
   ],
-  parts: [],
+  parts: [
+    {
+      name: "resize-handle",
+      description:
+        "A header cell of a `<ui-table resizable-columns>`:  the handle on its right edge that resizes its column, " +
+        "a thin line as it's hovered, dragged or focused."
+    }
+  ],
   states: [
     { name: "header", description: "Set while it's a header cell (`header`)." },
-    { name: "in-table", description: "Set while it's in a `<ui-table>`." }
+    { name: "in-table", description: "Set while it's in a `<ui-table>`." },
+    {
+      name: "resizable",
+      description: "Set while it draws its column's resize handle (a header cell of a `<ui-table resizable-columns>`)."
+    },
+    { name: "resizing", description: "Set while its column's handle is dragged." }
   ],
-  texts: []
+  texts: [
+    {
+      key: "resize-column",
+      text: "Resize {head}",
+      description: "The resize handle's name, read out (never shown):  its column's heading, `{head}`."
+    }
+  ]
 } as const satisfies E.ComponentVocabulary

@@ -102,27 +102,55 @@ export class TableRows {
   }
 
   /**
-   * The rows-mode grid's columns in a `fixed` table, as `grid-template-columns`:  never wider than its box.
-   * - Each column is its cell's `width`, or an equal share of what's left (`1fr`), never narrower than its cell's
-   *   `min-width`:  `14em minmax(8em, 1fr) minmax(0, 1fr)`.
+   * The rows-mode grid's columns, as `grid-template-columns`:  in a `fixed` table, never wider than its box;  any
+   * column `resized` (`resizable-columns`) the width it was dragged to.
+   * - `fixed`:  each column is its cell's `width`, or an equal share of what's left (`1fr`), never narrower than its
+   *   cell's `min-width`:  `14em minmax(8em, 1fr) minmax(0, 1fr)`.
+   * - `resized(cell)`, a header's width in px it was resized to, if it was:  that width, its own (`240px`);  in a
+   *   `fixed` table, a column with no `width` of its own still shares what's left, never narrower than it
+   *   (`minmax(240px, 1fr)`), so the table still fills its box.  Every other column keeps its own:  a column that
+   *   shares what's left gives up room as another grows, and past the least it narrows to, the table scrolls sideways.
    * - Read from its header row (a list's head, which carries its cells' widths), else its first row;  a cell that
-   *   covers several columns gives each an equal share.
-   * - `undefined` with no rows:  the plain grid's columns stand.
+   *   covers several columns gives each an equal share, and is never resized.
+   * - `undefined` when the plain grid's columns stand:  no rows, or a table neither `fixed` nor resized.
    */
-  static fixedColumns(table: Element): string | undefined {
+  static columnTracks(
+    table: Element,
+    fixed: boolean,
+    resized?: (cell: Element) => number | undefined
+  ): string | undefined {
     const rows = TableRows.rows(table)
     const row = rows.find((each) => TableRows.isHeaderRow(each)) ?? rows[0]
     if (!row) return undefined
     const tracks: string[] = []
+    let anyResized = false
     for (const cell of TableRows.cells(row)) {
       const span = TableRows.span(cell)
       const width = TableRows.length(cell, WIDTH)
-      const least = TableRows.length(cell, MIN_WIDTH) ?? "0"
-      if (width && span === 1) tracks.push(width)
-      else for (let column = 0; column < span; column++) tracks.push(`minmax(${least}, 1fr)`)
+      const dragged = span === 1 ? resized?.(cell) : undefined
+      if (dragged !== undefined) {
+        anyResized = true
+        tracks.push(fixed && !width ? `minmax(${dragged}px, 1fr)` : `${dragged}px`)
+      } else if (!fixed) for (let column = 0; column < span; column++) tracks.push(AUTO)
+      else if (width && span === 1) tracks.push(width)
+      else {
+        const least = TableRows.length(cell, MIN_WIDTH) ?? "0"
+        for (let column = 0; column < span; column++) tracks.push(`minmax(${least}, 1fr)`)
+      }
     }
-    for (let column = tracks.length; column < TableRows.columnCount(table); column++) tracks.push(SHARE)
+    if (!fixed && !anyResized) return undefined
+    for (let column = tracks.length; column < TableRows.columnCount(table); column++) tracks.push(fixed ? SHARE : AUTO)
     return tracks.join(" ")
+  }
+
+  /** Does header `cell` share what's left in a `fixed` table:  no `width` of its own? */
+  static isFlexible(cell: Element): boolean {
+    return !TableRows.length(cell, WIDTH)
+  }
+
+  /** What `cell`'s own widths say, its `width` and `min-width` together:  a resize stands while they don't change. */
+  static writtenWidths(cell: Element): string {
+    return `${TableRows.length(cell, WIDTH) ?? ""} ${TableRows.length(cell, MIN_WIDTH) ?? ""}`
   }
 
   ////////////////
@@ -251,6 +279,9 @@ const MIN_WIDTH = "min-width"
 
 /** A column's equal share of what's left, in a `fixed` table. */
 const SHARE = "minmax(0, 1fr)"
+
+/** A column as wide as its cells, in a table that isn't `fixed`. */
+const AUTO = "auto"
 
 /** A header cell's `sort`:  what its column asks to be sorted by. */
 const SORT = "sort"

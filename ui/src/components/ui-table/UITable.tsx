@@ -6,6 +6,7 @@ import { MOST_KEPT, drawnInWindow } from "spell/element/drawnWindow"
 import { E, UI, UIT } from "spell/ui/core"
 import { tableVocabulary } from "./UITable.en"
 import { TableClassMirror } from "./TableClassMirror"
+import { TableColumnWidths } from "./TableColumnWidths"
 import { TableEditing } from "./TableEditing"
 import { ATTACH, TableGrammar } from "./TableGrammar"
 import { TableHeaderFont } from "./TableHeaderFont"
@@ -100,6 +101,11 @@ import heightsCSS from "spell/ui/elements/SharedHeights.css?inline"
  *     its `caption`.
  *   - Sorting works the same (`TableRows`):  header cells sort, and `client-sort` moves the row elements.
  *   - NOTE: not in a static server render, which draws a rows-mode table unstyled.
+ *
+ * - Resizable columns (`resizable-columns`, rows mode):  each header cell draws a handle on its right edge (`UICell`);
+ *   dragged, stepped with Left / Right or double-clicked (fit to its widest value), its column takes the new width, the
+ *   grid's track for it, and the table says so (`ui-column-resized`) for the page to keep and hand back.
+ *   See "Resizing columns".
  *
  * - `caption`:  drawn above the scroller (attribute, or the `caption` slot);  a native table's `<caption>` wins.
  *
@@ -357,13 +363,19 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   }
 
   /**
-   * The rows-mode grid's columns, on the scroller:  how many (`--_table-columns`);  and in a `fixed` table, each one's
-   * width (`--_table-tracks`, `TableRows.fixedColumns()`), so it's never wider than its box.
+   * The rows-mode grid's columns, on the scroller:  how many (`--_table-columns`);  and in a `fixed` table, or one with
+   * a column resized, each one's width (`--_table-tracks`, `TableRows.columnTracks()`):  a `fixed` one is never wider
+   * than its box, a resized column the width it was dragged to.
    */
   get gridColumns(): Record<string, string> {
     void this.tableRevision
     const columns = { [COLUMNS_TOKEN]: String(this.columnCount) }
-    const tracks = this.fixed ? TableRows.fixedColumns(this.domElement) : undefined
+    const resized = this.resizableColumns ? this.resizedColumns : undefined
+    const tracks = TableRows.columnTracks(
+      this.domElement,
+      !!this.fixed,
+      resized?.size ? (head) => this.resizedWidthOf(head, resized) : undefined
+    )
     return tracks ? { ...columns, [TRACKS_TOKEN]: tracks } : columns
   }
 
@@ -1391,6 +1403,88 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   }
 
   ////////////////
+  // ## Resizing columns (`resizable-columns`)
+  //
+  // A rows-and-cells table's header cells each draw a handle on their right edge (`UICell`), which asks the table:
+  // - dragged, the column follows the pointer, never narrower than its head's words (`TableColumnWidths.leastOf()`);
+  //   Escape puts it back
+  // - Left / Right on the focused handle step it (Shift:  ten steps);  a double-click fits it to its widest value,
+  //   among the rows drawn (`TableColumnWidths.fitOf()`)
+  // - each let go, step or fit sends `ui-column-resized` (`TableColumnResizeDetail`), for the page to keep
+  // - the width is the table's own, by its head (`resizedColumns`):  the grid's track for that column
+  //   (`TableRows.columnTracks()`);  every other column keeps its own, so a column sharing what's left gives up room,
+  //   and past the least it narrows to, the table scrolls sideways
+  // - it stands while its head's own `width` and `min-width` stay as they were:  a page that hands back the width it
+  //   kept, or any other, has the last word
+  ////////////////
+
+  /**
+   * `:state(resizable-columns)`:  a rows-and-cells table whose columns people resize.  Its cells' boxes fill their
+   * columns, never their own `width` (`UITable.css`):  a resized column's track is wider or narrower than that.
+   */
+  @E.cssState("resizable-columns")
+  get resizesColumns(): boolean {
+    return !!this.resizableColumns && this.isInRowsMode
+  }
+
+  /** Each column resized, by its header cell:  the width it was given, and its head's own widths then. */
+  @E.state accessor resizedColumns: ReadonlyMap<Element, ResizedColumn> = new Map()
+
+  /** The width `head`'s column was resized to, in `resized`, while its head's own widths are as they were then. */
+  private resizedWidthOf(head: Element, resized: ReadonlyMap<Element, ResizedColumn>): number | undefined {
+    const kept = resized.get(head)
+    return kept && kept.written === TableRows.writtenWidths(head) ? kept.width : undefined
+  }
+
+  /**
+   * Where a resize of `head`'s column starts:  its width (the one it was given, else as drawn), and the least it
+   * narrows to.
+   */
+  @E.untracked
+  columnSizeOf(head: Element): ColumnSize {
+    const least = TableColumnWidths.leastOf(head)
+    const width = this.resizedWidthOf(head, this.resizedColumns) ?? TableColumnWidths.widthOf(head)
+    return { width: Math.max(width, least), least }
+  }
+
+  /** As wide as the table's box:  the most a handle says its column may be (`aria-valuemax`), unless it's wider. */
+  @E.untracked
+  get boxWidth(): number {
+    return Math.round(this.scroller?.clientWidth ?? 0)
+  }
+
+  /**
+   * Give `head`'s column `width` px (whole, never under `least`);  `undefined` takes the resize back, as Escape does.
+   * - `send`, the event that did it:  then says so (`ui-column-resized`).
+   */
+  @E.untracked
+  resizeColumn(head: Element, width: number | undefined, send?: Event) {
+    const resized = new Map(this.resizedColumns)
+    if (width === undefined) resized.delete(head)
+    else resized.set(head, { width: Math.round(width), written: TableRows.writtenWidths(head) })
+    this.resizedColumns = resized
+    if (send && width !== undefined) this.sendColumnResized(head, Math.round(width), send)
+  }
+
+  /** Fit `head`'s column to its widest value among the rows drawn, its head's words too, and say so. */
+  @E.untracked
+  fitColumn(head: Element, originalEvent: Event) {
+    this.resizeColumn(head, TableColumnWidths.fitOf(this.domElement, head), originalEvent)
+  }
+
+  /** `ui-column-resized`:  `head`'s column is `width` px now. */
+  private sendColumnResized(head: Element, width: number, originalEvent: Event) {
+    const detail: UIT.TableColumnResizeDetail = {
+      column: TableSort.column(this.domElement, head),
+      key: TableSort.key(head),
+      width,
+      flexible: !!this.fixed && TableRows.isFlexible(head),
+      originalEvent
+    }
+    this.send("ui-column-resized", detail)
+  }
+
+  ////////////////
   // ## The scroller
   ////////////////
 
@@ -1426,16 +1520,26 @@ export class UITable extends E.UIComponent<typeof tableVocabulary> {
   @E.state accessor isTooWide = false
 
   /**
-   * SIDE EFFECT:  follows the sizes of the scroller and the managed table, once drawn;  the cleanup stops.
+   * Rows mode's first row, which spans every column:  as wide as the grid's columns, so it grows past the scroller as
+   * they do (a column resized, a width handed in), while the scroller stays its size.
+   */
+  get firstRow(): Element | undefined {
+    return this.isInRowsMode ? this.rowElements[0] : undefined
+  }
+
+  /**
+   * SIDE EFFECT:  follows the sizes of the scroller and the managed table (rows mode:  its first row), once drawn;  the
+   * cleanup stops.
    * - Never on a server (an effect's apply):  a static page's wide table spills, as before.
    */
-  @E.onChange("isReady", "managedTable")
-  protected onReadyToMeasure(isReady: boolean, table: HTMLTableElement | undefined) {
+  @E.onChange("isReady", "managedTable", "firstRow")
+  protected onReadyToMeasure(isReady: boolean, table: HTMLTableElement | undefined, row: Element | undefined) {
     const box = this.scroller
     if (!isReady || !box) return
     const resizes = new ResizeObserver(() => this.measureWidth())
     resizes.observe(box)
     if (table) resizes.observe(table)
+    if (row) resizes.observe(row)
     this.measureWidth()
     return () => resizes.disconnect()
   }
@@ -1501,6 +1605,22 @@ type HeaderSort = {
   column: number | undefined
   /** its direction, if any */
   direction: UIT.TableSortDirection | undefined
+}
+
+/** A column resized (`resizedColumns`). */
+type ResizedColumn = {
+  /** its width, whole px */
+  width: number
+  /** its head's own `width` and `min-width` then (`TableRows.writtenWidths()`):  the resize stands while they do */
+  written: string
+}
+
+/** Where a column's resize starts (`columnSizeOf()`), whole px. */
+export type ColumnSize = {
+  /** its width now */
+  width: number
+  /** the least it narrows to:  its head's words */
+  least: number
 }
 
 /** Tables the element rendered itself (data mode):  never mistaken for an author's. */
