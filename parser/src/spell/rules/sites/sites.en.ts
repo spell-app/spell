@@ -1343,62 +1343,80 @@ sites.addRule(ShowSitePart, {
         {
           title: "no settings, as before",
           input: "go to the film page for wanted",
-          js: 'core.showSitePart("film page", wanted)'
+          js: 'core.showSitePart("film page", wanted)',
+          ts: 'core.showSitePart("film page", wanted)'
         },
         {
           title: "one setting",
           input: 'go to the film page for wanted with tab = "cast"',
-          js: 'core.showSitePart("film page", wanted, { tab: "cast" })'
+          js: 'core.showSitePart("film page", wanted, { tab: "cast" })',
+          ts: 'core.showSitePart("film page", wanted, { tab: "cast" })'
         },
         {
           title: "several, by commas",
           input: 'go to the film page for wanted with tab = "cast", pane columns = named',
-          js: 'core.showSitePart("film page", wanted, { tab: "cast", "pane-columns": named })'
+          js: 'core.showSitePart("film page", wanted, { tab: "cast", "pane-columns": named })',
+          ts: 'core.showSitePart("film page", wanted, { tab: "cast", "pane-columns": named })'
         },
         {
           title: "several, by and",
           input: 'go to the film page for wanted with tab = "cast" and pane columns = named',
-          js: 'core.showSitePart("film page", wanted, { tab: "cast", "pane-columns": named })'
+          js: 'core.showSitePart("film page", wanted, { tab: "cast", "pane-columns": named })',
+          ts: 'core.showSitePart("film page", wanted, { tab: "cast", "pane-columns": named })'
         },
         {
           title: "a value from a variable",
           input: "go to the film page for wanted with tab = named",
-          js: 'core.showSitePart("film page", wanted, { tab: named })'
+          js: 'core.showSitePart("film page", wanted, { tab: named })',
+          ts: 'core.showSitePart("film page", wanted, { tab: named })'
         },
         {
           title: "a value from an expression",
           input: "go to the film page for wanted with tab = wanted's title",
-          js: 'core.showSitePart("film page", wanted, { tab: wanted.title })'
+          js: 'core.showSitePart("film page", wanted, { tab: wanted.title })',
+          ts: 'core.showSitePart("film page", wanted, { tab: wanted.title })'
         },
         {
           title: "the main thing left out",
           input: 'go to the films page with order = "-year"',
-          js: 'core.showSitePart("films page", undefined, { order: "-year" })'
+          js: 'core.showSitePart("films page", undefined, { order: "-year" })',
+          ts: 'core.showSitePart("films page", undefined, { order: "-year" })'
         },
         {
           title: "the main thing as a setting",
           input: "go to the film page with film = wanted",
-          js: 'core.showSitePart("film page", undefined, { film: wanted })'
+          js: 'core.showSitePart("film page", undefined, { film: wanted })',
+          ts: 'core.showSitePart("film page", undefined, { film: wanted })'
         },
         {
           title: "is joins a name to its value",
           input: "go to the film page for wanted with tab is named",
-          js: 'core.showSitePart("film page", wanted, { tab: named })'
+          js: 'core.showSitePart("film page", wanted, { tab: named })',
+          ts: 'core.showSitePart("film page", wanted, { tab: named })'
+        },
+        {
+          title: "of joins a name to its value",
+          input: "go to the film page for wanted with tab of named",
+          js: 'core.showSitePart("film page", wanted, { tab: named })',
+          ts: 'core.showSitePart("film page", wanted, { tab: named })'
         },
         {
           title: "a name of several words, keyed as its address names it",
           input: 'go to the film page for wanted with pane columns = "*,420px"',
-          js: 'core.showSitePart("film page", wanted, { "pane-columns": "*,420px" })'
+          js: 'core.showSitePart("film page", wanted, { "pane-columns": "*,420px" })',
+          ts: 'core.showSitePart("film page", wanted, { "pane-columns": "*,420px" })'
         },
         {
           title: "with alone is still the main thing",
           input: "go to the film page with wanted",
-          js: 'core.showSitePart("film page", wanted)'
+          js: 'core.showSitePart("film page", wanted)',
+          ts: 'core.showSitePart("film page", wanted)'
         },
         {
           title: "a new thing keeps the with after it",
           input: 'go to the film page for a new film with title = "Alien"',
-          js: 'core.showSitePart("film page", new Film({ title: "Alien" }))'
+          js: 'core.showSitePart("film page", new Film({ title: "Alien" }))',
+          ts: 'core.showSitePart("film page", new Film({ title: "Alien" }))'
         }
       ]
     }
@@ -1420,7 +1438,8 @@ sites.addRule(ShowSitePart, {
         {
           title: "the same with show",
           input: 'show the film page for wanted with tab = "cast"',
-          js: 'core.showSitePart("film page", wanted, { tab: "cast" })'
+          js: 'core.showSitePart("film page", wanted, { tab: "cast" })',
+          ts: 'core.showSitePart("film page", wanted, { tab: "cast" })'
         }
       ]
     }
@@ -1447,17 +1466,20 @@ sites.addRule(SiteAddressOf, {
         {
           title: "no settings, as before",
           input: "the address of the film page for wanted",
-          js: 'core.siteAddressOf("film page", wanted)'
+          js: 'core.siteAddressOf("film page", wanted)',
+          ts: 'core.siteAddressOf("film page", wanted)'
         },
         {
           title: "a link's address",
           input: "the address of the film page for wanted with tab = named",
-          js: 'core.siteAddressOf("film page", wanted, { tab: named })'
+          js: 'core.siteAddressOf("film page", wanted, { tab: named })',
+          ts: 'core.siteAddressOf("film page", wanted, { tab: named })'
         },
         {
           title: "the main thing left out",
           input: 'the address of the films page with order = "-year"',
-          js: 'core.siteAddressOf("films page", undefined, { order: "-year" })'
+          js: 'core.siteAddressOf("films page", undefined, { order: "-year" })',
+          ts: 'core.siteAddressOf("films page", undefined, { order: "-year" })'
         }
       ]
     }
