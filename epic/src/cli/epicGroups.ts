@@ -1715,7 +1715,9 @@ export const VERB_FLAGS: Record<string, VerbFlags> = {
   home: {},
   merge: {
     "--ditch": "move up to 3 hand-made stray files aside too, once you say so",
-    "--as <agent>": "the agent merging:  its own claimed files never block taking main in"
+    "--as <agent>": "the agent merging:  its own claimed files never block taking main in",
+    "--continue": "go on, once main's conflicts are settled and added in the merge kept open for them",
+    "--abort": "drop that merge, changing nothing"
   },
 
   // an epic page:  making and reading (the `epic` tool's)
