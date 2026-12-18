@@ -30,7 +30,12 @@ export class ActionMenus {
    * - Not a key something else took already (Spell UI's undo keys, a field's own), nor one typed into a field.
    * - SIDE EFFECT:  a key that ran an action does nothing else (`preventDefault()`).
    */
-  static runShortcut(core: Core, focused: object | undefined, event: KeyboardEvent, isMac: boolean): boolean {
+  static runShortcut(
+    core: Core,
+    focused: object | readonly object[] | undefined,
+    event: KeyboardEvent,
+    isMac: boolean
+  ): boolean {
     if (event.defaultPrevented || event.isComposing || ActionMenus.isTypedIn(event.composedPath()[0])) return false
     if (!core.runShortcut(focused, event, isMac)) return false
     event.preventDefault()

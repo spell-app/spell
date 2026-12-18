@@ -1390,7 +1390,8 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
    * - The meta key is command on a Mac, control elsewhere:  this page's system says.
    * - As the mouse is still down on a thing, it's sent `mouse still down`.
    * - Keys go to the thing that has the focus, else the app (Q35 B:  the focus chain for keys):
-   *   - first to the first enabled action whose shortcut it is, up that chain (`ActionMenus.runShortcut()`)
+   *   - first to the first enabled action whose shortcut it is, up that chain, then up the chains of the things whose
+   *     drawings hold it (`focusedThings()`, `ActionMenus.runShortcut()`)
    *   - else as `key down` with the key's name, `- on key down with a key:`
    */
   private noteInput(event?: Event) {
@@ -1441,10 +1442,11 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
     const focusOut = () => queueMicrotask(() => core.input.focusOn?.(SpellElement.focusedThing()))
     const keyDown = (key: KeyboardEvent) => {
       if (!isOnPage()) return
-      const focused = SpellElement.focusedThing()
-      // an action's shortcut takes the key first (epic `elemental-spell` P10, Q35 B)
+      const focused = SpellElement.focusedThings()
+      // an action's shortcut takes the key first (epic `elemental-spell` P10, Q35 B):  the focused thing's, then those
+      // of the things whose drawings hold it
       if (ActionMenus.runShortcut(core, focused, key, IS_MAC)) return
-      void core.send?.(focused, "key-down", { key: key.key.toLowerCase() })?.catch(() => {})
+      void core.send?.(focused[0], "key-down", { key: key.key.toLowerCase() })?.catch(() => {})
     }
     window.addEventListener("focusin", focusIn, { capture: true })
     window.addEventListener("focusout", focusOut)
@@ -1459,13 +1461,31 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
 
   /** The thing whose element has the focus, through shadow roots:  where a key goes first (Q35 B). */
   private static focusedThing(): object | undefined {
+    return SpellElement.focusedThings()[0]
+  }
+
+  /**
+   * The thing whose element has the focus, then each thing whose drawing holds that element, innermost first,
+   * through shadow roots:  where a shortcut key goes, in turn (`core.runShortcut()`).
+   * - So a view's shortcuts work wherever the focus is in what it draws:  a record drawn in a dialog, a link in it.
+   * - Nothing focused (`<body>`, after a click on text) while a modal dialog is open:  from the dialog, the topmost.
+   *   The page behind it is `inert`, so a key can only be meant for the dialog.
+   */
+  private static focusedThings(): object[] {
     let active: Element | null = document.activeElement
     while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement
+    if (!active || active === document.body) active = SpellElement.openModal() ?? active
+    const things: object[] = []
     for (let at: Element | null = active; at; at = at.parentElement ?? (at.getRootNode() as ShadowRoot).host ?? null) {
-      const component = SpellElement.componentOf(at)
-      if (component?.currentThing) return component.currentThing
+      const thing = SpellElement.componentOf(at)?.currentThing
+      if (thing && !things.includes(thing)) things.push(thing)
     }
-    return undefined
+    return things
+  }
+
+  /** The topmost modal dialog open on the page (`UI.overlays`), if any;  none before Spell UI's runtime has loaded. */
+  private static openModal(): Element | undefined {
+    return "overlays" in UI ? UI.overlays.topmost("modal")?.element : undefined
   }
 
   @E.on("click")

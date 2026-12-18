@@ -121,6 +121,27 @@ describe("core.runShortcut()", () => {
     expect(game.redoTitle).toBe("Redo Turn Card")
   })
 
+  test("given the things whose drawings hold the focus too:  each one's chain in turn, the app last of all", () => {
+    const { game, cards } = newGame()
+    // a view drawing the card (a dialog it's shown in), with a key of its own:  not on the card's chain
+    const turned: string[] = []
+    class Viewer extends View {
+      flip(): void {
+        turned.push("viewer")
+      }
+    }
+    core.describeAction(Viewer, "flip", { title: "flip", shortcuts: ["pagedown"] })
+    const viewer = new Viewer()
+    expect(core.runShortcut(cards[0], { key: "PageDown" })).toBe(false)
+    expect(core.runShortcut([cards[0]!, viewer], { key: "PageDown" })).toBe(true)
+    expect(turned).toEqual(["viewer"])
+    // the card's own chain first:  its app's ⌘D, before the viewer is asked
+    cards[0]!.faceUp = true
+    expect(core.runShortcut([cards[0]!, viewer], { key: "d", metaKey: true }, true)).toBe(true)
+    expect(cards.map((card) => card.faceUp)).toEqual([false, false])
+    expect(game.undoTitle).toBe("Undo Deal")
+  })
+
   test("meta is command on a Mac, control elsewhere;  every modifier named must be down, and no other", () => {
     expect(shortcutMatches("meta+T", { key: "t", metaKey: true }, true)).toBe(true)
     expect(shortcutMatches("meta+T", { key: "t", ctrlKey: true }, false)).toBe(true)

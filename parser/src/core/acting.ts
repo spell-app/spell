@@ -8,7 +8,8 @@
  *   - an action `undoable as "Turn Card"` runs as one undo step (`undoing.ts`, C11)
  *   - then it tells whoever listens that the person did it, and how (`core.onActionRun()`):  tours, analytics, tests
  * - Shortcuts:  `core.runShortcut(focused, key)` finds the first ENABLED action bound to the key, starting at the
- *   focused thing and going up its chain to the app (Q35 B), and runs it.
+ *   focused thing and going up its chain to the app (Q35 B), and runs it;  then up the chains of the things whose
+ *   drawings hold the focus, when the page hands those too.
  *   `meta` is command on a Mac, control elsewhere (Q31).
  * - MENUS:  a template's named lists of its actions (Q34, Q41), `- its "game menu" is a menu of "deal" and "undo"`,
  *   compiled to `core.describeMenu(Game, "gameMenu", { items: ["deal", "undo"] })`.
@@ -390,14 +391,18 @@ export const actingMethods = defineCoreModule({
   /**
    * Run the action key `key` is a shortcut for:  the first ENABLED one, starting at `focused` and going up its chain
    * to the app (Q35 B).  True if one ran:  the page then keeps the key from anything else.
+   * - `focused`:  the focused thing, or a list of things, the focused one first, then each thing whose drawing holds
+   *   it, innermost first (the page's `SpellElement`):  each one's chain in turn, the app last of all.
+   *   So a view's shortcuts work wherever the focus is in what it draws, a view drawn inside it too
+   *   (a record a dialog draws, its keys the dialog's).
    * - `key`:  the key's name and the modifiers down with it, as a keyboard event has them.
    * - `isMac`:  `meta` in a shortcut is command on a Mac, control elsewhere (Q31).
    * - An action bound to the key but not enabled lets it go on to the next one (Q35).
    * - None while the page takes the keys, the editor's Edit (`core._giveKeysToPage()`, epic `editor` T171).
    */
-  runShortcut(focused: object | undefined, key: ShortcutKey, isMac = false): boolean {
+  runShortcut(focused: object | readonly object[] | undefined, key: ShortcutKey, isMac = false): boolean {
     if (keysGoToThePage()) return false
-    for (const thing of chainOf(focused)) {
+    for (const thing of focusChainOf(focused)) {
       for (const [name, description] of describedMethods.actionsOf(thing.constructor)) {
         if (!description.shortcuts?.some((shortcut) => shortcutMatches(shortcut, key, isMac))) continue
         if (actingMethods.runAction(thing, name, "key")) return true
@@ -504,6 +509,24 @@ export type ContextMenuItem =
   | readonly [name: string, attributes: Readonly<Record<string, string | boolean>>]
   /** every item of the menu of that name, drawn or a template's, as it shows now (epic `language` T156) */
   | { readonly menu: string }
+
+/**
+ * Where a key goes, in order (`core.runShortcut()`):  each of `focused`'s chains in turn, the focused thing's first,
+ * each thing once, and the app last of all, after every one of them.
+ */
+function* focusChainOf(focused: object | readonly object[] | undefined): Generator<object> {
+  const starts: readonly (object | undefined)[] = Array.isArray(focused) ? focused : [focused]
+  const app = core.RUNTIME?.app as object | undefined
+  const seen = new Set<object>()
+  for (const start of starts) {
+    for (const thing of chainOf(start)) {
+      if (thing === app || seen.has(thing)) continue
+      seen.add(thing)
+      yield thing
+    }
+  }
+  if (app) yield app
+}
 
 /** A pressed key, as a keyboard event has it:  its name and the modifiers down with it. */
 export type ShortcutKey = {

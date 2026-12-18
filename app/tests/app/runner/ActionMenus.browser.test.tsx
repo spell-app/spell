@@ -4,6 +4,7 @@ import { flush } from "solid-js"
 import h from "@solidjs/h"
 
 import { core, App, View } from "spell/parser/core"
+import { UI } from "spell/ui/core"
 import { installSpellElements, SpellElement } from "spell/app/app/runner/SpellElement"
 import { ActionMenus } from "spell/app/app/runner/ActionMenus"
 import { LONG_PRESS_MS, LongPress } from "spell/util/LongPress"
@@ -569,5 +570,114 @@ describe("ActionMenus:  a menu bar of menus (epic `language` P19)", () => {
     await userEvent.click(rowOf(inMenu))
     await expect.poll(() => isOpen(inMenu)).toBe(true)
     expect(inMenu.matches(":state(sideways)")).toBe(false)
+  })
+})
+
+describe("ActionMenus:  a view's shortcuts work wherever the focus is in what it draws (a dialog's record)", () => {
+  installSpellElements(core)
+
+  /** A record:  a link-like button in it, which takes the focus. */
+  class Entry extends View {
+    static elementTag = core.defineElement(this, "Shelf")
+    draw(): ReturnType<View["draw"]> {
+      return (h("button", { class: "inside" }, "open") as unknown as () => ReturnType<View["draw"]>)()
+    }
+  }
+
+  /** What shows a record, as a dialog does:  Page Down steps to the next;  the record isn't on its chain. */
+  class Viewer extends View {
+    static elementTag = core.defineElement(this, "Shelf")
+    entry = new Entry()
+    steps = 0
+    next(): void {
+      this.steps++
+    }
+    draw(): ReturnType<View["draw"]> {
+      return (
+        h("div", { class: "viewer" }, () => core.drawThing(this.entry)) as unknown as () => ReturnType<View["draw"]>
+      )()
+    }
+  }
+  core.describeAction(Viewer, "next", { title: "next", shortcuts: ["pagedown"] })
+
+  class Shelf extends App {
+    static elementTag = core.defineElement(this, "Shelf", "App")
+    viewer = new Viewer()
+    draw(): ReturnType<View["draw"]> {
+      return (h("div", {}, () => core.drawThing(this.viewer)) as unknown as () => ReturnType<View["draw"]>)()
+    }
+  }
+
+  let root: HTMLElement
+
+  beforeEach(() => {
+    core.resetRuntime()
+    root = document.createElement("div")
+    document.body.append(root)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    root.remove()
+  })
+
+  /** The shelf, mounted, its viewer and entry drawn;  the page hearing keys. */
+  async function mountedShelf() {
+    await Promise.resolve()
+    const shelf = new Shelf()
+    core.mountApp(shelf, root)
+    flush()
+    const ready = async (element: Element) => {
+      await (element as HTMLElement & { ready: Promise<void> }).ready
+      flush()
+    }
+    const app = root.querySelector("shelf-app")!
+    await ready(app)
+    await expect.poll(() => app.querySelector("shelf-viewer")).toBeTruthy()
+    const viewer = app.querySelector("shelf-viewer")!
+    await ready(viewer)
+    await expect
+      .poll(() => viewer.shadowRoot?.querySelector("shelf-entry") ?? viewer.querySelector("shelf-entry"))
+      .toBeTruthy()
+    const entry = (viewer.shadowRoot?.querySelector("shelf-entry") ?? viewer.querySelector("shelf-entry"))!
+    await ready(entry)
+    await expect
+      .poll(() => entry.shadowRoot?.querySelector("button.inside") ?? entry.querySelector("button.inside"))
+      .toBeTruthy()
+    const button = (entry.shadowRoot?.querySelector<HTMLElement>("button.inside") ??
+      entry.querySelector<HTMLElement>("button.inside"))!
+    // the page starts hearing keys from the first mouse event (`SpellElement.noteInput()`)
+    entry.dispatchEvent(new MouseEvent("mouseenter"))
+    return { shelf, viewer, button }
+  }
+
+  /** Press Page Down where the focus is. */
+  function pageDown(): KeyboardEvent {
+    let at: Element | null = document.activeElement
+    while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement
+    const event = new KeyboardEvent("keydown", { key: "PageDown", bubbles: true, composed: true, cancelable: true })
+    ;(at ?? document.body).dispatchEvent(event)
+    return event
+  }
+
+  test("focus on a button in the record it draws:  the viewer's Page Down runs", async () => {
+    const { shelf, button } = await mountedShelf()
+    button.focus()
+    expect(pageDown().defaultPrevented).toBe(true)
+    expect(shelf.viewer.steps).toBe(1)
+  })
+
+  test("nothing focused (a click on text) while a modal dialog is open:  the keys are the dialog's", async () => {
+    const { shelf, viewer, button } = await mountedShelf()
+    button.focus()
+    button.blur()
+    // no dialog open:  a key with nothing focused is the app's, and the viewer's isn't run
+    expect(pageDown().defaultPrevented).toBe(false)
+    expect(shelf.viewer.steps).toBe(0)
+    // the viewer's element as the topmost modal dialog (`UI.overlays`), as `<ui-modal>` makes it
+    await UI.load()
+    vi.spyOn(UI.overlays, "topmost").mockReturnValue({ element: viewer, kind: "modal", onDismiss: () => {} })
+    expect(pageDown().defaultPrevented).toBe(true)
+    expect(shelf.viewer.steps).toBe(1)
   })
 })
