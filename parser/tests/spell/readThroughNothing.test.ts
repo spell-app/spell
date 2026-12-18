@@ -161,6 +161,73 @@ describe("the X of nothing is nothing", () => {
     })
   })
 
+  describe("a set through what may be nothing is skipped, never `a?.b.c = ...`", () => {
+    const WALK = [
+      'a "listing" is a thing:',
+      '\t- its "asked" is text',
+      'a "trail" is a thing:',
+      '\t- its "list" is a listing',
+      'a "walk" is a thing:',
+      '\t- its "trail" is a trail',
+      "to ask (a walk):",
+      "\tset its trail's list's asked to \"yes\""
+    ]
+
+    test("javascript:  set only when the link before it is there", () => {
+      const code = compiled("/Walks.spell", WALK, P.JSWriter.instance)
+      expect(code).toContain('if (this.trail?.list != null) this.trail.list.asked = "yes"')
+      expect(code).not.toMatch(/\?\.[\w.]*\s*=[^=]/)
+    })
+
+    test("TypeScript:  the same, `!` past the check", () => {
+      const code = compiled("/Walks.spell", WALK, TSWriter.instance)
+      expect(code).toContain('if (this.trail?.list != null) this.trail!.list!.asked = "yes"')
+    })
+
+    test("a loop's only line, and a clear:  a block for the arrow, never `(if ...)`", () => {
+      const lines = [
+        ...WALK.slice(0, 6),
+        '\t- its "walks" is a list of walks',
+        "to ask all (a walk):",
+        "\tfor each walk in its walks",
+        "\t\tset the walk's trail's list's asked to \"yes\"",
+        "to clear all (a walk):",
+        "\tfor each walk in its walks",
+        "\t\tclear the walk's trail's list's asked"
+      ]
+      const code = compiled("/Walks.spell", lines, P.JSWriter.instance)
+      expect(code).toContain('(walk) => {\n      if (walk.trail?.list != null) walk.trail.list.asked = "yes"\n    }')
+      expect(code).toContain('(walk) => {\n      if (walk.trail?.list != null) walk.trail.list.asked = ""\n    }')
+    })
+
+    test("an `if`'s only line:  in a block, so its `else` stays the `if`'s", () => {
+      const lines = [
+        ...WALK.slice(0, 6),
+        '\t- its "sure" is yes or no',
+        "to ask (a walk):",
+        "\tif its sure",
+        "\t\tset its trail's list's asked to \"yes\"",
+        "\totherwise",
+        "\t\tset its trail's list's asked to \"no\""
+      ]
+      const code = compiled("/Walks.spell", lines, P.JSWriter.instance)
+      expect(code).toMatch(
+        /if \(this\.sure\) \{\s*if \(this\.trail\?\.list != null\) this\.trail\.list\.asked = "yes"\s*\} else/
+      )
+      expect(code).toMatch(/else \{\s*if \(this\.trail\?\.list != null\) this\.trail\.list\.asked = "no"\s*\}/)
+    })
+
+    test("run, a walk with no trail:  nothing set, never a throw", () => {
+      const run = runSpellFiles([
+        {
+          path: "/Walks.spell",
+          contents: [...WALK, "set w to a new walk", "ask w", "set t to the trail of w"].join("\n")
+        }
+      ])
+      expect(run("t")).toEqual({ t: undefined })
+    })
+  })
+
   test("Python reads through it with getattr(..., None), and runs", () => {
     const code = compiled("/Pets.spell", EN, PY.PyWriter.instance)
     expect(code).toContain('return getattr(self.owner, "name", None)')

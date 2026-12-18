@@ -325,7 +325,7 @@ export class JSWriter extends ProgramWriter {
     const object = this.memberObject(node.object)
     const dot = this.memberDot(node)
     const name = this.propertyName(node.property)
-    if (this.project.awaited.has(node) && !this.isSetting(node)) return this.answerOf(node, object, name)
+    if (this.project.awaited.has(node) && !this.isSetTarget(node)) return this.answerOf(node, object, name)
     if (node.property.isLegalIdentifier) return `${object}${dot}${name}`
     return `${object}${dot === "." ? "" : dot}[${this.quoted(name)}]`
   }
@@ -712,7 +712,7 @@ export class JSWriter extends ProgramWriter {
 
   /** The dot a method call is read with:  `?.` off what may be nothing, `startPile.lastItem?.flip()`. */
   callDot(node: P.ASTScopedMethodInvocation): string {
-    return this.mayBeNothing(node.thing) ? "?." : "."
+    return !this.isSetting(node) && this.mayBeNothing(node.thing) ? "?." : "."
   }
 
   /**
@@ -1140,7 +1140,8 @@ export class JSWriter extends ProgramWriter {
   /**
    * `arrow()`'s body, `statements` being `method`'s, less blank lines:
    * - one that only returns something:  that, `(pile) => pile.droppable`;  an object in parens, `() => ({ ... })`
-   * - one that only sets something:  `() => (this.operator = "+")`
+   * - one that only sets something:  `() => (this.operator = "+")`;  in a block when it's set only if what it's set off
+   *   is there, `(walk) => { if (walk.trail?.list != null) walk.trail.list.asked = "yes" }` -- see `assigned()`
    * - one that only calls something:  `(card) => card.play()`
    * - anything else:  its block
    */
@@ -1151,11 +1152,11 @@ export class JSWriter extends ProgramWriter {
       const value = unwrapped(only.value)
       return value instanceof P.ASTObjectLiteral ? `(${this.write(value)})` : this.bare(only.value)
     }
-    if (only instanceof P.ASTAssignmentStatement && !only.isNewVariable) return `(${this.write(only)})`
+    if (only instanceof P.ASTAssignmentStatement && !only.isNewVariable) return setBody(String(this.write(only)))
     if (only instanceof P.ASTScopedMethodInvocation) {
       // `clear the square's mark`, text:  a set, `(square) => (square.mark = "")` -- see `clearedValue()`
       const cleared = this.clearedValue(only)
-      if (cleared) return `(${this.write(cleared)})`
+      if (cleared) return setBody(String(this.write(cleared)))
       this.statements.add(only)
       return String(this.write(only))
     }
@@ -1508,7 +1509,7 @@ export class JSWriter extends ProgramWriter {
     this.noteLocal(node)
     // a wait set straight to it needs no parentheses:  `const card = yield core.choose(...)`
     const value = jsText.withoutWaitParens(this.bare(node.value))
-    if (!node.isNewVariable) return `${this.setting(node.thing)} = ${value}`
+    if (!node.isNewVariable) return this.assigned(node.thing, value)
     return `${this.declarator(node)} = ${value}`
   }
 
@@ -2027,13 +2028,17 @@ export class JSWriter extends ProgramWriter {
     return `else ${this.body(node.statements)}`
   }
 
-  /** An `if`'s statements:  bare when it's one simple statement on one line, e.g. `return "?"`;  else a block. */
+  /**
+   * An `if`'s statements:  bare when it's one simple statement on one line, e.g. `return "?"`;  else a block.
+   * - A set only if what it's set off is there (`assigned()`) is an `if` of its own:  a block, or an `else` after
+   *   would be its.
+   */
   body(block: P.ASTStatementBlock): string {
     const statements = (block.statements ?? []).filter((it) => !(it instanceof P.ASTBlankLine))
     const [only] = statements
     if (statements.length === 1 && isSimpleStatement(only!)) {
       const text = jsText.withoutWaitParens(String(this.write(only!)))
-      if (!text.includes(jsText.NEWLINE)) return text
+      if (!text.includes(jsText.NEWLINE) && !text.startsWith("if (")) return text
     }
     return this.write(block)
   }
@@ -2240,22 +2245,59 @@ export class JSWriter extends ProgramWriter {
     return unwrapped(node.expression) instanceof P.ASTObjectLiteral ? `() => (${value})` : `() => ${value}`
   }
 
-  /** What's being set, while it's written:  never read off with `?.`, which can't be set. */
+  /** What's being set, while it's written. */
   private settingNow: P.ASTNode | undefined
 
-  /** `thing`, written as what an assignment sets:  `a.b = ...`, never `a?.b = ...`. */
+  /**
+   * What's being set, and each read it's set off, `a`, `a.b` for `a.b.c = ...`, while it's written:
+   * never read off with `?.`, which can't go on the left of `=`.
+   */
+  private settingChain = new Set<P.ASTNode>()
+
+  /**
+   * `thing = value`;  set off what may be nothing, `this.trail?.list`, only when that's there:
+   * `if (this.trail?.list != null) this.trail.list.asked = value` -- see `setGuard()`.
+   */
+  protected assigned(thing: P.ASTExpression, value: string): string {
+    const written = this.setting(thing)
+    const guard = this.setGuard(thing, written)
+    return guard === undefined ? `${written} = ${value}` : `if (${guard} != null) ${written} = ${value}`
+  }
+
+  /**
+   * What `thing` is set off, read, when that read has a `?.` its set can't:  `this.trail?.list`;  else `undefined`.
+   * - `written` is `thing` as it's set, its chain read with plain dots (`setting()`):  a read written differently
+   *   read through what may be nothing.
+   */
+  protected setGuard(thing: P.ASTExpression, written: string): string | undefined {
+    const target = unwrapped(thing)
+    if (!(target instanceof P.ASTPropertyExpression)) return undefined
+    const object = unwrapped(target.object)
+    if (!(object instanceof P.ASTPropertyExpression || object instanceof P.ASTScopedMethodInvocation)) return undefined
+    const read = this.memberObject(target.object)
+    return written.startsWith(read) ? undefined : read
+  }
+
+  /** `thing`, written as what an assignment sets:  `a.b.c = ...`, never `a?.b.c = ...`. */
   protected setting(thing: P.ASTExpression): string {
-    const previous = this.settingNow
+    const [previous, previousChain] = [this.settingNow, this.settingChain]
     this.settingNow = thing
+    this.settingChain = setChain(thing)
     try {
       return String(this.write(thing))
     } finally {
       this.settingNow = previous
+      this.settingChain = previousChain
     }
   }
 
-  /** Is `node` what an assignment sets, being written now? */
+  /** Is `node` what an assignment sets, or a read it's set off, being written now? */
   protected isSetting(node: P.ASTNode): boolean {
+    return this.settingChain.has(node)
+  }
+
+  /** Is `node` what an assignment sets itself, being written now? */
+  protected isSetTarget(node: P.ASTNode): boolean {
     return this.settingNow === node
   }
 
@@ -2387,4 +2429,23 @@ function isDrawnApart(node: P.ASTJSXElement): boolean {
     node.drawnApart === true ||
     (node.children ?? []).some((child) => child instanceof P.ASTJSXElement && isDrawnApart(child))
   )
+}
+
+/** `thing` and each read it's set off, as written:  `a.b.c`, `a.b` and `a` (each in its parentheses too). */
+function setChain(thing: P.ASTExpression): Set<P.ASTNode> {
+  const chain = new Set<P.ASTNode>()
+  for (let node: P.ASTExpression | undefined = thing; node;) {
+    chain.add(node)
+    const inner = unwrapped(node)
+    chain.add(inner)
+    if (inner instanceof P.ASTPropertyExpression) node = inner.object
+    else if (inner instanceof P.ASTScopedMethodInvocation) node = inner.thing
+    else node = undefined
+  }
+  return chain
+}
+
+/** An arrow's body that only sets something:  `(a.b = c)`;  a guarded set (`if (...) a.b = c`) in its block. */
+function setBody(set: string): string {
+  return set.startsWith("if (") ? `{\n${jsText.indented(set)}\n}` : `(${set})`
 }

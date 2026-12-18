@@ -224,8 +224,12 @@ export class TSWriter extends JSWriter {
     return this.isSetting(node) ? "!." : "?."
   }
 
-  /** As javascript's;  in a function that runs later, a call off a read an `if` checked is as found:  see `later()`. */
+  /**
+   * As javascript's;  in a function that runs later, a call off a read an `if` checked is as found:  see `later()`.
+   * - A read a set is set off, past the `if` that checked it (`assigned()`):  `!.`, as `memberDot()`.
+   */
   callDot(node: P.ASTScopedMethodInvocation): string {
+    if (this.isSetting(node) && this.mayBeNothing(node.thing)) return "!."
     const dot = super.callDot(node)
     return dot === "." && this.writingLater && this.isItemGetterRead(node.thing) ? "!." : dot
   }
@@ -527,7 +531,7 @@ export class TSWriter extends JSWriter {
     // - its type is the item's, never `undefined` (epic `data` I72)
     if (!node.isNewVariable && thing instanceof P.ASTPropertyExpression && this.mayBeNothing(value)) {
       this.noteLocal(node)
-      return `${this.setting(thing)} = ${this.foundArg(value)}`
+      return this.assigned(thing, this.foundArg(value))
     }
     if (!node.isNewVariable) return super.ASTAssignmentStatement(node)
     this.noteLocal(node)
