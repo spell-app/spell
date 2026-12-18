@@ -949,6 +949,24 @@ describe("<ui-menu> appearance, alignment, equal", () => {
     )
   })
 
+  it("segmented:  an item's text changes colour with the thumb, over its slide, at once when it lands at once", async () => {
+    /** How long `item`'s text colour takes to change, in ms. */
+    const colourMs = (item: Element) => {
+      const style = styleOf(item)
+      const durations = style.transitionDuration.split(",").map((each) => parseFloat(each) * 1000)
+      const index = style.transitionProperty.split(",").findIndex((each) => each.trim() === "color")
+      return index < 0 ? 0 : durations[index % durations.length]
+    }
+    const options = `<ui-item value="a" selected>A</ui-item><ui-item value="b">Bee</ui-item>`
+    const sliding = await bar('appearance="segmented"', options)
+    await expect.poll(() => sliding.root.classList.contains("moving")).toBe(true)
+    expect(colourMs(sliding.items[1]!)).toBe(200)
+    // a thumb that lands at once (`--ui-menu-thumb-duration: 0ms`):  the colour in the same frame
+    const landing = await bar('appearance="segmented" style="--ui-menu-thumb-duration: 0ms"', options)
+    await expect.poll(() => landing.root.classList.contains("moving")).toBe(true)
+    expect(colourMs(landing.items[1]!)).toBe(0)
+  })
+
   it("no thumb on a menu that isn't segmented", async () => {
     const { root } = await bar('appearance="secondary"')
     await ElementFixture.settle()

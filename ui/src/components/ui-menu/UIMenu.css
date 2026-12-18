@@ -1105,13 +1105,23 @@
    * option (`thumbed`), ONE thumb under the options slides to each new choice, as Apple's segmented control does.
    * - The chosen option drops its own fill and shadow, keeping the thumb's on-colour text.
    * - It slides only from the second choice on (`moving`), and not at all with reduced motion.
+   * - The options' text changes colour WITH the thumb:  over its slide, the same time and ease, at once when it
+   *   doesn't slide (`--ui-menu-thumb-duration: 0ms`, reduced motion).  It faded over `--ui-duration-fast` before,
+   *   so with a thumb that lands at once the chosen word's colour still changed about 65ms after it.
    */
   .ui.segmented.thumbed.menu {
     --_menu-thumb-background: var(--_ui-menu-segmented-active-background);
     --_menu-thumb-shadow: var(--_ui-menu-segmented-active-shadow);
+    --_menu-thumb-text-transition: 0s;
     --_ui-menu-active-background: transparent;
     --_ui-menu-active-hover-background: transparent;
     --_ui-menu-active-shadow: none;
+    --_ui-menu-item-transition: var(
+      --ui-menu-item-transition,
+      background var(--ui-duration-fast) var(--ui-ease),
+      box-shadow var(--ui-duration-fast) var(--ui-ease),
+      color var(--_menu-thumb-text-transition)
+    );
     position: relative;
     isolation: isolate;
   }
@@ -1133,6 +1143,9 @@
       transition-property: top, left, width, height, border-radius;
       transition-duration: var(--_ui-menu-thumb-duration);
       transition-timing-function: var(--ui-ease-out);
+    }
+    .ui.segmented.thumbed.moving.menu {
+      --_menu-thumb-text-transition: var(--_ui-menu-thumb-duration) var(--ui-ease-out);
     }
   }
   /*
