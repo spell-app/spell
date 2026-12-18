@@ -33,11 +33,11 @@ import { EpicCheckout } from "./EpicCheckout"
 import { parseTarget, phaseLabel, phaseOf, ITEM_REF } from "./epicArgs"
 import { EpicTools } from "./EpicTools"
 import { Guides } from "./Guides"
-import { MainMerge } from "./MainMerge"
+import { MainMerge, type MergeMode } from "./MainMerge"
 import { Sessions } from "./Sessions"
 import { StrayFiles } from "./StrayFiles"
 import { Turns } from "./Turns"
-import { Worktrees } from "./Worktrees"
+import { mergeModeOf, Worktrees } from "./Worktrees"
 
 /****************
  * ### `Requests`
@@ -105,14 +105,23 @@ export class Requests {
 
   /** Run `epic <verb> <args>` for one of this group's verbs;  resolves to the exit code. */
   async run([verb, ...args]: string[]): Promise<number> {
-    const { positional, flags } = parseVerbArgs(args, ["json", "ditch"])
+    const { positional, flags } = parseVerbArgs(args, ["json", "ditch", "continue", "abort"])
     const [named, ...rest] = positional
     if (!verb) throw new EpicCommandError(`which verb?  ${VERBS}`)
     if (verb === "merge") {
       if (!named) throw new EpicCommandError("merge:  which epic?")
+      const mode = mergeModeOf(flags)
+      // `--abort`:  the merge of `main` into the branch, stopped on conflicts, dropped;  nothing merged (`spell-main` J11)
+      if (mode === "abort") {
+        const took = Turns.take("merge", `epic merge ${named} --abort`, () =>
+          Requests.takeMainIn(named, undefined, { as: stringFlag(flags.as), mode })
+        )
+        CLI.out(took ? `${named}:  ${took.result};  nothing merged` : `merge --abort:  ${named} has no worktree`)
+        return EXIT.OK
+      }
       // one merge at a time on the machine (`Turns`, epic `epic-engine` T77);  `main` taken in first (T83)
       const merged = Turns.take("merge", `epic merge ${named}`, () =>
-        Requests.mergeTakingMain(named, undefined, { ditch: Boolean(flags.ditch), as: stringFlag(flags.as) })
+        Requests.mergeTakingMain(named, undefined, { ditch: Boolean(flags.ditch), as: stringFlag(flags.as), mode })
       )
       for (const { repo, ditched, ditchedTo } of merged.filter(({ ditched }) => ditched.length)) {
         CLI.out(`${repo ? `${repo}:  ` : ""}moved ${ditched.length} stray file(s) aside, into ${ditchedTo}:`)
@@ -596,9 +605,9 @@ export class Requests {
   static mergeTakingMain(
     epic: string,
     cwd = process.cwd(),
-    { as, built, ...options }: MergeOptions & { as?: string } = {}
+    { as, built, mode, ...options }: MergeOptions & { as?: string; mode?: MergeMode } = {}
   ): MergeResult[] {
-    const took = Requests.takeMainIn(epic, cwd, { as })
+    const took = Requests.takeMainIn(epic, cwd, { as, mode })
     if (took) CLI.out(`took ${took.base} into ${epic} first (epic worktree merge-main):  ${took.result}`)
     for (const line of new BuiltFilesMerge(built).keepCurrent(epic, cwd)) CLI.out(line)
     return Requests.mergeEach(epic, cwd, options)
@@ -611,9 +620,16 @@ export class Requests {
    *   worktree (then `mergeCheck()` refuses as before)
    * - a file another running agent claims is never moved aside (`Worktrees.claimsIn()`, agent `as` left out):
    *   `MainMerge` throws, naming who
-   * - throws an `EpicCommandError` naming the files on a conflict it can't settle, and on a repo that couldn't merge
+   * - throws an `EpicCommandError` naming the files on a conflict it can't settle, and on a repo that couldn't merge;
+   *   one merging in a temporary worktree kept open (`MainMerge.mergeAside()`, epic `spell-main` J11) names it
+   * - `mode`:  `continue` finishes a merge stopped on conflicts first (`epic merge --continue`);  `abort` drops it
+   *   (`--abort`), and nothing else
    */
-  static takeMainIn(epic: string, cwd = process.cwd(), { as }: { as?: string } = {}): TookMain | null {
+  static takeMainIn(
+    epic: string,
+    cwd = process.cwd(),
+    { as, mode = "start" }: { as?: string; mode?: MergeMode } = {}
+  ): TookMain | null {
     const main = Git.mainRoot(cwd)
     const config = new EpicConfig(main)
     const worktree = config.worktreeFolder(epic)
@@ -630,9 +646,9 @@ export class Requests {
       const found = Git.run(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`], checkout).ok
       return found && !Git.run(["merge-base", "--is-ancestor", base, branch], checkout).ok
     })
-    if (!behind.length) return null
+    if (mode === "start" && !behind.length) return null
     const claimOf = Worktrees.claimsIn(worktree, as)
-    const reports = MainMerge.runAll(worktree, "start", (root) => new MainMerge({ root, claimOf }))
+    const reports = MainMerge.runAll(worktree, mode, (root) => new MainMerge({ root, claimOf, by: as }))
     const named = (report: MergeMainReport) => (report.repo ? `${report.repo}:  ` : "")
     const failed = reports.find((report) => report.error)
     if (failed)
@@ -641,8 +657,13 @@ export class Requests {
     if (conflicted)
       throw new EpicCommandError(
         `merge:  ${named(conflicted)}taking ${config.baseBranch} into ${epic} conflicts in ` +
-          `${conflicted.conflicts.join(", ")}:  settle them in its worktree (${worktree}), then ` +
-          "epic worktree merge-main --continue, then epic merge again;  nothing merged"
+          `${conflicted.conflicts.join(", ")}:  settle them in ` +
+          (conflicted.keptOpen
+            ? `the temporary worktree kept open for them (${conflicted.keptOpen}), as its worktree has others' ` +
+              "uncommitted files, "
+            : `its worktree (${worktree}), `) +
+          `\`git add\` them, then \`epic merge ${epic} --continue\`;  \`epic merge ${epic} --abort\` drops it;  ` +
+          "nothing merged"
       )
     return { base: config.baseBranch, result: reports.map((report) => named(report) + report.result).join(", ") }
   }

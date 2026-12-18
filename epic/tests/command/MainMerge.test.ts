@@ -180,19 +180,109 @@ describe("MainMerge.run()", () => {
     expect(git(repo, "worktree", "list").split("\n")).toHaveLength(1)
   })
 
-  test("merged aside, a conflict:  refused, nothing merged, the uncommitted file untouched (I406)", () => {
-    const repo = makeRepo("aside-conflict")
-    change(repo, "main", { "src/a.txt": "main's A\n" })
-    change(repo, "wip", { "src/a.txt": "wip's A\n" })
-    put(repo, { "src/b.txt": "mid-change\n" })
-    const before = git(repo, "rev-parse", "HEAD")
+  describe("merged aside, a conflict:  kept open in its temporary worktree (spell-main J11)", () => {
+    /** `wip` and `main` both change `src/a.txt`;  another agent's uncommitted `src/b.txt` and new `docs/new.txt`. */
+    function conflicted(name: string) {
+      const repo = makeRepo(name)
+      change(repo, "main", { "src/a.txt": "main's A\n" })
+      change(repo, "wip", { "src/a.txt": "wip's A\n" })
+      put(repo, { "src/b.txt": "mid-change\n", "docs/new.txt": "a new file\n" })
+      const before = git(repo, "rev-parse", "HEAD")
+      const report = new MainMerge({ root: repo, ...OPTIONS, by: "tester" }).run()
+      return { repo, before, report, folder: report.keptOpen! }
+    }
 
-    expect(() => new MainMerge({ root: repo, ...OPTIONS }).run()).toThrow(
-      /conflicts in src\/a.txt.*temporary worktree.*nothing merged/s
-    )
-    expect(git(repo, "rev-parse", "HEAD")).toBe(before)
-    expect(git(repo, "status", "--porcelain")).toBe("M src/b.txt")
-    expect(git(repo, "worktree", "list").split("\n")).toHaveLength(1)
+    /** The other agent's files exactly as they were, the branch where it was or `at`. */
+    function untouched(repo: string, at: string) {
+      expect(git(repo, "rev-parse", "HEAD")).toBe(at)
+      expect(read(repo, "src/b.txt")).toBe("mid-change\n")
+      expect(git(repo, "status", "--porcelain")).toBe("M src/b.txt\n?? docs/")
+    }
+
+    test("the conflict stops it, kept open in the epic home and stamped;  nothing here changes", () => {
+      const { repo, before, report, folder } = conflicted("open-conflict")
+      expect(report).toMatchObject({ result: "conflicts", aside: true, conflicts: ["src/a.txt"] })
+      expect(folder).toBe(realpathSync(MainMerge.openPlace(repo, "wip").folder))
+      expect(read(folder, "src/a.txt")).toMatch(/^<<<<<<< /m)
+      expect(MainMerge.openMerge(repo)).toMatchObject({
+        branch: "wip",
+        head: before,
+        upstream: "main",
+        folder,
+        conflicts: ["src/a.txt"],
+        by: "tester"
+      })
+      expect(MainMerge.ownerOf(join(folder, "src"))).toBe(repo)
+      untouched(repo, before)
+    })
+
+    test("a second merge is refused, naming the open one;  `--continue` with markers left is refused", () => {
+      const { repo, before, folder } = conflicted("open-twice")
+      expect(() => new MainMerge({ root: repo, ...OPTIONS }).run()).toThrow(
+        new RegExp(`a merge of main into wip is already open in ${folder}, started by tester at .*--abort`)
+      )
+      // still in conflict:  stopped again
+      expect(new MainMerge({ root: repo, ...OPTIONS }).run("continue")).toMatchObject({
+        result: "conflicts",
+        conflicts: ["src/a.txt"],
+        keptOpen: folder
+      })
+      // added with its markers still in
+      git(folder, "add", "src/a.txt")
+      expect(() => new MainMerge({ root: repo, ...OPTIONS }).run("continue")).toThrow(
+        /conflict markers are left in src\/a.txt.*nothing merged/
+      )
+      expect(MainMerge.openMerge(repo)).toBeDefined()
+      untouched(repo, before)
+    })
+
+    test("`--continue` once settled there:  committed, the branch moved to it, the temporary worktree gone", () => {
+      const { repo, folder } = conflicted("open-continue")
+      put(folder, { "src/a.txt": "both A\n" })
+      git(folder, "add", "src/a.txt")
+
+      const done = new MainMerge({ root: repo, ...OPTIONS }).run("continue")
+      expect(done).toMatchObject({ result: "merged", aside: true, conflicts: [], unstaged: [] })
+      expect(git(repo, "show", "HEAD:src/a.txt")).toBe("both A")
+      expect(git(repo, "log", "-1", "--format=%s", "--merges")).toBe("Merge main into wip")
+      expect(read(repo, "src/a.txt")).toBe("both A\n")
+      expect(MainMerge.openMerge(repo)).toBeUndefined()
+      expect(existsSync(folder)).toBe(false)
+      expect(git(repo, "worktree", "list").split("\n")).toHaveLength(1)
+      expect(read(repo, "src/b.txt")).toBe("mid-change\n")
+      expect(git(repo, "status", "--porcelain")).toBe("M src/b.txt\n?? docs/")
+    })
+
+    test("`--abort` drops it and changes nothing;  then nothing's left to continue or abort", () => {
+      const { repo, before, folder } = conflicted("open-abort")
+      expect(new MainMerge({ root: repo, ...OPTIONS }).run("abort")).toMatchObject({
+        result: "aborted",
+        keptOpen: folder
+      })
+      expect(existsSync(folder)).toBe(false)
+      expect(MainMerge.openMerge(repo)).toBeUndefined()
+      expect(git(repo, "worktree", "list").split("\n")).toHaveLength(1)
+      untouched(repo, before)
+      expect(() => new MainMerge({ root: repo, ...OPTIONS }).run("continue")).toThrow(/no merge in progress/)
+      expect(() => new MainMerge({ root: repo, ...OPTIONS }).run("abort")).toThrow(/no merge in progress/)
+    })
+
+    test("the branch moved since it was opened:  `--continue` refuses, kept open to `--abort`", () => {
+      const { repo, folder } = conflicted("open-stale")
+      put(folder, { "src/a.txt": "both A\n" })
+      git(folder, "add", "src/a.txt")
+      put(repo, { "src/c.txt": "C\n" })
+      git(repo, "add", "src/c.txt")
+      git(repo, "commit", "-q", "-m", "more wip", "--", "src/c.txt")
+      const moved = git(repo, "rev-parse", "HEAD")
+
+      expect(() => new MainMerge({ root: repo, ...OPTIONS }).run("continue")).toThrow(
+        /wip has moved since the merge in .* was started .*can't go on:  `epic worktree merge-main --abort`/
+      )
+      expect(existsSync(folder)).toBe(true)
+      new MainMerge({ root: repo, ...OPTIONS }).run("abort")
+      untouched(repo, moved)
+    })
   })
 
   test("a fast-forward stopped half way:  what git had rewritten is put back, a file matching neither is named (I516)", () => {

@@ -1,13 +1,13 @@
 // spell ui rename: leave this file (its docstrings quote the renames merge-main makes, old names on purpose)
 import { spawnSync } from "node:child_process"
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, matchesGlob, relative, resolve } from "node:path"
 
 import { findUp } from "spell/util/node/findUp"
 import { Git } from "spell/server/Git"
 import { pathInside } from "spell/server/RealPath"
 import { Bells } from "spell/epic/config/Bells"
+import { EpicHome } from "spell/epic/config/EpicHome"
 import { EpicConfig } from "spell/epic/config/EpicConfig"
 
 import { BaseBranch } from "./BaseBranch"
@@ -113,6 +113,8 @@ const REGENERATED_MESSAGE = "merge-main:  generated files rebuilt from the merge
  *   several agents share an epic's worktree, and one's work in progress kept every other's finished work off `main`.
  *   - a file the merge changes:  refused, naming it and the agent claiming it
  *   - any other:  left exactly as it is;  a real merge then runs in a temporary worktree (`mergeAside()`)
+ *   - a conflict there:  that worktree is KEPT OPEN (`OpenMerge`, epic `spell-main` J11), to settle in it and
+ *     `--continue`, or `--abort`;  never settled here, over the others' unsaved files
  * - A merge (or fast-forward) that changed a lockfile or a `package.json` runs the checkout's install command after it
  *   (`installAfter()`);  `epic merge` runs it the same way in the main checkout (epic `epic-engine` T89).
  * - Then, in a Spell kit, Spell UI's old names the branch still writes are renamed, and committed on their own
@@ -147,6 +149,9 @@ export class MainMerge {
   /** the running agent claiming a file:  a file one claims is never moved aside (`StrayFiles.checkClaims()`) */
   readonly claimOf: ClaimOf
 
+  /** who merges:  stamped on a merge kept open (`OpenMerge.by`) */
+  readonly by: string
+
   /** what was uncommitted before the merge and left alone (`clearTheWay()`):  never staged, never renamed */
   private leftAlone = new Set<string>()
 
@@ -162,6 +167,7 @@ export class MainMerge {
    * - `kitRoot`:  default the nearest folder at or above `root` with `bin/spell.mjs` (`kitRootOf()`):
    *   the merged checkout's own kit, so a worktree's child repo uses its worktree's kit, never main's
    * - `claimOf`:  the running agent claiming a file (`AgentList.claimOf()`);  default none
+   * - `by`:  who merges;  default the agent running `epic` (`EpicHome.agentName()`)
    */
   constructor({
     root,
@@ -171,7 +177,8 @@ export class MainMerge {
     rename = RENAME,
     kitRoot,
     carryOn,
-    claimOf = () => undefined
+    claimOf = () => undefined,
+    by = EpicHome.agentName()
   }: MainMergeProps) {
     this.root = root
     this.generators = generators ?? MainMerge.generatorsOf(root)
@@ -181,6 +188,7 @@ export class MainMerge {
     this.kitRoot = kitRoot ?? MainMerge.kitRootOf(root)
     this.carryOnCommand = carryOn ?? EpicConfig.of(root).oldLayout.carryOn.split(/\s+/).filter(Boolean)
     this.claimOf = claimOf
+    this.by = by
   }
 
   /**
@@ -220,13 +228,15 @@ export class MainMerge {
 
   /**
    * Merge the base branch into `root`'s branch;  what it did (`MergeMainReport`).
-   * - `mode`:  `start` (default) merges;  `continue` finishes a merge it stopped on other conflicts
+   * - `mode`:  `start` (default) merges;  `continue` finishes a merge it stopped on other conflicts, here or kept open
+   *   in a temporary worktree (`continueAside()`);  `abort` drops either (`abort()`)
    * - uncommitted files the merge doesn't change are left alone (`clearTheWay()`, epic `epic-engine` I406):
    *   - a fast-forward goes on around them
    *   - a real merge runs in a temporary worktree (`mergeAside()`), and the branch moves to it
-   * - throws `EpicCommandError` for a merge that can't start or go on, saying what to do
+   * - throws `EpicCommandError` for a merge that can't start or go on, saying what to do;  `start` while a merge is
+   *   kept open (`openMerge()`) refuses, naming it
    */
-  run(mode: "start" | "continue" = "start"): MergeMainReport {
+  run(mode: MergeMode = "start"): MergeMainReport {
     const { root } = this
     const branch = Git.out(["branch", "--show-current"], root) ?? ""
     if (!branch) throw new EpicCommandError("merge-main:  not on a branch;  check out the worktree's branch first")
@@ -243,11 +253,21 @@ export class MainMerge {
     }
 
     const merging = Git.run(["rev-parse", "-q", "--verify", "MERGE_HEAD"], root).ok
+    // a merge kept open in a temporary worktree (epic `spell-main` J11)
+    const open = MainMerge.openMerge(root)
+    if (mode === "abort") return this.abort(report, open, merging)
     // ours, before the merge:  to see whether it changed a lockfile
     const before = Git.out(["rev-parse", "HEAD"], root) ?? ""
     if (mode === "continue") {
+      if (!merging && open) return this.continueAside(open, report, before)
       if (!merging) throw new EpicCommandError("merge-main --continue:  no merge in progress")
     } else {
+      if (open)
+        throw new EpicCommandError(
+          `merge-main:  a merge of ${open.upstream} into ${open.branch} is already open in ${open.folder}, ` +
+            `started by ${open.by} at ${open.startedAt}:  settle it there, then \`epic worktree merge-main --continue\`, ` +
+            "or drop it with `epic worktree merge-main --abort`;  nothing merged"
+        )
       if (merging)
         throw new EpicCommandError("merge-main:  a merge is in progress;  `--continue` it, or `git merge --abort`")
       // nothing lands on a base branch that takes only pull requests:  it's only as new as what was pulled
@@ -364,51 +384,147 @@ export class MainMerge {
    * - a generated file both sides changed is this branch's copy in the merge commit, then rebuilt HERE from the merged
    *   source, where the packages are installed, and committed on its own (`REGENERATED_MESSAGE`)
    *   - its rebuild reads the worktree as it is, others' uncommitted changes too;  an uncommitted file is never staged
-   * - throws `EpicCommandError` on a conflict:  a temporary worktree can't stop mid-merge for Claude to settle it;
-   *   once the uncommitted files are committed, the merge runs here and stops for it as usual
-   * - the temporary worktree is always removed, a half-made one too (its `worktree add` failed or was stopped)
+   * - a conflict:  the temporary worktree is KEPT OPEN, in the epic home (`openPlace()`), and stamped (`OpenMerge`):
+   *   `conflicts`, `keptOpen` naming it;  settled there, `--continue` lands it (`continueAside()`), `--abort` drops it
+   *   (epic `spell-main` J11:  never settled here, over the others' unsaved files)
+   * - otherwise the temporary worktree is always removed, a half-made one too (its `worktree add` failed or was stopped)
    */
   private mergeAside(upstream: string, report: MergeMainReport, before: string): MergeMainReport {
-    const { root, leftAlone } = this
-    const temp = mkdtempSync(join(tmpdir(), "merge-main-"))
+    const { root } = this
+    const { folder: temp, stamp } = MainMerge.openPlace(root, report.branch)
+    // a folder left behind with no stamp is no merge of anyone's:  cleared
+    MainMerge.dropOpen(root, temp, stamp)
+    mkdirSync(dirname(temp), { recursive: true })
     let plan: GeneratorStep[] = []
+    let keep = false
     try {
       mustGit(root, ["worktree", "add", "-q", "--detach", temp, "HEAD"])
       startMerge(temp, upstream, report.branch)
       const settled = this.settle(temp, report)
       plan = settled.plan
-      if (report.conflicts.length)
-        throw new EpicCommandError(
-          `merge-main:  taking ${upstream} in conflicts in ${report.conflicts.join(", ")}.  ` +
-            `This worktree has ${leftAlone.size} uncommitted file(s), so the merge ran in a temporary worktree, ` +
-            "which can't stop for conflicts:  once they're committed, merge-main again, and settle them here;  " +
-            "nothing merged"
-        )
-      // a generated file in conflict:  this branch's copy for now, rebuilt here once the branch has moved
-      if (settled.unmerged.length) {
-        mustGit(temp, ["checkout", "--ours", "--", ...settled.unmerged])
-        mustGit(temp, ["add", "--", ...settled.unmerged])
+      if (report.conflicts.length) {
+        const open: OpenMerge = {
+          root,
+          branch: report.branch,
+          head: before,
+          upstream,
+          theirs: Git.out(["rev-parse", "MERGE_HEAD"], temp) ?? "",
+          folder: realpathSync(temp),
+          conflicts: report.conflicts,
+          untracked: report.untracked,
+          by: this.by,
+          startedAt: new Date().toISOString()
+        }
+        writeFileSync(stamp, `${JSON.stringify(open, null, 2)}\n`)
+        keep = true
+        return { ...report, result: "conflicts", aside: true, keptOpen: open.folder }
       }
-      mustGit(temp, ["commit", "-q", "--no-edit"])
-      this.mergeCommit = Git.out(["rev-parse", "HEAD"], temp) ?? ""
+      this.landAside(temp, settled.unmerged, report)
+    } finally {
+      if (!keep) MainMerge.dropOpen(root, temp, stamp)
+    }
+    return this.afterAside(plan, report, before)
+  }
+
+  /**
+   * `--continue` of a merge kept open in a temporary worktree (`mergeAside()`, epic `spell-main` J11):  the same
+   * steps as `run()`'s own `--continue`, there, then the branch moved to it and the temporary worktree removed.
+   * - refuses, keeping it open, when the branch moved since it started (`OpenMerge.head`), or it's gone or no longer
+   *   mid-merge:  `--abort` it, then merge again
+   * - still in conflict:  `conflicts` again, `keptOpen` naming it;  conflict markers left in a file it stopped on
+   *   (`OpenMerge.conflicts`), added though they are:  refused, naming them
+   * - `clearTheWay()` again:  someone may have started on a file the merge changes since
+   */
+  private continueAside(open: OpenMerge, report: MergeMainReport, before: string): MergeMainReport {
+    const { root } = this
+    const { stamp } = MainMerge.openPlace(root, report.branch)
+    const temp = open.folder
+    const again = "`epic worktree merge-main --abort`, then merge-main again"
+    if (before !== open.head)
+      throw new EpicCommandError(
+        `merge-main --continue:  ${open.branch} has moved since the merge in ${temp} was started ` +
+          `(${open.head.slice(0, 9)} then, ${before.slice(0, 9)} now), so it can't go on:  ${again}`
+      )
+    if (!existsSync(join(temp, ".git")) || !Git.run(["rev-parse", "-q", "--verify", "MERGE_HEAD"], temp).ok)
+      throw new EpicCommandError(
+        `merge-main --continue:  the temporary worktree ${temp} is gone, or no longer mid-merge:  ${again}`
+      )
+    const changing = new Set(Git.lines(["diff", "--name-only", "--no-renames", "HEAD...MERGE_HEAD"], temp))
+    Object.assign(report, this.clearTheWay(changing))
+    const settled = this.settle(temp, report)
+    // what the first pass took out of the index stays out:  the copy to here needs it (`landAside()`)
+    report.untracked = [...new Set([...open.untracked, ...report.untracked])].sort()
+    if (report.conflicts.length) return { ...report, result: "conflicts", aside: true, keptOpen: temp }
+    const marked = open.conflicts.filter((file) => CONFLICT_MARKER.test(Git.run(["show", `:${file}`], temp).out))
+    if (marked.length)
+      throw new EpicCommandError(
+        `merge-main --continue:  conflict markers are left in ${marked.join(", ")} (in ${temp}):  settle them, ` +
+          "`git add` them, then --continue again;  nothing merged"
+      )
+    try {
+      this.landAside(temp, settled.unmerged, report, { undo: `Merge ${open.upstream} into ${open.branch}\n` })
+    } finally {
+      // removed once the branch is on it;  else kept, settled, to --continue again
+      if (this.mergeCommit && Git.out(["rev-parse", "HEAD"], root) === this.mergeCommit)
+        MainMerge.dropOpen(root, temp, stamp)
+    }
+    return this.afterAside(settled.plan, report, before)
+  }
+
+  /**
+   * `--abort`:  a merge kept open in a temporary worktree dropped (`dropOpen()`), or one stopped here undone
+   * (`git merge --abort`);  `aborted`.  The branch is as it was.  Throws `EpicCommandError` with neither.
+   */
+  private abort(report: MergeMainReport, open: OpenMerge | undefined, merging: boolean): MergeMainReport {
+    const { root } = this
+    if (open) {
+      MainMerge.dropOpen(root, open.folder, MainMerge.openPlace(root, report.branch).stamp)
+      return { ...report, result: "aborted", keptOpen: open.folder }
+    }
+    if (!merging) throw new EpicCommandError("merge-main --abort:  no merge in progress")
+    mustGit(root, ["merge", "--abort"])
+    return { ...report, result: "aborted" }
+  }
+
+  /**
+   * The merge in temporary worktree `temp`, settled:  committed there, and the branch fast-forwarded to it here.
+   * - `unmerged`:  generated files still in conflict, this branch's copy committed (`afterAside()` rebuilds them)
+   * - what the merge untracked stays on disk here, as a merge in place keeps it
+   * - `undo`:  the merge's message;  given (`--continue`), a fast-forward that fails puts the merge back as it was,
+   *   settled and mid-merge, so `--continue` can run again
+   */
+  private landAside(temp: string, unmerged: string[], report: MergeMainReport, { undo }: { undo?: string } = {}) {
+    const { root } = this
+    if (unmerged.length) {
+      mustGit(temp, ["checkout", "--ours", "--", ...unmerged])
+      mustGit(temp, ["add", "--", ...unmerged])
+    }
+    const theirs = Git.out(["rev-parse", "MERGE_HEAD"], temp) ?? ""
+    mustGit(temp, ["commit", "-q", "--no-edit"])
+    this.mergeCommit = Git.out(["rev-parse", "HEAD"], temp) ?? ""
+    try {
       MainMerge.fastForward(root, this.mergeCommit, {
         verb: "merge-main",
         name: "the merge made in a temporary worktree"
       })
-      // what the merge untracked stays on disk, as a merge in place keeps it
-      for (const file of report.untracked)
-        if (!existsSync(join(root, file)) && existsSync(join(temp, file))) {
-          mkdirSync(dirname(join(root, file)), { recursive: true })
-          cpSync(join(temp, file), join(root, file))
-        }
-    } finally {
-      Git.run(["worktree", "remove", "--force", temp], root, LONG)
-      rmSync(temp, { recursive: true, force: true })
-      Git.run(["worktree", "prune"], root)
+    } catch (error) {
+      if (undo) {
+        Git.run(["reset", "-q", "--soft", "HEAD^"], temp)
+        Git.run(["update-ref", "MERGE_HEAD", theirs], temp)
+        writeFileSync(Git.out(["rev-parse", "--path-format=absolute", "--git-path", "MERGE_MSG"], temp) ?? "", undo)
+      }
+      throw error
     }
+    for (const file of report.untracked)
+      if (!existsSync(join(root, file)) && existsSync(join(temp, file))) {
+        mkdirSync(dirname(join(root, file)), { recursive: true })
+        cpSync(join(temp, file), join(root, file))
+      }
+  }
 
-    ////////
-    // Rebuild what both sides changed, here, and commit it by path:  nobody's uncommitted file goes in
+  /** After `landAside()`:  what both sides changed rebuilt here, committed by path, so nobody's uncommitted file goes in. */
+  private afterAside(plan: GeneratorStep[], report: MergeMainReport, before: string): MergeMainReport {
+    const { root, leftAlone } = this
     const merged = this.mergeCommit
     const stopped = `the merge is committed with this branch's copy of what it rebuilds:  fix it, run it, and commit its output`
     const staged = this.regenerate({ where: root, plan, unmerged: [], report, stopped })
@@ -416,6 +532,56 @@ export class MainMerge {
     if (staged.length) mustGit(root, ["commit", "-q", "-m", REGENERATED_MESSAGE, "--", ...staged])
     report.unstaged = changedFiles(root).filter((file) => !leftAlone.has(file))
     return { ...report, result: "merged", aside: true, ...this.reinstall(before) }
+  }
+
+  /**
+   * Where checkout `root`'s merge of branch `branch` is kept open (`mergeAside()`):  the temporary worktree `folder`
+   * and its `stamp` (`OpenMerge`), `merge-main/<repo>--<branch>` in the epic home.
+   * - outside every checkout:  never an uncommitted file in one, nor read by its tools;  one per repo and branch, as
+   *   git checks a branch out once
+   */
+  static openPlace(root: string, branch: string): { folder: string; stamp: string } {
+    const name = `${basename(Git.mainRoot(root))}--${branch.replace(/[^\w.-]+/g, "-")}`
+    const home = EpicHome.subfolder(OPEN_FOLDER)
+    return { folder: join(home, name), stamp: join(home, `${name}.json`) }
+  }
+
+  /**
+   * The merge kept open for checkout `root`'s branch (`mergeAside()`, epic `spell-main` J11);  `undefined`:  none.
+   * - NEVER throws:  not on a branch, or a stamp that won't read, is none
+   */
+  static openMerge(root: string): OpenMerge | undefined {
+    const branch = Git.out(["branch", "--show-current"], root) ?? ""
+    if (!branch) return undefined
+    return readOpen(MainMerge.openPlace(root, branch).stamp)
+  }
+
+  /**
+   * The checkout whose merge is kept open in temporary worktree `folder`:  so `--continue` and `--abort` run there work
+   * too;  `undefined`:  `folder` is none.  NEVER throws.
+   */
+  static ownerOf(folder: string): string | undefined {
+    const home = EpicHome.subfolder(OPEN_FOLDER)
+    if (!existsSync(home)) return undefined
+    let real: string
+    try {
+      real = realpathSync(folder)
+    } catch {
+      return undefined
+    }
+    for (const name of readdirSync(home).filter((each) => each.endsWith(".json"))) {
+      const open = readOpen(join(home, name))
+      if (open && (real === open.folder || real.startsWith(`${open.folder}/`))) return open.root
+    }
+    return undefined
+  }
+
+  /** Remove temporary worktree `folder` of checkout `root`, and its `stamp`.  NEVER throws. */
+  private static dropOpen(root: string, folder: string, stamp: string): void {
+    if (existsSync(folder)) Git.run(["worktree", "remove", "--force", folder], root, LONG)
+    rmSync(folder, { recursive: true, force: true })
+    rmSync(stamp, { force: true })
+    Git.run(["worktree", "prune"], root)
   }
 
   /**
@@ -542,12 +708,12 @@ export class MainMerge {
    *   first (`repos`' order), the top last;  `repo` in each report
    *   - one that can't merge (uncommitted changes, a generator failing) has `error`, and the others go on:
    *     each says clearly whether it merged (repo-split's C5)
-   *   - `continue`:  only the repos with a merge in progress
+   *   - `continue`, `abort`:  only the repos with a merge in progress, here or kept open (`openMerge()`)
    * - `make`:  the merge of one checkout (tests pass their own generators)
    */
   static runAll(
     root: string,
-    mode: "start" | "continue" = "start",
+    mode: MergeMode = "start",
     make: (root: string) => MainMerge = (root) => new MainMerge({ root })
   ): MergeMainReport[] {
     const top = EpicConfig.of(root).top
@@ -555,7 +721,7 @@ export class MainMerge {
     if (!top || !epic) {
       const merge = make(root)
       const report = merge.run(mode)
-      if (report.result === "conflicts") return [report]
+      if (report.result === "conflicts" || report.result === "aborted") return [report]
       const renamed = report.result === "merged" ? merge.renameOldNames() : {}
       return [{ ...report, ...renamed, ...merge.carryOn() }]
     }
@@ -565,7 +731,9 @@ export class MainMerge {
       .filter(({ worktree, found }) => !found && existsSync(join(worktree, ".git")))
     const merged: { merge: MainMerge; report: MergeMainReport }[] = []
     for (const { repo, worktree } of [...checkouts.slice(1), ...checkouts.slice(0, 1)]) {
-      if (mode === "continue" && !Git.run(["rev-parse", "-q", "--verify", "MERGE_HEAD"], worktree).ok) continue
+      const inProgress = () =>
+        Git.run(["rev-parse", "-q", "--verify", "MERGE_HEAD"], worktree).ok || MainMerge.openMerge(worktree)
+      if (mode !== "start" && !inProgress()) continue
       const merge = make(worktree)
       try {
         merged.push({ merge, report: { ...merge.run(mode), repo } })
@@ -574,8 +742,7 @@ export class MainMerge {
         merged.push({ merge, report: { ...emptyReport(branch), repo, error: (error as Error).message } })
       }
     }
-    if (mode === "continue" && !merged.length)
-      throw new EpicCommandError("merge-main --continue:  no merge in progress")
+    if (mode !== "start" && !merged.length) throw new EpicCommandError(`merge-main --${mode}:  no merge in progress`)
     // Renamed once EVERY repo is merged:  the kit's `spell` and Spell UI's old names are the merged ones then
     return merged.map(({ merge, report }) =>
       report.result === "merged" && !report.error ? { ...report, ...merge.renameOldNames() } : report
@@ -830,6 +997,48 @@ export type MainMergeProps = {
   kitRoot?: string
   carryOn?: string[]
   claimOf?: ClaimOf
+  by?: string
+}
+
+/** What `MainMerge.run()` does:  merge, go on with a merge stopped on conflicts, or drop it. */
+export type MergeMode = "start" | "continue" | "abort"
+
+/**
+ * A merge kept open in a temporary worktree, stopped on conflicts (`MainMerge.mergeAside()`, epic `spell-main` J11):
+ * its stamp, beside it in the epic home (`MainMerge.openPlace()`).
+ * - `root`, `branch`:  the checkout and branch it merges into;  `head`:  the branch's commit it started from, so a
+ *   branch moved since is caught
+ * - `upstream`:  the branch merged in;  `theirs`:  its commit
+ * - `folder`:  the temporary worktree;  `conflicts`:  the files it stopped on;  `untracked`:  what it took out of the
+ *   index (`MergeMainReport.untracked`)
+ * - `by`:  who started it (the agent);  `startedAt`:  when, ISO
+ */
+export type OpenMerge = {
+  root: string
+  branch: string
+  head: string
+  upstream: string
+  theirs: string
+  folder: string
+  conflicts: string[]
+  untracked: string[]
+  by: string
+  startedAt: string
+}
+
+/** The epic home's folder of merges kept open (`MainMerge.openPlace()`). */
+const OPEN_FOLDER = "merge-main"
+
+/** A line git's conflict leaves:  `<<<<<<< ours`, `>>>>>>> theirs`. */
+const CONFLICT_MARKER = /^(<{7}|>{7})( |$)/m
+
+/** The stamp at `file` (`OpenMerge`);  `undefined`:  none, or one that won't read. */
+function readOpen(file: string): OpenMerge | undefined {
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) as OpenMerge
+  } catch {
+    return undefined
+  }
 }
 
 /**

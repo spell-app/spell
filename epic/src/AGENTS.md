@@ -497,6 +497,8 @@ The `epic/` folder holds TWO things (Q23 of epic `people-and-orgs`, 2026-10-13):
         - uncommitted files it doesn't change are left alone (`clearTheWay()`, epic `epic-engine` I406):  agents share
           a worktree;  a real merge then runs in a temporary worktree (`mergeAside()`), the branch fast-forwarded to it,
           and what it regenerates is rebuilt in the worktree and committed by path;  a dirty file it changes refuses
+          - a conflict there keeps that worktree open in the epic home, stamped (`OpenMerge`, epic `spell-main` J11):
+            `--continue` (`continueAside()`) lands it as the clean path does, `--abort` drops it, a second merge refuses
         - every fast-forward, merge-main's and `epic merge`'s, is `MainMerge.fastForward()` (epic `epic-engine` I516):
           git gets 10 minutes, and one stopped part way puts back the files it had rewritten (`putBack()`:  only those
           exactly as the target has them), naming any it couldn't, and says why it stopped

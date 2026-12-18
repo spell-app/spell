@@ -324,7 +324,7 @@ export const GROUP_VERBS: Record<GroupName, GroupVerb[]> = {
       flags: {
         "--status <status>": 'active, or "blocked on <name>"',
         "--task-id <id>": "the id of the background task it runs as",
-        "--doing <line>": "its step right now, one line, shown in the page's agents panel (\"\" clears it)",
+        "--doing <line>": 'its step right now, one line, shown in the page\'s agents panel ("" clears it)',
         "--epic <epic>": "that epic's list (default this checkout's)"
       }
     },
@@ -736,15 +736,16 @@ export const GROUP_VERBS: Record<GroupName, GroupVerb[]> = {
     },
     {
       name: "merge-main",
-      usage: "[--continue] [--as <agent>] [--json]",
+      usage: "[--continue | --abort] [--as <agent>] [--json]",
       description:
         "merge main into this checkout's branch, regenerating the generated files both sides changed;  exit 1 " +
         "on other conflicts:  resolve, git add, then --continue;  one merge at a time on the machine (epic turns), " +
         "never moving aside a file another running agent claims (epic agents claim);  uncommitted files it doesn't " +
-        "change are left alone, a merge then made in a temporary worktree",
+        "change are left alone, a merge then made in a temporary worktree, kept open on a conflict to settle there",
       example: "epic worktree merge-main --as docstrings",
       flags: {
-        "--continue": "go on, once the conflicts are resolved and added",
+        "--continue": "go on, once the conflicts are resolved and added (here, or in the temporary worktree it names)",
+        "--abort": "drop the merge stopped on conflicts, and its temporary worktree;  nothing changes",
         "--as <agent>": "the agent merging:  its own claimed generated files may be moved aside",
         "--json": "print what it did as JSON"
       }

@@ -140,7 +140,7 @@ describe("mergeTakingMain() (T83)", () => {
     commit("x.txt", "main's", "x on main")
     commit("x.txt", "the branch's", "x on the branch", WORKTREE)
     const before = git("rev-parse", "main")
-    expect(() => Requests.mergeTakingMain("tooling", REPO)).toThrow(/conflicts in x\.txt.*merge-main --continue/s)
+    expect(() => Requests.mergeTakingMain("tooling", REPO)).toThrow(/conflicts in x\.txt.*epic merge tooling --continue/s)
     expect(git("rev-parse", "main")).toBe(before)
     git("-C", WORKTREE, "merge", "--abort")
   })

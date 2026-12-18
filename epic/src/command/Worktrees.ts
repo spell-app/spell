@@ -37,7 +37,7 @@ import { CheckoutPatches } from "./CheckoutPatches"
 import { CheckoutServers } from "./CheckoutServers"
 import { EpicCheckout } from "./EpicCheckout"
 import { LeftoverFolders } from "./LeftoverFolders"
-import { MainMerge } from "./MainMerge"
+import { MainMerge, type MergeMode } from "./MainMerge"
 import { Sessions } from "./Sessions"
 import { Shared } from "./Shared"
 import { type ClaimOf } from "./StrayFiles"
@@ -72,9 +72,10 @@ import { tsxImports } from "spell/epic/tools/packageDir"
  *     request counts, where the base branch takes only those)
  *   - `repos [<name>] [--json]`:  each repo's checkout in epic `<name>`'s worktree (default:  the one this runs in),
  *     with its branch, what's uncommitted, and how far it is ahead of and behind its base branch (`repoStates()`)
- *   - `merge-main [--continue] [--json]`:  merge `main` into this checkout's branch (`MainMerge`)
+ *   - `merge-main [--continue | --abort] [--json]`:  merge `main` into this checkout's branch (`MainMerge`)
  *     - regenerates generated files (bundles, snapshots) both sides changed
- *     - exits 1 when other files conflict
+ *     - exits 1 when other files conflict;  merging in a temporary worktree (others' uncommitted files here), that
+ *       worktree is kept open to settle them in (epic `spell-main` J11);  `--abort` drops either kind
  *     - a multi-repo top's epic worktree:  each repo's base branch into its `<name>` branch (`MainMerge.runAll()`)
  *   - `patch [--all] [--dry-run] [--json]`:  give this checkout (`--all`:  `main` and every worktree) the fixes its
  *     repo lists in `"checkoutPatches"` that it doesn't have yet (`CheckoutPatches`, epic `epic-engine` P17)
@@ -162,12 +163,14 @@ export class Worktrees {
         return EXIT.OK
       }
       case "merge-main": {
-        const checkout = EpicCheckout.nearest({ marker: ".git" })
+        const nearest = EpicCheckout.nearest({ marker: ".git" })
+        // run in a merge kept open in a temporary worktree:  its checkout's (epic `spell-main` J11)
+        const checkout = MainMerge.ownerOf(nearest) ?? nearest
         // one merge at a time on the machine (`Turns`);  never moving aside a file another running agent claims
         const as = stringFlag(flags.as)
         const claimOf = Worktrees.claimsIn(checkout, as)
         const reports = Turns.take(`merge`, `epic worktree merge-main (${basename(checkout)})`, () =>
-          MainMerge.runAll(checkout, flags.continue ? "continue" : "start", (root) => new MainMerge({ root, claimOf }))
+          MainMerge.runAll(checkout, mergeModeOf(flags), (root) => new MainMerge({ root, claimOf, by: as }))
         )
         // one repo:  its report as before;  a multi-repo top:  one per repo, `repo` in each
         const single = reports.length === 1 && !reports[0]!.repo
@@ -775,7 +778,13 @@ export type WorktreesProps = {
 }
 
 /** The flags of `epic worktree` that take no value. */
-const SWITCHES = ["json", "continue", "idle", "dryRun", "force", "branches", "all"]
+const SWITCHES = ["json", "continue", "abort", "idle", "dryRun", "force", "branches", "all"]
+
+/** `--continue` or `--abort`, else a merge (`MergeMode`):  `epic worktree merge-main`'s and `epic merge`'s. */
+export function mergeModeOf(flags: Record<string, unknown>): MergeMode {
+  if (flags.continue && flags.abort) throw new EpicCommandError("--continue or --abort, not both")
+  return flags.continue ? "continue" : flags.abort ? "abort" : "start"
+}
 
 /**
  * `planSummaries()`'s cache:  `{ file:  summary }`, for this process.
@@ -843,6 +852,18 @@ function mergeResultLines(report: MergeMainReport): string[] {
   const install = installed ? [`  ${MainMerge.installedLine(installed)}`] : []
   if (result === "up-to-date") return [`${branch}:  main is already in it`, ...crossed]
   if (result === "fast-forward") return [`${branch}:  fast-forwarded to main`, ...install, ...crossed]
+  if (result === "aborted")
+    return [
+      `${branch}:  merge dropped${report.keptOpen ? `, and its temporary worktree ${report.keptOpen}` : ""};  nothing changed`
+    ]
+  if (result === "conflicts" && report.keptOpen) {
+    return [
+      `${branch}:  taking main in stopped on conflicts, in a temporary worktree kept open for them:  ${report.keptOpen}`,
+      "  settle these there, `git add` them, then `epic worktree merge-main --continue`;  " +
+        "`epic worktree merge-main --abort` drops it, changing nothing:",
+      ...conflicts.map((file) => `  ${file}`)
+    ]
+  }
   if (result === "conflicts") {
     return [
       `${branch}:  stopped mid-merge;  resolve these, \`git add\` them, then \`epic worktree merge-main --continue\`:`,

@@ -605,6 +605,9 @@ Owen, 2026-11-15:  "the main session should just respond to me rather than doing
   - merge with `epic worktree merge-main --as <name>`:  it never moves aside a file another running agent claims
     - nor waits for another agent's uncommitted files (epic `epic-engine` I406):  only a file the merge changes holds it
       up, named with the agent claiming it;  the rest are left alone, a real merge made in a temporary worktree
+      - a conflict there keeps that worktree open, and names it (epic `spell-main` J11):  settle the files in IT, never
+        in the shared worktree, `git add` them there, then `epic worktree merge-main --continue` (or `epic merge <epic>
+        --continue`);  `--abort` drops it, changing nothing
     - `epic merge <epic>` the same:  it fast-forwards `main` to the branch's COMMITS, however dirty the worktree
   - test in THREE TIERS, never a full run per commit (epic `epic-engine` T90;  Owen, 2026-11-16, r74:  "this is taking
     too long!!!  Do we need to cut down on tests?":  the language epic's agents each ran the parser's and the app's full

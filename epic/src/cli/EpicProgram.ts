@@ -177,9 +177,10 @@ export class EpicProgram {
         "a standing epic's phase onto main at once, fast-forward only;  main taken into the branch first when it moved;  " +
           "a stray snapshot " +
           "or generated file there is moved aside first, and --ditch moves up to 3 others too, once you say so;  " +
-          "one merge at a time on the machine (epic turns)"
+          "one merge at a time on the machine (epic turns);  --continue once main's conflicts are settled, --abort " +
+          "drops that merge"
       )
-      .usage("<epic> [--ditch] [--as <agent>]")
+      .usage("<epic> [--ditch] [--as <agent>] [--continue | --abort]")
       .addHelpText("after", example("epic merge epic-workflow"))
 
     this.verb(epic.command("pr"), (args) => new PullRequest().run(args))

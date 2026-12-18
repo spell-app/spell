@@ -124,6 +124,8 @@ They come from real trouble:  the papercuts and suspected-bugs logs, and the iss
   only a file the merge itself changes does, named with the agent working on it.
   - Fix:  that agent commits it, or you wait for it.
   - The rest are left exactly as they are;  taking `main` in then runs in a temporary worktree.
+  - A conflict there keeps that worktree open, and names it (epic `spell-main` J11):  settle the files in it, `git add`
+    them there, then `epic worktree merge-main --continue`;  `--abort` drops it, changing nothing.
 
 ### A worktree window didn't open, or the session didn't move
 

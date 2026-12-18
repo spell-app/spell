@@ -581,6 +581,8 @@ export type PatchReport = {
  *   - `fast-forward`:  the branch had nothing of its own, so it moved to `main`
  *   - `merged`:  a merge commit, generated files regenerated
  *   - `conflicts`:  stopped mid-merge on `conflicts`;  resolve them, `git add` them, then `--continue`
+ *     (in the temporary worktree `keptOpen`, when there is one)
+ *   - `aborted`:  `--abort` dropped the merge;  the branch is as it was
  * - `untracked`:  conflicted files the merged `.gitignore` ignores (generated output no longer committed),
  *   taken out of the index and left on disk
  * - `regenerated`:  each generator that ran, and the files it staged
@@ -639,7 +641,7 @@ export type BuiltCheckRun = (args: string[], cwd: string) => BuiltReport
 
 export type MergeMainReport = {
   branch: string
-  result: "up-to-date" | "fast-forward" | "merged" | "conflicts"
+  result: "up-to-date" | "fast-forward" | "merged" | "conflicts" | "aborted"
   conflicts: string[]
   untracked: string[]
   regenerated: { name: string; files: string[] }[]
@@ -662,6 +664,11 @@ export type MergeMainReport = {
   leftAlone?: string[]
   /** a merge made in a temporary worktree because of `leftAlone`, the branch then moved to it (`mergeAside()`) */
   aside?: boolean
+  /**
+   * the temporary worktree a merge with `aside` is kept open in, stopped on `conflicts`, to settle there
+   * (`MainMerge.mergeAside()`, epic `spell-main` J11);  with `aborted`:  the one dropped
+   */
+  keptOpen?: string
   /**
    * Spell UI's old names the branch brought in, rewritten after the merge by `spell ui rename --write`
    * (`MainMerge.renameOldNames()`, epic `epic-engine` I143), committed on their own:
