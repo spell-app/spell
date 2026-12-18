@@ -745,6 +745,33 @@ describe("going to a site's page with its settings", () => {
     ])
     expect(code).toContain("core.showSitePart")
   })
+
+  test("in Spanish:  a name the address doesn't have, one it doesn't keep, and one set twice", () => {
+    const { errors } = compiled(
+      [
+        'una "película" es una cosa donde:',
+        '\t- su "título" es texto',
+        'una "página de película" es una página donde:',
+        "\t- tiene una película",
+        '\t- su "pestaña" es texto',
+        '\t- su "columnas de panel" es texto',
+        "guía galáctica es un sitio:",
+        '\t- tiene una "página de película" en "/peliculas/:película{?pestaña}"',
+        'un "selector" es una vista donde:',
+        '\t- su "buscada" es texto',
+        "\t- para ir:",
+        '\t\tir a la "página de película" para su buscada con pestanya = "x"',
+        '\t\tir a la "página de película" para su buscada con columnas de panel = "x"',
+        '\t\tir a la "página de película" para su buscada con pestaña = "x", pestaña = "y"'
+      ],
+      "/Galaxia.es.spell"
+    )
+    expect(errors).toEqual([
+      '12:51 La página de película no tiene ningún ajuste llamado "pestanya":  su dirección guarda película y pestaña',
+      '13:51 La página de película no guarda "columnas de panel" en su dirección, así que ir a ella no puede fijarlo:  añádelo a la dirección de la página en la línea del sitio, p. ej. {?pestaña,columnas-de-panel}',
+      '14:51 "pestaña" se fija dos veces:  fíjalo una sola vez'
+    ])
+  })
 })
 
 /** The types a site names, then the site, in code spell. */

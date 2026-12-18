@@ -1018,22 +1018,50 @@ sitesEs.addRule(ShowSitePart, {
         {
           title: "sin ajustes, como antes",
           input: 'ir a la "página de película" para buscada',
-          js: 'core.showSitePart("página de película", buscada)'
+          js: 'core.showSitePart("página de película", buscada)',
+          ts: 'core.showSitePart("página de película", buscada)'
         },
         {
           title: "un ajuste",
           input: 'ir a la "página de película" para buscada con pestaña = "reparto"',
-          js: 'core.showSitePart("página de película", buscada, { pestaña: "reparto" })'
+          js: 'core.showSitePart("página de película", buscada, { pestaña: "reparto" })',
+          ts: 'core.showSitePart("página de película", buscada, { pestaña: "reparto" })'
         },
         {
           title: "varios, con y",
           input: 'ir a la "página de película" con película = buscada y pestaña = nombre',
-          js: 'core.showSitePart("página de película", undefined, { película: buscada, pestaña: nombre })'
+          js: 'core.showSitePart("página de película", undefined, { película: buscada, pestaña: nombre })',
+          ts: 'core.showSitePart("página de película", undefined, { película: buscada, pestaña: nombre })'
+        },
+        {
+          title: "varios, con comas",
+          input: 'ir a la "página de película" para buscada con pestaña = "reparto", película = buscada',
+          js: 'core.showSitePart("página de película", buscada, { pestaña: "reparto", película: buscada })',
+          ts: 'core.showSitePart("página de película", buscada, { pestaña: "reparto", película: buscada })'
+        },
+        {
+          title: "lo principal se deja fuera",
+          input: 'ir a la "página de película" con pestaña = "reparto"',
+          js: 'core.showSitePart("página de película", undefined, { pestaña: "reparto" })',
+          ts: 'core.showSitePart("página de película", undefined, { pestaña: "reparto" })'
+        },
+        {
+          title: "un valor de una expresión",
+          input: 'ir a la "página de película" para buscada con pestaña = el título de buscada',
+          js: 'core.showSitePart("página de película", buscada, { pestaña: buscada.título })',
+          ts: 'core.showSitePart("página de película", buscada, { pestaña: buscada.título })'
+        },
+        {
+          title: "de une un nombre a su valor",
+          input: 'ir a la "página de película" para buscada con pestaña de nombre',
+          js: 'core.showSitePart("página de película", buscada, { pestaña: nombre })',
+          ts: 'core.showSitePart("página de película", buscada, { pestaña: nombre })'
         },
         {
           title: "con solo sigue siendo lo principal",
           input: 'ir a la "página de película" con buscada',
-          js: 'core.showSitePart("página de película", buscada)'
+          js: 'core.showSitePart("página de película", buscada)',
+          ts: 'core.showSitePart("página de película", buscada)'
         }
       ]
     }
@@ -1056,7 +1084,8 @@ sitesEs.addRule(ShowSitePart, {
         {
           title: "lo mismo con mostrar",
           input: 'mostrar la "página de película" para buscada con pestaña = nombre',
-          js: 'core.showSitePart("página de película", buscada, { pestaña: nombre })'
+          js: 'core.showSitePart("página de película", buscada, { pestaña: nombre })',
+          ts: 'core.showSitePart("página de película", buscada, { pestaña: nombre })'
         }
       ]
     }
@@ -1083,7 +1112,14 @@ sitesEs.addRule(SiteAddressOf, {
         {
           title: "la dirección de un enlace",
           input: "la dirección de la página de película para buscada con pestaña = nombre",
-          js: 'core.siteAddressOf("página de película", buscada, { pestaña: nombre })'
+          js: 'core.siteAddressOf("página de película", buscada, { pestaña: nombre })',
+          ts: 'core.siteAddressOf("página de película", buscada, { pestaña: nombre })'
+        },
+        {
+          title: "lo principal se deja fuera",
+          input: 'la dirección de la página de película con pestaña = "reparto"',
+          js: 'core.siteAddressOf("página de película", undefined, { pestaña: "reparto" })',
+          ts: 'core.siteAddressOf("página de película", undefined, { pestaña: "reparto" })'
         }
       ]
     }
