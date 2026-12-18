@@ -1311,6 +1311,57 @@ describe("RestPlace, what a FastAPI service asks for (epic `data` P56)", () => {
     expect(asked).toHaveLength(3)
   })
 
+  test("a read its only asker gave up on, asked again before its failure comes back, is asked again (system-page I130)", async () => {
+    // a server that's cut off when its request is aborted, and answers the rest when it's let go
+    let asks = 0
+    const held: (() => void)[] = []
+    const letGo = () => held.splice(0).forEach((answer) => answer())
+    vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
+      asks++
+      const address = `${input instanceof Request ? input.url : input}`
+      const signal = init?.signal ?? (input instanceof Request ? input.signal : undefined)
+      return new Promise<Response>((resolve, reject) => {
+        signal?.addEventListener("abort", () => reject(signal.reason), { once: true })
+        const answer = Response.json([{ id: "r1", title: "Soup" }])
+        held.push(() => resolve(Object.defineProperty(answer, "url", { value: address })))
+      })
+    })
+    const place = shapedPlace({ can: { page: "offset" }, collections: { recipes: { path: "/recipes{/id}" } } })
+    const leaving = new AbortController()
+    const left = place.list("recipes", {}, { signal: leaving.signal })
+    await vi.waitFor(() => expect(asks).toBe(1))
+    leaving.abort(new DOMException("gone", "AbortError"))
+    // the page drawn again, in the same moment
+    const again = place.list("recipes", {}, {})
+    await expect(left).rejects.toMatchObject({ name: "AbortError" })
+    await vi.waitFor(() => expect(asks).toBe(2))
+    letGo()
+    expect((await again).rows).toEqual([{ id: "r1", title: "Soup" }])
+    // the one given up on, ending late, didn't take its place's slot with it:  answered, the next asks again
+    const next = place.list("recipes", {}, {})
+    await vi.waitFor(() => expect(asks).toBe(3))
+    letGo()
+    await next
+  })
+
+  test("an `AbortError` from the server's side comes back as it is, the key hidden in it, not a `TypeError` (system-page I130)", async () => {
+    const KEY = "s3cret"
+    // a `DOMException`'s `message` can't be set
+    vi.stubGlobal("fetch", async () => {
+      throw new DOMException(`cut off asking with ${KEY}`, "AbortError")
+    })
+    const place = shapedPlace({
+      keyNamed: "RECIPES_KEY",
+      keyFrom: () => KEY,
+      collections: { recipes: { path: "/recipes{/id}" } }
+    })
+    const failure: unknown = await place.list("recipes", {}, {}).catch((error: unknown) => error)
+    expect(failure).toBeInstanceOf(DOMException)
+    expect(failure).toMatchObject({ name: "AbortError" })
+    expect((failure as Error).message).not.toContain(KEY)
+    expect((failure as Error).message).toContain("cut off asking with")
+  })
+
   test("one thing under a thing, holding one list, with no found-at line:  its one row when the read says so (from-console I4)", async () => {
     const snapshot = { id: "s1", taken: "2026-11-20", components: [{ id: "c1" }, { id: "c2" }] }
     const asked = fakeServer(() => snapshot)
