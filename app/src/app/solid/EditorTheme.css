@@ -149,6 +149,11 @@
     --spell-window-radius: 0px;
     --spell-pane-radius: 0px;
   }
+  /* ... under the floating add bar (Edit), the room it always had under it stays (epic `spell-main` T25, Owen) */
+  & .SpellPage:has(.PaletteRailPlace.top)
+    .EditorColumns:not(:has(> :not([hidden]):not(.EditorAppColumn))):not(:has(.PaletteRailPlace.side)) {
+    padding-block-start: var(--spell-page-room-top);
+  }
 
   /* the top bar's ends:  the hat and the avatar line up with the panels' edges under them, the end items' own room
      (8px and 6px) making up the rest */
