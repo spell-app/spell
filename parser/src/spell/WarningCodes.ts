@@ -223,5 +223,10 @@ const WARNING_CODES = {
   "reply-needs-question": "S132",
   "old-form-bracketed-things": "S133",
   "space-is-a-step": "S134",
-  "chart-negative-carried": "S135"
+  "chart-negative-carried": "S135",
+  "site-setting-not-in-address": "S136",
+  "site-setting-not-kept": "S137",
+  "site-setting-main-twice": "S138",
+  "site-setting-twice": "S139",
+  "site-settings-no-address": "S140"
 } as const satisfies Partial<Record<SP.ParserMessageKey, string>>

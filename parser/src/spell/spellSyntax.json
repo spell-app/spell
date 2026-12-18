@@ -13909,20 +13909,44 @@
           "ruleNames": ["show_site_part"],
           "internal": false,
           "file": "src/spell/rules/sites/ShowSitePart.ts",
-          "line": 27,
+          "line": 34,
           "purpose": "Go to one of the site's pages, or open one of its dialogs or sidebars (epic `mockup` P2).",
           "syntaxes": [
             {
-              "syntax": "go to the {part:site_part_words} ((for|with) {thing:expression})?"
+              "syntax": "go to the {part:site_part_words} ((for|with) {thing:expression})? (with {settings:object_literal_properties})?",
+              "example": "go to the film page for wanted",
+              "outputs": {
+                "js": {
+                  "code": "core.showSitePart(\"film page\", wanted)"
+                },
+                "ts": {
+                  "code": "core.showSitePart(\"film page\", wanted)"
+                },
+                "py": {
+                  "code": "core.show_site_part(\"film page\", wanted)"
+                }
+              }
             },
             {
-              "syntax": "go to the {part:quoted_member} ((for|with) {thing:expression})?"
+              "syntax": "go to the {part:quoted_member} ((for|with) {thing:expression})? (with {settings:object_literal_properties})?"
             },
             {
-              "syntax": "show the {part:site_part_words} ((for|with) {thing:expression})?"
+              "syntax": "show the {part:site_part_words} ((for|with) {thing:expression})? (with {settings:object_literal_properties})?",
+              "example": "show the film page for wanted with tab = \"cast\"",
+              "outputs": {
+                "js": {
+                  "code": "core.showSitePart(\"film page\", wanted, { tab: \"cast\" })"
+                },
+                "ts": {
+                  "code": "core.showSitePart(\"film page\", wanted, { tab: \"cast\" })"
+                },
+                "py": {
+                  "code": "core.show_site_part(\"film page\", wanted, {\"tab\": \"cast\"})"
+                }
+              }
             },
             {
-              "syntax": "show the {part:quoted_member} ((for|with) {thing:expression})?"
+              "syntax": "show the {part:quoted_member} ((for|with) {thing:expression})? (with {settings:object_literal_properties})?"
             },
             {
               "syntax": "(close:close) the {part:site_part_words}"
@@ -13938,11 +13962,23 @@
           "ruleNames": ["site_address_of"],
           "internal": false,
           "file": "src/spell/rules/sites/SiteAddressOf.ts",
-          "line": 21,
+          "line": 24,
           "purpose": "The address of one of the site's pages, for a link (epic `mockup` P2).",
           "syntaxes": [
             {
-              "syntax": "the address of the {part:site_part_words} ((for|with) {thing:expression})?"
+              "syntax": "the address of the {part:site_part_words} ((for|with) {thing:expression})? (with {settings:object_literal_properties})?",
+              "example": "the address of the film page for wanted",
+              "outputs": {
+                "js": {
+                  "code": "core.siteAddressOf(\"film page\", wanted)"
+                },
+                "ts": {
+                  "code": "core.siteAddressOf(\"film page\", wanted)"
+                },
+                "py": {
+                  "code": "core.site_address_of(\"film page\", wanted)"
+                }
+              }
             }
           ],
           "aliases": ["expression"]

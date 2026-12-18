@@ -386,6 +386,17 @@ export const PARSER_MESSAGES = {
   "site-card-place-not-whole": "A card's row and column count from 1, in whole numbers:  {row} and {column} aren't",
   /** `go to the ...` naming a part no site of the program lists (epic `mockup` P3, T6):  `go to the flim page`. */
   "site-part-not-listed": 'The site has no "{part}":  its pages, dialogs and sidebars are {parts}',
+  /** `go to the ... with x = 1` naming a setting its page's address doesn't have (epic `spell-main` P13). */
+  "site-setting-not-in-address": 'The {page} has no setting called "{setting}":  its address keeps {settings}',
+  /** `go to the ... with x = 1`, `x` a property of the page's that its address doesn't keep. */
+  "site-setting-not-kept":
+    "The {page} doesn't keep \"{setting}\" in its address, so going to it can't set it:  add it to the page's address on the site's line, e.g. {example}",
+  /** `go to the ... for x with picked = y`:  the page's main thing given twice. */
+  "site-setting-main-twice": '"{setting}" is given twice, after "for" and after "with":  give it once',
+  /** `go to the ... with x = 1, x = 2`. */
+  "site-setting-twice": '"{setting}" is set twice:  set it once',
+  /** `show the settings dialog with tab = "team"`:  a dialog or sidebar has no address to keep settings in. */
+  "site-settings-no-address": 'The {part} has no address to keep settings in:  only a page\'s go after "with ... ="',
   /** A layout picked on a line that's not a page's (epic `mockup` T39):  `solitaire is an app, no layout`. */
   "layout-not-on-a-page":
     "Only a page has a page layout:  say it on a page's line, e.g. systems is a page, in the bare layout",

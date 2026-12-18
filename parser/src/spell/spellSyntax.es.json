@@ -13860,20 +13860,44 @@
           "ruleNames": ["show_site_part"],
           "internal": false,
           "file": "src/spell/rules/sites/ShowSitePart.ts",
-          "line": 27,
+          "line": 34,
           "purpose": "Go to one of the site's pages, or open one of its dialogs or sidebars (epic `mockup` P2).",
           "syntaxes": [
             {
-              "syntax": "ir a (la|el) {part:site_part_words} ((para|con) {thing:expression})?"
+              "syntax": "ir a (la|el) {part:site_part_words} ((para|con) {thing:expression})? (con {settings:object_literal_properties})?",
+              "example": "ir a la \"página de película\" para buscada",
+              "outputs": {
+                "js": {
+                  "code": "core.showSitePart(\"página de película\", buscada)"
+                },
+                "ts": {
+                  "code": "core.showSitePart(\"página de película\", buscada)"
+                },
+                "py": {
+                  "code": "core.show_site_part(\"página de película\", buscada)"
+                }
+              }
             },
             {
-              "syntax": "ir a (la|el) {part:quoted_member} ((para|con) {thing:expression})?"
+              "syntax": "ir a (la|el) {part:quoted_member} ((para|con) {thing:expression})? (con {settings:object_literal_properties})?"
             },
             {
-              "syntax": "mostrar (la|el) {part:site_part_words} ((para|con) {thing:expression})?"
+              "syntax": "mostrar (la|el) {part:site_part_words} ((para|con) {thing:expression})? (con {settings:object_literal_properties})?",
+              "example": "mostrar la \"página de película\" para buscada con pestaña = nombre",
+              "outputs": {
+                "js": {
+                  "code": "core.showSitePart(\"página de película\", buscada, { pestaña: nombre })"
+                },
+                "ts": {
+                  "code": "core.showSitePart(\"página de película\", buscada, { pestaña: nombre })"
+                },
+                "py": {
+                  "code": "core.show_site_part(\"página de película\", buscada, {\"pestaña\": nombre})"
+                }
+              }
             },
             {
-              "syntax": "mostrar (la|el) {part:quoted_member} ((para|con) {thing:expression})?"
+              "syntax": "mostrar (la|el) {part:quoted_member} ((para|con) {thing:expression})? (con {settings:object_literal_properties})?"
             },
             {
               "syntax": "(close:cerrar) (la|el) {part:site_part_words}"
@@ -13889,11 +13913,23 @@
           "ruleNames": ["site_address_of"],
           "internal": false,
           "file": "src/spell/rules/sites/SiteAddressOf.ts",
-          "line": 21,
+          "line": 24,
           "purpose": "The address of one of the site's pages, for a link (epic `mockup` P2).",
           "syntaxes": [
             {
-              "syntax": "la (dirección|direccion) de (la|el) {part:site_part_words} ((para|con) {thing:expression})?"
+              "syntax": "la (dirección|direccion) de (la|el) {part:site_part_words} ((para|con) {thing:expression})? (con {settings:object_literal_properties})?",
+              "example": "la dirección de la página de película para buscada con pestaña = nombre",
+              "outputs": {
+                "js": {
+                  "code": "core.siteAddressOf(\"página de película\", buscada, { pestaña: nombre })"
+                },
+                "ts": {
+                  "code": "core.siteAddressOf(\"página de película\", buscada, { pestaña: nombre })"
+                },
+                "py": {
+                  "code": "core.site_address_of(\"página de película\", buscada, {\"pestaña\": nombre})"
+                }
+              }
             }
           ],
           "aliases": ["expression"]

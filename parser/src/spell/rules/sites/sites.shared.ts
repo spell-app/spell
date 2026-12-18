@@ -2,6 +2,8 @@ import { P } from "spell/parser/parser"
 import { SP } from "spell/parser/spell"
 // Import directly, not the expressions' barrel:  `SpellProject` reads this file, and must not bring the grammar
 import { Wording } from "spell/parser/spell/rules/expressions/Wording"
+import { ObjectLiteralProperty } from "spell/parser/spell/rules/properties/ObjectLiteralProperty"
+import { paramsOf, queryParamsOf } from "spell/util/addressPattern"
 
 /**
  * One page of a site, as its line says it, and as the site's class lists it (`static pages`).
@@ -323,4 +325,176 @@ function sameWords(words: string): string {
 /** The built-in `Site` type itself, which lists nothing. */
 function siteType(scope: P.Scope): P.TypeScope | undefined {
   return scope.getType("Site")
+}
+
+////////////////
+// ## A page's settings, after `with` (epic `spell-main` P13)
+////////////////
+
+/** One setting a line gives a page:  `instance = named` names `instance`, its value the match after `=`. */
+export type SiteSetting = { name: string; said: P.Match; value: P.Match }
+
+/**
+ * The settings `settings` gives, after `with`:  `with instance = named, show = "graph"` => `instance`, `show`.
+ * - Only `name = value` ones (or `is`, `of`, as `a new film with ...` reads them):  `undefined` when one is any other
+ *   kind (`with jokers`, `with the suit`), so the line isn't read this way and `with this film` stays the main thing.
+ * - None (`[]`) for no `with`.
+ */
+export function settingsIn(settings: P.Match | undefined): SiteSetting[] | undefined {
+  if (!settings) return []
+  const all: SiteSetting[] = []
+  for (const item of settings.items ?? []) {
+    const { property, value } = item.groups as { property?: P.Match; value?: P.Match }
+    if (item.rule.constructor !== ObjectLiteralProperty || !property || !value) return undefined
+    all.push({ name: wordsIn(property), said: item, value })
+  }
+  return all
+}
+
+/**
+ * The record the settings are handed in, keyed as the page's address names each:  `{ instance: named }`,
+ * `{ "pane-columns": "*,420px" }`;  `undefined` for none.
+ * - A name no address of the program has is keyed by its words, dashed:  the running site reads it as its page's
+ *   address names it (`SiteBase.addressWith()`).
+ */
+export function settingsAST(match: P.Match, page: string, settings: SiteSetting[]): P.ASTObjectLiteral | undefined {
+  if (!settings.length) return undefined
+  const names = addressOfPage(match.scope, page)
+  const named = names ? settingNamesIn(names) : []
+  return new P.ASTObjectLiteral(match, {
+    properties: settings.map(({ name, said, value }) => {
+      const key = named.find((each) => sameSetting(each, name)) ?? name.split(" ").join("-")
+      return new P.ASTObjectLiteralProperty(said, {
+        property: new P.ASTPropertyLiteral(said, { value: key, asWritten: true }),
+        value: P.asAST<P.ASTExpression>(value.AST)
+      })
+    })
+  })
+}
+
+/**
+ * SIDE EFFECT:  `match`, giving part `words` the settings `settings`, won't compile while one of them isn't the page's
+ * to set (epic `spell-main` P13):  checked against its site's line once the whole project has parsed, as
+ * `refuseUnlistedPart()` checks its name.  One message, the first that holds:
+ * - a part with no address (a dialog, a sidebar) takes none
+ * - a setting given twice
+ * - a name its address doesn't have:  a property of the page's that it doesn't keep there says so, and how to keep it
+ * - its main thing, after `for` and again after `with`
+ * - A page no site lists isn't checked:  `refuseUnlistedPart()` says so, or it's a library's.
+ */
+export function refuseWrongSettings(
+  match: P.Match,
+  words: string,
+  thing: P.Match | undefined,
+  settings: SiteSetting[]
+): void {
+  if (!settings.length) return
+  const problem = () => settingsProblem(match.scope, words, thing, settings)
+  SP.SpellWarnings.refuseIf(
+    match,
+    () => problem() ?? "",
+    () => !!problem(),
+    settings[0]!.said
+  )
+}
+
+/** What's wrong with the settings `settings` gives part `words`, as its message:  `undefined` for nothing. */
+function settingsProblem(
+  scope: P.Scope,
+  words: string,
+  thing: P.Match | undefined,
+  settings: SiteSetting[]
+): string | undefined {
+  const language = SP.Language.of(scope)
+  const address = addressOfPage(scope, words)
+  if (!address && (listedOverlay(scope, words) || !namesSitePage(scope, words)))
+    return language.parserMessage("site-settings-no-address", { part: words.trim() })
+  const twice = settings.find(({ name }, at) => settings.slice(0, at).some((each) => sameSetting(each.name, name)))
+  if (twice) return language.parserMessage("site-setting-twice", { setting: twice.name })
+  if (!address) return undefined
+  const names = settingNamesIn(address)
+  const page = pageNamed(scope, words)
+  for (const { name } of settings) {
+    if (names.some((each) => sameSetting(each, name))) continue
+    if (page?.hasProperty(name)) {
+      const kept = [...queryParamsOf(address), name.split(" ").join("-")]
+      return language.parserMessage("site-setting-not-kept", {
+        page: words.trim(),
+        setting: name,
+        example: `{?${kept}}`
+      })
+    }
+    return language.parserMessage("site-setting-not-in-address", {
+      page: words.trim(),
+      setting: name,
+      settings: listIn(language, names)
+    })
+  }
+  const main = thing && mainParamOf(page, address, thing)
+  const again = main && settings.find(({ name }) => sameSetting(main, name))
+  if (again) return language.parserMessage("site-setting-main-twice", { setting: again.name })
+  return undefined
+}
+
+/**
+ * The parameter the main thing `thing` fills, in page `page`'s address `address`:  the one whose property is of its
+ * type, else the first -- as the running site picks it (`SiteBase.paramFor()`).
+ */
+function mainParamOf(page: P.TypeScope | undefined, address: string, thing: P.Match): string | undefined {
+  const params = paramsOf(address)
+  const type = thing.datatype
+  const ofItsType =
+    type &&
+    params.find((param) => {
+      const member = page?.getMember(param.replace(/[_-]+/g, " "))
+      return member instanceof P.ScopeVariable && member.datatype === type
+    })
+  return ofItsType ?? params[0]
+}
+
+/** Every setting address `address` keeps, as it names them:  its path's, then its `?...` part's. */
+function settingNamesIn(address: string): string[] {
+  return [...paramsOf(address), ...queryParamsOf(address)]
+}
+
+/** The address of the page `words` names, as a site of the program lists it:  `undefined` for none. */
+function addressOfPage(scope: P.Scope, words: string): string | undefined {
+  const wanted = sameWords(words)
+  for (const site of listingSites(scope)) {
+    const found = Object.entries(site.sitePages ?? {}).find(([, part]) => sameWords(part) === wanted)
+    if (found) return found[0]
+  }
+  return undefined
+}
+
+/** Does a site of the program list `words` as a part with no address:  a dialog, a sidebar, its not found page? */
+function listedOverlay(scope: P.Scope, words: string): boolean {
+  const wanted = sameWords(words)
+  return listingSites(scope).some((site) => (site.siteOverlays ?? []).some((part) => sameWords(part) === wanted))
+}
+
+/** The program's sites, `Site` itself left out. */
+function listingSites(scope: P.Scope): P.TypeScope[] {
+  return (scope.types?.get() ?? []).filter((type) => !type.stub && type.isA("Site") && type !== siteType(scope))
+}
+
+/** Do setting names `one` and `other` name the same:  `pane columns`, `pane-columns` and `pane_columns` do. */
+function sameSetting(one: string, other: string): boolean {
+  const plain = (name: string) =>
+    name
+      .trim()
+      .toLowerCase()
+      .split(/[\s_-]+/)
+      .join(" ")
+  return plain(one) === plain(other)
+}
+
+/** The words in `match`, one space between each:  `pane  columns` => `pane columns`. */
+function wordsIn(match: P.Match): string {
+  return `${match.raw}`.trim().split(/\s+/).join(" ")
+}
+
+/** `names` as a sentence lists them, in `language`:  `a, b and c` (no comma before the `and`, as the guides write it). */
+function listIn(language: SP.Language, names: string[]): string {
+  return new Intl.ListFormat(language.lang === "en" ? "en-GB" : language.lang, { type: "conjunction" }).format(names)
 }

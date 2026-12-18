@@ -2,6 +2,7 @@
  * The `sites` rule module's Spanish:  the same classes as `sites.en.ts`, in the same order (epic `mockup` P1).
  * - Each word through the glossary, `languages/es/GLOSSARY.md`.
  */
+import { P } from "spell/parser/parser"
 import { Synonyms, Wording } from "spell/parser/spell/rules/expressions"
 import { DefineGroup } from "spell/parser/spell/rules/classes"
 import { BOARD_COLORS, colorWordsSyntax } from "spell/parser/spell/rules/UI/UI.shared"
@@ -985,13 +986,86 @@ sitesEs.addRule(SiteOverlay, { syntax: `{type:subject_implied} tiene ${A} {part:
 // ## Ir a sus páginas (epic `mockup` P2)
 ////////////////
 
+/** Un sitio cuyas páginas guardan ajustes en su dirección, para `ir a la ... con` (epic `spell-main` P13). */
+const SITIO_DE_PELICULAS = [
+  'una "película" es una cosa donde:',
+  '\t- su "título" es texto',
+  'una "página de película" es una página donde:',
+  "\t- tiene una película",
+  '\t- su "pestaña" es texto',
+  "guía galáctica es un sitio:",
+  '\t- tiene una "página de película" en "/peliculas/:película{?pestaña}"',
+  '\t- tiene un "diálogo de ajustes"'
+]
+
+/** El sitio de arriba, y las variables que nombra una línea:  `buscada`, una película, y `nombre`, texto. */
+function conSitioDePeliculas(scope: P.Scope): void {
+  scope.compile(SITIO_DE_PELICULAS.join("\n"), "block")
+  scope.variables?.add({ name: "buscada", datatype: "Película" })
+  scope.variables?.add({ name: "nombre", datatype: "texto" })
+}
+
 // ir a una página, con su parámetro:  `ir a la página de película con esta película`
-sitesEs.addRule(ShowSitePart, { syntax: "ir a (la|el) {part:site_part_words} ((para|con) {thing:expression})?" })
-sitesEs.addRule(ShowSitePart, { syntax: "ir a (la|el) {part:quoted_member} ((para|con) {thing:expression})?" })
+// - luego sus ajustes, lo que guarda en su dirección:  `ir a la "página de película" para buscada con pestaña = "reparto"`
+sitesEs.addRule(ShowSitePart, {
+  syntax:
+    "ir a (la|el) {part:site_part_words} ((para|con) {thing:expression})? (con {settings:object_literal_properties})?",
+  tests: [
+    {
+      compileAs: "statement",
+      beforeEach: conSitioDePeliculas,
+      tests: [
+        {
+          title: "sin ajustes, como antes",
+          input: 'ir a la "página de película" para buscada',
+          js: 'core.showSitePart("página de película", buscada)'
+        },
+        {
+          title: "un ajuste",
+          input: 'ir a la "página de película" para buscada con pestaña = "reparto"',
+          js: 'core.showSitePart("página de película", buscada, { pestaña: "reparto" })'
+        },
+        {
+          title: "varios, con y",
+          input: 'ir a la "página de película" con película = buscada y pestaña = nombre',
+          js: 'core.showSitePart("página de película", undefined, { película: buscada, pestaña: nombre })'
+        },
+        {
+          title: "con solo sigue siendo lo principal",
+          input: 'ir a la "página de película" con buscada',
+          js: 'core.showSitePart("página de película", buscada)'
+        }
+      ]
+    }
+  ]
+})
+sitesEs.addRule(ShowSitePart, {
+  syntax:
+    "ir a (la|el) {part:quoted_member} ((para|con) {thing:expression})? (con {settings:object_literal_properties})?"
+})
 
 // mostrar una página, o abrir un diálogo o un panel:  `mostrar el diálogo de ajustes`
-sitesEs.addRule(ShowSitePart, { syntax: "mostrar (la|el) {part:site_part_words} ((para|con) {thing:expression})?" })
-sitesEs.addRule(ShowSitePart, { syntax: "mostrar (la|el) {part:quoted_member} ((para|con) {thing:expression})?" })
+sitesEs.addRule(ShowSitePart, {
+  syntax:
+    "mostrar (la|el) {part:site_part_words} ((para|con) {thing:expression})? (con {settings:object_literal_properties})?",
+  tests: [
+    {
+      compileAs: "statement",
+      beforeEach: conSitioDePeliculas,
+      tests: [
+        {
+          title: "lo mismo con mostrar",
+          input: 'mostrar la "página de película" para buscada con pestaña = nombre',
+          js: 'core.showSitePart("página de película", buscada, { pestaña: nombre })'
+        }
+      ]
+    }
+  ]
+})
+sitesEs.addRule(ShowSitePart, {
+  syntax:
+    "mostrar (la|el) {part:quoted_member} ((para|con) {thing:expression})? (con {settings:object_literal_properties})?"
+})
 
 // cerrar un diálogo o una barra lateral abiertos:  `cerrar el diálogo de reseña`
 sitesEs.addRule(ShowSitePart, { syntax: "(close:cerrar) (la|el) {part:site_part_words}" })
@@ -999,5 +1073,19 @@ sitesEs.addRule(ShowSitePart, { syntax: "(close:cerrar) (la|el) {part:quoted_mem
 
 // la dirección de una página, para un enlace:  `la dirección de la página de película con esta película`
 sitesEs.addRule(SiteAddressOf, {
-  syntax: "la (dirección|direccion) de (la|el) {part:site_part_words} ((para|con) {thing:expression})?"
+  syntax:
+    "la (dirección|direccion) de (la|el) {part:site_part_words} ((para|con) {thing:expression})? (con {settings:object_literal_properties})?",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach: conSitioDePeliculas,
+      tests: [
+        {
+          title: "la dirección de un enlace",
+          input: "la dirección de la página de película para buscada con pestaña = nombre",
+          js: 'core.siteAddressOf("página de película", buscada, { pestaña: nombre })'
+        }
+      ]
+    }
+  ]
 })

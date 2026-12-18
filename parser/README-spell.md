@@ -1251,6 +1251,7 @@ galaxy guide is a site at "owen@spell/galaxy"
     sort clicked is a step in the history;  a search typed replaces the address, so Back doesn't step back letter by
     letter.  A copied address opens the page sorted and searched.
   - `theme` and `scheme` are Spell UI's theme menu's, read from every address:  a page can't keep them.
+  - A `go to` can set them, after `with`:  `go to the recipes page with order = "-created-at"`.
 - Every site lists a not found page and an error page.
 - A `:name` the page has no property for, or two pages at one address, is refused at its line;  so is a `{?name}`
   the page has no property for, or one named `theme` or `scheme`.
@@ -1362,6 +1363,26 @@ Every move names the page, never its address:
 | `show the settings dialog` | opens the dialog;  a sidebar opens the same way |
 | `close the review dialog` | closes it, from a button inside it |
 | `the address of the planet page for planet` | the text for a link |
+| `go to the film page for this film with tab = "cast"` | shows that page, its `?tab=cast` set:  what else it keeps in its address, after `with` |
+| `go to the films page with order = "-year"` | the same with no main thing:  a page that needs one fails without it, as before |
+| `show the film page for this film with tab = "cast", order = "-year"` | several settings, by commas or `and` |
+| `the address of the film page for this film with tab = "cast"` | a link's text, its settings in it |
+
+After `with`, a `name = value` (or `is`, `of`, as `a new film with ...` reads them) is a SETTING;  anything else is the
+page's main thing, as before:  `show the film page with this film`.
+
+- A setting is any name in the page's address:  its path's (`with film = this film`, the main thing named this way
+  instead of after `for`) or its `?...` part's.  A name of several words is named as the page names it:
+  `with pane columns = "*,420px"` for `?pane-columns=`.
+- Each at its starting value is left out, as a click leaves it out.  It goes there by address, so the browser's
+  address, a reload, a copied link, Back and Forward keep it.
+- A main thing that's a `new ...` keeps the `with` after it for itself:  brackets say otherwise,
+  `for (a new film with title = "Alien") with order = "-year"`.
+- An error at its line, once the whole project has read:  a name the page's address doesn't have (one of the page's
+  properties it doesn't keep there says how to keep it), the main thing given twice, the same setting twice, and
+  settings on a dialog or a sidebar, which have no address.
+- Compiles to a record after the main thing, keyed as the address names each:
+  `core.showSitePart("film page", film, { tab: "cast" })`.
 
 The dialog or sidebar open is kept in the address's hash, on every site:  its name without its last word, lower case
 with dashes, then the id of the thing it was opened for, if any.

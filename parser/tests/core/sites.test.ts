@@ -1573,6 +1573,62 @@ describe("a running site", () => {
     })
   })
 
+  describe("`go to the ... with` its settings (epic `spell-main` P13)", () => {
+    let lab: LabPage
+    let labSite: LabSite
+    let went: string[]
+
+    beforeEach(() => {
+      core.resetRuntime()
+      lab = new LabPage()
+      lab.order = core.sort("created at")
+      lab.searches = searchOf({})
+      labSite = new LabSite()
+      went = []
+      core.siteHost = {
+        address: () => "/lab/measurements",
+        go: (address) => went.push(address),
+        listen: () => {}
+      }
+      dispose = render(() => core.drawThing(labSite) as never, element)
+    })
+
+    test("its address made with them:  its path's and its `?...` part's, by the names the address says", () => {
+      expect(core.siteAddressOf("lab page", "jobs", { order: "-name" })).toBe("/lab/jobs?order=-name")
+      expect(core.siteAddressOf("lab page", undefined, { collection: "jobs", order: "-name" })).toBe(
+        "/lab/jobs?order=-name"
+      )
+    })
+
+    test("one at its starting value is left out, as the page leaves it out", async () => {
+      await labSite.showAddress("/lab/measurements")
+      await shown()
+      expect(core.siteAddressOf("lab page", "jobs", { order: core.sort("created at") })).toBe("/lab/jobs")
+      expect(core.siteAddressOf("lab page", undefined, { collection: "" })).toBe("/lab")
+    })
+
+    test("the main thing given as a setting fills the address a link needs", () => {
+      core.resetRuntime()
+      hold(new FilmPage())
+      site = new GalaxyGuide()
+      expect(core.siteAddressOf("film page")).toBe("")
+      expect(core.siteAddressOf("film page", undefined, { film: hope })).toBe("/films/a-new-hope")
+    })
+
+    test("goes there through the host, the page reading them from its address;  Back sets them back", async () => {
+      await labSite.showAddress("/lab/measurements")
+      expect(await shown()).toBe("Lab measurements created at")
+      core.showSitePart("lab page", "jobs", { order: "-name" })
+      expect(went).toEqual(["/lab/jobs?order=-name"])
+      expect(await shown()).toBe("Lab jobs -name")
+      expect(labSite.currentAddress).toBe("/lab/jobs?order=-name")
+      // Back:  the host shows the address before it, as it does any address it's handed
+      await labSite.showAddress("/lab/measurements")
+      expect(await shown()).toBe("Lab measurements created at")
+      expect(lab.order).toEqual({ by: "created at", descending: false })
+    })
+  })
+
   test("with no site, `go to the ...` says so", () => {
     core.resetRuntime()
     expect(() => core.showSitePart("films page")).toThrow(/has no site/)

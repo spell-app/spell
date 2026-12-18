@@ -247,6 +247,18 @@
                     <td><code>the address of the planet page for planet</code></td>
                     <td>the text for a link</td>
                   </tr>
+                  <tr>
+                    <td><code>go to the film page for this film with tab = "cast"</code></td>
+                    <td>shows that page, its <code>?tab=cast</code> set: what else it keeps in its address</td>
+                  </tr>
+                  <tr>
+                    <td><code>go to the films page with order = "-year", tab = "new"</code></td>
+                    <td>several settings, by commas or <code>and</code>; the main thing may be left out</td>
+                  </tr>
+                  <tr>
+                    <td><code>the address of the film page for this film with tab = "cast"</code></td>
+                    <td>the text for a link, its settings in it</td>
+                  </tr>
                 </tbody>
               </table>
             </ui-table>
@@ -257,20 +269,28 @@
               </li>
               <li>
                 A page can keep its sort and searches in its address's <code>?...</code> part, named at the end of its
-                address as the web writes it: <code>it has a recipes page at "/recipes/:course?{?order,searches}"</code>.
-                Its <code>order</code> (<code>its "order" is a sort:  title</code>) reads
-                <code>?order=-created-at</code>, newest first; its <code>searches</code> (<code>its "searches" is a
-                search</code>) a part for each property searched, <code>&amp;title=cake</code>. Each at its starting
-                value is left out. A sort clicked is a step in the history; a search typed replaces the address. A
-                copied address opens the page sorted and searched. <code>theme</code> and <code>scheme</code> are the
-                theme menu's own, so a page can't keep them.
+                address as the web writes it:
+                <code>it has a recipes page at "/recipes/:course?{?order,searches}"</code>. Its
+                <code>order</code> (<code>its "order" is a sort: title</code>) reads <code>?order=-created-at</code>,
+                newest first; its <code>searches</code> (<code>its "searches" is a search</code>) a part for each
+                property searched, <code>&amp;title=cake</code>. Each at its starting value is left out. A sort clicked
+                is a step in the history; a search typed replaces the address. A copied address opens the page sorted
+                and searched. <code>theme</code> and <code>scheme</code> are the theme menu's own, so a page can't keep
+                them. A <code>go to</code> can set them, after <code>with</code>:
+                <code>go to the recipes page with order = "-created-at"</code>.
+              </li>
+              <li>
+                After <code>with</code>, a <code>name = value</code> is a setting, any name in the page's address;
+                anything else is the page's main thing, as before (<code>show the film page with this film</code>). Each
+                at its starting value is left out, as a click leaves it out. A name the address doesn't keep, the main
+                thing given twice, a setting given twice, or settings on a dialog or sidebar, is an error at its line.
               </li>
               <li>
                 A name the site doesn't list is an error at its line, wherever the page is declared, naming the pages
                 the site does have.
               </li>
               <li>
-                An address no page has shows "No such page", while designing too:  a page is added in Edit or the site
+                An address no page has shows "No such page", while designing too: a page is added in Edit or the site
                 editor (Add a page).
               </li>
             </ul>
@@ -503,7 +523,8 @@
             <p>
               Dragging comes from <code>movable</code> and <code>resizable</code>, which every Spell UI tag takes: a
               drag inside its parent, the browser's corner grip, remembered per element id. Each tag's own options are
-              on its components page: <a href="/components/ui/ui-diagram.html" target="src-ui-docs-ui-diagram-html">&lt;ui-diagram&gt;</a>,
+              on its components page:
+              <a href="/components/ui/ui-diagram.html" target="src-ui-docs-ui-diagram-html">&lt;ui-diagram&gt;</a>,
               <a href="/components/ui/ui-table.html" target="src-ui-docs-ui-table-html">&lt;ui-table&gt;</a>.
             </p>
           </ui-section>
@@ -866,7 +887,7 @@ spell site screenshots owen@spell/my-site --signed-in console</code></pre>
 
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Updated 2026-11-21.</p>
+          <p class="meta">Updated 2026-12-18.</p>
         </footer>
       </main>
     </div>

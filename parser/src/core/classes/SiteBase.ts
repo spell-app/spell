@@ -162,8 +162,18 @@ export class SiteBase extends App {
   addressOf(name: string, values: Readonly<Record<string, unknown>> = {}): string {
     const entry = this.entryNamed(name)
     if (!entry) throw new TypeError(`SiteBase.addressOf():  ${this.constructor.name} has no page "${name}";  list it`)
-    const params: Record<string, string | number | undefined> = {}
+    const params: Record<string, AddressValue> = {}
     for (const param of entry.params ?? []) params[param] = idInAddressOf(values[param] ?? values[propertyFor(param)])
+    // its `?...` part's, each at its starting value left out, as the page writes them (epic `spell-main` P13)
+    const query = queryParamsOf(entry.address).filter(
+      (param) => (values[param] ?? values[propertyFor(param)]) !== undefined
+    )
+    if (query.length) {
+      const page = this.pageInstance(entry)
+      const starting = page ? this.startingValues(page, entry) : {}
+      for (const param of query)
+        params[param] = this.queryPart(param, values[param] ?? values[propertyFor(param)], starting, entry)
+    }
     return filledPattern(entry.address, params)
   }
 
@@ -268,10 +278,12 @@ export class SiteBase extends App {
    *   It goes in the parameter whose property is of its type, else the first.
    *   - A thing for a text or number parameter (`its "picked" is text`):  the page gets its id, as its address says,
    *     never the whole thing (`handedFor()`).
+   * - `settings`:  what else the page keeps in its address, by the names it says them with,
+   *   `{ tab: "cast", order: "-year" }` (`addressWith()`, epic `spell-main` P13).
    * - A page goes through the host, so the browser's address and its back button follow (`navigate()`).
    * - throws `TypeError` for a name that's none of the site's parts
    */
-  show(name: string, thing?: unknown): void {
+  show(name: string, thing?: unknown, settings?: Readonly<Record<string, unknown>>): void {
     const overlay = this.overlayNamed(name)
     if (overlay) return this.openOverlay(overlay.kind, overlay.entry, thing)
     const entry = this.entryNamed(name)
@@ -279,7 +291,7 @@ export class SiteBase extends App {
       throw new TypeError(`SiteBase.show():  ${this.constructor.name} has no page or part "${name}";  list it`)
     const param = thing === undefined ? undefined : this.paramFor(entry, thing)
     const known = param ? { [propertyFor(param)]: this.handedFor(entry, param, thing) } : {}
-    void this.navigate(this.addressWith(name, thing), known)
+    void this.navigate(this.addressWith(name, thing, settings), known)
   }
 
   /**
@@ -297,13 +309,44 @@ export class SiteBase extends App {
   }
 
   /**
-   * The address of page `name`, `thing` in the parameter it fills:  what a link to it says.
+   * The address of page `name`, `thing` in the parameter it fills, and its `settings` in theirs:  what a link to it
+   * says.
+   * - `settings`:  by the names its address says them with, or the same words otherwise written,
+   *   `{ "pane-columns": "*,420px" }` for `pane_columns` (epic `spell-main` P13).
+   *   - Each at its starting value left out, as the page leaves it out:  a parameter its path may leave out, at the end
+   *     of it, and any of its `?...` part's (`addressOf()`).
+   *   - A name the address doesn't have is left out:  the line naming it doesn't compile.
    * - throws `TypeError` for a page the site doesn't have, or a parameter left with no value
    */
-  addressWith(name: string, thing?: unknown): string {
+  addressWith(name: string, thing?: unknown, settings: Readonly<Record<string, unknown>> = {}): string {
     const entry = this.entryNamed(name)
     const param = entry && thing !== undefined ? this.paramFor(entry, thing) : undefined
-    return this.addressOf(name, param ? { [param]: thing } : {})
+    const set = entry ? this.settingsIn(entry, settings) : {}
+    return this.addressOf(name, param ? { ...set, [param]: thing } : set)
+  }
+
+  /**
+   * `settings`, keyed by the property each fills, as `addressOf()` reads them:  `{ "pane-columns": x }` => `{ paneColumns:
+   * x }`.
+   * - A parameter its path may leave out, at its starting value with none after it given, is left out.
+   */
+  private settingsIn(entry: SitePageEntry, settings: Readonly<Record<string, unknown>>): Record<string, unknown> {
+    const values: Record<string, unknown> = {}
+    const names = [...paramsOf(entry.address), ...queryParamsOf(entry.address)]
+    for (const [said, value] of Object.entries(settings)) {
+      const name = names.find((each) => propertyFor(each) === propertyFor(said))
+      if (name !== undefined) values[propertyFor(name)] = value
+    }
+    const page = this.pageInstance(entry)
+    const optional = optionalParamsOf(entry.address)
+    if (!page || !optional.length) return values
+    const starting = this.startingValues(page, entry)
+    for (const param of [...optional].reverse()) {
+      const value = values[propertyFor(param)]
+      if (value !== undefined && value !== "" && !sameInAddress(value, starting[param])) break
+      delete values[propertyFor(param)]
+    }
+    return values
   }
 
   /**
@@ -313,10 +356,20 @@ export class SiteBase extends App {
    *   home world) has no thing until it's read, and a drawing mustn't fail meanwhile (epic `mockup` P8).
    * - throws `TypeError` for a page the site doesn't have
    */
-  linkTo(name: string, thing?: unknown): string {
+  linkTo(name: string, thing?: unknown, settings?: Readonly<Record<string, unknown>>): string {
     const entry = this.entryNamed(name)
-    if (thing == null && entry && needsValues(entry)) return ""
-    return this.addressWith(name, thing ?? undefined)
+    if (thing == null && entry && needsValues(entry) && !this.fillsAll(entry, settings)) return ""
+    return this.addressWith(name, thing ?? undefined, settings)
+  }
+
+  /** Do `settings` give every parameter page `entry`'s address can't do without:  its main thing, named as a setting? */
+  private fillsAll(entry: SitePageEntry, settings: Readonly<Record<string, unknown>> = {}): boolean {
+    const given = new Set(
+      Object.entries(settings)
+        .filter(([, value]) => value != null)
+        .map(([said]) => propertyFor(said))
+    )
+    return requiredParamsOf(entry.address).every((param) => given.has(propertyFor(param)))
   }
 
   /**

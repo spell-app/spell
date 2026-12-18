@@ -375,7 +375,7 @@ describe("going to a site's pages", () => {
         ...CODE,
         'a "film link" is a view where:',
         "\t- it has a film",
-        "\t- its \"link\" is the address of the film page for its film's title",
+        '\t- its "link" is the address of the film page for its film\'s title',
         "\t- to draw it:",
         "\t\tset film to its film",
         "\t\t<a href={the address of the film page for film's title}>Film</a>"
@@ -600,6 +600,150 @@ describe("going to a site's pages", () => {
       .split("\n")
       .filter((line) => line.startsWith("if (!core.isCarryingOver)"))
     expect(starts).toEqual(["if (!core.isCarryingOver) galaxyGuide.start()"])
+  })
+})
+
+/**
+ * A page's SETTINGS, what it keeps in its address, set by `go to`, `show` and `the address of` after `with`
+ * (epic `spell-main` P13):  `go to the design page for "atlas" with instance = "atlas_7"`.
+ * - Each checked against the site's line once the whole project has parsed:  an error at its line, saying what the
+ *   page keeps.
+ */
+describe("going to a site's page with its settings", () => {
+  beforeAll(registerTestComponentPack)
+
+  /** A design page keeping five settings beside its main thing, and a property it doesn't keep, its pane columns. */
+  const DESIGNS = [
+    'a "design page" is a page where:',
+    '\t- its "picked" is text',
+    '\t- its "path" is text',
+    '\t- its "show" is text',
+    '\t- its "section" is text',
+    '\t- its "revision" is text',
+    '\t- its "instance" is text',
+    '\t- its "pane columns" is text',
+    "design studio is a site:",
+    '\t- it has a design page at "/designs/:picked/:path?{?show,section,revision,instance}", named "Design"',
+    "\t- it has a settings dialog",
+    'a "design picker" is a view where:',
+    '\t- its "wanted" is text',
+    '\t- its "named" is text',
+    "\t- to pick:"
+  ]
+
+  /** `lines`, each a line of the picker's `to pick`, compiled:  its code and its errors. */
+  function picked(...lines: string[]) {
+    return compiled([...DESIGNS, ...lines.map((line) => `\t\t${line}`)], "/Designs.spell")
+  }
+
+  test("each form the wording lists:  the settings a record after the main thing, keyed as the address names them", () => {
+    const { code, errors } = picked(
+      'go to the design page for "atlas" with instance = "atlas_7"',
+      'go to the design page for "atlas" with instance = "atlas_7", show = "graph"',
+      'go to the design page for "atlas" with instance = "atlas_7" and show = "graph"',
+      "go to the design page for its wanted with instance = its named",
+      'go to the design page with picked = "atlas"',
+      'show the design page for "atlas" with instance = "atlas_7"',
+      'set wanted to the address of the design page for "atlas" with instance = "atlas_7"'
+    )
+    expect(errors).toEqual([])
+    expect(code).toContain('core.showSitePart("design page", "atlas", { instance: "atlas_7" })')
+    expect(code).toContain('core.showSitePart("design page", "atlas", { instance: "atlas_7", show: "graph" })')
+    expect(code).toContain('core.showSitePart("design page", this.wanted, { instance: this.named })')
+    expect(code).toContain('core.showSitePart("design page", undefined, { picked: "atlas" })')
+    expect(code).toContain('core.siteAddressOf("design page", "atlas", { instance: "atlas_7" })')
+  })
+
+  test("a name the page's address doesn't have:  an error at its line, naming what it keeps", () => {
+    const { errors } = picked('go to the design page for "atlas" with instanse = "atlas_7"')
+    expect(errors).toEqual([
+      '16:41 The design page has no setting called "instanse":  its address keeps picked, path, show, section, revision and instance'
+    ])
+  })
+
+  test("a property the page has, but doesn't keep in its address:  how to keep it", () => {
+    const { errors } = picked('go to the design page for "atlas" with pane columns = "*,420px"')
+    expect(errors).toEqual([
+      "16:41 The design page doesn't keep \"pane columns\" in its address, so going to it can't set it:  add it to the page's address on the site's line, e.g. {?show,section,revision,instance,pane-columns}"
+    ])
+  })
+
+  test("the main thing given twice, the same setting twice, and settings on a dialog", () => {
+    const { errors } = picked(
+      'go to the design page for "atlas" with picked = "atlas_2"',
+      'go to the design page for "atlas" with show = "graph", show = "tree"',
+      'show the settings dialog with tab = "team"'
+    )
+    expect(errors).toEqual([
+      '16:41 "picked" is given twice, after "for" and after "with":  give it once',
+      '17:41 "show" is set twice:  set it once',
+      '18:32 The settings dialog has no address to keep settings in:  only a page\'s go after "with ... ="'
+    ])
+  })
+
+  test("a page declared in a file read after the line's is checked once the whole project has read", () => {
+    const files = parseSpellProject([
+      {
+        path: "/Picker.spell",
+        contents: [
+          'a "picker" is a view where:',
+          "\t- to pick:",
+          '\t\tgo to the Design Screen for "atlas" with instanse = "x"'
+        ].join("\n")
+      },
+      {
+        path: "/Site.spell",
+        contents: ["studio is a site:", '\t- it has a Design Screen at "/designs/:picked{?instance}"'].join("\n")
+      },
+      {
+        path: "/Screen.spell",
+        contents: ["Design Screen is a page", '\tits "picked" is text', '\tits "instance" is text'].join("\n")
+      }
+    ]).files
+    expect(files[0]!.errors.map(String)).toEqual([
+      '3:43 The Design Screen has no setting called "instanse":  its address keeps picked and instance'
+    ])
+  })
+
+  test("a page the site lists but no file declares yet:  checked against its address alone", () => {
+    const files = parseSpellProject([
+      {
+        path: "/Site.spell",
+        contents: ["studio is a site:", '\t- it has a Design Screen at "/designs/:picked{?instance}"'].join("\n")
+      },
+      {
+        path: "/Picker.spell",
+        contents: [
+          'a "picker" is a view where:',
+          "\t- to pick:",
+          '\t\tgo to the Design Screen for "atlas" with instance = "x"',
+          '\t\tgo to the Design Screen for "atlas" with show = "x"'
+        ].join("\n")
+      }
+    ]).files
+    expect(files[1]!.errors.map(String)).toEqual([
+      '4:43 The Design Screen has no setting called "show":  its address keeps picked and instance'
+    ])
+    expect(files[1]!.compiled).toContain('core.showSitePart("Design Screen", "atlas", { instance: "x" })')
+  })
+
+  test("in Spanish:  `ir a la ... con`, its messages in Spanish", () => {
+    const { code, errors } = compiled(
+      [
+        ...SPANISH,
+        'un "selector" es una vista donde:',
+        '\t- su "buscada" es texto',
+        "\t- para ir:",
+        '\t\tir a la "página de película" para su buscada con película = "x"',
+        '\t\tmostrar el "diálogo de ajustes" con pestaña = "equipo"'
+      ],
+      "/Galaxia.es.spell"
+    )
+    expect(errors).toEqual([
+      '12:51 "película" se da dos veces, después de "para" y después de "con":  dalo una sola vez',
+      '13:38 "diálogo de ajustes" no tiene dirección donde guardar ajustes:  solo los de una página van después de "con ... ="'
+    ])
+    expect(code).toContain("core.showSitePart")
   })
 })
 

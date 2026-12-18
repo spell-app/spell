@@ -2520,7 +2520,8 @@
           <p>
             <b>It says:</b>
             <ui-quote inline
-              >spacing="16px" is the step md: write spacing="md", which grows with the text as a length doesn't</ui-quote
+              >spacing="16px" is the step md: write spacing="md", which grows with the text as a length
+              doesn't</ui-quote
             >
           </p>
           <p>
@@ -2539,7 +2540,7 @@
 
         <ui-section
           id="s135"
-          label="S135 · A &quot;not&quot; carried along a chart's settings"
+          label='S135 · A "not" carried along a chart&apos;s settings'
           sticky
           collapsible
           dividing
@@ -2563,9 +2564,100 @@
           </p>
         </ui-section>
 
+        <ui-section
+          id="s136"
+          label="S136 · A setting the page's address doesn't have"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >The <i>page</i> has no setting called "<i>setting</i>": its address keeps <i>settings</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>go to the film page for this film with tab = "cast"</code> names a setting after
+            <code>with</code> that the page's address on the site's line doesn't name, in its path or its
+            <code>{?...}</code> part.
+          </p>
+          <p><b>Write instead:</b> Use one of the names the warning lists, as the address names it.</p>
+        </ui-section>
+
+        <ui-section
+          id="s137"
+          label="S137 · A setting the page has but doesn't keep in its address"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >The <i>page</i> doesn't keep "<i>setting</i>" in its address, so going to it can't set it: add it to the
+              page's address on the site's line, e.g. <i>{?...}</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>go to</code> moves by address alone, so what it sets is still there after a reload, a
+            pasted link, Back and Forward. A property of the page's that its address doesn't keep can't be set that way.
+          </p>
+          <p>
+            <b>Write instead:</b> Add it to the page's address on the site's line, as the warning shows:
+            <code>- it has a film page at "/films/:film{?tab,pane-columns}"</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s138" label="S138 · A page's main thing given twice" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>"<i>setting</i>" is given twice, after "for" and after "with": give it once</ui-quote>
+          </p>
+          <p>
+            <b>Why:</b> <code>go to the film page for this film with film = that film</code> gives the page's main thing
+            after <code>for</code>, then again as a setting.
+          </p>
+          <p>
+            <b>Write instead:</b> Give it once: <code>go to the film page for this film</code>, or
+            <code>go to the film page with film = this film</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s139" label="S139 · A setting set twice" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline>"<i>setting</i>" is set twice: set it once</ui-quote>
+          </p>
+          <p>
+            <b>Why:</b> The same setting is named twice after <code>with</code>:
+            <code>with tab = "cast", tab = "crew"</code>.
+          </p>
+          <p><b>Write instead:</b> Name each setting once.</p>
+        </ui-section>
+
+        <ui-section id="s140" label="S140 · Settings on a dialog or a sidebar" sticky collapsible dividing open="false">
+          <p>
+            <b>It says:</b>
+            <ui-quote inline
+              >The <i>part</i> has no address to keep settings in: only a page's go after "with ... ="</ui-quote
+            >
+          </p>
+          <p>
+            <b>Why:</b> <code>show the settings dialog with tab = "team"</code>: a dialog or a sidebar has no address of
+            its own, so it keeps no settings.
+          </p>
+          <p>
+            <b>Write instead:</b> Hand it its thing with <code>for</code>,
+            <code>show the film sidebar for this film</code>, or set what it shows on the view itself.
+          </p>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Updated 2026-12-12.</p>
+          <p class="meta">Updated 2026-12-18.</p>
         </footer>
       </main>
     </div>

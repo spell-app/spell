@@ -2,6 +2,7 @@
  * The `sites` rule module's English:  every rule's syntax and tests, in tie-break order (epic `mockup` P1).
  * - `sites.es.ts` registers the same classes in the same order.
  */
+import { P } from "spell/parser/parser"
 import { Synonyms, Wording } from "spell/parser/spell/rules/expressions"
 import { DefineGroup } from "spell/parser/spell/rules/classes"
 import { BOARD_COLORS, colorWordsSyntax } from "spell/parser/spell/rules/UI/UI.shared"
@@ -1302,17 +1303,163 @@ sites.addRule(SiteOverlay, { syntax: `{type:subject_implied} has (a|an) {part:si
 // ## Going to its pages (epic `mockup` P2)
 ////////////////
 
+/**
+ * A site whose pages keep settings in their addresses, for `go to the ... with` (epic `spell-main` P13):
+ * a film page's tab and a films page's order.
+ */
+const FILMS_SITE = [
+  'a "film" is a thing where:',
+  '\t- its "title" is text',
+  'a "films page" is a page where:',
+  '\t- its "order" is text',
+  'a "film page" is a page where:',
+  "\t- it has a film",
+  '\t- its "tab" is text',
+  '\t- its "pane columns" is text',
+  "galaxy guide is a site:",
+  '\t- it has a films page at "/films{?order}"',
+  '\t\t- it has a film page at "/films/:film{?tab,pane-columns}"',
+  "\t- it has a settings dialog"
+]
+
+/** The site above, and the variables a line names:  `wanted`, a film, and `named`, text. */
+function withFilmsSite(scope: P.Scope): void {
+  scope.compile(FILMS_SITE.join("\n"), "block")
+  scope.variables?.add({ name: "wanted", datatype: "Film" })
+  scope.variables?.add({ name: "named", datatype: "text" })
+}
+
 // go to a page, its parameter filled:  `go to the film page for this film`
-sites.addRule(ShowSitePart, { syntax: "go to the {part:site_part_words} ((for|with) {thing:expression})?" })
-sites.addRule(ShowSitePart, { syntax: "go to the {part:quoted_member} ((for|with) {thing:expression})?" })
+// - then its settings, what it keeps in its address (epic `spell-main` P13):
+//   `go to the film page for this film with tab = "cast"`
+sites.addRule(ShowSitePart, {
+  syntax:
+    "go to the {part:site_part_words} ((for|with) {thing:expression})? (with {settings:object_literal_properties})?",
+  tests: [
+    {
+      compileAs: "statement",
+      beforeEach: withFilmsSite,
+      tests: [
+        {
+          title: "no settings, as before",
+          input: "go to the film page for wanted",
+          js: 'core.showSitePart("film page", wanted)'
+        },
+        {
+          title: "one setting",
+          input: 'go to the film page for wanted with tab = "cast"',
+          js: 'core.showSitePart("film page", wanted, { tab: "cast" })'
+        },
+        {
+          title: "several, by commas",
+          input: 'go to the film page for wanted with tab = "cast", pane columns = named',
+          js: 'core.showSitePart("film page", wanted, { tab: "cast", "pane-columns": named })'
+        },
+        {
+          title: "several, by and",
+          input: 'go to the film page for wanted with tab = "cast" and pane columns = named',
+          js: 'core.showSitePart("film page", wanted, { tab: "cast", "pane-columns": named })'
+        },
+        {
+          title: "a value from a variable",
+          input: "go to the film page for wanted with tab = named",
+          js: 'core.showSitePart("film page", wanted, { tab: named })'
+        },
+        {
+          title: "a value from an expression",
+          input: "go to the film page for wanted with tab = wanted's title",
+          js: 'core.showSitePart("film page", wanted, { tab: wanted.title })'
+        },
+        {
+          title: "the main thing left out",
+          input: 'go to the films page with order = "-year"',
+          js: 'core.showSitePart("films page", undefined, { order: "-year" })'
+        },
+        {
+          title: "the main thing as a setting",
+          input: "go to the film page with film = wanted",
+          js: 'core.showSitePart("film page", undefined, { film: wanted })'
+        },
+        {
+          title: "is joins a name to its value",
+          input: "go to the film page for wanted with tab is named",
+          js: 'core.showSitePart("film page", wanted, { tab: named })'
+        },
+        {
+          title: "a name of several words, keyed as its address names it",
+          input: 'go to the film page for wanted with pane columns = "*,420px"',
+          js: 'core.showSitePart("film page", wanted, { "pane-columns": "*,420px" })'
+        },
+        {
+          title: "with alone is still the main thing",
+          input: "go to the film page with wanted",
+          js: 'core.showSitePart("film page", wanted)'
+        },
+        {
+          title: "a new thing keeps the with after it",
+          input: 'go to the film page for a new film with title = "Alien"',
+          js: 'core.showSitePart("film page", new Film({ title: "Alien" }))'
+        }
+      ]
+    }
+  ]
+})
+sites.addRule(ShowSitePart, {
+  syntax: "go to the {part:quoted_member} ((for|with) {thing:expression})? (with {settings:object_literal_properties})?"
+})
 
 // show a page, or open a dialog or sidebar:  `show the film page with this film`, `show the settings dialog`
-sites.addRule(ShowSitePart, { syntax: "show the {part:site_part_words} ((for|with) {thing:expression})?" })
-sites.addRule(ShowSitePart, { syntax: "show the {part:quoted_member} ((for|with) {thing:expression})?" })
+sites.addRule(ShowSitePart, {
+  syntax:
+    "show the {part:site_part_words} ((for|with) {thing:expression})? (with {settings:object_literal_properties})?",
+  tests: [
+    {
+      compileAs: "statement",
+      beforeEach: withFilmsSite,
+      tests: [
+        {
+          title: "the same with show",
+          input: 'show the film page for wanted with tab = "cast"',
+          js: 'core.showSitePart("film page", wanted, { tab: "cast" })'
+        }
+      ]
+    }
+  ]
+})
+sites.addRule(ShowSitePart, {
+  syntax: "show the {part:quoted_member} ((for|with) {thing:expression})? (with {settings:object_literal_properties})?"
+})
 
 // close an open dialog or sidebar:  `close the review dialog` (epic `mockup` P8)
 sites.addRule(ShowSitePart, { syntax: "(close:close) the {part:site_part_words}" })
 sites.addRule(ShowSitePart, { syntax: "(close:close) the {part:quoted_member}" })
 
 // a page's address, for a link:  `the address of the film page for this film`
-sites.addRule(SiteAddressOf, { syntax: "the address of the {part:site_part_words} ((for|with) {thing:expression})?" })
+// - then its settings, as `go to the ...` takes them:  `the address of the film page for wanted with tab = "cast"`
+sites.addRule(SiteAddressOf, {
+  syntax:
+    "the address of the {part:site_part_words} ((for|with) {thing:expression})? (with {settings:object_literal_properties})?",
+  tests: [
+    {
+      compileAs: "expression",
+      beforeEach: withFilmsSite,
+      tests: [
+        {
+          title: "no settings, as before",
+          input: "the address of the film page for wanted",
+          js: 'core.siteAddressOf("film page", wanted)'
+        },
+        {
+          title: "a link's address",
+          input: "the address of the film page for wanted with tab = named",
+          js: 'core.siteAddressOf("film page", wanted, { tab: named })'
+        },
+        {
+          title: "the main thing left out",
+          input: 'the address of the films page with order = "-year"',
+          js: 'core.siteAddressOf("films page", undefined, { order: "-year" })'
+        }
+      ]
+    }
+  ]
+})

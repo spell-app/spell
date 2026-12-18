@@ -5396,6 +5396,9 @@
         },
         {
           "name": "thing"
+        },
+        {
+          "name": "settings"
         }
       ],
       "description": "Show the site's page `name`, its parameter filled with `thing`, or open its dialog or sidebar of that name: what `go to the film page for this film` and `show the settings dialog` compile to."
@@ -5423,6 +5426,9 @@
         },
         {
           "name": "thing"
+        },
+        {
+          "name": "settings"
         }
       ],
       "description": "The address of the site's page `name`, its parameter filled with `thing`: what `the address of the film page for this film` compiles to, e.g. for a link, `<a href={...}>`."

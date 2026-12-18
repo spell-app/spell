@@ -1243,15 +1243,17 @@
           <p>
             <b>Dice:</b>
             <ui-quote inline
-              >Esta acción llega a un lugar solo en el bloque de su tipo, después de la línea que dice de dónde se carga,
-              así que aquí no hace nada: muévela ahí, debajo de "se carga desde ..."</ui-quote
+              >Esta acción llega a un lugar solo en el bloque de su tipo, después de la línea que dice de dónde se
+              carga, así que aquí no hace nada: muévela ahí, debajo de "se carga desde ..."</ui-quote
             >
           </p>
           <p>
-            <b>Por qué:</b> Una acción que llega a la dirección de un lugar va en el bloque de su tipo, que dice de dónde
-            se cargan sus cosas.
+            <b>Por qué:</b> Una acción que llega a la dirección de un lugar va en el bloque de su tipo, que dice de
+            dónde se cargan sus cosas.
           </p>
-          <p><b>Escribe en su lugar:</b> Mueve la línea al bloque de su tipo, después de <code>se carga desde ...</code>.</p>
+          <p>
+            <b>Escribe en su lugar:</b> Mueve la línea al bloque de su tipo, después de <code>se carga desde ...</code>.
+          </p>
         </ui-section>
 
         <ui-section
@@ -2797,7 +2799,7 @@
 
         <ui-section
           id="s135"
-          label="S135 · Un &quot;no&quot; que sigue por los ajustes de un gráfico"
+          label='S135 · Un "no" que sigue por los ajustes de un gráfico'
           sticky
           collapsible
           dividing
@@ -2821,9 +2823,111 @@
           </p>
         </ui-section>
 
+        <ui-section
+          id="s136"
+          label="S136 · Un ajuste que la dirección de la página no tiene"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >La <i>página</i> no tiene ningún ajuste llamado "<i>ajuste</i>": su dirección guarda
+              <i>ajustes</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>ir a la página de película para esta película con pestaña = "reparto"</code> nombra
+            tras <code>con</code> un ajuste que la dirección de la página, en la línea del sitio, no nombra, ni en su
+            ruta ni en su parte <code>{?...}</code>.
+          </p>
+          <p><b>Escribe en su lugar:</b> Usa uno de los nombres que lista el aviso, como los nombra la dirección.</p>
+        </ui-section>
+
+        <ui-section
+          id="s137"
+          label="S137 · Un ajuste que la página tiene pero no guarda en su dirección"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >La <i>página</i> no guarda "<i>ajuste</i>" en su dirección, así que ir a ella no puede fijarlo: añádelo a
+              la dirección de la página en la línea del sitio, p. ej. <i>{?...}</i></ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>ir a</code> se mueve solo por la dirección, así que lo que fija sigue ahí tras
+            recargar, pegar un enlace, Atrás y Adelante. Una propiedad de la página que su dirección no guarda no se
+            puede fijar así.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Añádela a la dirección de la página en la línea del sitio, como muestra el
+            aviso.
+          </p>
+        </ui-section>
+
+        <ui-section
+          id="s138"
+          label="S138 · Lo principal de una página dado dos veces"
+          sticky
+          collapsible
+          dividing
+          open="false"
+        >
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>ajuste</i>" se da dos veces, después de "para" y después de "con": dalo una sola vez</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>ir a la página de película para esta película con película = otra</code> da lo
+            principal de la página tras <code>para</code>, y otra vez como ajuste.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Dalo una sola vez: <code>ir a la página de película para esta película</code>, o
+            <code>ir a la página de película con película = esta película</code>.
+          </p>
+        </ui-section>
+
+        <ui-section id="s139" label="S139 · Un ajuste fijado dos veces" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline>"<i>ajuste</i>" se fija dos veces: fíjalo una sola vez</ui-quote>
+          </p>
+          <p>
+            <b>Por qué:</b> El mismo ajuste se nombra dos veces tras <code>con</code>:
+            <code>con pestaña = "reparto", pestaña = "equipo"</code>.
+          </p>
+          <p><b>Escribe en su lugar:</b> Nombra cada ajuste una sola vez.</p>
+        </ui-section>
+
+        <ui-section id="s140" label="S140 · Ajustes en un diálogo o un panel" sticky collapsible dividing open="false">
+          <p>
+            <b>Dice:</b>
+            <ui-quote inline
+              >"<i>parte</i>" no tiene dirección donde guardar ajustes: solo los de una página van después de "con ...
+              ="</ui-quote
+            >
+          </p>
+          <p>
+            <b>Por qué:</b> <code>mostrar el diálogo de ajustes con pestaña = "equipo"</code>: un diálogo o un panel no
+            tiene dirección propia, así que no guarda ajustes.
+          </p>
+          <p>
+            <b>Escribe en su lugar:</b> Pásale su cosa con <code>para</code>, o fija lo que muestra en la propia vista.
+          </p>
+        </ui-section>
+
         <footer class="spell-doc-footer">
           <ui-divider></ui-divider>
-          <p class="meta">Actualizado 2026-12-12.</p>
+          <p class="meta">Actualizado 2026-12-18.</p>
         </footer>
       </main>
     </div>

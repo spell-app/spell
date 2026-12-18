@@ -257,6 +257,14 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "site-card-place-not-whole":
     "La fila y la columna de una tarjeta se cuentan desde 1, en números enteros:  {row} y {column} no lo son",
   "site-part-not-listed": 'El sitio no tiene "{part}":  sus páginas, diálogos y paneles son {parts}',
+  "site-setting-not-in-address":
+    'La {page} no tiene ningún ajuste llamado "{setting}":  su dirección guarda {settings}',
+  "site-setting-not-kept":
+    'La {page} no guarda "{setting}" en su dirección, así que ir a ella no puede fijarlo:  añádelo a la dirección de la página en la línea del sitio, p. ej. {example}',
+  "site-setting-main-twice": '"{setting}" se da dos veces, después de "para" y después de "con":  dalo una sola vez',
+  "site-setting-twice": '"{setting}" se fija dos veces:  fíjalo una sola vez',
+  "site-settings-no-address":
+    '"{part}" no tiene dirección donde guardar ajustes:  solo los de una página van después de "con ... ="',
   "layout-not-on-a-page":
     "Solo una página tiene un diseño:  dilo en la línea de una página, p. ej. sistemas es una página, en el diseño sencillo",
   "fills-window-not-on-a-page":
