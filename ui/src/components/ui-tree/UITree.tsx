@@ -64,6 +64,8 @@ export class DOMTreeElement extends E.DOMElement<UITree> {
  *   - Selecting a row opens it, and closes every other open row but the ones it's inside:
  *     the open rows are the chain of picks, one a column (a picked row with no rows is open too, drawing none).
  *   - The keys select as they move:  up and down within a column;  right and left to the next and previous column.
+ *     Tab and Shift+Tab step down and up too, and out of the rows past the column's ends;  a row's link takes no Tab
+ *     of its own.
  *   - `column-titles`:  a title over each column, by level.
  *   - `size`:  each column's width, by level (`E.PaneSizes`, as `<ui-split-panel>` reads its sizes):  px, `em`, a
  *     percent of the box of columns, `auto` to fit the rows it shows (measured, `fitWidths`), `*` for the token's.
@@ -464,11 +466,20 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
   // ## Selecting
   ////////////////
 
-  /** A row was clicked.  A button in its `actions`, or a link, is that control's click. */
+  /**
+   * A row was clicked.  A button in its `actions`, or a link, is that control's click.
+   * - A link in a column view's row's words:  the focus goes to the row all the same, so Tab and the arrows go on
+   *   from it, as from a row clicked anywhere else.
+   */
   @E.on("click")
   protected onClicked(event: MouseEvent) {
     const row = this.rowOf(event)
-    if (!row || E.OwnControls.isClicked(event, { upTo: row.domElement }) || isMatchClick(event)) return
+    if (!row || isMatchClick(event)) return
+    if (E.OwnControls.isClicked(event, { upTo: row.domElement })) {
+      const target = event.composedPath()[0]
+      if (this.isColumns && target instanceof Element && this.rowWordsHolding(target) === row) this.focusRow(row)
+      return
+    }
     this.roving?.focus(this.roving.items.indexOf(row.domElement))
     this.activate(row, event)
   }
@@ -955,6 +966,8 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
    * - The key toward the next column:  into it, onto the row picked there before, else its first.
    * - The other:  back to the row it's inside, the columns after it kept.
    * - Right to left, the columns go leftward, and so do those two keys.
+   * - Tab and Shift+Tab:  as down and up, to the next and previous row;  past the column's last row, or before its
+   *   first, out of the rows, to the page's next or previous tab stop (`leaveRows()`).
    */
   private columnKeyActions(row: UITreeItem): Record<string, (event: KeyboardEvent) => unknown> {
     const column = this.rowsBeside(row)
@@ -984,8 +997,44 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
       Home: (event) => moveTo(0, event),
       End: (event) => moveTo(column.length - 1, event),
       ArrowRight: isRightToLeft ? goOut : goIn,
-      ArrowLeft: isRightToLeft ? goIn : goOut
+      ArrowLeft: isRightToLeft ? goIn : goOut,
+      Tab: (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return false
+        const next = at + (event.shiftKey ? -1 : 1)
+        return next < 0 || next >= column.length ? this.leaveRows(row.domElement, !event.shiftKey) : moveTo(next, event)
+      }
     }
+  }
+
+  /**
+   * Tab past a column's last row, or Shift+Tab before its first:  the focus leaves `row` for the page's next tab stop
+   * that isn't in a row's words (`rowWordsHolding()`), `isForward` or back;  none:  it just leaves.
+   * - The browser's own Tab would stop on the row's link first.
+   */
+  private leaveRows(row: HTMLElement, isForward: boolean): true {
+    const all = UI.focus.focusables(row.ownerDocument)
+    const at = all.indexOf(row)
+    const after = isForward ? all.slice(at + 1) : all.slice(0, Math.max(0, at)).reverse()
+    const next = at < 0 ? undefined : after.find((element) => !this.rowWordsHolding(element))
+    if (next) next.focus()
+    else row.blur()
+    return true
+  }
+
+  /**
+   * The markup row `element` is in the words of (its `label` or `icon`), not the row itself;  `undefined` for none.
+   * - Followed out through shadow roots:  a link's `<a>` is in its `<ui-link>`'s.
+   */
+  private rowWordsHolding(element: Element): UITreeItem | undefined {
+    let node: Element = element
+    while (node !== this.domElement) {
+      const parent = node.parentElement ?? (node.getRootNode() as Partial<ShadowRoot>).host
+      if (!parent) return undefined
+      const { component } = parent as E.DOMElement
+      if (component instanceof UITreeItem) return node.slot === "label" || node.slot === "icon" ? component : undefined
+      node = parent
+    }
+    return undefined
   }
 
   /** Move the focus to `row`. */
@@ -2040,7 +2089,23 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
   /** The focus moved into a column:  a narrow one widens while it has it.  Heard on the shadow root, as the pointer is. */
   @E.on("focusin", { target: "renderRoot" })
   protected onFocusIn(event: FocusEvent) {
-    if (this.isColumns) this.focusedColumn = this.columnOf(event.composedPath())
+    if (!this.isColumns) return
+    this.focusedColumn = this.columnOf(event.composedPath())
+    this.keepTabOnRows(event)
+  }
+
+  /**
+   * A column view's rows are one tab stop:  a Tab or Shift+Tab that lands in a row's words (a link in its `label`)
+   * goes on to the row with the tab stop, so a row's link takes no Tab of its own.
+   * - Only the keys' focus (`:focus-visible`):  a click on a row's link is left alone.
+   */
+  private keepTabOnRows(event: FocusEvent) {
+    const target = event.composedPath()[0]
+    if (this.hasItemData || !(target instanceof HTMLElement) || !target.matches(":focus-visible")) return
+    const row = this.rowWordsHolding(target)
+    if (!row) return
+    const keyRow = this.roving?.items.find((each) => each.getAttribute("tabindex") === "0") ?? row.domElement
+    keyRow.focus()
   }
 
   /** The focus left:  the next `focusin`, if it stays in the tree, says where it went. */
@@ -3182,6 +3247,7 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
    * The keys on a row from `items`, as the markup rows' (`columnKeyActions()`):  they select as they move.
    * - Up, down, Home and End within its column;  the key toward the next column goes in, onto its pick, else its
    *   first;  the other goes back, the columns after it kept.  Enter and Space select.
+   * - Tab and Shift+Tab as down and up, until the column ends:  then out of the tree, as the browser's Tab goes.
    */
   private onItemKeyDown(event: KeyboardEvent) {
     const box = (event.composedPath()[0] as Element).closest?.("li[data-id]") as HTMLElement | null | undefined
@@ -3224,6 +3290,14 @@ export class UITree extends E.UIComponent<typeof treeVocabulary> {
     // the filtered column's last row:  down goes on into the matches elsewhere in the tree
     const isLastFiltered = at === list.length - 1 && depth === this.filteredColumn
     if (event.key === "ArrowDown" && isLastFiltered && this.focusMatch(0)) return event.preventDefault()
+    // Tab and Shift+Tab:  as down and up;  past the column's ends, the browser's Tab, out of the rows
+    if (event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      const next = at + (event.shiftKey ? -1 : 1)
+      if (next < 0 || next >= list.length) return
+      event.preventDefault()
+      if (moveTo(next)) E.afterSolidUpdate(() => this.focusKeyRow())
+      return
+    }
     const action = actions[event.key]
     if (!action) return
     event.preventDefault()
