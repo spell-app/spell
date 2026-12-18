@@ -4,6 +4,11 @@
   "extends": "../tsconfig.json",
   // and the elements' JSX tag declarations (`<epic-text-box>` ...), which no file imports:  the package's own check
   // takes them by folder
-  "include": [".", "../src/components/**/*.types.ts"],
+  "include": [
+    ".",
+    "../src/components/**/*.types.ts",
+    // the types of Plotly's smaller build, which ships none (the elements reach spell-ui's chart engine)
+    "../../ui/src/components/ui-chart/Plotly.d.ts"
+  ],
   "exclude": ["vscode"]
 }

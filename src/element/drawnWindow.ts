@@ -325,7 +325,8 @@ class ListWindow<Item> {
     this.observer = new IntersectionObserver(
       // where the end is, as the observer measured it:  read again now, the page may have to be laid out afresh
       (entries) => {
-        const near = entries.findLast((entry) => entry.isIntersecting)
+        let near: IntersectionObserverEntry | undefined
+        for (const entry of entries) if (entry.isIntersecting) near = entry
         if (near) this.drawMore(near.boundingClientRect.top)
       },
       {

@@ -5,6 +5,11 @@
   "compilerOptions": {
     "types": ["node", "vite/client", "spell/toolchain/types"]
   },
-  "include": [".", "../../src/app/types"],
+  "include": [
+    ".",
+    "../../src/app/types",
+    // the types of Plotly's smaller build, which ships none:  the chart's Plotly engine (spell-ui's) is read from here
+    "../../../ui/src/components/ui-chart/Plotly.d.ts"
+  ],
   "exclude": []
 }

@@ -3,7 +3,6 @@ import type { JSX } from "@solidjs/web"
 
 import { setDebugGlobal } from "spell/util"
 import { editorPrefs } from "spell/app/app/editorPrefs"
-import { appTexts } from "spell/app/app/ui/AppTexts"
 import { Inspector } from "./Inspector"
 import { LazyPiece } from "./LazyPiece"
 

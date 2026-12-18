@@ -117,7 +117,7 @@ describe("PlotlyEngine", () => {
     ])
     const pie = await draw({ data: [{ type: "pie", labels: ["a", "b", "c"], values: [1, 5, 2] }] })
     const slices = [...pie.drawing.querySelectorAll("[data-row]")].map((slice) => slice.getAttribute("data-row"))
-    expect(slices.toSorted()).toEqual(["0", "1", "2"])
+    expect(slices.toSorted((a, b) => String(a).localeCompare(String(b)))).toEqual(["0", "1", "2"])
     expect(pie.drawn?.marks).toEqual([{ type: "pie", x: "label", y: "value" }])
   })
 
