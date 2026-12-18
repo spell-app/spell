@@ -732,7 +732,8 @@ function EditorRoute(props: { route: RouteSectionProps }) {
   const params = () => props.route.params
   const page = (): EditorPage => (params().page === RUN_PAGE ? "runner" : "editor")
   const isDesigning = () => params().page === DESIGN_PAGE
-  followRoute(params, page, isDesigning)
+  // the route's own `?...` part, never the window's:  the URL shows a new route only after the route is told of it
+  followRoute(params, page, isDesigning, () => props.route.location.search)
   useBeforeLeave(letGoForRun)
   useBeforeLeave(askBeforeLeavingExample)
   return <SpellEditor mode={page() === "runner" ? "run" : isDesigning() ? "design" : "edit"} />

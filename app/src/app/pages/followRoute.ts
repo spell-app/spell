@@ -1,4 +1,4 @@
-import { createEffect } from "solid-js"
+import { createEffect, untrack } from "solid-js"
 
 import { SP } from "spell/parser/spell"
 import { editor } from "spell/app/app/editor"
@@ -17,15 +17,24 @@ import { RunSite, runSite } from "./RunSite"
  * - A page of a running app, `/run/owen@spell/solitaire/rules`, runs its app, and a SITE shows its page `/rules`
  *   (`RunSite.heard()`, epic `mockup` P2;  `SP.SpellUrls.withoutPage()`).
  *   - A file of a site, `/run/owen@spell/dashboard/home.spell`, shows the page it holds (epic `mockup` I15).
+ *   - Its `?...` part is the ROUTE's (`search`), as its path is:  the router tells of a route before the URL shows it,
+ *     so the window's `location.search` is still the address left's.  Read from there, a link that changed the path and
+ *     the `?...` part together (`/parts/a7?tab=x` to `/parts?rev=2&tab=x`) was heard with the old one, and the page
+ *     set back to it:  the address said `rev=2`, the page didn't.
+ * - `search`:  the route's `?...` part, `?rev=2`;  the window's, with no router to ask.
  */
 export function followRoute(
   params: () => Partial<SpellRouteParams>,
   page: () => EditorPage,
-  isDesigning: () => boolean = () => false
+  isDesigning: () => boolean = () => false,
+  search: () => string = () => globalThis.location?.search ?? ""
 ): void {
   createEffect(
-    () => [params().address ?? "", page(), isDesigning()] as const,
-    ([tail, page, isDesigning]) => {
+    // the `?...` part read as the route changes, never followed by itself:  a change of it alone is the site's own
+    // `go()`, or Back and Forward, which `RunSite` hears itself (`hearSearch()`);  read there, it would select the
+    // project's path again for each search typed
+    () => [params().address ?? "", page(), isDesigning(), untrack(search)] as const,
+    ([tail, page, isDesigning, search]) => {
       let path: string
       try {
         // in Run, only a Spell file names a file:  a site's page may have a dot in its last part (`.../rack.osm384`)
@@ -38,8 +47,7 @@ export function followRoute(
       editor.isDesigning = isDesigning
       // in Run, the part after the project is a running site's page:  `/run/<project>/films/4` (epic `mockup` P2),
       // or the file that holds it, `/run/<project>/home.spell` (I15)
-      if (page === "runner")
-        runSite.heard(`${RunSite.siteAddressIn(tail, location.pathname)}${location.search}`, fileIn(path))
+      if (page === "runner") runSite.heard(`${RunSite.siteAddressIn(tail, location.pathname)}${search}`, fileIn(path))
       editor.selectPath(path).catch((error: unknown) => editor.showError(error))
     }
   )
