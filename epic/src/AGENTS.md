@@ -3189,6 +3189,11 @@ In this order, from `epic/` (a page by its path in the checkout it's in):
     - top-level titles that don't stick (an epic page's largest item section opened first)
     - a section that won't fold / unfold, or forgets its fold on reload
     - an epic page's open `<epic-item>` whose line won't stick under its section's title (Q6, desktop and phone)
+    - a border, focus ring or ring shadow a box round it cuts off, at rest (`Clips`)
+- `tools/check-clips.js`, `epic pages clips <url or path ...>`:  the cut-off check on any pages (epic `spell-main` P14)
+  - [Clips.js](tools/Clips.js):  the scan, run in the page (at rest;  each control focused and hovered)
+  - [ClipCheck.js](tools/ClipCheck.js):  many pages in parallel tabs, waited for by signal, printed in order;  a project
+    with its own page list and loader calls `ClipCheck.run()` (`load`, `frames`)
 - The plan-doc checks are in [the demo folder](demo/), with the review runtime.
   - Each runs Playwright on a COPY of a doc, never a shared one.
   - Their header comments have the details.

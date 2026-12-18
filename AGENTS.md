@@ -428,6 +428,9 @@ Lowest first, each using only the ones above it in this table (the lint's `spell
     (none today:  spell-parser's TypeScript check of compiled spell, against the editor's types, moved up with the
     frozen projects)
 - `yarn test` here runs the kit's, then every folder's;  ONE CI workflow for all of it.
+- UI work (a page, an element, the editor) runs `epic pages clips <url or path ...> --base <your own server>` on the
+  pages it touches before merging:  it fails on any border, focus ring or ring shadow a box round it cuts off
+  (epic `spell-main` P14;  [the epic skill](epic/skills/epic/SKILL.md), "done means rows line up").
 
 ## CI
 

@@ -18,6 +18,9 @@
  * - each shot is scanned for rows and columns whose items don't line up (`Alignment`, the kit's shared scan;  epic
  *   `epic-engine` P83, T166):  a problem per kind of finding, naming the shots it showed in;  a reviewer calls each one HIGH
  *   (`designer.md`, "Icons and text centred"), fixed in the component, or marked as meant (`data-align="free: <why>"`)
+ * - and for borders, focus rings and ring shadows a box round them cuts off (`Clips`, epic `spell-main` P14), as each
+ *   shot shows it:  a problem per cut, naming its shots;  each fixed (room for it, or the clip moved out), never left
+ *   - the focus and hover sweep is `epic pages clips`
  * - NEVER Claude-in-Chrome:  headless only (Owen's standing rule)
  */
 import { mkdirSync, mkdtempSync } from "node:fs"
@@ -28,6 +31,7 @@ import { BrowserPage } from "spell/element-tools/BrowserPage"
 import { Alignment } from "spell/test-helpers/Alignment.ts"
 
 import { openPage } from "./browserPage.js"
+import { Clips } from "./Clips.js"
 import { browserUrlFor, pageFile } from "./pages.js"
 
 /** The widths every review looks at:  a laptop's window, a narrow window (where bars wrap first), a phone. */
@@ -79,6 +83,8 @@ const problems = []
 const shots = []
 /** Each misaligned row's message => the shots it showed in. */
 const misaligned = new Map()
+/** Each cut-off border or ring (`Clips.report()` line), with the shots it showed in. */
+const clipped = new Map()
 const browser = await BrowserPage.launch()
 try {
   for (const [name, viewport] of Object.entries(VIEWPORTS))
@@ -102,6 +108,7 @@ try {
   await browser.close()
 }
 for (const [message, stems] of misaligned) problems.push(`misaligned in ${[...stems].join(", ")}:  ${message}`)
+for (const [message, stems] of clipped) problems.push(`cut off in ${[...stems].join(", ")}:  ${message}`)
 console.log(JSON.stringify({ url, out, shots, problems: [...new Set(problems)] }, null, 2))
 
 /** Screenshot `page` as `<stem>.png` in `out`, list it, and note its misaligned rows. */
@@ -111,6 +118,8 @@ async function shoot(page, stem, options = {}) {
   shots.push(path)
   for (const message of Alignment.report(await Alignment.scanPage(page)))
     misaligned.set(message, (misaligned.get(message) ?? new Set()).add(stem))
+  for (const message of Clips.report(await Clips.scanPage(page, { states: false })))
+    clipped.set(message, (clipped.get(message) ?? new Set()).add(stem))
 }
 
 /** The whole page, in slices `SLICE` tall:  `<stem>-1.png` ... */

@@ -947,6 +947,12 @@ Until a `/back:  ...` message (or `epic focus status` says off):
      and fixes each misaligned row in its component, or marks one meant to be uneven
      (`data-align="free: <why>"`);  the editor's tests check it after every test by themselves.
      The scan:  `Alignment` (`spell/test-helpers/Alignment`), one item drawn more than half a pixel off its row or column.
+   - And that no border is cut off (epic `spell-main` P14;  Owen:  "border getting cut off.  This is happening a lot"):
+     before it merges UI work it runs `epic pages clips <url or path ...> --base <its own server>` on the pages it
+     changed, which fails on any border, focus ring or ring shadow a box round it cuts off, at rest and with each
+     control focused and hovered (`--no-states`:  at rest only, while changing things);  each cut fixed (room for the
+     ring, or the clip moved out), never left.  The page checker and the designer's shots list the cuts at rest too.
+     The scan:  `Clips` (`epic/src/tools/Clips.js`);  a project with its own page list calls `ClipCheck.run()`.
 4. The reviews before the phase closes.
    - A phase that changed a page or an element (a docs page, a component, the editor app):  the DESIGNER review first
      ([the designer skill](../designer/SKILL.md);  epic `epic-engine` P24, Q12), unless `bells.designReview` is off:
@@ -954,6 +960,7 @@ Until a `/back:  ...` message (or `epic focus status` says off):
      - It fixes the obvious things itself, and asks about the bigger ones with before / after pictures on a details page.
      - Its shots list every row whose items don't line up (epic `epic-engine` P83):  each one fixed in its component,
        or marked as meant (`data-align="free: <why>"`), before the phase closes.
+     - And every border or ring a box round it cuts off (`Clips`, epic `spell-main` P14):  each one fixed.
      - Its fixes go in the phase's Done;  what it asks about waits on the person, as calm issues.
    - Every phase, unless `bells.planCheck` is off (then a Done line saying so):  the PLAN CHECK (epic `epic-engine` P72;  the idea borrowed from superpowers' spec review, MIT):
      a `plan-check` agent, named and listed `<name>-p<N>-check`, given the epic, the phase and the phase's diff
