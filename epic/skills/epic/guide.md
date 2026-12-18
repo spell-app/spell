@@ -65,7 +65,7 @@ epic pages link <page> --show     # the page's links, to give the person
 
 An agent that can start background agents keeps its own session free to answer the person, and has them do the work
 (the epic skill's "The session answers;  agents build"):  each one claims its files (`epic agents claim <name>
-<path...>`) and merges with `epic worktree merge-main --as <name>`.  Else, the steps below, here.
+<path...>`), posts each step (`epic agents set <name> --doing "..."`) and merges with `epic worktree merge-main --as <name>`.  Else, the steps below, here.
 Tests come in three tiers, never a full run per commit (epic `epic-engine` T90;  the epic skill's same section):
 1. per change:  only the tests beside what changed (`yarn vp test run <test file>`, or `--project <name>`)
 2. before merging:  each touched folder's UNIT tests, no browser or integration projects, in its turn:

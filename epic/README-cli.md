@@ -774,7 +774,7 @@ The same group keeps the comments you leave on any docs page, the background age
 | `epic agents add <name> "<task>"` | records an agent starting, and prints its full name (below);  exit 1 if it's running already;  `--status`, `--task-id`;  `--files <path,...>`:  claims them as it starts |
 | `epic agents claim <name> <path...>` | the files an agent is changing, from the checkout's root (a file, a folder or a glob):  no other agent claims them, and no merge moves them aside;  exit 1, naming the agent, if another has one |
 | `epic agents claims [--json]` | every running agent's claimed files, one line each |
-| `epic agents set <name>` | sets an agent's status (`active`, or `"blocked on <name>"`) or its task id |
+| `epic agents set <name>` | sets an agent's status (`active`, or `"blocked on <name>"`), its task id, or `--doing "<line>"`, the step it is at now (the agents panel shows it with its age) |
 | `epic agents last <name>` | is this agent the last of its epic still running?  Exit 0 when no other is listed, so it runs the full test suite after merging;  exit 1 listing the others |
 | `epic agents done <name>` | takes an agent off the list:  it's back;  says how long it worked, and logs it on the epic page;  a paused one stays, unless `--finished` |
 | `epic agents pause <name> --next "<step>"` | saves a stopped agent so any session can start it again:  task, item, claimed and uncommitted files, commits and whether merged, a merge left part way, the next step;  `--item`, `--tests`;  it keeps its claims, and doesn't count as running |

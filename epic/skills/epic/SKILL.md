@@ -598,6 +598,8 @@ Owen, 2026-11-15:  "the main session should just respond to me rather than doing
     - another agent has one:  `epic agents set <name> --status "blocked on <other>"`, and work on something else
       meanwhile, or come back with that
   - commit only its own files, by path, never `git add -A`
+  - post its step as it goes, one line each time (`epic agents set <name> --doing "running unit tests"`, `"merging"`):
+    the person's agents panel shows it, with how long ago
   - never mark ITSELF done (`epic agents done`):  the session does, when its notice arrives;  done early, `epic agents
     wait` stopped while it still worked (epic `epic-engine` I288)
   - merge with `epic worktree merge-main --as <name>`:  it never moves aside a file another running agent claims

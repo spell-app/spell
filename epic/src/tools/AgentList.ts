@@ -28,22 +28,22 @@
  * - an agent leaves the list when it finishes (`done()`):  the list is what's RUNNING;  empty, the file goes
  * - NOT in the record:  the epic page says what agents DID;  this says what they're doing now
  */
-import { existsSync, readFileSync } from "node:fs"
-import { basename, dirname, join, matchesGlob, resolve } from "node:path"
+import { existsSync, readFileSync } from "node:fs";
+import { basename, dirname, join, matchesGlob, resolve } from "node:path";
 
-import { EpicConfig } from "spell/epic/config/EpicConfig"
-import { DataFile } from "spell/epic/data/DataFile"
-import { SRV } from "spell/server"
+import { EpicConfig } from "spell/epic/config/EpicConfig";
+import { DataFile } from "spell/epic/data/DataFile";
+import { SRV } from "spell/server";
 
 export class AgentList {
   /** the list's file */
-  readonly file: string
+  readonly file: string;
 
   /**
    * what every agent's name starts with, before its `-`:  the epic's name, else the worktree's, else `main`
    * (`MAIN_PREFIX`:  the main checkout's, not a branch)
    */
-  readonly prefix: string
+  readonly prefix: string;
 
   /**
    * The list for checkout `root`.
@@ -51,11 +51,16 @@ export class AgentList {
    *   the repo's epic folder (`EpicConfig.contentOf()`)
    */
   constructor(root: string, { epic }: { epic?: string } = {}) {
-    const worktree = EpicConfig.of(root).worktreeNameOf(root)
-    const epics = join(EpicConfig.contentOf(root), "epics")
-    epic ??= worktree && existsSync(join(epics, worktree, `${worktree}.plan.html`)) ? worktree : undefined
-    this.file = epic ? join(epics, epic, LIST_FILE) : join(root, CHECKOUT_LIST_FILE)
-    this.prefix = epic ?? worktree ?? MAIN_PREFIX
+    const worktree = EpicConfig.of(root).worktreeNameOf(root);
+    const epics = join(EpicConfig.contentOf(root), "epics");
+    epic ??=
+      worktree && existsSync(join(epics, worktree, `${worktree}.plan.html`))
+        ? worktree
+        : undefined;
+    this.file = epic
+      ? join(epics, epic, LIST_FILE)
+      : join(root, CHECKOUT_LIST_FILE);
+    this.prefix = epic ?? worktree ?? MAIN_PREFIX;
   }
 
   /**
@@ -64,18 +69,20 @@ export class AgentList {
    * - the epic folder holds no config:  it is its own (`EpicConfig.contentOf()`)
    */
   static forPlanDoc(file: string): AgentList {
-    const epic = basename(file, ".plan.html")
-    return new AgentList(resolve(dirname(file), "..", ".."), { epic })
+    const epic = basename(file, ".plan.html");
+    return new AgentList(resolve(dirname(file), "..", ".."), { epic });
   }
 
   /** The epic whose list this is, when it's one's (`epics/<epic>/agents.json5`);  else `undefined`. */
   get epic(): string | undefined {
-    return basename(this.file) === LIST_FILE ? basename(dirname(this.file)) : undefined
+    return basename(this.file) === LIST_FILE
+      ? basename(dirname(this.file))
+      : undefined;
   }
 
   /** `name` with the prefix:  `aaa` -> `skillz-aaa`;  already prefixed:  as it is. */
   fullName(name: string): string {
-    return name.startsWith(`${this.prefix}-`) ? name : `${this.prefix}-${name}`
+    return name.startsWith(`${this.prefix}-`) ? name : `${this.prefix}-${name}`;
   }
 
   /**
@@ -83,12 +90,12 @@ export class AgentList {
    * - read from its old `.json` while there's no `.json5`
    */
   get agents(): RunningAgent[] {
-    return DataFile.read<RunningAgent[]>(this.file) ?? []
+    return DataFile.read<RunningAgent[]>(this.file) ?? [];
   }
 
   /** The agents at work:  `agents` less the paused ones. */
   get running(): RunningAgent[] {
-    return this.agents.filter((agent) => !agent.paused)
+    return this.agents.filter((agent) => !agent.paused);
   }
 
   /**
@@ -98,8 +105,8 @@ export class AgentList {
    * - a `blocked on` agent counts:  it still has work to merge;  so does a paused one
    */
   othersThan(name: string): RunningAgent[] {
-    const fullName = this.fullName(name)
-    return this.agents.filter((agent) => agent.name !== fullName)
+    const fullName = this.fullName(name);
+    return this.agents.filter((agent) => agent.name !== fullName);
   }
 
   /**
@@ -109,23 +116,37 @@ export class AgentList {
   add(
     name: string,
     task: string,
-    { status = "active", taskId, files = [] }: { status?: string; taskId?: string; files?: string[] } = {}
+    {
+      status = "active",
+      taskId,
+      files = [],
+    }: { status?: string; taskId?: string; files?: string[] } = {},
   ) {
-    checkStatus(status)
-    const entry: RunningAgent = { name: this.fullName(name), task, status, started: new Date().toISOString() }
-    if (taskId) entry.taskId = taskId
+    checkStatus(status);
+    const entry: RunningAgent = {
+      name: this.fullName(name),
+      task,
+      status,
+      started: new Date().toISOString(),
+    };
+    if (taskId) entry.taskId = taskId;
     this.update((agents) => {
-      const same = agents.find((agent) => agent.name === entry.name)
+      const same = agents.find((agent) => agent.name === entry.name);
       if (same?.paused) {
-        throw new AgentListError(`AgentList.add():  \`${entry.name}\` is paused;  \`epic agents resume\` restarts it`)
+        throw new AgentListError(
+          `AgentList.add():  \`${entry.name}\` is paused;  \`epic agents resume\` restarts it`,
+        );
       }
       if (same) {
-        throw new AgentListError(`AgentList.add():  \`${entry.name}\` is running already;  pick another name`)
+        throw new AgentListError(
+          `AgentList.add():  \`${entry.name}\` is running already;  pick another name`,
+        );
       }
-      if (files.length) entry.files = AgentList.checkClaims(agents, entry.name, files)
-      agents.push(entry)
-    })
-    return entry
+      if (files.length)
+        entry.files = AgentList.checkClaims(agents, entry.name, files);
+      agents.push(entry);
+    });
+    return entry;
   }
 
   ////////////////
@@ -140,69 +161,101 @@ export class AgentList {
    */
   claim(name: string, paths: string[]): string[] {
     return this.update((agents) => {
-      const agent = this.find(agents, name)
-      const claimed = AgentList.checkClaims(agents, agent.name, paths)
-      agent.files = [...new Set([...(agent.files ?? []), ...claimed])]
-      return agent.files
-    })
+      const agent = this.find(agents, name);
+      const claimed = AgentList.checkClaims(agents, agent.name, paths);
+      agent.files = [...new Set([...(agent.files ?? []), ...claimed])];
+      return agent.files;
+    });
   }
 
   /** Every running agent's claims:  `{ name, path }` each, in list order. */
   get claims(): { name: string; path: string }[] {
-    return this.agents.flatMap(({ name, files = [] }) => files.map((path) => ({ name, path })))
+    return this.agents.flatMap(({ name, files = [] }) =>
+      files.map((path) => ({ name, path })),
+    );
   }
 
   /**
    * The running agent claiming file `path` (from the checkout's root), and its claim;  `undefined` when none does.
    * - `except`:  an agent whose claims don't count (the one asking:  its own files are its to move)
    */
-  claimOf(path: string, { except }: { except?: string } = {}): { name: string; claim: string } | undefined {
-    const skip = except ? this.fullName(except) : undefined
-    const found = this.claims.find(({ name, path: claim }) => name !== skip && AgentList.covers(claim, path))
-    return found && { name: found.name, claim: found.path }
+  claimOf(
+    path: string,
+    { except }: { except?: string } = {},
+  ): { name: string; claim: string } | undefined {
+    const skip = except ? this.fullName(except) : undefined;
+    const found = this.claims.find(
+      ({ name, path: claim }) => name !== skip && AgentList.covers(claim, path),
+    );
+    return found && { name: found.name, claim: found.path };
   }
 
   /** Whether claim `claim` (a file, a folder or a glob) covers `path`. */
   static covers(claim: string, path: string): boolean {
-    const [cleanClaim, cleanPath] = [tidyPath(claim), tidyPath(path)]
-    return cleanPath === cleanClaim || cleanPath.startsWith(`${cleanClaim}/`) || matchesGlob(cleanPath, cleanClaim)
+    const [cleanClaim, cleanPath] = [tidyPath(claim), tidyPath(path)];
+    return (
+      cleanPath === cleanClaim ||
+      cleanPath.startsWith(`${cleanClaim}/`) ||
+      matchesGlob(cleanPath, cleanClaim)
+    );
   }
 
   /**
    * `paths` tidied (no `./`, no trailing `/`), once each;  throws, naming every clash, if another agent than
    * `name` in `agents` claims one that overlaps.
    */
-  private static checkClaims(agents: RunningAgent[], name: string, paths: string[]): string[] {
-    const tidy = [...new Set(paths.map(tidyPath).filter(Boolean))]
+  private static checkClaims(
+    agents: RunningAgent[],
+    name: string,
+    paths: string[],
+  ): string[] {
+    const tidy = [...new Set(paths.map(tidyPath).filter(Boolean))];
     const clashes = agents
       .filter((agent) => agent.name !== name)
       .flatMap((agent) =>
         (agent.files ?? []).flatMap((theirs) =>
-          tidy.filter((mine) => overlaps(mine, theirs)).map((mine) => `  ${mine}:  ${agent.name} has ${theirs}`)
-        )
-      )
+          tidy
+            .filter((mine) => overlaps(mine, theirs))
+            .map((mine) => `  ${mine}:  ${agent.name} has ${theirs}`),
+        ),
+      );
     if (clashes.length)
       throw new AgentListError(
         `AgentList:  \`${name}\` can't claim files another agent is changing;  wait for it ` +
-          `(set --status "blocked on <name>"):\n${clashes.join("\n")}`
-      )
-    return tidy
+          `(set --status "blocked on <name>"):\n${clashes.join("\n")}`,
+      );
+    return tidy;
   }
 
   /**
-   * Change agent `name`'s entry:  its `status` (`active`, `blocked on <name>`), and / or its `taskId`.
+   * Change agent `name`'s entry:  its `status` (`active`, `blocked on <name>`), its `taskId`, and / or its `doing` line.
    * - throws if no such agent is running, or its status is changed while it's paused
    */
-  set(name: string, change: { status?: string; taskId?: string }): RunningAgent {
-    if (change.status) checkStatus(change.status)
+  set(
+    name: string,
+    change: { status?: string; taskId?: string; doing?: string },
+  ): RunningAgent {
+    if (change.status) checkStatus(change.status);
+    const { doing, ...rest } = change;
+    // `doing`:  its step now, one line, with when it was set (`doingAt`);  `""` clears it
+    if (doing !== undefined)
+      Object.assign(rest, {
+        doing: doing.replace(/\s+/g, " ").trim().slice(0, DOING_MAX),
+        doingAt: new Date().toISOString(),
+      });
+    change = rest;
     // Only the fields given:  `{ status: undefined }` (no `--status` flag) mustn't erase the status.
-    const given = Object.fromEntries(Object.entries(change).filter(([, value]) => value !== undefined))
+    const given = Object.fromEntries(
+      Object.entries(change).filter(([, value]) => value !== undefined),
+    );
     return this.update((agents) => {
-      const agent = this.find(agents, name)
+      const agent = this.find(agents, name);
       if (agent.paused && change.status)
-        throw new AgentListError(`AgentList.set():  \`${agent.name}\` is paused;  \`epic agents resume\` restarts it`)
-      return Object.assign(agent, given)
-    })
+        throw new AgentListError(
+          `AgentList.set():  \`${agent.name}\` is paused;  \`epic agents resume\` restarts it`,
+        );
+      return Object.assign(agent, given);
+    });
   }
 
   ////////////////
@@ -215,7 +268,9 @@ export class AgentList {
    * - throws if no such agent is running
    */
   pause(name: string, saved: PausedWork): RunningAgent {
-    return this.update((agents) => Object.assign(this.find(agents, name), { status: PAUSED, paused: saved }))
+    return this.update((agents) =>
+      Object.assign(this.find(agents, name), { status: PAUSED, paused: saved }),
+    );
   }
 
   /**
@@ -226,21 +281,28 @@ export class AgentList {
    * - its next step is kept (`resumedFrom`), in case a restart cuts it off before it's under way
    * - throws if no such agent is listed, or it isn't paused
    */
-  resume(name: string, { session, now = Date.now() }: { session?: string; now?: number } = {}): RunningAgent {
+  resume(
+    name: string,
+    { session, now = Date.now() }: { session?: string; now?: number } = {},
+  ): RunningAgent {
     return this.update((agents) => {
-      const agent = this.find(agents, name)
-      const { paused } = agent
+      const agent = this.find(agents, name);
+      const { paused } = agent;
       if (!paused) {
         throw new AgentListError(
-          `AgentList.resume():  \`${agent.name}\` isn't paused:  it was restarted already, so don't start it again`
-        )
+          `AgentList.resume():  \`${agent.name}\` isn't paused:  it was restarted already, so don't start it again`,
+        );
       }
-      const was = structuredClone(agent)
-      delete agent.paused
-      if (!session || session !== paused.session) delete agent.taskId
-      Object.assign(agent, { status: "active", started: new Date(now).toISOString(), resumedFrom: paused.next })
-      return was
-    })
+      const was = structuredClone(agent);
+      delete agent.paused;
+      if (!session || session !== paused.session) delete agent.taskId;
+      Object.assign(agent, {
+        status: "active",
+        started: new Date(now).toISOString(),
+        resumedFrom: paused.next,
+      });
+      return was;
+    });
   }
 
   /**
@@ -250,16 +312,16 @@ export class AgentList {
    */
   done(name: string, { finished = false } = {}): RunningAgent {
     return this.update((agents) => {
-      const agent = this.find(agents, name)
+      const agent = this.find(agents, name);
       if (agent.paused && !finished) {
         throw new AgentListError(
           `AgentList.done():  \`${agent.name}\` is paused, not done:  it stays saved to start again;  ` +
-            "only if its whole task finished:  --finished"
-        )
+            "only if its whole task finished:  --finished",
+        );
       }
-      agents.splice(agents.indexOf(agent), 1)
-      return agent
-    })
+      agents.splice(agents.indexOf(agent), 1);
+      return agent;
+    });
   }
 
   /**
@@ -271,20 +333,23 @@ export class AgentList {
    * - read from the log's part file (`parts/log.html`), else the page itself
    */
   doneSaid(name: string): string | undefined {
-    const epic = this.epic
-    if (!epic) return undefined
-    const said = `Agent ${this.fullName(name)} done`
-    for (const file of [join(dirname(this.file), "parts", "log.html"), join(dirname(this.file), `${epic}.plan.html`)]) {
-      const text = existsSync(file) ? readFileSync(file, "utf8") : ""
-      const at = text.lastIndexOf(said)
-      if (at < 0) continue
-      const end = text.indexOf("<", at)
+    const epic = this.epic;
+    if (!epic) return undefined;
+    const said = `Agent ${this.fullName(name)} done`;
+    for (const file of [
+      join(dirname(this.file), "parts", "log.html"),
+      join(dirname(this.file), `${epic}.plan.html`),
+    ]) {
+      const text = existsSync(file) ? readFileSync(file, "utf8") : "";
+      const at = text.lastIndexOf(said);
+      if (at < 0) continue;
+      const end = text.indexOf("<", at);
       return text
         .slice(at, end < 0 ? undefined : end)
         .replace(/\s+/g, " ")
-        .trim()
+        .trim();
     }
-    return undefined
+    return undefined;
   }
 
   ////////////////
@@ -298,8 +363,10 @@ export class AgentList {
    */
   get untold(): Untold[] {
     return this.running.flatMap((agent) =>
-      (agent.redirects ?? []).filter((it) => !it.told).map(({ note, at }) => ({ name: agent.name, note, at }))
-    )
+      (agent.redirects ?? [])
+        .filter((it) => !it.told)
+        .map(({ note, at }) => ({ name: agent.name, note, at })),
+    );
   }
 
   /**
@@ -311,20 +378,23 @@ export class AgentList {
    * - throws if the note is empty or too long, or no such agent is running
    */
   async redirect(name: string, note: string): Promise<RunningAgent[]> {
-    note = note.trim()
-    if (!note) throw new AgentListError("AgentList.redirect():  an empty note")
-    if (note.length > MAX_NOTE) throw new AgentListError(`AgentList.redirect():  a note over ${MAX_NOTE} characters`)
-    let agents: RunningAgent[] = []
+    note = note.trim();
+    if (!note) throw new AgentListError("AgentList.redirect():  an empty note");
+    if (note.length > MAX_NOTE)
+      throw new AgentListError(
+        `AgentList.redirect():  a note over ${MAX_NOTE} characters`,
+      );
+    let agents: RunningAgent[] = [];
     await SRV.FileOperations.save(this.file, (current) =>
       DataFile.edited<RunningAgent[]>(this.file, current, (read) => {
-        agents = read ?? []
-        const agent = this.find(agents, name)
-        ;(agent.redirects ??= []).push({ note, at: new Date().toISOString() })
-        return agents
-      })
-    )
-    DataFile.removeOld(this.file)
-    return agents
+        agents = read ?? [];
+        const agent = this.find(agents, name);
+        (agent.redirects ??= []).push({ note, at: new Date().toISOString() });
+        return agents;
+      }),
+    );
+    DataFile.removeOld(this.file);
+    return agents;
   }
 
   /**
@@ -333,11 +403,13 @@ export class AgentList {
    */
   told(name: string): number {
     return this.update((agents) => {
-      const untold = (this.find(agents, name).redirects ?? []).filter((it) => !it.told)
-      const now = new Date().toISOString()
-      for (const redirect of untold) redirect.told = now
-      return untold.length
-    })
+      const untold = (this.find(agents, name).redirects ?? []).filter(
+        (it) => !it.told,
+      );
+      const now = new Date().toISOString();
+      for (const redirect of untold) redirect.told = now;
+      return untold.length;
+    });
   }
 
   ////////////////
@@ -346,10 +418,12 @@ export class AgentList {
 
   /** `name`'s entry in `agents`;  throws, naming the ones running, if it isn't there. */
   private find(agents: RunningAgent[], name: string): RunningAgent {
-    const agent = agents.find((it) => it.name === this.fullName(name))
-    if (agent) return agent
-    const running = agents.map((it) => it.name).join(", ") || "none"
-    throw new AgentListError(`AgentList:  no agent \`${this.fullName(name)}\` is running (running:  ${running})`)
+    const agent = agents.find((it) => it.name === this.fullName(name));
+    if (agent) return agent;
+    const running = agents.map((it) => it.name).join(", ") || "none";
+    throw new AgentListError(
+      `AgentList:  no agent \`${this.fullName(name)}\` is running (running:  ${running})`,
+    );
   }
 
   /**
@@ -358,11 +432,11 @@ export class AgentList {
    */
   private update<T>(change: (agents: RunningAgent[]) => T): T {
     return SRV.FileLock.run(this.file, () => {
-      const agents = this.agents
-      const result = change(agents)
-      this.write(agents)
-      return result
-    })
+      const agents = this.agents;
+      const result = change(agents);
+      this.write(agents);
+      return result;
+    });
   }
 
   /**
@@ -371,105 +445,114 @@ export class AgentList {
    * - call it under the lock, or two writers may lose each other's changes
    */
   private write(agents: RunningAgent[]) {
-    if (agents.length === 0) DataFile.remove(this.file)
-    else DataFile.write(this.file, agents)
+    if (agents.length === 0) DataFile.remove(this.file);
+    else DataFile.write(this.file, agents);
   }
 }
 
 /** `path` as claims compare it:  no leading `./`, no trailing `/`. */
 function tidyPath(path: string): string {
-  return path.trim().replace(/^\.\//, "").replace(/\/+$/, "")
+  return path.trim().replace(/^\.\//, "").replace(/\/+$/, "");
 }
 
 /** Whether claims `a` and `b` (files, folders or globs) could cover the same file. */
 function overlaps(a: string, b: string): boolean {
-  return AgentList.covers(a, b) || AgentList.covers(b, a)
+  return AgentList.covers(a, b) || AgentList.covers(b, a);
 }
 
 /** Throws unless `status` is one `AgentList` knows:  `active`, or `blocked on <name>`. */
 function checkStatus(status: string) {
   if (!STATUS.test(status)) {
-    throw new AgentListError(`AgentList:  status \`${status}\` isn't \`active\` or \`blocked on <name>\``)
+    throw new AgentListError(
+      `AgentList:  status \`${status}\` isn't \`active\` or \`blocked on <name>\``,
+    );
   }
 }
 
 /** An epic's list, in `epics/<epic>/`. */
-export const LIST_FILE = "agents.json5"
+export const LIST_FILE = "agents.json5";
 
 /** A checkout's list, at its root, when it has no epic. */
-export const CHECKOUT_LIST_FILE = ".spell-agents.json5"
+export const CHECKOUT_LIST_FILE = ".spell-agents.json5";
 
 /** The agents' prefix in the main checkout, with no epic:  its name, `main`. */
-const MAIN_PREFIX = "main"
+const MAIN_PREFIX = "main";
+
+/** The longest `doing` line kept. */
+const DOING_MAX = 120;
 
 /** A paused agent's status:  `pause()` sets it, never `set()`. */
-const PAUSED = "paused"
+const PAUSED = "paused";
 
 /** The statuses an agent can be given. */
-const STATUS = /^(active|blocked on \S+)$/
+const STATUS = /^(active|blocked on \S+)$/;
 
 /** One agent on the list. */
 export type RunningAgent = {
   /** its full name, prefixed:  `skillz-aaa` */
-  name: string
+  name: string;
   /** what it does, a sentence or less */
-  task: string
+  task: string;
   /** `active`;  `blocked on <name>`:  waiting for that agent to finish first (same files);  `paused` */
-  status: string
+  status: string;
   /** when it was added, ISO */
-  started: string
+  started: string;
+  /** its step right now, one line (`epic agents set <name> --doing "running unit tests"`);  absent until it says */
+  doing?: string;
+  /** when `doing` was set, ISO */
+  doingAt?: string;
   /** Claude Code's id for its background task:  what `/bg stop` stops */
-  taskId?: string
+  taskId?: string;
   /** the files it's changing, from the checkout's root:  a file, a folder or a glob each (`claim()`) */
-  files?: string[]
+  files?: string[];
   /** Owen's notes to steer it, from the epic page's agents popover, oldest first */
-  redirects?: Redirect[]
+  redirects?: Redirect[];
   /** what was saved as it was paused (`pause()`);  running:  absent */
-  paused?: PausedWork
+  paused?: PausedWork;
   /** the next step it was last resumed at (`resume()`) */
-  resumedFrom?: string
-}
+  resumedFrom?: string;
+};
 
 /** What's saved of a paused agent, enough for a session with no memory of it to start it again. */
 export type PausedWork = {
   /** when it was paused, ISO */
-  at: string
+  at: string;
   /** the session that paused it:  only that one can still message the agent itself */
-  session?: string
+  session?: string;
   /** the checkout it worked in */
-  checkout: string
+  checkout: string;
   /** what to do next, in words */
-  next: string
+  next: string;
   /** the item or phase it was on */
-  item?: string
+  item?: string;
   /** the test runs abandoned, to run again */
-  tests?: string
+  tests?: string;
   /** a merge it left part way, and how to carry that on */
-  merge?: string
+  merge?: string;
   /** its claimed files with uncommitted changes */
-  uncommitted: string[]
+  uncommitted: string[];
   /** uncommitted files there that no agent claims:  possibly its, never to be swept up */
-  unclaimed: string[]
+  unclaimed: string[];
   /** the branch's commits to its claimed files since it started, and whether each is in the base branch */
-  commits: { sha: string; subject: string; merged: boolean }[]
-}
+  commits: { sha: string; subject: string; merged: boolean }[];
+};
 
 /** One of Owen's notes to a running agent. */
 export type Redirect = {
   /** what he typed */
-  note: string
+  note: string;
   /** when he sent it, ISO */
-  at: string
+  at: string;
   /** when a session passed it on to the agent, ISO;  none yet:  absent */
-  told?: string
-}
+  told?: string;
+};
 
 /** A redirect no session has passed on yet, with its agent's full name (`AgentList.untold`). */
-export type Untold = { name: string; note: string; at: string }
+export type Untold = { name: string; note: string; at: string };
 
 /** Longest redirect note:  a few paragraphs. */
-const MAX_NOTE = 4000
+const MAX_NOTE = 4000;
 
 /** A caller's mistake:  a name that's taken or isn't running, a status `AgentList` doesn't know. */
 export class AgentListError extends Error {}
-AgentListError.prototype.name = "AgentListError"
+AgentListError.prototype.name = "AgentListError";

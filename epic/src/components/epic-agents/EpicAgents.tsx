@@ -1,7 +1,7 @@
-import { For, Show } from "solid-js"
-import { isServer, type JSX } from "@solidjs/web"
+import { For, Show } from "solid-js";
+import { isServer, type JSX } from "@solidjs/web";
 
-import { E } from "spell/element"
+import { E } from "spell/element";
 
 import {
   AgentsClient,
@@ -10,13 +10,13 @@ import {
   clockOf,
   sentence,
   type InboxDoing,
-  type RunningAgent
-} from "spell/epic/review"
-import type { DOMTextBoxElement } from "spell/epic/components/epic-text-box/EpicTextBox"
+  type RunningAgent,
+} from "spell/epic/review";
+import type { DOMTextBoxElement } from "spell/epic/components/epic-text-box/EpicTextBox";
 
-import { epicAgentsVocabulary } from "./EpicAgents.en"
+import { epicAgentsVocabulary } from "./EpicAgents.en";
 
-import agentsCSS from "./EpicAgents.css?inline"
+import agentsCSS from "./EpicAgents.css?inline";
 
 /****************
  * ### `EpicAgents`
@@ -40,43 +40,43 @@ import agentsCSS from "./EpicAgents.css?inline"
  * - SIDE EFFECT:  follows the page's agents and review clients while connected
  ****************/
 export class EpicAgents extends E.UIComponent<typeof epicAgentsVocabulary> {
-  @E.proto static vocabulary = epicAgentsVocabulary
+  @E.proto static vocabulary = epicAgentsVocabulary;
   @E.protoMerged static elementSetup = {
     styleSheets: { "epic-agents": agentsCSS },
     // a toolbar's tools:  a click on its words must not jump to its first button
-    delegatesFocus: false
-  } satisfies Partial<E.ElementSetup>
+    delegatesFocus: false,
+  } satisfies Partial<E.ElementSetup>;
 
   ////////////////
   // ## The agents, and what the session is doing
   ////////////////
 
   /** The epic's running agents, one client per page;  none in a server render (nothing drawn). */
-  readonly client = isServer ? undefined : AgentsClient.forPage()
+  readonly client = isServer ? undefined : AgentsClient.forPage();
 
   /** The page's review client:  what the listening session is doing (`doing`);  none in a server render. */
-  readonly review = isServer ? undefined : ReviewClient.forPage()
+  readonly review = isServer ? undefined : ReviewClient.forPage();
 
   /** The agents client's `version`, a tracker read:  `agents` reads it, so the button redraws on every change. */
   get version(): number {
-    return this.client?.version ?? 0
+    return this.client?.version ?? 0;
   }
 
   /** The review client's `version`, a tracker read:  `doing` reads it. */
   get reviewVersion(): number {
-    return this.review?.version ?? 0
+    return this.review?.version ?? 0;
   }
 
   /** The agents shown:  every one running while listed;  none otherwise. */
   get agents(): RunningAgent[] {
-    void this.version
-    return this.client?.listed ? this.client.agents : []
+    void this.version;
+    return this.client?.listed ? this.client.agents : [];
   }
 
   /** What the listening session is doing now;  `null` for nothing. */
   get doing(): InboxDoing | null {
-    void this.reviewVersion
-    return this.review?.doing ?? null
+    void this.reviewVersion;
+    return this.review?.doing ?? null;
   }
 
   ////////////////
@@ -90,13 +90,13 @@ export class EpicAgents extends E.UIComponent<typeof epicAgentsVocabulary> {
   protected cssStates() {
     return {
       running: this.drawsAgents && this.agents.length > 0,
-      doing: this.draws !== "agents" && !!this.doing
-    }
+      doing: this.draws !== "agents" && !!this.doing,
+    };
   }
 
   /** Does it draw the agents' button?  Unless it draws only the session's line. */
   get drawsAgents(): boolean {
-    return this.draws !== "doing"
+    return this.draws !== "doing";
   }
 
   render(): JSX.Element {
@@ -153,39 +153,52 @@ export class EpicAgents extends E.UIComponent<typeof epicAgentsVocabulary> {
           </ui-popup>
         </Show>
       </span>
-    )
+    );
   }
 
   /** The agents' button, in words, its name and tooltip:  `2 agents running`. */
   private agentsWords(): string {
-    const count = this.agents.length
-    return this.translationForKey(count === 1 ? "agentRunning" : "agentsRunning", { count })
+    const count = this.agents.length;
+    return this.translationForKey(
+      count === 1 ? "agentRunning" : "agentsRunning",
+      { count },
+    );
   }
 
   /** The line's styled tooltip:  what it's doing, then each item it's answering, linked. */
   private doingTip(doing: () => InboxDoing): JSX.Element {
     return (
-      <ui-popup open-on="hover" position="bottom right" class={DOING_TIP} part={this.partForName("doing-tip")}>
-        <b class={TIP_HEAD}>{this.translationForKey("doingTip", { doing: doing().text })}</b>
+      <ui-popup
+        open-on="hover"
+        position="bottom right"
+        class={DOING_TIP}
+        part={this.partForName("doing-tip")}
+      >
+        <b class={TIP_HEAD}>
+          {this.translationForKey("doingTip", { doing: doing().text })}
+        </b>
         <ul class={TIP_ITEMS}>
           <For each={doing().items ?? []} keyed={false}>
             {(item) => (
               <li>
                 <a href={`#${item().id}`}>
-                  <span class={TIP_CHIP}>{item().id.toUpperCase()}</span> {item().title}
+                  <span class={TIP_CHIP}>{item().id.toUpperCase()}</span>{" "}
+                  {item().title}
                 </a>
               </li>
             )}
           </For>
         </ul>
       </ui-popup>
-    )
+    );
   }
 
   /** The line, spoken:  what it's doing, and what it's answering (the tooltip's ids). */
   private doingLabel(doing: InboxDoing): string {
-    const ids = (doing.items ?? []).map((item) => item.id.toUpperCase()).join(", ")
-    return ids ? `${doing.text}:  ${ids}` : doing.text
+    const ids = (doing.items ?? [])
+      .map((item) => item.id.toUpperCase())
+      .join(", ");
+    return ids ? `${doing.text}:  ${ids}` : doing.text;
   }
 
   /**
@@ -193,6 +206,7 @@ export class EpicAgents extends E.UIComponent<typeof epicAgentsVocabulary> {
    * - its name, status (`active` blue, `blocked on <name>` orange, else grey)
    *   and age
    * - its task
+   * - what it is doing now (`epic agents set <name> --doing`), with how long ago it said so
    * - the redirects so far ("You · 10:42 · told 10:43", or "waiting for the session")
    * - a note box that grows as it's typed in, with Send (`Redirect`):  a blue plane in a circle, no word
    *   (Owen, 2026-10-25:  "Just blue plane icon, ditch "Send"")
@@ -200,19 +214,34 @@ export class EpicAgents extends E.UIComponent<typeof epicAgentsVocabulary> {
    * The box is the DOM's own (never set from the agent):  a poll redraws everything around it, never it.
    */
   private row(agent: () => RunningAgent, redirect: Redirect): JSX.Element {
-    const name = redirect.name
+    const name = redirect.name;
     return (
       <div class={AGENT} data-name={name}>
         <div class={AGENT_LINE}>
           <b>
             <code class={AGENT_NAME}>{agent().name}</code>
           </b>
-          <ui-label size="mini" appearance="basic" color={statusColorOf(agent().status)}>
+          <ui-label
+            size="mini"
+            appearance="basic"
+            color={statusColorOf(agent().status)}
+          >
             {agent().status}
           </ui-label>
           <span class={AGENT_AGE}>{ageOf(agent().started, Date.now())}</span>
         </div>
         <p class={AGENT_TASK}>{agent().task}</p>
+        <Show when={agent().doing}>
+          <p class={AGENT_DOING}>
+            {agent().doing}
+            <span class={AGENT_AGE}>
+              {" "}
+              {this.translationForKey("agentDoingAge", {
+                age: ageOf(agent().doingAt, Date.now()),
+              })}
+            </span>
+          </p>
+        </Show>
         <Show when={agent().redirects.length}>
           <ul class={AGENT_REDIRECTS}>
             {/* by position:  redirects only ever append */}
@@ -223,9 +252,12 @@ export class EpicAgents extends E.UIComponent<typeof epicAgentsVocabulary> {
                     <span>
                       <ui-icon name="comment" />
                     </span>
-                    <b>{this.translationForKey("agentYou")}</b> · {clockOf(said().at)} ·{" "}
+                    <b>{this.translationForKey("agentYou")}</b> ·{" "}
+                    {clockOf(said().at)} ·{" "}
                     {said().told
-                      ? this.translationForKey("agentTold", { time: clockOf(said().told) })
+                      ? this.translationForKey("agentTold", {
+                          time: clockOf(said().told),
+                        })
                       : this.translationForKey("agentWaiting")}
                   </span>
                   <span class={AGENT_SAID_NOTE}>{said().note}</span>
@@ -236,7 +268,9 @@ export class EpicAgents extends E.UIComponent<typeof epicAgentsVocabulary> {
         </Show>
         <div class={AGENT_REDIRECT}>
           <epic-text-box
-            ref={(element: HTMLElement) => (redirect.note = element as DOMTextBoxElement)}
+            ref={(element: HTMLElement) =>
+              (redirect.note = element as DOMTextBoxElement)
+            }
             class={AGENT_NOTE}
             type="note"
             max-height="40vh"
@@ -263,18 +297,20 @@ export class EpicAgents extends E.UIComponent<typeof epicAgentsVocabulary> {
           </p>
         </Show>
       </div>
-    )
+    );
   }
 
   /** A row's note box:  for its agent, keyed by name, read once as the row is made. */
   @E.untracked
   private redirectFor(agent: () => RunningAgent): Redirect {
-    return new Redirect(agent().name, this.client!)
+    return new Redirect(agent().name, this.client!);
   }
 }
 
 /** The vocabulary's attribute getters, typed (see "Attributes" in `UIComponent`). */
-export interface EpicAgents extends E.AttributeValues<typeof epicAgentsVocabulary> {}
+export interface EpicAgents extends E.AttributeValues<
+  typeof epicAgentsVocabulary
+> {}
 
 /****************
  * ### `Redirect`
@@ -286,41 +322,43 @@ export interface EpicAgents extends E.AttributeValues<typeof epicAgentsVocabular
  ****************/
 class Redirect {
   /** Something is typed:  Send is on. */
-  @E.state accessor canSend = false
+  @E.state accessor canSend = false;
 
   /** A redirect on its way:  Send spins. */
-  @E.state accessor isSending = false
+  @E.state accessor isSending = false;
 
   /** Why the last one failed, as a sentence;  `""` for none. */
-  @E.state accessor error = ""
+  @E.state accessor error = "";
 
   /** The note box (an `<epic-text-box>`), as drawn. */
-  note: DOMTextBoxElement | undefined
+  note: DOMTextBoxElement | undefined;
 
   /** A redirect on its way:  a second Send waits for it (a plain flag:  read right after it's set). */
-  private busy = false
+  private busy = false;
 
   /** `name`:  the row's agent, its key, the same for the row's life. */
   constructor(
     readonly name: string,
-    private readonly client: AgentsClient
+    private readonly client: AgentsClient,
   ) {}
 
   /** A key typed:  Send on while there's something to send. */
   typed() {
-    this.canSend = !!this.note!.value.trim()
+    this.canSend = !!this.note!.value.trim();
   }
 
   /** Cmd / Ctrl + Enter in the box:  Send. */
   onKey(event: KeyboardEvent) {
-    if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return
-    event.preventDefault()
-    this.sendNote()
+    if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return;
+    event.preventDefault();
+    this.sendNote();
   }
 
   /** Send, clicked or keyed. */
   sendNote() {
-    void this.send().catch((failure: unknown) => console.error("EpicAgents:  couldn't send", failure))
+    void this.send().catch((failure: unknown) =>
+      console.error("EpicAgents:  couldn't send", failure),
+    );
   }
 
   /**
@@ -330,55 +368,60 @@ class Redirect {
    * - does nothing for an empty box, or while one is on its way
    */
   private async send() {
-    const note = this.note!
-    const typed = note.value.trim()
-    if (!typed || this.busy) return
-    this.busy = true
-    this.isSending = true
-    this.error = ""
+    const note = this.note!;
+    const typed = note.value.trim();
+    if (!typed || this.busy) return;
+    this.busy = true;
+    this.isSending = true;
+    this.error = "";
     try {
-      await this.client.redirect(this.name, typed)
-      if (note.value.trim() === typed) note.value = ""
+      await this.client.redirect(this.name, typed);
+      if (note.value.trim() === typed) note.value = "";
     } catch (failure) {
-      this.error = sentence((failure as Error).message)
+      this.error = sentence((failure as Error).message);
     } finally {
-      this.busy = false
-      this.isSending = false
-      this.canSend = !!note.value.trim()
+      this.busy = false;
+      this.isSending = false;
+      this.canSend = !!note.value.trim();
     }
   }
 }
 
 /** An agent's status label colour:  `active` blue, `blocked on <name>` orange, anything else grey. */
 function statusColorOf(status: string): "blue" | "orange" | "grey" {
-  return status === "active" ? "blue" : /^blocked\b/.test(status) ? "orange" : "grey"
+  return status === "active"
+    ? "blue"
+    : /^blocked\b/.test(status)
+      ? "orange"
+      : "grey";
 }
 
 /** Classes of the shadow markup:  its tools, the session's line and its tooltip, the agents' button and popover, each agent's row. */
-const TOOLS = "tools"
-const DOING = "doing"
-const DOING_PILL = "doing-pill"
-const SPINNER = "spinner"
+const TOOLS = "tools";
+const DOING = "doing";
+const DOING_PILL = "doing-pill";
+const SPINNER = "spinner";
 
-const DOING_TIP = "doing-tip"
-const TIP_HEAD = "tip-head"
-const TIP_ITEMS = "tip-items"
-const TIP_CHIP = "tip-chip"
-const WORDS = "words"
-const COUNT = "count"
-const ROBOT = "robot"
-const AGENTS_BUTTON = "agents-button"
-const AGENTS_POP = "agents-pop"
-const AGENTS_LIST = "agents-list"
-const AGENT = "agent"
-const AGENT_LINE = "agent-line"
-const AGENT_NAME = "agent-name"
-const AGENT_AGE = "agent-age"
-const AGENT_TASK = "agent-task"
-const AGENT_REDIRECTS = "agent-redirects"
-const AGENT_SAID = "agent-said"
-const AGENT_SAID_NOTE = "agent-said-note"
-const AGENT_REDIRECT = "agent-redirect"
-const AGENT_NOTE = "agent-note"
-const AGENT_SEND = "agent-send"
-const AGENT_ERROR = "agent-error"
+const DOING_TIP = "doing-tip";
+const TIP_HEAD = "tip-head";
+const TIP_ITEMS = "tip-items";
+const TIP_CHIP = "tip-chip";
+const WORDS = "words";
+const COUNT = "count";
+const ROBOT = "robot";
+const AGENTS_BUTTON = "agents-button";
+const AGENTS_POP = "agents-pop";
+const AGENTS_LIST = "agents-list";
+const AGENT = "agent";
+const AGENT_LINE = "agent-line";
+const AGENT_NAME = "agent-name";
+const AGENT_AGE = "agent-age";
+const AGENT_TASK = "agent-task";
+const AGENT_DOING = "agent-doing";
+const AGENT_REDIRECTS = "agent-redirects";
+const AGENT_SAID = "agent-said";
+const AGENT_SAID_NOTE = "agent-said-note";
+const AGENT_REDIRECT = "agent-redirect";
+const AGENT_NOTE = "agent-note";
+const AGENT_SEND = "agent-send";
+const AGENT_ERROR = "agent-error";

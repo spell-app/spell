@@ -75,6 +75,7 @@ export const epicAgentsVocabulary = {
     },
 
     { key: "agents", text: "Agents running", description: "The agents' popover, its name." },
+    { key: "agentDoingAge", text: "{age} ago", description: "How long ago an agent set its `doing` line." },
     { key: "agentYou", text: "You", description: "Who sent a redirect:  `You · 10:42 · told 10:43`." },
     { key: "agentTold", text: "told {time}", description: "A redirect a session passed on to the agent." },
     { key: "agentWaiting", text: "waiting for the session", description: "A redirect no session passed on yet." },

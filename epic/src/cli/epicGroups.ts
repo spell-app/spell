@@ -318,12 +318,13 @@ export const GROUP_VERBS: Record<GroupName, GroupVerb[]> = {
     },
     {
       name: "set",
-      usage: '<name> [--status active | "blocked on <name>"] [--task-id <id>]',
-      description: "an agent's status, or its task id",
-      example: "epic agents set docstrings --task-id a1b2c3",
+      usage: '<name> [--status active | "blocked on <name>"] [--task-id <id>] [--doing "<line>"]',
+      description: "an agent's status, its task id, or the step it's at now",
+      example: 'epic agents set docstrings --doing "running unit tests"',
       flags: {
         "--status <status>": 'active, or "blocked on <name>"',
         "--task-id <id>": "the id of the background task it runs as",
+        "--doing <line>": "its step right now, one line, shown in the page's agents panel (\"\" clears it)",
         "--epic <epic>": "that epic's list (default this checkout's)"
       }
     },

@@ -390,7 +390,7 @@ export type WriteOptions = {
 /**
  * One running agent, as the page shows it.
  * - the list's own `RunningAgent` (`tools/AgentList.ts`), every field filled in (`agentsOf()`)
- * - `started`:  `""` for unknown
+ * - `started`:  `""` for unknown;  `doing`, `doingAt`:  `""` for none
  * - `redirects`:  `[]` for none
  * - not `taskId`, nor what a pause saved:  the page has no use for them
  */
@@ -858,6 +858,8 @@ export function agentsOf(reply: unknown): RunningAgent[] {
       task: stringOr(agent!.task, ""),
       status: stringOr(agent!.status, "active"),
       started: stringOr(agent!.started, ""),
+      doing: stringOr(agent!.doing, ""),
+      doingAt: stringOr(agent!.doingAt, ""),
       redirects: (Array.isArray(agent!.redirects) ? (agent!.redirects as (Record<string, unknown> | null)[]) : []).map(
         (redirect) => ({
           note: stringOr(redirect?.note, ""),
