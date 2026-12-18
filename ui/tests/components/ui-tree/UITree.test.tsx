@@ -492,6 +492,65 @@ describe('<ui-tree appearance="columns">', () => {
     expect(host.querySelectorAll('ui-tree-item[tabindex="0"]').length).toBe(1)
   })
 
+  it("Tab and Shift+Tab step down and up a column, selecting;  past its ends, out of the rows;  a row's link is no stop", async () => {
+    const rows = `<ui-tree-item label="Acme"><ui-link slot="label" link="#acme">Acme</ui-link>
+        <ui-tree-item label="Menu"><ui-link slot="label" link="#menu">Menu</ui-link></ui-tree-item>
+        <ui-tree-item label="Site"><ui-link slot="label" link="#site">Site</ui-link></ui-tree-item>
+      </ui-tree-item>
+      <ui-tree-item label="Books"><ui-link slot="label" link="#books">Books</ui-link></ui-tree-item>`
+    const page = (await ElementFixture.render(
+      `<div><button>before</button>
+        <ui-tree appearance="columns" label="Work" style="height: 200px; width: 900px">${rows}</ui-tree>
+        <button>after</button></div>`
+    )) as HTMLElement
+    await ElementFixture.settle()
+    const host = page.querySelector("ui-tree")!
+    const before = page.querySelector("button")
+    /** The element with the focus, inside shadow roots. */
+    const focused = () => {
+      let active = document.activeElement
+      while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement
+      return active
+    }
+    const tab = async (shift = false) => {
+      await userEvent.tab({ shift })
+      await ElementFixture.settle()
+    }
+    before!.focus()
+    await tab()
+    expect(focused()).toBe(row(host, "Acme"))
+    await tab()
+    expect(focused()).toBe(row(host, "Books"))
+    expect(selected(host)).toEqual(["Books"])
+    // past the last row:  out of the rows, to the next stop, the line after the column
+    await tab()
+    expect(focused()?.classList.contains("column-edge")).toBe(true)
+    // back in:  onto the row with the tab stop, never its link
+    await tab(true)
+    expect(focused()).toBe(row(host, "Books"))
+    await tab(true)
+    expect(focused()).toBe(row(host, "Acme"))
+    expect(selected(host)).toEqual(["Acme"])
+    await tab(true)
+    expect(focused()).toBe(before)
+    // in a deeper column:  its rows alone, never on into the first column's
+    row(host, "Acme").focus()
+    await press("ArrowRight")
+    expect(focused()).toBe(row(host, "Menu"))
+    await tab()
+    expect(focused()).toBe(row(host, "Site"))
+    expect(chain(host)).toEqual(["Acme", "Site"])
+    await tab(true)
+    await tab(true)
+    expect(focused()).toBe(before)
+    // a click on a row's link is the link's, and the focus goes to its row, for Tab to go on from
+    await userEvent.click(row(host, "Books").querySelector("ui-link")!)
+    await ElementFixture.settle()
+    expect(focused()).toBe(row(host, "Books"))
+    await tab(true)
+    expect(focused()).toBe(row(host, "Acme"))
+  })
+
   it("titles each column by level, the last title repeating for deeper ones", async () => {
     const host = await columns('column-titles="Clients, Projects"')
     expect(titles(host)).toEqual(["Clients"])
@@ -1251,6 +1310,36 @@ describe('<ui-tree appearance="columns"> from `items`', () => {
     await press("ArrowRight")
     expect(host.shadowRoot!.activeElement).toBe(dataRow(host, "photos"))
     expect(host.shadowRoot!.querySelectorAll('.column-row[tabindex="0"]').length).toBe(1)
+  })
+
+  it("Tab and Shift+Tab step down and up a column;  past its ends, the browser's Tab", async () => {
+    const host = await dataTree()
+    /** Tab, with Shift for `shift`, on the row that has the focus:  was it left to the browser? */
+    const tab = async (shift = false) => {
+      const target = host.shadowRoot!.activeElement as HTMLElement
+      const event = new KeyboardEvent("keydown", {
+        key: "Tab",
+        shiftKey: shift,
+        bubbles: true,
+        composed: true,
+        cancelable: true
+      })
+      target.dispatchEvent(event)
+      await ElementFixture.settle()
+      return !event.defaultPrevented
+    }
+    dataRow(host, "acme").focus()
+    expect(await tab()).toBe(false)
+    expect(host.path).toEqual(["books"])
+    expect(host.shadowRoot!.activeElement).toBe(dataRow(host, "books"))
+    expect(await tab(true)).toBe(false)
+    expect(host.path).toEqual(["acme"])
+    expect(await tab(true)).toBe(true)
+    expect(host.path).toEqual(["acme"])
+    expect(await tab()).toBe(false)
+    expect(await tab()).toBe(false)
+    expect(host.path).toEqual(["empty"])
+    expect(await tab()).toBe(true)
   })
 
   it("`filter` filters the last column on screen as it starts", async () => {
