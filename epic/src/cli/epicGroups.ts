@@ -1585,6 +1585,29 @@ export const GROUP_VERBS: Record<GroupName, GroupVerb[]> = {
       }
     },
     {
+      name: "clips",
+      usage:
+        "<url | path>... [--base <url>] [--pages <file.json>] [--only <name>] [--no-states] [--dark] [--width <px>] " +
+        "[--height <px>] [--parallel <n>] [--shots <dir>]",
+      description:
+        "fail on any border, focus ring or ring shadow a box round it cuts off, on any pages:  at rest, then each " +
+        "control in view focused and hovered;  run it on every UI change before merging, against your own server",
+      example: "epic pages clips /docs/ /settings --base http://localhost:5173 --no-states",
+      flags: {
+        "--base <url>": "the server a path is on",
+        "--pages <file>": "a JSON list of { name, path }:  a site's pages",
+        "--only <name>": "only the pages whose name has this text;  again for more",
+        "--no-states": "at rest only, no focus or hover sweep:  a few seconds a page",
+        "--dark": "the dark colour scheme",
+        "--width <px>": "the window's width (1440)",
+        "--height <px>": "the window's height (900)",
+        "--parallel <n>": "pages checked at once (4)",
+        "--timeout <s>": "the most a page may take, all told (240)",
+        "--budget <s>": "the most a page's reads are waited on before it's checked as drawn (60)",
+        "--shots <dir>": "a screenshot of each page, as checked"
+      }
+    },
+    {
       name: "publish",
       usage: "<page> --site <url> [--as <handle>] [--dry-run] [--no-link] [--json]",
       description:

@@ -29,6 +29,8 @@
  *     a centred column (a rail of icons) with one drawn left or right of its middle
  *     (`Alignment`, the kit's shared scan;  epic `epic-engine` P83, T166), at desktop and phone width
  *     - a row or column meant to be uneven says so:  `data-align="free: <why>"`, and it's left alone
+ *   - a border, focus ring or ring shadow a box round it cuts off (`Clips`, epic `spell-main` P14), at rest, at desktop
+ *     and phone width;  the focus and hover sweep is `epic pages clips`
  * - loads the page from the page server, always (epic `epic-engine` P46);  `file://` before, for a page that didn't need it
  *   - a page from disk (none since P46) had the engine's routes (`/_epic/assets/...`, `/_epic/pack/...`, epic
  *     `epic-eject` P7) answered from this engine's own folders (`engineFileFor()`), as the epic server would serve them
@@ -54,6 +56,7 @@ import { Alignment } from "spell/test-helpers/Alignment.ts"
 import { parseVerbArgs, stringFlag } from "spell/epic/command/command.types.ts"
 
 import { PACK_TAG, openPage, settle } from "./browserPage.js"
+import { Clips } from "./Clips.js"
 import { browserUrlFor, componentSetAddress, pageFile } from "./pages.js"
 
 /** The page's navigation:  its toolbar, an epic page's or any other's (`spell-doc-runtime.js` `buildNavigation()`). */
@@ -88,6 +91,7 @@ if (desktop.oldRail) problem("the page drew the old floating rail, not a toolbar
 if (desktop.danglingRail.length) problem(`toolbar entries pointing nowhere:  ${desktop.danglingRail.join(", ")}`)
 if (desktop.codeWithoutPre) problem(`${desktop.codeWithoutPre} ui-accordion.spell-code without a <pre>`)
 await checkAlignment(desk, "desktop")
+await checkClips(desk, "desktop")
 if (desktop.icons.blankCount) console.error(`NOTE: ${desktop.icons.blankCount} icon(s) with no <svg> drawn`)
 
 await desk.evaluate(openBiggestSection)
@@ -120,6 +124,7 @@ const mainWidth = await phone.evaluate(() =>
 )
 if (mainWidth < 390 - 40) problem(`content column only ${mainWidth}px wide at phone width (390px)`)
 await checkAlignment(phone, "phone")
+await checkClips(phone, "phone")
 const rail = await phone.evaluate(navOnScreen, NAV)
 if (desktop.topLevel && !rail.shown) problem("the toolbar isn't shown at the top at phone width")
 
@@ -183,6 +188,12 @@ function problem(text) {
 /** Each row on `page` whose items don't line up, a problem, saying at which width (`at`). */
 async function checkAlignment(page, at) {
   for (const line of Alignment.report(await Alignment.scanPage(page))) problem(`misaligned at ${at} width:  ${line}`)
+}
+
+/** Each border, focus ring or ring shadow on `page` that a box round it cuts off, at rest, a problem (`Clips`). */
+async function checkClips(page, at) {
+  for (const line of Clips.report(await Clips.scanPage(page, { states: false })))
+    problem(`cut off at ${at} width:  ${line}`)
 }
 
 /** A page of the browser at `url`, at `viewport`, settled;  a server's error page ends the run (exit 1). */

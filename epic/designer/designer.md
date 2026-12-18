@@ -140,6 +140,16 @@ Sources, short names used below:
   - "Badges and bullhorn circles are being doubled"
 - Source:  debut R5 (`v1-owen-9.png`);  epic `epic-engine` T17, 2026-10-21.
 
+#### T70 · No border or ring cut off
+- Look for:  a modal's or a table's border missing a side;  a field's focus ring flat on one edge;  a ring shadow
+  sliced by the panel it sits in.
+- Said:
+  - "border getting cut off.  This is happening a lot ... add a standing check"
+- Source:  2026-12-10;  epic `spell-main` P14.
+- Checked by a scan, not by eye alone:  `designer-shots.js` and the page checker list every border, outline and ring
+  shadow a box round it cuts off (`overflow`, `contain: paint`), at rest;  `epic pages clips` also focuses and hovers
+  each control.  Each is HIGH, and fixed:  room for the ring, or the clip moved out.
+
 #### T9 · Lose stray lines and colour shifts
 - Look for:  a hairline nobody asked for;  the background changing tone at a box's edge, behind code, behind text.
 - Said:
