@@ -54,8 +54,12 @@ export class Clock {
     if (this.isStarted && !entry.timer) this.schedule(moment)
   }
 
-  /** The moment a date said in `style` shows:  `short time` a minute, `long time` and `numeric date and time` a second, a day else. */
+  /**
+   * The moment a date said in `style` shows:  `short time` and `short numeric date and time` a minute (it shows no
+   * seconds), `long time` and `numeric date and time` a second, a day else.
+   */
   momentForStyle(style: string): ClockMoment {
+    if (/short numeric/.test(style)) return "minute"
     return /long time|timestamp|numeric/.test(style) ? "second" : /time/.test(style) ? "minute" : "day"
   }
 

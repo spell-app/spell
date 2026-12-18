@@ -29,13 +29,15 @@ import { createComponent, insert, render, spread, type JSX } from "@solidjs/web"
 import {
   Errored,
   Reveal,
+  createContext,
   createEffect,
   createMemo,
   createRoot,
   getOwner,
   onCleanup,
   runWithOwner,
-  untrack
+  untrack,
+  useContext
 } from "solid-js"
 
 import { Tracker, initialCaps } from "spell/util"
@@ -401,13 +403,41 @@ export const drawingMethods = defineCoreModule({
    *   Its live values update on their own.
    * - The error boundary is `drawInBoundary()`'s.
    *   A thing whose `draw()` is `@drawn` brings its own:  it's called straight.
+   * - Its dates as its view's line says, `dates are shown as ...` under its heading (`static datesShown`, epic
+   *   `spell-main` P15), else as the line around it says:  `around`'s, the nearest view's line outside its element
+   *   (`SpellElement`), else the drawing's around it (`datesHere()`).
+   *   - Everything it draws follows it, views inside it too, however deep:  each one's element asks for it again,
+   *     as a context stops at an element's edge.
+   *   - Its thing remembers it, for its handlers' `&` (`noteDatesDrawn()`).
    */
-  drawOwn(drawable?: unknown): Drawing | null {
-    const thing = drawable as Partial<CanDraw> | undefined
-    if (typeof thing?.draw !== "function") return null
+  drawOwn(drawable?: unknown, around?: () => string | undefined): Drawing | null {
+    if (typeof (drawable as Partial<CanDraw> | undefined)?.draw !== "function") return null
+    const thing = drawable as CanDraw
     // a second boundary around `@drawn`'s own would catch nothing more
-    if (isDrawn(thing.draw)) return thing.draw()
-    return drawInBoundary(thing, () => (thing as CanDraw).draw())
+    const draw = () => (isDrawn(thing.draw) ? thing.draw() : drawInBoundary(thing, () => thing.draw()))
+    const own = (thing.constructor as { datesShown?: string }).datesShown ?? around?.()
+    const dates = own ?? drawingMethods.datesHere()
+    if (dates) core.noteDatesDrawn(thing, dates)
+    if (!own) return draw()
+    return createComponent(
+      DATES_SHOWN as never,
+      {
+        value: own,
+        get children() {
+          return draw()
+        }
+      } as never
+    ) as unknown as Drawing
+  },
+
+  /**
+   * How the nearest view's line around this drawing shows dates, `dates are shown as ...` under its heading
+   * (`drawOwn()`) -- `undefined` if there's none, or no drawing is around (a click handler, after an `await`).
+   * - `core.dateShown()` reads it first.
+   */
+  datesHere(): string | undefined {
+    // oxlint-disable-next-line react-hooks/rules-of-hooks -- Solid's `useContext()` is no React hook:  any owner reads it
+    return (getOwner() ? useContext(DATES_SHOWN) : null) ?? undefined
   },
 
   /**
@@ -695,6 +725,9 @@ export function drawn<This extends object, Draw extends (this: This) => Drawing>
   Object.defineProperty(drawInItsBoundary, DRAWN, { value: true })
   return drawInItsBoundary as Draw
 }
+
+/** The dates line of the nearest view around a drawing, `"short numeric date and time"` -- see `drawOwn()`. */
+const DATES_SHOWN = createContext<string | null>(null)
 
 /**
  * `draw()`'s drawing, for `thing`, in its own error boundary:

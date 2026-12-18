@@ -1623,7 +1623,7 @@
           "ruleNames": ["joined"],
           "internal": false,
           "file": "src/spell/rules/expressions/Joined.ts",
-          "line": 15,
+          "line": 19,
           "purpose": "Joins two things into one text, as HyperTalk's `&` and `&&` do.",
           "syntaxes": [
             {
@@ -1649,7 +1649,7 @@
           "ruleNames": ["as_a_date"],
           "internal": false,
           "file": "src/spell/rules/expressions/AsADate.ts",
-          "line": 16,
+          "line": 17,
           "purpose": "A date said one of HyperTalk's ways, or as a timestamp, e.g. `its time as a short date`.",
           "syntaxes": [
             {
@@ -2228,7 +2228,7 @@
               "syntax": "((date:date)|(time_zone:time zone)|(time:time)|(timestamp:timestamp))"
             },
             {
-              "syntax": "((short:short date)|(long:long date)|(abbreviated:(abbreviated|abbrev|abbr) date)|(short_time:short time)|(long_time:long time)|(date_and_time:date and time)|(timestamp:timestamp))"
+              "syntax": "((short:short date)|(long:long date)|(abbreviated:(abbreviated|abbrev|abbr) date)|(short_time:short time)|(long_time:long time)|(date_and_time:(date and time|datetime))|(numeric_date_and_time:numeric (date and time|datetime))|(short_numeric_date_and_time:short numeric (date and time|datetime))|(timestamp:timestamp))"
             },
             {
               "syntax": "((short:short)|(long:long))"
@@ -2285,7 +2285,7 @@
               "syntax": "((small:small)|(big:big)|(huge:huge))"
             },
             {
-              "syntax": "((short:short dates)|(long:long dates)|(abbreviated:(abbreviated|abbrev|abbr) dates)|(date_and_time:dates and times)|(numeric_date_and_time:numeric dates and times)|(timestamp:timestamps)|(plain:plain dates)|(reader:the reader's))"
+              "syntax": "((short:short dates)|(long:long dates)|(abbreviated:(abbreviated|abbrev|abbr) dates)|(date_and_time:(dates and times|datetimes))|(numeric_date_and_time:numeric (dates and times|datetimes))|(short_numeric_date_and_time:short numeric (dates and times|datetimes))|(timestamp:timestamps)|(plain:plain dates)|(reader:the reader's))"
             },
             {
               "syntax": "((sound:sound)|(video:video|movie))"
@@ -2720,7 +2720,7 @@
           "ruleNames": ["plus"],
           "internal": false,
           "file": "src/spell/rules/math/Plus.ts",
-          "line": 9,
+          "line": 10,
           "purpose": "`plus` / `+`, e.g. `price + tax` -- `Precedence.sum`: tighter than comparisons, looser than `*` `/`.",
           "syntaxes": [
             {
@@ -6756,7 +6756,7 @@
           "ruleNames": ["show_dates_as"],
           "internal": false,
           "file": "src/spell/rules/UI/ShowDatesAs.ts",
-          "line": 15,
+          "line": 25,
           "purpose": "How the program shows every date it draws or joins to text, from then on.",
           "syntaxes": [
             {

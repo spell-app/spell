@@ -29,10 +29,12 @@ class TextMethods:
     # how the program shows a date it draws or joins to text:  `show_dates_as()`
     _shown_dates: str = "plain"
 
-    def date_shown(self, date_value: object) -> object:
+    def date_shown(self, date_value: object, thing: object = None) -> object:
         """A date for people to read, as the program shows dates:  `November 7, 2026` unless it says otherwise.
 
         - Anything that isn't a date stays as it is.
+        - `thing`:  the view a method's `&` or `+` runs in.  Taken, and left unused:  views draw on the page, so a
+          view's own dates line is the page's, never Python's (epic `spell-main` P15).
         """
         return self.date_as(date_value, self._shown_dates)
 
@@ -59,10 +61,11 @@ class TextMethods:
         """This moment, as a date:  what spell's `now` compiles to."""
         return datetime.now()
 
-    def joined(self, left: object, right: object, separator: str = "") -> str:
+    def joined(self, left: object, right: object, separator: str = "", thing: object = None) -> str:
         """`left` and `right` joined into one text, `separator` between:  `&` and `&&` (HyperTalk's).
 
         - Each said as a drawing says it:  a date as the program shows dates, `None` as `""`.
+        - `thing`:  the view whose method it's in, unused here (`date_shown()`).
         """
         return f"{self._joinable(left)}{separator}{self._joinable(right)}"
 
@@ -192,6 +195,18 @@ def _timestamp(when: date) -> str:
     return f"{utc:%Y-%m-%dT%H:%M:%S}.{utc.microsecond // 1000:03}Z"
 
 
+def _short_numeric_date_and_time(when: datetime, now: datetime) -> str:
+    """`when` as `12/09 12:11`:  `_numeric_date_and_time()` with no seconds ever, and no year this year.
+
+    - Another year:  `12/09/25 12:11`;  a day alone `12/09`, `12/09/25`.
+    - Its seconds cut, never rounded.  The twin of string.ts's `shortNumericDateAndTime()`.
+    """
+    day = f"{when:%m/%d}" if when.year == now.year else f"{when:%m/%d/%y}"
+    if when.time() == datetime.min.time():
+        return day
+    return f"{day} {when:%H:%M}"
+
+
 def _numeric_date_and_time(when: datetime) -> str:
     """`when` as `11/07/26 21:05:07`, the same for every reader:  `MM/DD/YY HH:MM:SS` on a 24-hour clock.
 
@@ -221,6 +236,7 @@ _DATE_STYLES: dict[str, Callable[[datetime, str, datetime], str]] = {
     ),
     "timestamp": lambda when, lang, now: _timestamp(when),
     "numeric date and time": lambda when, lang, now: _numeric_date_and_time(when),
+    "short numeric date and time": lambda when, lang, now: _short_numeric_date_and_time(when, now),
     # as the reader's own language says a date:  `Nov 7, 2026` in the US, `7 nov 2026` in Spain
     "reader": lambda when, lang, now: day_words(when, CalendarSettings.language(), "short"),
 }

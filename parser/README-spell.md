@@ -1787,7 +1787,16 @@ each says its words, and what it reads as in `core` or JavaScript.
 | app | `start (an app)` |
 | view, viewable list | what a thing or list that draws itself adds |
 | text | `length`;  `characters`;  `character (n) of (a text)`;  `(a text) as upper case`, `as lower case`, `as title case`;  `(a text) before (a text)`, `after`, at the time an ordinal says:  `its owner before "@"`, `the path after the last "/"` |
-| date | `year`, `day`, `hour`;  HyperTalk's ways to say it, `short date`, `long date`, `abbreviated date`, `short time`, `long time`, and `timestamp`;  `as a date and time` shows both, `Nov 7, 2026, 9:14 AM` (also `(a date) as a short date` ...) |
+| date | `year`, `day`, `hour`;  HyperTalk's ways to say it, `short date`, `long date`, `abbreviated date`, `short time`, `long time`, and `timestamp`;  `as a date and time` shows both, `Nov 7, 2026, 9:14 AM` (also `(a date) as a short date` ...);  `as a numeric date and time`, `11/07/26 09:14:42`, and `as a short numeric date and time`, `11/07 09:14`, never its seconds and no year this year;  `datetime` is `date and time` in each, `as a short numeric datetime` |
+
+How a program shows every date it draws or joins to text is one line, `dates are shown as short numeric datetimes`
+(`datetimes` is `dates and times` in each style).
+- Under a view's or a page's heading, beside its properties, the line is that view's alone (epic `spell-main` P15):
+  everything it draws follows it, the views drawn inside it too, however deep, unless one has a line of its own.
+  Under a type that isn't a view, it's an error.
+- Its methods' `&` and a date's `+` follow it too, in a click handler or after an `await`, as its thing was drawn last.
+- The limit:  code outside any view (a top-level handler, a function) and the methods of things that aren't views
+  show dates as the whole program's line says, and so does a view's thing that was never drawn.
 
 </details>
 

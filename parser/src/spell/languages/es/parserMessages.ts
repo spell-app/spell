@@ -488,6 +488,8 @@ export const spanishParserMessages: Partial<SP.ParserMessages> = {
   "old-form-dropped":
     "Encanto {deprecatedIn} cambió esto el {date}, y desde Encanto {droppedIn} es un error.  Arréglala para ejecutar tu programa.",
   "css-not-a-view": 'Solo una vista tiene su propio <css>:  "{type}" no es una vista:  di "una ... es una vista"',
+  "dates-not-a-view":
+    'Solo una vista o una página puede decir cómo se ven sus propias fechas:  "{type}" no es una vista:  pon la línea al principio del archivo para todo el programa',
   "css-outside-outline": "Solo una vista tiene su propio <css>:  ponlo en el esquema de un tipo",
   "value-line-outside-getter":
     'Una línea del cuerpo de una propiedad calculada:  ponla debajo de una, p. ej. "el color de una carta es:"',

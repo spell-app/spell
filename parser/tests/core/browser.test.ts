@@ -148,6 +148,22 @@ describe("core.clock", () => {
     }
   })
 
+  test("`now as a short numeric datetime` shows no seconds:  it changes each minute, never each second (P15)", () => {
+    core.clock.start()
+    const shown = follow(() => core.dateAs(core.now(), "short numeric date and time"))
+    try {
+      expect(shown.seen).toEqual(["11/28 09:14"])
+      vi.advanceTimersByTime(20_000)
+      expect(shown.seen).toEqual(["11/28 09:14"])
+      vi.advanceTimersByTime(20_000)
+      expect(shown.seen).toEqual(["11/28 09:14", "11/28 09:15"])
+      expect(core.clock.momentForStyle("short numeric date and time")).toBe("minute")
+      expect(core.clock.momentForStyle("numeric date and time")).toBe("second")
+    } finally {
+      shown.stop()
+    }
+  })
+
   test('"5 minutes ago" keeps counting', () => {
     core.clock.start()
     const added = new Date(Date.now() - 5 * 60_000)
@@ -434,7 +450,11 @@ function stubDownloads() {
     revoked,
     files: () =>
       Promise.all(
-        blobs.map(async ({ name, blob }) => ({ name, type: blob.type, text: new TextDecoder("utf-8", { ignoreBOM: true }).decode(await blob.arrayBuffer()) }))
+        blobs.map(async ({ name, blob }) => ({
+          name,
+          type: blob.type,
+          text: new TextDecoder("utf-8", { ignoreBOM: true }).decode(await blob.arrayBuffer())
+        }))
       )
   }
 }

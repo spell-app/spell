@@ -1,7 +1,14 @@
 import { createEffect, getOwner, runWithOwner, untrack, type Owner } from "solid-js"
 import { insert, type JSX } from "@solidjs/web"
 
-import { guardedDrawing, readsAsImpliedDefault, viewAttributeFor, kebabCase, whileOnlyShowing } from "spell/util"
+import {
+  flatParentFor,
+  guardedDrawing,
+  readsAsImpliedDefault,
+  viewAttributeFor,
+  kebabCase,
+  whileOnlyShowing
+} from "spell/util"
 import { E, UI } from "spell/ui/core"
 import { RootLoader } from "spell/ui/components/ui-root"
 // By file:  a click's rule is all this needs
@@ -108,6 +115,8 @@ const STATES_CSS = `
  *   - its type's own `<css>`, its class's `static css`, after its super-types' (`cssOf()`)
  *   - the project's stylesheet, so `.card .title` reaches inside it (`core.projectSheet()`)
  * - It draws its `thing`, through the program's runtime:  `core.drawOwn()`, in the thing's error boundary.
+ *   - Its dates as its type's line says (`dates are shown as ...` under its heading), else as the nearest view's
+ *     around it does, through shadow roots (`E.RootSettings.datesFor()`;  epic `spell-main` P15):  see `drawing`.
  * - Its outside is its type's (epic `drawable-thing` P8), named as Spell UI names its own elements' API:
  *   - each property its type declares is an attribute and a property:  `<game-card rank="1">`, `card.rank = 12`
  *   - each property stays the same on the element and its thing, both ways (P13):
@@ -284,15 +293,25 @@ export class SpellElement<Thing extends object = object> extends E.UIComponent<t
    *   its class `drawsInItsChildren`, and `core.drawThing()` hands the drawing over as our children
    *   (epic `elemental-spell` Q62).
    * - In a layout, or with an `id`, and no thing of ours in the program:  a stand-in saying so, not a blank (Q9).
+   * - Our type's dates line, if it has one, is set on our element first, for the views inside us to find
+   *   (`E.RootSettings.setDates()`);  with none, we draw ours as the nearest around us says (`datesAround()`).
    */
   get drawing(): JSX.Element {
     const thing = this.currentThing
     const { entry } = this
     if (!entry) return null
+    const dates = (entry.Class as { datesShown?: string }).datesShown
+    if (dates) E.RootSettings.setDates(this.domElement, dates)
     if (thing && drawsInItsChildren(entry.Class)) return <slot />
-    if (thing) return entry.core.drawOwn(thing) as JSX.Element
+    if (thing) return entry.core.drawOwn(thing, () => this.datesAround()) as JSX.Element
     const isMissing = this.isInLayout || this.idName
     return isMissing ? <span class="spell-draw-error">{this.missingText(entry)}</span> : null
+  }
+
+  /** How the nearest view around our element shows dates, its type's line -- `undefined` if none says. */
+  private datesAround(): string | undefined {
+    const parent = flatParentFor(this.domElement)
+    return parent ? E.RootSettings.datesFor(parent) : undefined
   }
 
   /**

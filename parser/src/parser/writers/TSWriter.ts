@@ -1172,6 +1172,7 @@ export class TSWriter extends JSWriter {
     "countDrawnElements",
     "cssStates",
     "currentThing",
+    "datesAround",
     "domElement",
     "dragOffer",
     "draggedOver",

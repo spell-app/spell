@@ -23,7 +23,11 @@
     },
     {
       "why": "A getter that waits, written as steps that go on under the computation it started in (epic spell-bugs I66);  Python's getters never wait",
-      "names": ["waitedSteps"]
+      "names": ["waitedSteps", "answerSoFar"]
+    },
+    {
+      "why": "A view's own dates line, which what it draws and its handlers follow (epic spell-main P15):  views draw on the page, so a Python program's dates are the program's",
+      "names": ["datesHere", "datesShownHere", "noteDatesDrawn"]
     },
     {
       "why": "A sort whose key waits:  every key answered, then sorted;  Python's keys never wait",

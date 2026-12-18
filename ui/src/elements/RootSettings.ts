@@ -22,6 +22,8 @@ import { DefaultValues } from "spell/ui/vocabulary"
  *     and the outer's `size` still counts.
  *   - Checked here, before an element converts them:  a content attribute, an attribute the tag doesn't have, or a
  *     value its vocabulary refuses warns ONCE per root, naming the root and the tag, and is left out.
+ * - How dates look (`dates`, epic `spell-main` P15):  a Spell view's element whose type says
+ *   `dates are shown as ...` under its heading;  each view's element inside it asks for the nearest (`datesFor()`).
  * - STATIC and instance-free on purpose:  ONE registry per page, which every root writes and every element reads.
  ****************/
 export class RootSettings {
@@ -33,7 +35,8 @@ export class RootSettings {
    * - A state write:  call it from an event handler, a promise callback or an effect's APPLY.
    */
   static set(root: Element, settings: RootSettingsValue) {
-    RootSettings.byRoot.set(root, settings)
+    const { dates } = RootSettings.byRoot.get(root) ?? {}
+    RootSettings.byRoot.set(root, dates === undefined ? settings : { dates, ...settings })
     RootSettings.generation += 1
   }
 
@@ -41,6 +44,21 @@ export class RootSettings {
   static delete(root: Element) {
     if (!RootSettings.byRoot.delete(root)) return
     RootSettings.generation += 1
+  }
+
+  /**
+   * `root` shows dates inside it as `style`:  a Spell view's element, its type's line (`dates are shown as ...`).
+   * - Its other settings stay, and `set()` keeps it.
+   * - No `generation` bump, so it's no state write:  a view's line is its type's, the same for the element's life,
+   *   and it's set as the element draws, before what's inside it asks.
+   */
+  static setDates(root: Element, style: string) {
+    RootSettings.byRoot.set(root, { ...RootSettings.byRoot.get(root), dates: style })
+  }
+
+  /** How dates show at `element`:  the nearest line at or above it, through shadow roots (`setDates()`). */
+  static datesFor(element: Element | undefined): string | undefined {
+    return RootSettings.nearest(element, "dates")
   }
 
   /** `key` from the nearest root at or above `element` that sets it, else `undefined`. */
@@ -156,6 +174,8 @@ export type RootSettingsValue = {
   readonly emoji?: string
   /** Its attribute defaults, over the outer root's, attribute by attribute (`defaultsFor()`). */
   readonly defaults?: AttributeDefaults
+  /** How dates show inside it, a Spell view's line, e.g. `short numeric date and time` (`setDates()`). */
+  readonly dates?: string
 }
 
 /**

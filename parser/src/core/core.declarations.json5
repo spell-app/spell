@@ -1530,9 +1530,39 @@
       "params": [
         {
           "name": "date"
+        },
+        {
+          "name": "thing"
         }
       ],
       "description": "A date for people to read, as the program shows dates:  `November 7, 2026` unless it says otherwise."
+    },
+    {
+      "kind": "method",
+      "name": "datesShownHere",
+      "of": "core",
+      "module": "string",
+      "params": [
+        {
+          "name": "thing"
+        }
+      ],
+      "description": "How a date shown here looks:  the nearest view's line around the drawing (`core.datesHere()`, epic `spell-main` P15), else the line `thing` was drawn with last, else the program's (`showDatesAs()`)."
+    },
+    {
+      "kind": "method",
+      "name": "noteDatesDrawn",
+      "of": "core",
+      "module": "string",
+      "params": [
+        {
+          "name": "thing"
+        },
+        {
+          "name": "style"
+        }
+      ],
+      "description": "SIDE EFFECT:  `thing` is drawn with its dates as `style`, its view's line or one around it:  see `datesShownHere()`."
     },
     {
       "kind": "method",
@@ -1582,6 +1612,9 @@
         },
         {
           "name": "separator"
+        },
+        {
+          "name": "thing"
         }
       ],
       "description": "`left` and `right` joined into one text, `separator` between:  what `&` and `&&` compile to (HyperTalk's)."
@@ -2912,10 +2945,21 @@
       "params": [
         {
           "name": "drawable"
+        },
+        {
+          "name": "around"
         }
       ],
       "section": "Drawing things",
       "description": "`drawable`'s OWN drawing, in its own error boundary, never its element -- `null` if it can't draw (no `draw()`)."
+    },
+    {
+      "kind": "method",
+      "name": "datesHere",
+      "of": "core",
+      "module": "drawing",
+      "section": "Drawing things",
+      "description": "How the nearest view's line around this drawing shows dates, `dates are shown as ...` under its heading (`drawOwn()`) -- `undefined` if there's none, or no drawing is around (a click handler, after an `await`)."
     },
     {
       "kind": "method",

@@ -81,6 +81,7 @@ Names people choose keep their accents.
 | it is optionally authenticated with the secret "..." | `se autentica opcionalmente con el secreto "..."` |
 | show them 12 at a time, page-size="12" | `mostrarlos de 12 en 12`, `tamaño-de-página="12"` |
 | as a date and time, dates and times | `como fecha y hora`, `fechas y horas` |
+| as a (short) numeric date and time, (short) numeric dates and times | `como fecha y hora numérica (corta)`, `fechas y horas numéricas (cortas)`;  no one-word form for English's `datetime` |
 | its version is its? "...", its id is its? "..." | `su versión está en "..."`, `su identificador está en "..."` |
 | it includes the account "..." | `incluye la cuenta "..."` |
 | while (waiting\|loading), if there are none, if that fails | `mientras (espera\|carga)`, `si no hay (ninguno\|ninguna)` (agrees with what its loop reads), `si falla` |
