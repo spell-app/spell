@@ -141,15 +141,23 @@
   & .SpellPage .EditorColumns {
     padding: var(--spell-page-padding);
   }
+  /* the page alone, no sidebar showing (Run, or Edit with the code, Inspector and side add bar all hidden):  no room
+     round it and square corners, meeting the window's edges under the bar (epic `spell-main` T25, Owen:  "don't have
+     any padding around the page") */
+  & .SpellPage .EditorColumns:not(:has(> :not([hidden]):not(.EditorAppColumn))):not(:has(.PaletteRailPlace.side)) {
+    padding: 0;
+    --spell-window-radius: 0px;
+    --spell-pane-radius: 0px;
+  }
 
   /* the top bar's ends:  the hat and the avatar line up with the panels' edges under them, the end items' own room
      (8px and 6px) making up the rest */
-  /* ... and its bottom corners a panel's, the page showing past them, as under the Add View bar kept open
-     (epic `editor` T106, Owen:  "Make the bottom corners of the top toolbar rounded as well") */
+  /* ... and its bottom corners square, always (epic `spell-main` T25, Owen:  "Make the SpellToolbar NOT round on the
+     bottom";  they were a panel's from epic `editor` T106) */
   & ui-app-menu.AppMenu::part(menu) {
     padding-inline: max(0px, calc(var(--spell-gap) - 8px)) max(0px, calc(var(--spell-gap) - 6px));
-    border-end-start-radius: var(--spell-pane-radius);
-    border-end-end-radius: var(--spell-pane-radius);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
   }
   /* its sections take the room their items need, never less, so no group ever runs over the next (I30):
      the middle one moves aside for a long left side, rather than sitting on the bar's centre over its menus

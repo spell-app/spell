@@ -263,6 +263,12 @@ ui-menu.ModeTabs ui-item:not([appearance~="circular"])::part(item) {
   --ui-icon-distance: 0;
 }
 
+/* the bar's tools (Restart, the theme) on no pill of their own:  the capsule's fill gone, its room kept (epic `spell-main` T25,
+   Owen:  "the reload/theme buttons should not have a background underneath them") */
+ui-app-menu.EditorBar ui-menu[appearance~="capsule"] {
+  --ui-menu-capsule-background: transparent;
+}
+
 /* `<ThemeMenu>`:  the palette a bare icon, a little bigger (its spacing:  the bar's rule, above) */
 /* its glyph centred on the bar, as the other icons:  its inline controls left a line's descent under it, 1px high */
 ui-item.ThemeMenu ui-theme-menu {
