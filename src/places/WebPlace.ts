@@ -147,12 +147,14 @@ export abstract class WebPlace {
    * waits for that answer, its own copy of it, rather than asking again (two lists of one page drawn at once).
    * - Each asker's own signal gives up on it for that one alone;  the request stops when every one of them has.
    * - Answered, or failed, it's done:  the next read asks again.
+   * - One every asker gave up on is done too, though its failure hasn't come back yet:  a page drawn again in that
+   *   moment asks again, rather than hearing that it gave up (system-page I130).
    * - throws as `askServer()`, or the asker's signal's reason
    */
   private askedOnceInFlight(request: ApiRequest, context: PlaceContext): Promise<Response> {
     const key = `${context.identity ?? ""}\n${this.api.addressFor(request)}`
     const inFlight = this.readsInFlight.get(key)
-    if (inFlight) {
+    if (inFlight && !inFlight.stop.signal.aborted) {
       inFlight.askers++
       const copy = new Promise<Response>((resolve, reject) => inFlight.joined.push({ resolve, reject }))
       return askedFor(copy, inFlight, context.signal)
@@ -162,14 +164,18 @@ export abstract class WebPlace {
     const own = { ...context, signal: shared.stop.signal }
     const asked = this.deviceCopy ? this.answerFromCopy(request, own) : this.askServer(request, own)
     // each who joined has its own copy, made before anyone reads the answer's body
+    // a read given up on may end after the one that took its place began:  it leaves that one be
+    const done = () => {
+      if (this.readsInFlight.get(key) === shared) this.readsInFlight.delete(key)
+    }
     const answered = asked.then(
       (response) => {
-        this.readsInFlight.delete(key)
+        done()
         for (const { resolve } of shared.joined) resolve(copyOf(response))
         return response
       },
       (error: unknown) => {
-        this.readsInFlight.delete(key)
+        done()
         for (const { reject } of shared.joined) reject(error)
         throw error
       }
@@ -266,7 +272,7 @@ export abstract class WebPlace {
       this.noteLimit(response)
       return response
     } catch (error) {
-      if (error instanceof Error) error.message = keyHidden(error.message, key)
+      withKeyHidden(error, key)
       if (!(error instanceof ApiError)) throw error
       if (error.response) this.noteLimit(error.response)
       if (!this.isAnAnswer(error.status) || isOutOfRequests(error) || this.isStaleToken(error)) throw error
@@ -536,6 +542,23 @@ function askedFor(answer: Promise<Response>, shared: ReadInFlight, signal: Abort
 function giveUp(shared: ReadInFlight, signal: AbortSignal): Promise<never> {
   if (--shared.askers <= 0) shared.stop.abort(signal.reason)
   return Promise.reject(signal.reason)
+}
+
+/**
+ * SIDE EFFECT:  `key` is hidden in what `error` says, if it's there.
+ * - Never by setting its `message`:  a `DOMException`'s (an `AbortError`) can't be set, and setting it would throw
+ *   (system-page I130).  It's its own `message`, laid over the one it had.
+ * - NEVER throws:  an error that can't take one (frozen) is left as it was.
+ */
+function withKeyHidden(error: unknown, key: string | undefined): void {
+  if (!(error instanceof Error)) return
+  const message = keyHidden(error.message, key)
+  if (message === error.message) return
+  try {
+    Object.defineProperty(error, "message", { value: message, writable: true, configurable: true })
+  } catch {
+    // frozen:  as it was
+  }
 }
 
 /** A copy of `response`, its body unread, saying where it came from as the answer did. */
