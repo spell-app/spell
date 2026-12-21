@@ -20,7 +20,13 @@
     "jsxImportSource": "@solidjs/web",
     "types": ["vite/client", "spell/toolchain/types"]
   },
-  "include": ["src/app", "src/spaces", "src/lsp"],
+  "include": [
+    "src/app",
+    "src/spaces",
+    "src/lsp",
+    // the types of Plotly's smaller build, which ships none:  the chart's Plotly engine (spell-ui's) is read from here
+    "../ui/src/components/ui-chart/Plotly.d.ts"
+  ],
   "exclude": [
     // node-only:  tsconfig.node.json's
     "src/app/tools",

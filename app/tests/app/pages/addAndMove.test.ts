@@ -1076,7 +1076,6 @@ describe.skipIf(!SERVING)("adding and moving parts", { timeout: 180_000 }, () =>
         ".InspectorToggle",
         ".InspectAppButton"
       ].map((name) => drawn(`ui-menu.ModeTools ${name}`))
-      const em = Number.parseFloat(getComputedStyle(document.querySelector("ui-menu.ModeTools")!).fontSize)
       return {
         gaps: [
           code.left - lastTab.right,

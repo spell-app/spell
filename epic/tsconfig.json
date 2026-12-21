@@ -21,7 +21,13 @@
     // types
     "types": ["vite/client", "node", "spell/toolchain/types"]
   },
-  "include": ["src", "vite.config.ts", "vitest.config.ts"],
+  "include": [
+    "src",
+    "vite.config.ts",
+    "vitest.config.ts",
+    // the types of Plotly's smaller build, which ships none:  the elements reach the chart's Plotly engine (spell-ui's)
+    "../ui/src/components/ui-chart/Plotly.d.ts"
+  ],
   // - `src/components/__pack/` is generated (`spell-pack build`, `yarn pack:build`):  not ours to check
   // - `src/tools/_assets/`:  the docs pages' browser code (`spell-ui.entry.js` pulls in UI source), bundled, not checked
   "exclude": ["src/components/__pack", "node_modules", "src/tools/_assets"]
