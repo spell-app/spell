@@ -22,8 +22,8 @@ import {
   type ReactExportSource
 } from "spell/parser/cli/reactExport"
 import { ReactShellPatch, ShellPage } from "spell/parser/cli/reactShellPatch"
-import type { ReactProfile } from "spell/parser/parser/writers/ReactProfile"
-import { SAMPLE_REACT_PROFILE } from "spell/parser/parser/writers/SampleReactProfile"
+import type { OutputProfile } from "spell/parser/parser/writers/OutputProfile"
+import { SAMPLE_OUTPUT_PROFILE } from "spell/parser/parser/writers/SampleOutputProfile"
 import { parseSpellProject } from "spell/parser/spell/test"
 
 /**
@@ -80,9 +80,9 @@ export const routes = [
 
 /** The sample profile, with the app's checks. */
 const PROFILE = {
-  ...SAMPLE_REACT_PROFILE,
+  ...SAMPLE_OUTPUT_PROFILE,
   checks: { typecheck: "tsc --noEmit", lint: "eslint {files}", test: "vitest run {files}" }
-} as ReactProfile
+} as OutputProfile
 
 let folder: string
 let app: string
@@ -369,20 +369,20 @@ describe("exportToReact", () => {
 })
 
 describe("loadProfile", () => {
-  test("loads a profile file kept outside Spell, its defineReactProfile() from the kit", async () => {
+  test("loads a profile file kept outside Spell, its defineOutputProfile() from the kit", async () => {
     const file = join(folder, "app.profile.ts")
     write(
       file,
-      `import { defineReactProfile } from "spell/parser/parser/writers/ReactProfile"
-import { SAMPLE_REACT_PROFILE } from "spell/parser/parser/writers/SampleReactProfile"
+      `import { defineOutputProfile } from "spell/parser/parser/writers/OutputProfile"
+import { SAMPLE_OUTPUT_PROFILE } from "spell/parser/parser/writers/SampleOutputProfile"
 const width: number = 100
-export default defineReactProfile({ ...SAMPLE_REACT_PROFILE, app: { ...SAMPLE_REACT_PROFILE.app, src: "web" }, layout: { ...SAMPLE_REACT_PROFILE.layout }, helpers: {}, icons: {}, views: {}, ui: {}, data: SAMPLE_REACT_PROFILE.data, shell: SAMPLE_REACT_PROFILE.shell })
+export default defineOutputProfile({ ...SAMPLE_OUTPUT_PROFILE, app: { ...SAMPLE_OUTPUT_PROFILE.app, src: "web" }, layout: { ...SAMPLE_OUTPUT_PROFILE.layout }, helpers: {}, icons: {}, views: {}, ui: {}, data: SAMPLE_OUTPUT_PROFILE.data, shell: SAMPLE_OUTPUT_PROFILE.shell })
 export const style = { width }
 `
     )
     const profile = await loadProfile(file)
     expect(profile.app.src).toBe("web")
-    await expect(loadProfile(undefined)).rejects.toThrow("--profile <file>")
+    await expect(loadProfile(undefined)).rejects.toThrow("--output-profile <file>")
     await expect(loadProfile(join(folder, "none.ts"))).rejects.toThrow("no profile at")
   })
 })

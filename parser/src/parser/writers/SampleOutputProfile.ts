@@ -1,12 +1,12 @@
-import { defineReactProfile } from "./ReactProfile"
+import { defineOutputProfile } from "./OutputProfile"
 
 /**
- * An example project's React profile:  a made-up help-desk app, `acme-desk`, laid out in feature folders,
+ * An example project's output profile:  a made-up help-desk app, `acme-desk`, laid out in feature folders,
  * with an RTK Query API object and shadcn-style components.
  * - What the React writer's tests export against, and what a real app's profile looks like.
  * - A real app's profile lives in that app's folder, never in Spell.
  */
-export const SAMPLE_REACT_PROFILE = defineReactProfile({
+export const SAMPLE_OUTPUT_PROFILE = defineOutputProfile({
   app: {
     src: "acme-desk/src",
     aliases: { "@/": "" },

@@ -18,7 +18,7 @@ import {
 import { ReactData, plural, type ReactEndpoint, type ReactHook, type ReactSaved, type WriteKind } from "./ReactData"
 import { camel, type ReactElements } from "./ReactElements"
 import { relativeModule, type ComponentFacts, type PersonDoes } from "./ReactExportFiles"
-import type { ComponentMap, ElementMap, ReactProfile } from "./ReactProfile"
+import type { ComponentMap, ElementMap, OutputProfile } from "./OutputProfile"
 import { HELPER_FUNCTIONS, HELPER_WORDS, VALUE_HELPERS, tight } from "./ReactValues"
 import { ReactWrappers, type ReactVersion } from "./ReactWrappers"
 
@@ -87,7 +87,7 @@ const TIMES = new Set(["created", "modified"])
 /****************
  * ### `ReactWriter`
  * Writes a Spell project as React 18 and TypeScript, as a React developer writes it by hand,
- * into the files and folders of the app it's for:  that app's PROFILE says where each goes (`ReactProfile`).
+ * into the files and folders of the app it's for:  that app's PROFILE says where each goes (`OutputProfile`).
  * - It extends `TSWriter`, as `LibraryWriter` does:  expressions, statements and types as TypeScript writes them,
  *   but each value helper of Spell's core as plain TypeScript (`ReactValues`), never a call into Spell's runtime.
  * - What it writes, from each type the project declares (`exportProject()`):
@@ -138,7 +138,7 @@ export class ReactWriter extends TSWriter {
   static packWords: PackWords | undefined
 
   /** The app it writes for:  set by `exportProject()`. */
-  profile: ReactProfile | undefined
+  profile: OutputProfile | undefined
 
   /** What it couldn't write, so far:  see `ReactExport.cantWrite`. */
   readonly cantWrite: CantWrite[] = []
@@ -237,7 +237,7 @@ export class ReactWriter extends TSWriter {
     known?: Array<P.ASTNode | undefined>
     imported?: Array<P.ASTNode | undefined>
     scope: P.Scope
-    profile: ReactProfile
+    profile: OutputProfile
     feature: string
     elements?: ReactElements | undefined
     endpoints?: readonly ReactEndpoint[]
@@ -405,7 +405,7 @@ export class ReactWriter extends TSWriter {
   }
 
   /**
-   * Why the profile leaves tag `tag` out (`ReactProfile.leftOut`), `undefined` when it doesn't:
+   * Why the profile leaves tag `tag` out (`OutputProfile.leftOut`), `undefined` when it doesn't:
    * by the tag in words (`ui-popup`:  `popup`), or for a view of the project's by its type's (`agent picker`).
    */
   protected leftOutWhy(tag: string): string | undefined {
@@ -465,7 +465,7 @@ export class ReactWriter extends TSWriter {
   }
 
   /**
-   * The members of `declaration`, by Spell's name, that only its left-out tags use (`ReactProfile.leftOut`):
+   * The members of `declaration`, by Spell's name, that only its left-out tags use (`OutputProfile.leftOut`):
    * none of them is written.
    * - a property read only inside what's left out (`<agent-picker team={its team}>`, or the `<if>` round it), or in
    *   an action that isn't written
@@ -1379,7 +1379,7 @@ export class ReactWriter extends TSWriter {
     return drawn.includes("\n") ? `(\n${indented(drawn)}\n)` : drawn
   }
 
-  /** The outermost element of the page being drawn, when its drawing is one element:  see `ReactLayoutProfile.page`. */
+  /** The outermost element of the page being drawn, when its drawing is one element:  see `OutputLayoutProfile.page`. */
   protected pageRoot: P.ASTNode | undefined
 
   /**
@@ -1666,7 +1666,7 @@ export class ReactWriter extends TSWriter {
     return this.jsxTag("button", ['type="button"', ...extra.props], extra.children)
   }
 
-  /** Does the profile say the app ships no Spell UI (`ReactProfile.spellUi`, `false`)?  Then no wrapper is written. */
+  /** Does the profile say the app ships no Spell UI (`OutputProfile.spellUi`, `false`)?  Then no wrapper is written. */
   protected get noSpellUi(): boolean {
     return this.profile?.spellUi === false
   }
@@ -1827,7 +1827,7 @@ export class ReactWriter extends TSWriter {
   }
 
   /**
-   * The app's page header (`ReactLayoutProfile.pageHeader`) for a page's title:  the header that starts `children`,
+   * The app's page header (`OutputLayoutProfile.pageHeader`) for a page's title:  the header that starts `children`,
    * a page's outermost stack's, with the text right after it as its description;  `undefined` when the profile names
    * none, or the stack doesn't start with the page's title (the profile's `h1`).
    * - `rest`:  the children still to draw.
@@ -3617,7 +3617,7 @@ export class ReactWriter extends TSWriter {
 
   /**
    * A `core` helper as plain TypeScript:
-   * - the app's own, where the profile names one (`ReactProfile.helpers`)
+   * - the app's own, where the profile names one (`OutputProfile.helpers`)
    * - else the value helper's (`VALUE_HELPERS`), or one the writer writes itself (`WRITTEN_BY_THE_WRITER`)
    * - else noted as not written, with why (`reactNotPortedYet.json5`)
    */
@@ -3760,7 +3760,7 @@ export class ReactWriter extends TSWriter {
     return undefined
   }
 
-  /** The app's own helper for core helper `name`, called with `values`:  see `ReactProfile.helpers`. */
+  /** The app's own helper for core helper `name`, called with `values`:  see `OutputProfile.helpers`. */
   protected profileHelper(name: string, values: string[]): string | undefined {
     for (const [key, helper] of Object.entries(this.profile?.helpers ?? {})) {
       if (key === name) {
@@ -4070,7 +4070,7 @@ const TEXTS = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|>[^<>{}
 /****************
  * ### `ReactExport`
  * What `ReactWriter.exportProject()` wrote:  its files, by path, and what it couldn't write.
- * - Paths are under the app's source folder (`ReactProfile.app.src`):  `features/public-servers/types.ts`.
+ * - Paths are under the app's source folder (`OutputProfile.app.src`):  `features/public-servers/types.ts`.
  * - Unformatted:  the export formats them as the profile says (P5).
  ****************/
 export class ReactExport {
@@ -4079,7 +4079,7 @@ export class ReactExport {
 
   /**
    * The tag types the endpoints of `api.ts` use:  `Todo`.
-   * - Those the app's API object doesn't declare (`ReactProfile.data.api.tagTypes`) `api.ts` adds itself.
+   * - Those the app's API object doesn't declare (`OutputProfile.data.api.tagTypes`) `api.ts` adds itself.
    */
   readonly tagTypes: readonly string[]
 
@@ -4166,7 +4166,7 @@ export type CantWrite = {
 /** Where each file goes, from the profile's paths:  `{feature}`, `{Page}`, `{View}`, `{name}` filled in. */
 class ReactPaths {
   constructor(
-    private readonly profile: ReactProfile,
+    private readonly profile: OutputProfile,
     private readonly feature: string
   ) {}
 
@@ -4342,7 +4342,7 @@ type DataType = {
   hasId: boolean
   /** How its server spells names, when it says (`it writes names like "hair_color"`). */
   style: NameStyle | undefined
-  /** One of the app's own types (`ReactProfile.data.types`):  the module it's imported from, never written to `types.ts`. */
+  /** One of the app's own types (`OutputProfile.data.types`):  the module it's imported from, never written to `types.ts`. */
   from?: string
   /** Of one of the app's own types:  the fields it doesn't declare, by their server's names (`data.types`' `undeclared`). */
   undeclared?: string[]

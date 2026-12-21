@@ -1,9 +1,9 @@
 import { P } from "spell/parser/parser"
 
 import { ReactData } from "./ReactData"
-import type { ReactProfile } from "./ReactProfile"
+import type { OutputProfile } from "./OutputProfile"
 import { ReactWriter, type CantWrite } from "./ReactWriter"
-import { SAMPLE_REACT_PROFILE } from "./SampleReactProfile"
+import { SAMPLE_OUTPUT_PROFILE } from "./SampleOutputProfile"
 
 /** What `ReactOneFile.oneFile()` is handed. */
 export type OneFileInput = {
@@ -12,7 +12,7 @@ export type OneFileInput = {
   /** The project's scope, parsed. */
   scope: P.Scope
   /** The app it's written for:  none, Spell's sample. */
-  profile?: ReactProfile
+  profile?: OutputProfile
   /** The feature folder the files would go in. */
   feature: string
 }
@@ -45,7 +45,7 @@ export class ReactOneFile extends ReactWriter {
    * - What it can't write leads it, a comment a line (`cantWriteComment()`).
    * - NEVER throws for what it can't write.
    */
-  oneFile({ parts, scope, profile = SAMPLE_REACT_PROFILE, feature }: OneFileInput): string {
+  oneFile({ parts, scope, profile = SAMPLE_OUTPUT_PROFILE, feature }: OneFileInput): string {
     const files = parts.map((part) =>
       part instanceof P.ASTStatementGroup ? (part.statements ?? []) : part ? [part] : []
     )

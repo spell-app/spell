@@ -2,14 +2,14 @@ import { describe, expect, test } from "vite-plus/test"
 
 import { ReactElements } from "spell/parser/parser/writers/ReactElements"
 import type { ReactEndpoint } from "spell/parser/parser/writers/ReactData"
-import type { ComponentMap, ReactProfile } from "spell/parser/parser/writers/ReactProfile"
+import type { ComponentMap, OutputProfile } from "spell/parser/parser/writers/OutputProfile"
 import { P } from "spell/parser/parser"
 import { ReactWriter, lucideComponentName, type ReactExport } from "spell/parser/parser/writers/ReactWriter"
-import { SAMPLE_REACT_PROFILE } from "spell/parser/parser/writers/SampleReactProfile"
+import { SAMPLE_OUTPUT_PROFILE } from "spell/parser/parser/writers/SampleOutputProfile"
 import { parseSpellProject } from "spell/parser/spell/test"
 
 /**
- * `ReactWriter`:  small Spell projects in, the React app's files out, as `SAMPLE_REACT_PROFILE` lays them out.
+ * `ReactWriter`:  small Spell projects in, the React app's files out, as `SAMPLE_OUTPUT_PROFILE` lays them out.
  * - Its value helpers, run against the core's own:  `ReactValues.test.ts`.
  * - Drawing and data:  each row of the design's mapping tables (Spell constructs to React idioms) a test, below;
  *   then the pilot, JSONPlaceholder's page, whole.
@@ -20,10 +20,10 @@ function exported(
   contents: string,
   {
     path = "/Cards.spell",
-    profile = SAMPLE_REACT_PROFILE,
+    profile = SAMPLE_OUTPUT_PROFILE,
     endpoints,
     ...given
-  }: { path?: string; profile?: ReactProfile; elements?: ReactElements | undefined; endpoints?: ReactEndpoint[] } = {}
+  }: { path?: string; profile?: OutputProfile; elements?: ReactElements | undefined; endpoints?: ReactEndpoint[] } = {}
 ): ReactExport {
   const elements = "elements" in given ? given.elements : ELEMENTS
   const { scope, files } = parseSpellProject([{ path, contents }], { projectPath: "@acme/shop" })
@@ -69,10 +69,10 @@ const MANIFEST = {
 }
 
 /** The sample profile, for an app that ships no Spell UI:  no wrapper asked for (its `ui.tree`). */
-const NO_SPELL_UI: ReactProfile = {
-  ...SAMPLE_REACT_PROFILE,
+const NO_SPELL_UI: OutputProfile = {
+  ...SAMPLE_OUTPUT_PROFILE,
   spellUi: false,
-  ui: Object.fromEntries(Object.entries(SAMPLE_REACT_PROFILE.ui).filter(([, map]) => "component" in map))
+  ui: Object.fromEntries(Object.entries(SAMPLE_OUTPUT_PROFILE.ui).filter(([, map]) => "component" in map))
 }
 
 /** A page drawing one of Spell UI's elements the sample profile names no component for, and one it does. */
@@ -106,9 +106,9 @@ a "review" is a thing
 `
 
 /** The sample profile, the shop's place under the app's `/shop`. */
-const SHOP_PROFILE: ReactProfile = {
-  ...SAMPLE_REACT_PROFILE,
-  data: { ...SAMPLE_REACT_PROFILE.data, places: { "@acme/shop#shop": { base: "/shop" } } }
+const SHOP_PROFILE: OutputProfile = {
+  ...SAMPLE_OUTPUT_PROFILE,
+  data: { ...SAMPLE_OUTPUT_PROFILE.data, places: { "@acme/shop#shop": { base: "/shop" } } }
 }
 
 /** `contents` after `SHOP`, exported with `SHOP_PROFILE`:  its page's file, `pages/Shop.tsx`, and the rest. */
@@ -428,9 +428,9 @@ ${drawing
   })
 
   test("the profile's textAlso (J16):  small print grey, unless the text says its colour", () => {
-    const profile: ReactProfile = {
-      ...SAMPLE_REACT_PROFILE,
-      layout: { ...SAMPLE_REACT_PROFILE.layout, textAlso: { small: "text-muted-foreground" } }
+    const profile: OutputProfile = {
+      ...SAMPLE_OUTPUT_PROFILE,
+      layout: { ...SAMPLE_OUTPUT_PROFILE.layout, textAlso: { small: "text-muted-foreground" } }
     }
     const page = exported(
       `a "shelf page" is a thing
@@ -462,7 +462,7 @@ a product
       <h3 className="text-base font-medium">{product.name}</h3>
       <p>{product.makerId}</p>
     </article>`)
-    const profile: ReactProfile = { ...SHOP_PROFILE, layout: { ...SHOP_PROFILE.layout, article: "grid" } }
+    const profile: OutputProfile = { ...SHOP_PROFILE, layout: { ...SHOP_PROFILE.layout, article: "grid" } }
     expect(shop(contents, { profile }).files.get("features/cards/components/ProductItem.tsx")).toContain(
       `<article className="grid">`
     )
@@ -720,7 +720,7 @@ export function Pill({ label, actions }: { label: string; actions?: ReactNode })
     const { files, cantWrite } = ReactWriter.exportProject({
       parts: parsed.map((file) => file.match?.AST),
       scope,
-      profile: SAMPLE_REACT_PROFILE,
+      profile: SAMPLE_OUTPUT_PROFILE,
       feature: "desk",
       elements: ELEMENTS
     })
@@ -843,7 +843,7 @@ a "triage page" is a thing
   })
 
   test("an app with no Spell UI, its profile asking for a wrapper (`ui.tree`):  noted once, the profile's to fix", () => {
-    const { cantWrite } = exported(RATED_PAGE, { profile: { ...SAMPLE_REACT_PROFILE, spellUi: false } })
+    const { cantWrite } = exported(RATED_PAGE, { profile: { ...SAMPLE_OUTPUT_PROFILE, spellUi: false } })
     expect(cantWrite.map((it) => it.what)).toEqual([
       "the profile's ui.tree, Spell UI's <ui-tree> through a wrapper",
       "the tag <rating>, in page 'ReviewPage'"
@@ -1069,7 +1069,7 @@ a product
     const wrapped = shop(contents).files.get("features/cards/components/ProductItem.tsx")!
     expect(wrapped).toContain(`<label className="flex items-center gap-2 text-sm">`)
     const ui = SHOP_PROFILE.ui as Record<string, ComponentMap>
-    const profile: ReactProfile = {
+    const profile: OutputProfile = {
       ...SHOP_PROFILE,
       ui: { ...SHOP_PROFILE.ui, checkbox: { ...ui.checkbox!, label: "for" } },
       layout: { ...SHOP_PROFILE.layout, labelFor: { row: "flex items-center gap-2", label: "text-sm" } }
@@ -1262,7 +1262,7 @@ an "atlas page" is a thing
   })
 
   test("a place the profile doesn't map:  noted, never guessed", () => {
-    const { cantWrite } = shop(SHOP_PAGE, { profile: SAMPLE_REACT_PROFILE })
+    const { cantWrite } = shop(SHOP_PAGE, { profile: SAMPLE_OUTPUT_PROFILE })
     expect(cantWrite.map((it) => it.what)).toContain("the place '@acme/shop#shop'")
   })
 
@@ -1561,10 +1561,10 @@ a "report card" is a view
  * An app with no Spell UI and parts of its own:  a type, a grid that hides columns, a screen's frame and title,
  * a date helper;  popovers and the agent picker left out for now.
  */
-const DESK_PROFILE: ReactProfile = {
+const DESK_PROFILE: OutputProfile = {
   ...NO_SPELL_UI,
   data: {
-    ...SAMPLE_REACT_PROFILE.data,
+    ...SAMPLE_OUTPUT_PROFILE.data,
     idType: "string",
     places: { "@acme/shop#desk": { base: "/desk", listsIn: "results" } },
     types: { Ticket: { name: "TicketRow", from: "@/models/tickets", undeclared: ["opened_at"] } }
@@ -1587,9 +1587,9 @@ const DESK_PROFILE: ReactProfile = {
   },
   leftOut: { popup: "the desk has no popovers yet", "agent picker": "the picker isn't built" },
   layout: {
-    ...SAMPLE_REACT_PROFILE.layout,
+    ...SAMPLE_OUTPUT_PROFILE.layout,
     text: {
-      ...SAMPLE_REACT_PROFILE.layout.text,
+      ...SAMPLE_OUTPUT_PROFILE.layout.text,
       placeholder: "italic opacity-50",
       typewriter: "font-mono text-xs",
       anywhere: "break-all"

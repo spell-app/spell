@@ -4,7 +4,7 @@ import { LSP } from "spell/app/lsp"
 import type { ReactExportSource } from "spell/parser/cli/reactExport"
 
 /**
- * `spell react export [page | project] --profile <file>`:  a page, or every page of a project, written into a React
+ * `spell react export [page | project] --output-profile <file>`:  a page, or every page of a project, written into a React
  * app (epic `back2react` P5).
  * - Here, only what needs the app:  finding the project (an address, a folder, a page's file), parsing and compiling
  *   it in memory (it saves nothing).

@@ -293,8 +293,8 @@ export default function languageCommands(spell: Command): void {
     )
     .argument("[target]", "a page's spell file (e.g. @spell/examples/PublicServers/JSONPlaceholder.spell) or a project")
     .option(
-      "--profile <file>",
-      "the app's React profile, a .ts file whose default export is its ReactProfile -- required"
+      "--output-profile <file>",
+      "the app's output profile, a .ts file whose default export is its OutputProfile -- required"
     )
     .option(
       "--out <folder>",

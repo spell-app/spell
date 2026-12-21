@@ -71,9 +71,9 @@ Only what's local is below;  a section named like a WWOD rule extends it.
       Python's page writer keeps the same.
   - `ReactWriter` (epic `back2react`):  a project as React 18 and TypeScript, in an app's own files and folders
     - On `TSWriter`, as `LibraryWriter` is;  loaded by its file, never through the barrel.
-    - Handed a profile of the app (`ReactProfile`, a leaf importing nothing;  Spell's example:  `SampleReactProfile`).
-      - `spell/parser/parser/writers/ReactProfile` is importable on its own, from outside Spell too:
-        a profile kept in an app's folder imports `defineReactProfile()` from it, and loads nothing else.
+    - Handed an output profile of the app (`OutputProfile`, a leaf importing nothing;  Spell's example:  `SampleOutputProfile`).
+      - `spell/parser/parser/writers/OutputProfile` is importable on its own, from outside Spell too:
+        a profile kept in an app's folder imports `defineOutputProfile()` from it, and loads nothing else.
       - Beside the paths and classes, it holds `names` (the app's type and endpoint names over Spell's)
         and `data.idType` (`number` or `string` ids).
     - `ReactWriter.exportProject()`:  the files, by path, and what it couldn't write (`ReactExport`);

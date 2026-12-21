@@ -1,7 +1,7 @@
 import { P } from "spell/parser/parser"
 
 import { isCoreCall, objectText, unwrapped } from "./jsShapes"
-import type { PlaceMap, ReactProfile } from "./ReactProfile"
+import type { PlaceMap, OutputProfile } from "./OutputProfile"
 import { forEachNode } from "./WriterProject"
 
 /** The two endpoint kinds RTK Query has:  a read, and a write. */
@@ -40,7 +40,7 @@ export class ReactData {
   readonly tagTypes = new Set<string>()
 
   constructor(
-    private readonly profile: ReactProfile,
+    private readonly profile: OutputProfile,
     /** The feature folder:  `public-servers`. */
     private readonly feature: string,
     /** The app's own endpoints, reused by method and path. */

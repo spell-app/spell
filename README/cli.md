@@ -1153,8 +1153,8 @@ without saying why.
 `spell react export` writes a page, or every page of a project, into a React 18 or 19 app,
 as its own developers write it:
 plain function components, its data through the app's RTK Query hooks, in the files and folders the app uses.
-- What belongs to the app (its folders, components, endpoints, routes, code style, checks) is in its PROFILE,
-  a `.ts` file kept in the app's folder:  `export default defineReactProfile({ ... })`.
+- What belongs to the app (its folders, components, endpoints, routes, code style, checks) is in its output profile,
+  a `.ts` file kept in the app's folder:  `export default defineOutputProfile({ ... })`.
 - It never guesses:  anything it can't write yet stops it before it writes a file, naming each line.
 - A Spell UI element the app has no component for gets a typed wrapper (`<UiComment>`):
   React 18's form sets properties and hears `ui-*` events through a ref, React 19's is thin.
@@ -1172,15 +1172,15 @@ plain function components, its data through the app's RTK Query hooks, in the fi
 
 | Command | What it does |
 | --- | --- |
-| `spell react export <page> --profile <file>` | writes one page (`@spell/examples/PublicServers/JSONPlaceholder.spell`) and what it needs:  its components, types, endpoints, and a test |
-| `spell react export <project> --profile <file>` | every page of the project |
+| `spell react export <page> --output-profile <file>` | writes one page (`@spell/examples/PublicServers/JSONPlaceholder.spell`) and what it needs:  its components, types, endpoints, and a test |
+| `spell react export <project> --output-profile <file>` | every page of the project |
 
 <details>
 <summary>Its options, and what it does each time</summary>
 
 | Option | What it does |
 | --- | --- |
-| `--profile <file>` | the app's profile (required) |
+| `--output-profile <file>` | the app's output profile (required) |
 | `--app <checkout>` | the folder the profile's `app.src` is under (default the current folder) |
 | `--out <folder>` | the export folder:  each file's last export, and the shell patch (default `~/.spell/react-exports/<app>-<hash>`, one per checkout, outside it) |
 | `--feature <name>` | the feature folder (default the project's name in kebab case, `public-servers`) |

@@ -3,7 +3,7 @@ import { COLOR_SCHEME_CLASSES } from "spell/util/persist/persist.types"
 import { ATTRIBUTES_ONLY } from "./jsShapes"
 import { camel, type ReactElement, type ReactElements } from "./ReactElements"
 import { relativeModule } from "./ReactExportFiles"
-import type { ReactProfile } from "./ReactProfile"
+import type { OutputProfile } from "./OutputProfile"
 
 /****************
  * ### `ReactWrappers`
@@ -24,7 +24,7 @@ import type { ReactProfile } from "./ReactProfile"
  *     and the element's family imported first, by its published name (`import "spell-ui/ui-comment"`), so it's
  *     defined before React first draws it (Spell UI's frameworks guide, "React 19").
  * - The token bridge (`spellUiTheme.ts`, `spell-ui.css`), which every wrapper imports:
- *   - Spell UI's tokens from the app's own (`ReactProfile.spellUi.tokens`), unlayered, so they win
+ *   - Spell UI's tokens from the app's own (`OutputProfile.spellUi.tokens`), unlayered, so they win
  *   - light and dark follow the app's own switch (a class on `<html>`, `darkClass`):
  *     Spell UI's scheme classes, `ColorScheme`'s (`ui-light` / `ui-dark`), and the same `color-scheme`,
  *     put on `<html>` to match.
@@ -38,7 +38,7 @@ export class ReactWrappers {
     /** Spell UI's elements, the app's pinned version's. */
     readonly elements: ReactElements,
     /** The app's profile:  where wrappers go (`wrappers`, its aliases), and `spellUi`. */
-    readonly profile: ReactProfile,
+    readonly profile: OutputProfile,
     /** Which React the app is on:  18 or 19. */
     readonly react: ReactVersion
   ) {}
@@ -359,7 +359,7 @@ if (typeof document !== "undefined") {
 `
   }
 
-  /** `spell-ui.css`:  Spell UI's tokens from the app's (`ReactProfile.spellUi.tokens`). */
+  /** `spell-ui.css`:  Spell UI's tokens from the app's (`OutputProfile.spellUi.tokens`). */
   tokens(): string {
     const tokens = Object.entries((this.profile.spellUi || undefined)?.tokens ?? {})
     return [
@@ -424,7 +424,7 @@ type WrapperProp = {
   defaultOn?: boolean
 }
 
-/** The wrappers' module when the profile names none:  see `ReactProfile.wrappers`. */
+/** The wrappers' module when the profile names none:  see `OutputProfile.wrappers`. */
 const DEFAULT_WRAPPERS = "@/components/spell-ui/{Wrapper}"
 
 /** The token bridge's module, beside the wrappers. */

@@ -1,11 +1,11 @@
 /**
- * A REACT PROFILE:  every choice the React writer (`ReactWriter`) makes that belongs to the app it writes for,
+ * AN OUTPUT PROFILE:  every choice the React writer (`ReactWriter`) makes that belongs to the app it writes for,
  * e.g. where a page's file goes, which of the app's components draws a Spell UI tag, how a place's reads reach its server.
  * - The app's profile lives in the app's own folder, outside Spell, and is checked against this type:
- *   `export default defineReactProfile({ ... })`.
- * - Spell's own example:  `SampleReactProfile`, beside this file.
+ *   `export default defineOutputProfile({ ... })`.
+ * - Spell's own example:  `SampleOutputProfile`, beside this file.
  * - A LEAF:  imports nothing, so a profile in another repo type-checks with this file alone.
- * - Spell's example:  `SampleReactProfile`;  a real one, kept outside Spell, is the stand-in console's.
+ * - Spell's example:  `SampleOutputProfile`;  a real one, kept outside Spell, is the stand-in console's.
  * - Who reads what:
  *   - the writer (`ReactWriter`, `ReactData`):  `app` (paths, aliases, page export), `data`, `views`, `ui`, `icons`,
  *     `layout`, `leftOut`, `helpers`, `names`, `spellUi` (`false`:  no Spell UI);  and Spell UI's wrappers (`ReactWrappers`):
@@ -106,14 +106,14 @@ export type PlaceMap = (
   listsIn?: string
 }
 
-/** One of the app's own helpers, used for a value helper of Spell's:  see `ReactProfile.helpers`. */
+/** One of the app's own helpers, used for a value helper of Spell's:  see `OutputProfile.helpers`. */
 export type HelperMap = ImportRef & {
   /** The helper's name:  `formatDate`. */
   use: string
 }
 
-/** The app's layout and conventions:  see `ReactProfile.app`. */
-export type ReactAppProfile = {
+/** The app's layout and conventions:  see `OutputProfile.app`. */
+export type OutputAppProfile = {
   /** The app's source folder, relative to the checkout the export runs against:  `src`. */
   src: string
   /** The app's import aliases, by prefix:  `{ "@/": "" }` is `@/lib/utils` for `src/lib/utils`. */
@@ -156,8 +156,8 @@ export type ReactAppProfile = {
   format: { quotes: "double" | "single"; semicolons: boolean; width: number; trailingComma?: "all" | "es5" | "none" }
 }
 
-/** How a project's places are read:  see `ReactProfile.data`. */
-export type ReactDataProfile = {
+/** How a project's places are read:  see `OutputProfile.data`. */
+export type OutputDataProfile = {
   /** How reads are written:  the only one so far, RTK Query's. */
   adapter: "rtk-query"
   /**
@@ -206,7 +206,7 @@ export type ReactDataProfile = {
  * The app's shared files a new page touches:  the export command prints a patch to them, never writes them.
  * - Each is a path under `app.src`.
  */
-export type ReactShellProfile = {
+export type OutputShellProfile = {
   /** The route constants, and the object holding them:  `{ file: "app/routes.ts", object: "ROUTES" }`. */
   routes: { file: string; object: string }
   /** The router, which loads each page lazily. */
@@ -242,7 +242,7 @@ export type ReactChecks = {
 }
 
 /** How drawing looks in the app:  layout words to its classes. */
-export type ReactLayoutProfile = {
+export type OutputLayoutProfile = {
   /** A stack's `spacing` words, `sm`, as a gap class:  `gap-2`. */
   spacing: Record<string, string>
   /** A text's `color`, `size` and switches (`bold`, `all-caps`) as classes:  `grey` => `text-muted-foreground`. */
@@ -287,7 +287,7 @@ export type ReactLayoutProfile = {
  * Spell UI in the app:  its wrappers' React, and its token bridge (`ReactWrappers`).
  * - Each optional:  left out, the export's guess (`react`) or Spell UI's own (`tokens`).
  */
-export type ReactSpellUIProfile = {
+export type OutputSpellUIProfile = {
   /**
    * The React the wrappers are written for:  18 sets properties and hears events through a ref;  19 does that itself.
    * - Default:  the major version of `react` in the app's `package.json`, else 18.
@@ -303,13 +303,13 @@ export type ReactSpellUIProfile = {
 }
 
 /** Everything the React writer is told about the app it writes for. */
-export type ReactProfile = {
+export type OutputProfile = {
   /** The app's layout and conventions. */
-  app: ReactAppProfile
+  app: OutputAppProfile
   /** How its places are read. */
-  data: ReactDataProfile
+  data: OutputDataProfile
   /** Its shared files a new page touches. */
-  shell: ReactShellProfile
+  shell: OutputShellProfile
   /** The checks the export command runs in the app's checkout once it has written:  none, none run. */
   checks?: ReactChecks
   /** Spell views the app already has a component for, by the view's Spell name:  `"page head"`. */
@@ -332,7 +332,7 @@ export type ReactProfile = {
    */
   wrappers?: string
   /**
-   * Spell UI in the app:  which React its wrappers are written for, and its token bridge (`ReactSpellUIProfile`).
+   * Spell UI in the app:  which React its wrappers are written for, and its token bridge (`OutputSpellUIProfile`).
    * - `false`:  the app ships NO Spell UI, so every Spell UI tag is drawn by one of the app's own components (`ui`).
    *   - A tag `ui` names no component for stops the export, naming the tag and the page or view it's in.
    *   - No wrapper is written or imported, nor the files they share (`useElement.ts`, the token bridge), and the
@@ -342,7 +342,7 @@ export type ReactProfile = {
    *   - Layout words (`stack`, `text`, `header` ...), the project's own views and plain HTML are written as ever.
    * - Left out (the default):  a tag with no component is Spell UI's own element, through its wrapper.
    */
-  spellUi?: ReactSpellUIProfile | false
+  spellUi?: OutputSpellUIProfile | false
   /**
    * Tags the app has nothing for YET, each with why:  `{ popup: "the desk has no popovers yet" }`.
    * - Keyed by the tag in words, one of Spell UI's (`popup`) or a view of the project's (`agent picker`).
@@ -355,7 +355,7 @@ export type ReactProfile = {
    */
   leftOut?: Record<string, string>
   /** How drawing looks. */
-  layout: ReactLayoutProfile
+  layout: OutputLayoutProfile
   /**
    * The app's own helpers, for Spell's value helpers it has one for.
    * - Keyed by the core helper's name (`dateAs`), or by the Spell words that say it (`"as a date and time"`):
@@ -373,7 +373,7 @@ export type ReactProfile = {
   names?: { types?: Record<string, string>; endpoints?: Record<string, string> }
 }
 
-/** `profile`, checked against `ReactProfile`:  a profile file's default export. */
-export function defineReactProfile(profile: ReactProfile): ReactProfile {
+/** `profile`, checked against `OutputProfile`:  a profile file's default export. */
+export function defineOutputProfile(profile: OutputProfile): OutputProfile {
   return profile
 }

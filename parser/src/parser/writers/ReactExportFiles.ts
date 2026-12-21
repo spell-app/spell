@@ -1,4 +1,4 @@
-import type { ReactProfile } from "./ReactProfile"
+import type { OutputProfile } from "./OutputProfile"
 
 /****************
  * ### `ReactExportFiles`
@@ -14,7 +14,7 @@ import type { ReactProfile } from "./ReactProfile"
 export class ReactExportFiles {
   constructor(
     /** The app's profile. */
-    readonly profile: ReactProfile,
+    readonly profile: OutputProfile,
     /** The feature folder the export writes into:  `public-servers`. */
     readonly feature: string
   ) {}

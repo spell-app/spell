@@ -23,7 +23,7 @@ const PILOT = resolve(import.meta.dirname, "../../../spaces/@spell/examples/Publ
 const PAGE = "features/public-servers/pages/RestCountries.tsx"
 
 /** The sample profile, the pilot's place added. */
-const PROFILE = `import { SAMPLE_REACT_PROFILE as S } from "spell/parser/parser/writers/SampleReactProfile"
+const PROFILE = `import { SAMPLE_OUTPUT_PROFILE as S } from "spell/parser/parser/writers/SampleOutputProfile"
 const places = { ...S.data.places, "@spell/examples/PublicServers#rest_countries": { base: "/restcountries" } }
 export default { ...S, data: { ...S.data, places } }
 `
@@ -41,7 +41,7 @@ writeFileSync(join(TOP, "profile.ts"), PROFILE)
 
 /** `spell react export` of the pilot:  its exit code and what it printed. */
 function exportPilot(): { code: number | null; printed: string } {
-  const args = [SPELL, "react", "export", PILOT, "--profile", join(TOP, "profile.ts"), "--app", APP, "--out", OUT]
+  const args = [SPELL, "react", "export", PILOT, "--output-profile", join(TOP, "profile.ts"), "--app", APP, "--out", OUT]
   const run = spawnSync(process.execPath, [...args, "--no-checks"], { encoding: "utf8", timeout: TIMEOUT })
   return { code: run.status, printed: `${run.stdout}${run.stderr}` }
 }
@@ -103,7 +103,7 @@ describe("spell react export, into an app that ships no Spell UI (`spellUi: fals
       const strict = join(TOP, "strict")
       mkdirSync(join(strict, "app/acme-desk/src"), { recursive: true })
       writeFileSync(join(strict, "profile.ts"), PROFILE.replace("{ ...S,", "{ ...S, spellUi: false,"))
-      const args = [SPELL, "react", "export", PILOT, "--profile", join(strict, "profile.ts")]
+      const args = [SPELL, "react", "export", PILOT, "--output-profile", join(strict, "profile.ts")]
       const run = spawnSync(
         process.execPath,
         [...args, "--app", join(strict, "app"), "--out", join(strict, "out"), "--no-checks"],

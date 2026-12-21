@@ -261,7 +261,7 @@ export type ExplainOptions = GlobalOptions & {
 
 /**
  * `spell react export` flags (epic `back2react` P5).
- * - `profile`:  the app's React profile, a `.ts` file whose default export is a `ReactProfile` -- required
+ * - `outputProfile`:  the app's output profile, a `.ts` file whose default export is a `OutputProfile` -- required
  * - `out`:  the export folder, where each file's last export is kept and the shell patch written;
  *   default `~/.spell/react-exports/<app>-<hash>/`, one per checkout
  * - `app`:  the folder the profile's `app.src` is under -- default the current folder
@@ -269,7 +269,7 @@ export type ExplainOptions = GlobalOptions & {
  * - `checks`:  `false` (`--no-checks`) skips the app's checks
  */
 export type ReactExportOptions = GlobalOptions & {
-  profile?: string
+  outputProfile?: string
   out?: string
   app?: string
   feature?: string

@@ -479,7 +479,7 @@ export const HELPER_FUNCTIONS: Readonly<Record<string, string>> = {
 }
 
 /**
- * Spell's words for a value helper, as a profile may name it (`ReactProfile.helpers`), and the call they compile to:
+ * Spell's words for a value helper, as a profile may name it (`OutputProfile.helpers`), and the call they compile to:
  * the core helper, and the values it's handed after the first, as written.
  * - e.g. `"as a date and time"` is `core.dateAs(date, "date and time")`:  the app's helper is handed the date alone.
  * - TODO: P4 finishes it -- `"includes, on a search"`, the stand-in's `filterBySearch()`, takes a list, not two values

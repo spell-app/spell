@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vite-plus/test"
 
 import { ReactElements } from "spell/parser/parser/writers/ReactElements"
-import { defineReactProfile } from "spell/parser/parser/writers/ReactProfile"
+import { defineOutputProfile } from "spell/parser/parser/writers/OutputProfile"
 import { ReactWrappers } from "spell/parser/parser/writers/ReactWrappers"
-import { SAMPLE_REACT_PROFILE } from "spell/parser/parser/writers/SampleReactProfile"
+import { SAMPLE_OUTPUT_PROFILE } from "spell/parser/parser/writers/SampleOutputProfile"
 
 /** A few of Spell UI's elements, as its element list (`custom-elements.json`) has them. */
 const MANIFEST = {
@@ -61,7 +61,7 @@ const MANIFEST = {
 const ELEMENTS = ReactElements.fromManifest(MANIFEST, "app")
 
 /** The wrappers of `tags`, for React `react`, with `profile`'s settings. */
-function wrappers(tags: string[], react: 18 | 19 = 18, profile = SAMPLE_REACT_PROFILE) {
+function wrappers(tags: string[], react: 18 | 19 = 18, profile = SAMPLE_OUTPUT_PROFILE) {
   const notes: string[] = []
   const files = new ReactWrappers(ELEMENTS, profile, react).files(tags, notes)
   return { files, notes }
@@ -132,8 +132,8 @@ describe("ReactWrappers", () => {
   })
 
   test("the token bridge:  the app's tokens, and Spell UI's scheme classes following the app's dark class", () => {
-    const profile = defineReactProfile({
-      ...SAMPLE_REACT_PROFILE,
+    const profile = defineOutputProfile({
+      ...SAMPLE_OUTPUT_PROFILE,
       spellUi: { tokens: { "--ui-primary": "hsl(var(--primary))" }, darkClass: "theme-dark" }
     })
     const { files } = wrappers(["ui-comment"], 18, profile)
@@ -146,9 +146,9 @@ describe("ReactWrappers", () => {
   })
 
   test("a wrapper module outside the app's aliases, or a tag Spell UI doesn't have:  not written, and said", () => {
-    const profile = defineReactProfile({
-      ...SAMPLE_REACT_PROFILE,
-      ui: { ...SAMPLE_REACT_PROFILE.ui, comment: { element: "ui-comment", wrapper: "lib/UiComment" } }
+    const profile = defineOutputProfile({
+      ...SAMPLE_OUTPUT_PROFILE,
+      ui: { ...SAMPLE_OUTPUT_PROFILE.ui, comment: { element: "ui-comment", wrapper: "lib/UiComment" } }
     })
     const { files, notes } = wrappers(["ui-dropdown", "ui-comment", "ui-dial"], 18, profile)
     expect(files.has("components/spell-ui/UiDropdown.tsx")).toBe(true)
@@ -159,7 +159,7 @@ describe("ReactWrappers", () => {
   })
 
   test("setup():  the Vite settings and <ui-root appContext> the app's shell needs", () => {
-    const setup = new ReactWrappers(ELEMENTS, SAMPLE_REACT_PROFILE, 18).setup().join("\n")
+    const setup = new ReactWrappers(ELEMENTS, SAMPLE_OUTPUT_PROFILE, 18).setup().join("\n")
     expect(setup).toContain('resolve: { dedupe: ["solid-js", "@solidjs/web"] }')
     expect(setup).toContain("manualChunks")
     expect(setup).toContain(`import { UiRoot } from "@/components/spell-ui/UiRoot"`)

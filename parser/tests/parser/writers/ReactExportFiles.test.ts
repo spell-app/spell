@@ -9,11 +9,11 @@ import {
   relativeModule,
   wordsOf
 } from "spell/parser/parser/writers/ReactExportFiles"
-import { SAMPLE_REACT_PROFILE } from "spell/parser/parser/writers/SampleReactProfile"
+import { SAMPLE_OUTPUT_PROFILE } from "spell/parser/parser/writers/SampleOutputProfile"
 
 /** `ReactExportFiles`:  the export's own files and paths, on the sample profile's layout. */
 
-const LAYOUT = new ReactExportFiles(SAMPLE_REACT_PROFILE, "cards")
+const LAYOUT = new ReactExportFiles(SAMPLE_OUTPUT_PROFILE, "cards")
 
 /** A feature's `api.ts`, as `ReactData` ends one. */
 const API = `export const cardsApi = deskApi.injectEndpoints({
@@ -132,11 +132,11 @@ vi.mock("@/services/api", () => hooks)`)
     const both = LAYOUT.pageTest(page, new Map([...FILES, ...files]))
     expect(both).toContain(`vi.mock("../api", () => hooks)\nvi.mock("@/services/api", () => hooks)`)
     const saying = new ReactExportFiles(
-      { ...SAMPLE_REACT_PROFILE, app: { ...SAMPLE_REACT_PROFILE.app, test: { ...SAMPLE_REACT_PROFILE.app.test, saysEnvironment: true } } },
+      { ...SAMPLE_OUTPUT_PROFILE, app: { ...SAMPLE_OUTPUT_PROFILE.app, test: { ...SAMPLE_OUTPUT_PROFILE.app.test, saysEnvironment: true } } },
       "cards"
     )
     expect(saying.pageTest(page, FILES).split("\n")[0]).toBe(
-      `// @vitest-environment ${SAMPLE_REACT_PROFILE.app.test.environment}`
+      `// @vitest-environment ${SAMPLE_OUTPUT_PROFILE.app.test.environment}`
     )
   })
 
@@ -149,8 +149,8 @@ vi.mock("@/services/api", () => hooks)`)
   test("a file's module goes through the alias reaching furthest into its path;  an index file is its folder", () => {
     const layout = new ReactExportFiles(
       {
-        ...SAMPLE_REACT_PROFILE,
-        app: { ...SAMPLE_REACT_PROFILE.app, aliases: { "@/": "", "@features/": "features/" } }
+        ...SAMPLE_OUTPUT_PROFILE,
+        app: { ...SAMPLE_OUTPUT_PROFILE.app, aliases: { "@/": "", "@features/": "features/" } }
       },
       "cards"
     )

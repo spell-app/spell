@@ -35,7 +35,7 @@ import {
   wordsOf,
   type ExportedPage
 } from "spell/parser/parser/writers/ReactExportFiles"
-import type { ReactChecks, ReactProfile } from "spell/parser/parser/writers/ReactProfile"
+import type { ReactChecks, OutputProfile } from "spell/parser/parser/writers/OutputProfile"
 import { ReactWriter } from "spell/parser/parser/writers/ReactWriter"
 import type { ReactExportOptions } from "spell/parser/cli"
 import { ReactShellPatch, ShellPage } from "./reactShellPatch"
@@ -71,8 +71,8 @@ export type ReactExportSettings = {
   print?: (line: string) => void
   /** Run a check's command in `cwd`, resolving to its exit code:  default `CLI.runChild()`. */
   runCheck?: (command: string, args: string[], cwd: string) => Promise<number>
-  /** The profile, already loaded:  default `options.profile`, loaded with `tsx`. */
-  profile?: ReactProfile
+  /** The profile, already loaded:  default `options.outputProfile`, loaded with `tsx`. */
+  profile?: OutputProfile
 }
 
 /** What an export did:  see `exportToReact()`. */
@@ -102,7 +102,7 @@ export async function exportToReact(
   { print = printLine, runCheck = defaultRunCheck, profile: givenProfile }: ReactExportSettings = {}
 ): Promise<ReactExportResult> {
   const app = resolve(options.app ?? process.cwd())
-  const profile = givenProfile ?? (await loadProfile(options.profile))
+  const profile = givenProfile ?? (await loadProfile(options.outputProfile))
   const src = join(app, profile.app.src)
   if (!existsSync(src)) throw new CLI.CliError(`no folder ${profile.app.src} in ${app}:  pass the app's folder, --app`)
   const checkout = checkoutOf(src, app)
@@ -193,11 +193,11 @@ export async function exportToReact(
 /**
  * The profile at `file`:  its default export.
  * - It's TypeScript, kept in the app's folder:  bundled with esbuild (what `tsx` runs on) into one module, then loaded,
- *   so its own imports work wherever it is;  `spell/...` (its `defineReactProfile()`) is this kit's source.
+ *   so its own imports work wherever it is;  `spell/...` (its `defineOutputProfile()`) is this kit's source.
  * - throws a `CLI.CliError` with no file, or one with no profile as its default export;  esbuild's error when it won't build
  */
-export async function loadProfile(file: string | undefined): Promise<ReactProfile> {
-  if (!file) throw new CLI.CliError("which profile?  --profile <file>, the app's React profile")
+export async function loadProfile(file: string | undefined): Promise<OutputProfile> {
+  if (!file) throw new CLI.CliError("which profile?  --output-profile <file>, the app's output profile")
   const path = resolve(file)
   if (!existsSync(path)) throw new CLI.CliError(`no profile at ${path}`)
   const { build } = await import("esbuild")
@@ -227,9 +227,9 @@ export async function loadProfile(file: string | undefined): Promise<ReactProfil
   }
   const profile = loaded.default
   if (!profile || typeof profile !== "object" || !("app" in profile)) {
-    throw new CLI.CliError(`${file} has no profile as its default export:  export default defineReactProfile({ ... })`)
+    throw new CLI.CliError(`${file} has no profile as its default export:  export default defineOutputProfile({ ... })`)
   }
-  return profile as ReactProfile
+  return profile as OutputProfile
 }
 
 /**
@@ -345,7 +345,7 @@ export function elementsFor(checkout: string): ReactElements | undefined {
  * - A light scan of the text, not a type check:  a path built in code it can't read is skipped.
  * - The feature's own `api.ts` is left out:  it's what this export writes.
  */
-export function endpointsIn(src: string, profile: ReactProfile, layout: ReactExportFiles): ReactEndpoint[] {
+export function endpointsIn(src: string, profile: OutputProfile, layout: ReactExportFiles): ReactEndpoint[] {
   const own = layout.filled(profile.app.api.file)
   const endpoints: ReactEndpoint[] = []
   for (const pattern of profile.data.reuse ?? []) {
@@ -380,7 +380,7 @@ export function endpointsInText(text: string, from: string): ReactEndpoint[] {
 }
 
 /** The profile's code style, as the formatter takes it. */
-function formatOptions(profile: ReactProfile): SRV.FormatOptions {
+function formatOptions(profile: OutputProfile): SRV.FormatOptions {
   const { quotes, semicolons, width, trailingComma } = profile.app.format
   return {
     singleQuote: quotes === "single",
@@ -436,7 +436,7 @@ function shellPatch({
   src: string
   app: string
   out: string
-  profile: ReactProfile
+  profile: OutputProfile
   layout: ReactExportFiles
   pages: ExportedPage[]
   source: ReactExportSource
@@ -491,7 +491,7 @@ function shellPageFor(
   page: ExportedPage,
   layout: ReactExportFiles,
   source: ReactExportSource,
-  profile: ReactProfile
+  profile: OutputProfile
 ): ShellPage {
   const plain = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "")
   const fileName = source.files

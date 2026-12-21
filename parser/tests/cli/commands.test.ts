@@ -79,7 +79,7 @@ describe("the language's spell commands (epic repo-split P13)", () => {
     const react = spell.commands.find((command) => command.name() === "react")!
     const exported = react.commands.find((command) => command.name() === "export")!
     expect(exported.options.map((option) => option.long)).toEqual([
-      "--profile",
+      "--output-profile",
       "--out",
       "--app",
       "--feature",
