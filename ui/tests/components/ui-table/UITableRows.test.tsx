@@ -568,3 +568,186 @@ describe("<ui-table fixed> rows and cells", () => {
     expect(scroller.classList.contains("sideways")).toBe(true)
   })
 })
+
+describe("<ui-table resizable-columns> rows and cells", () => {
+  /** A header row:  a flexible name column, a 10em one, a 6em one;  two rows, one with a long name. */
+  const SIZED =
+    `<ui-row header><ui-cell min-width="8em">Name</ui-cell><ui-cell width="10em">Revision</ui-cell>` +
+    `<ui-cell width="6em">Notes</ui-cell></ui-row>` +
+    `<ui-row><ui-cell>Jill</ui-cell><ui-cell>${"long-revision-".repeat(4)}</ui-cell><ui-cell>a</ui-cell></ui-row>` +
+    `<ui-row><ui-cell>Jamie</ui-cell><ui-cell>r2</ui-cell><ui-cell>b</ui-cell></ui-row>`
+
+  /** Render it in a box 800px wide. */
+  async function resizable(attributes = "resizable-columns fixed single-line", inner = SIZED) {
+    const wrapper = await ElementFixture.render<HTMLElement>(
+      `<div style="width: 800px"><ui-table ${attributes}>${inner}</ui-table></div>`
+    )
+    await ElementFixture.settle()
+    await ElementFixture.tick()
+    return wrapper.querySelector<TableDOMElement>("ui-table")!
+  }
+
+  /** The header cells, in order. */
+  function heads(host: Element): HTMLElement[] {
+    return [...host.querySelectorAll<HTMLElement>("ui-row[header] > ui-cell")]
+  }
+
+  /** Header cell `head`'s handle, if it draws one. */
+  function handleOf(head: Element): HTMLElement | null {
+    return head.shadowRoot!.querySelector<HTMLElement>("[part~=resize-handle]")
+  }
+
+  /** Drag `handle` across by `moved` px, then let go. */
+  async function dragAcross(handle: HTMLElement, moved: number) {
+    handle.setPointerCapture = () => undefined
+    const fire = (type: string, clientX: number) =>
+      handle.dispatchEvent(new PointerEvent(type, { clientX, button: 0, bubbles: true, composed: true }))
+    fire("pointerdown", 100)
+    fire("pointermove", 100 + moved / 2)
+    fire("pointermove", 100 + moved)
+    fire("pointerup", 100 + moved)
+    await ElementFixture.tick()
+  }
+
+  /** `cell`'s width, whole px. */
+  const widthOf = (cell: Element) => Math.round(cell.getBoundingClientRect().width)
+
+  it("draws a handle on each header cell's right edge, 8px wide, a separator named for its heading", async () => {
+    const host = await resizable()
+    const [name, revision] = heads(host)
+    const handle = handleOf(revision!)!
+    expect(handle.getAttribute("role")).toBe("separator")
+    expect(handle.getAttribute("aria-label")).toBe("Resize Revision")
+    expect(handle.tabIndex).toBe(0)
+    const box = handle.getBoundingClientRect()
+    expect(box.width).toBe(8)
+    expect(Math.round(box.right)).toBe(Math.round(revision!.getBoundingClientRect().right))
+    expect(handleOf(name!)).not.toBeNull()
+    // the body's cells draw none
+    expect(handleOf(host.querySelector("ui-row:nth-child(2) > ui-cell")!)).toBeNull()
+    await expectAccessible(host)
+  })
+
+  it("draws none without resizable-columns", async () => {
+    const host = await resizable("fixed single-line")
+    expect(heads(host).map(handleOf)).toEqual([null, null, null])
+  })
+
+  it("dragged:  the column follows the pointer, the flexible one gives up the room, and it's sent", async () => {
+    const host = await resizable()
+    const [name, revision, notes] = heads(host)
+    const [nameBefore, revisionBefore, notesBefore] = [name!, revision!, notes!].map(widthOf)
+    const sent = vi.fn()
+    host.addEventListener("ui-column-resized", (event) => sent((event as CustomEvent).detail))
+    await dragAcross(handleOf(revision!)!, 60)
+    expect(widthOf(revision!)).toBe(revisionBefore! + 60)
+    expect(widthOf(notes!)).toBe(notesBefore)
+    expect(widthOf(name!)).toBe(nameBefore! - 60)
+    expect(sent).toHaveBeenCalledTimes(1)
+    expect(sent.mock.calls[0]![0]).toMatchObject({ column: 1, width: revisionBefore! + 60, flexible: false })
+  })
+
+  it("never narrower than its heading's words", async () => {
+    const host = await resizable()
+    const revision = heads(host)[1]!
+    await dragAcross(handleOf(revision)!, -400)
+    const least = widthOf(revision)
+    expect(least).toBeGreaterThan(20)
+    // its words on one line, uncut
+    expect(revision.scrollWidth).toBeLessThanOrEqual(revision.clientWidth + 1)
+  })
+
+  it("the flexible column:  sent as flexible, and the table still fills its box", async () => {
+    const host = await resizable()
+    const name = heads(host)[0]!
+    const sent = vi.fn()
+    host.addEventListener("ui-column-resized", (event) => sent((event as CustomEvent).detail))
+    const before = widthOf(name)
+    await dragAcross(handleOf(name)!, 40)
+    expect(widthOf(name)).toBe(before + 40)
+    expect(sent.mock.calls[0]![0]).toMatchObject({ column: 0, width: before + 40, flexible: true })
+    const tracks = host.shadowRoot!.querySelector<HTMLElement>(".scroller")!.style.getPropertyValue("--_table-tracks")
+    expect(tracks).toBe(`minmax(${before + 40}px, 1fr) 10em 6em`)
+  })
+
+  it("wider than its box:  the table scrolls sideways", async () => {
+    const host = await resizable()
+    await dragAcross(handleOf(heads(host)[2]!)!, 900)
+    const scroller = host.shadowRoot!.querySelector<HTMLElement>(".scroller")!
+    expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth)
+    // the scroller hears of it as a frame is laid out (its `ResizeObserver` on the first row)
+    await expect.poll(() => scroller.classList.contains("sideways")).toBe(true)
+  })
+
+  it("Left / Right step the focused handle, Shift ten steps;  sent each time", async () => {
+    const host = await resizable()
+    const notes = heads(host)[2]!
+    const before = widthOf(notes)
+    const sent = vi.fn()
+    host.addEventListener("ui-column-resized", () => sent())
+    handleOf(notes)!.focus()
+    await userEvent.keyboard("{ArrowRight}")
+    await ElementFixture.tick()
+    expect(widthOf(notes)).toBe(before + 16)
+    await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}")
+    await ElementFixture.tick()
+    expect(widthOf(notes)).toBe(before + 16 + 160)
+    await userEvent.keyboard("{ArrowLeft}")
+    await ElementFixture.tick()
+    expect(widthOf(notes)).toBe(before + 160)
+    expect(sent).toHaveBeenCalledTimes(3)
+    expect(handleOf(notes)!.getAttribute("aria-valuenow")).toBe(String(before + 160))
+  })
+
+  it("a double-click fits the column to its widest value", async () => {
+    const host = await resizable()
+    const revision = heads(host)[1]!
+    handleOf(revision)!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, composed: true }))
+    await ElementFixture.tick()
+    const long = host.querySelector("ui-row:nth-child(2) > ui-cell:nth-child(2)")!
+    expect(long.scrollWidth).toBeLessThanOrEqual(long.clientWidth + 1)
+    expect(widthOf(revision)).toBe(widthOf(long))
+  })
+
+  it("a click or Enter on the handle never sorts its column", async () => {
+    const host = await resizable("resizable-columns sortable fixed single-line")
+    const sorting = vi.fn()
+    host.addEventListener("ui-sorting", sorting)
+    const handle = handleOf(heads(host)[1]!)!
+    handle.click()
+    handle.focus()
+    await userEvent.keyboard("{Enter}")
+    expect(sorting).not.toHaveBeenCalled()
+  })
+
+  it("Escape while dragging puts the column back", async () => {
+    const host = await resizable()
+    const notes = heads(host)[2]!
+    const before = widthOf(notes)
+    const handle = handleOf(notes)!
+    handle.setPointerCapture = () => undefined
+    const fire = (type: string, clientX: number) =>
+      handle.dispatchEvent(new PointerEvent(type, { clientX, button: 0, bubbles: true, composed: true }))
+    fire("pointerdown", 100)
+    fire("pointermove", 180)
+    await ElementFixture.tick()
+    expect(widthOf(notes)).toBe(before + 80)
+    // wherever the focus is:  a press never focuses the handle
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }))
+    fire("pointerup", 180)
+    await ElementFixture.tick()
+    expect(widthOf(notes)).toBe(before)
+  })
+
+  it("the page's width for the head wins once it changes:  a kept width handed back", async () => {
+    const host = await resizable()
+    const notes = heads(host)[2]!
+    await dragAcross(handleOf(notes)!, 50)
+    const dragged = widthOf(notes)
+    notes.setAttribute("width", "12em")
+    await ElementFixture.tick()
+    const em = parseFloat(getComputedStyle(host).fontSize)
+    expect(widthOf(notes)).toBe(Math.round(12 * em))
+    expect(widthOf(notes)).not.toBe(dragged)
+  })
+})

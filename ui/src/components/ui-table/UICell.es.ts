@@ -12,5 +12,7 @@ export const cellEs = {
   name: "celda",
   aka: ["celda", "celda de tabla", "celda de encabezado"],
   attributes: { header: "encabezado", rows: "filas" },
-  slots: { head: "cabeza" }
+  slots: { head: "cabeza" },
+  parts: { "resize-handle": "asa-ancho" },
+  texts: { "resize-column": "Cambiar el ancho de {head}" }
 } as const satisfies E.TagDictionary

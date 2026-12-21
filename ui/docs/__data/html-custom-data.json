@@ -61927,7 +61927,7 @@
       "name": "ui-table",
       "description": {
         "kind": "markdown",
-        "value": "A table displays a collection of data grouped into rows.\n\nAlso known as:  data table, data grid, grid, spreadsheet.\n\n**Slots:**  default, `caption`\n\n**Events:**  `ui-editing`, `ui-searching`, `ui-sorting`"
+        "value": "A table displays a collection of data grouped into rows.\n\nAlso known as:  data table, data grid, grid, spreadsheet.\n\n**Slots:**  default, `caption`\n\n**Events:**  `ui-editing`, `ui-column-resized`, `ui-searching`, `ui-sorting`"
       },
       "attributes": [
         {
@@ -62367,6 +62367,13 @@
               "name": "descending"
             }
           ]
+        },
+        {
+          "name": "resizable-columns",
+          "description": {
+            "kind": "markdown",
+            "value": "Rows and cells:  people drag a handle on each header cell's right edge to widen or narrow its column, never narrower than its heading's words;  a double-click fits the column to its widest value (the rows drawn), and the focused handle steps it with Left / Right (Shift:  ten steps).  Every other column keeps its width:  in a `fixed` table a column with no `width` gives up room as another grows, then the table scrolls sideways.  Each change is sent as `ui-column-resized`, to keep and hand back as the head's `width` (or `min-width`, a column sharing what's left).  Not `resizable`, which drags the table's height.\n\nTakes:  flag (present / absent)"
+          }
         },
         {
           "name": "client-sort",

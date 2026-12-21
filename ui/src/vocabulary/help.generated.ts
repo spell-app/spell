@@ -2289,6 +2289,8 @@ export const HELP_TABLE: Readonly<
       sort: "The page's sort it shows and sets, `{ by, descending }` (`TableSortValue`): the header whose `sort` is its `by` is the sorted one, so `sort-column` and `sort-direction` follow it.",
       search:
         "The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`: each header with a `search` has a box in a row of its own under the headings, holding its text, so every box lines up.",
+      "resizable-columns":
+        "Rows and cells: people drag a handle on each header cell's right edge to widen or narrow its column, never narrower than its heading's words; a double-click fits the column to its widest value (the rows drawn), and the focused handle steps it with Left / Right (Shift: ten steps).",
       "client-sort":
         "Slotted tables: reorder the `tbody` rows by the sorted column's cell text on `ui-sorting` (numeric-aware).",
       "column-defs":

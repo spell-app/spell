@@ -6522,7 +6522,12 @@
         }
       ],
       "events": [],
-      "parts": [],
+      "parts": [
+        {
+          "name": "resize-handle",
+          "description": "A header cell of a `<ui-table resizable-columns>`:  the handle on its right edge that resizes its column, a thin line as it's hovered, dragged or focused."
+        }
+      ],
       "states": [
         {
           "name": "header",
@@ -6531,6 +6536,14 @@
         {
           "name": "in-table",
           "description": "Set while it's in a `<ui-table>`."
+        },
+        {
+          "name": "resizable",
+          "description": "Set while it draws its column's resize handle (a header cell of a `<ui-table resizable-columns>`)."
+        },
+        {
+          "name": "resizing",
+          "description": "Set while its column's handle is dragged."
         },
         {
           "name": "disabled",
@@ -6581,7 +6594,13 @@
           "description": "`on-platform` names some devices;  `on-phone`, `on-tablet` and `on-desktop` say which.  On any other device it's hidden."
         }
       ],
-      "texts": [],
+      "texts": [
+        {
+          "key": "resize-column",
+          "text": "Resize {head}",
+          "description": "The resize handle's name, read out (never shown):  its column's heading, `{head}`."
+        }
+      ],
       "mainTag": "ui-table",
       "main": false,
       "page": false,
@@ -52131,6 +52150,11 @@
           "description": "The page's search it shows and sets, `{ texts }` (`TableSearchValue`), each text by a header's `search`:  each header with a `search` has a box in a row of its own under the headings, holding its text, so every box lines up.  Typing in one asks for the next (`ui-searching`, with `search`);  not cancelled, the table holds it.  The table never filters its own rows:  the page reads them again.  `onPage`, the `search`es matched on the page rather than by the rows' server:  their boxes are marked, quietly."
         },
         {
+          "name": "resizable-columns",
+          "kind": "boolean",
+          "description": "Rows and cells:  people drag a handle on each header cell's right edge to widen or narrow its column, never narrower than its heading's words;  a double-click fits the column to its widest value (the rows drawn), and the focused handle steps it with Left / Right (Shift:  ten steps).  Every other column keeps its width:  in a `fixed` table a column with no `width` gives up room as another grows, then the table scrolls sideways.  Each change is sent as `ui-column-resized`, to keep and hand back as the head's `width` (or `min-width`, a column sharing what's left).  Not `resizable`, which drags the table's height."
+        },
+        {
           "name": "client-sort",
           "kind": "boolean",
           "description": "Slotted tables:  reorder the `tbody` rows by the sorted column's cell text on `ui-sorting` (numeric-aware).  Off, the app sorts its own rows."
@@ -52374,6 +52398,11 @@
           "description": "`editable`:  cells were changed, a row added or removed, as `{ edits, originalEvent }` (`TableEdit[]`, one keystroke, paste or click together).  Not cancelled, the table shows them in new `rows` of its own;  `preventDefault()` when the page writes them itself (a Spell program's things), and hands the table its rows."
         },
         {
+          "name": "ui-column-resized",
+          "detail": "TableColumnResizeDetail",
+          "description": "`resizable-columns`:  a column's handle was let go, stepped with a key or double-clicked, as `{ column, key, width, flexible, originalEvent }`:  `width` in whole px, to keep and give back as its head's `width`, or with `flexible` (a `fixed` table's column with no `width`), its `min-width`."
+        },
+        {
           "name": "ui-searching",
           "detail": "{ key: string, text: string, search: TableSearchValue, originalEvent?: Event }",
           "cancelable": true,
@@ -52412,6 +52441,10 @@
         {
           "name": "rows",
           "description": "Set while it holds `<ui-row>`s rather than a native table:  a CSS grid, its rows subgrids."
+        },
+        {
+          "name": "resizable-columns",
+          "description": "Set while its columns are resized by people (`resizable-columns`, rows and cells):  each cell fills its column, never its own `width`."
         },
         {
           "name": "captioned",
@@ -75486,6 +75519,11 @@
           "name": "--ui-table-stack-by",
           "default": "var(--ui-stack-with, viewport)",
           "type": "other"
+        },
+        {
+          "name": "--ui-table-resize-handle-color",
+          "default": "currentColor",
+          "type": "color"
         }
       ]
     },

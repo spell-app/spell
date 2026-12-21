@@ -55765,6 +55765,11 @@ export interface UITableEventMap {
    */
   "ui-editing": CustomEvent<UIT.TableEditDetail>
   /**
+   * `ui-column-resized`:  `resizable-columns`:  a column's handle was let go, stepped with a key or double-clicked, as `{ column, key, width, flexible, originalEvent }`:  `width` in whole px, to keep and give back as its head's `width`, or with `flexible` (a `fixed` table's column with no `width`), its `min-width`.
+   * - `event.detail`:  `TableColumnResizeDetail`
+   */
+  "ui-column-resized": CustomEvent<UIT.TableColumnResizeDetail>
+  /**
    * `ui-searching`:  With a `search`:  a header's box was typed in;  `preventDefault()` keeps the current search (a Spell page cancels it and sets its own, which the table then shows).
    * - `event.detail`:  `{ key: string, text: string, search: TableSearchValue, originalEvent?: Event }`
    * - cancelable:  `preventDefault()` vetoes it
@@ -56137,6 +56142,16 @@ export interface UITableAttributes {
    */
   "prop:search"?: unknown
   /**
+   * Rows and cells:  people drag a handle on each header cell's right edge to widen or narrow its column, never narrower than its heading's words;  a double-click fits the column to its widest value (the rows drawn), and the focused handle steps it with Left / Right (Shift:  ten steps).  Every other column keeps its width:  in a `fixed` table a column with no `width` gives up room as another grows, then the table scrolls sideways.  Each change is sent as `ui-column-resized`, to keep and hand back as the head's `width` (or `min-width`, a column sharing what's left).  Not `resizable`, which drags the table's height.
+   * - takes:  flag (present / absent)
+   */
+  "resizable-columns"?: boolean | ""
+  /**
+   * `resizable-columns`, as the DOM element's property.
+   * @deprecated write `resizable-columns` -- `prop:` stays only for compiled spell
+   */
+  "prop:resizableColumns"?: boolean | ""
+  /**
    * Slotted tables:  reorder the `tbody` rows by the sorted column's cell text on `ui-sorting` (numeric-aware).  Off, the app sorts its own rows.
    * - takes:  flag (present / absent)
    */
@@ -56500,6 +56515,11 @@ export interface UITableAttributes {
    * - cancelable:  `preventDefault()` vetoes it
    */
   "on-ui-editing"?: (event: UITableEventMap["ui-editing"]) => void
+  /**
+   * `ui-column-resized`:  `resizable-columns`:  a column's handle was let go, stepped with a key or double-clicked, as `{ column, key, width, flexible, originalEvent }`:  `width` in whole px, to keep and give back as its head's `width`, or with `flexible` (a `fixed` table's column with no `width`), its `min-width`.
+   * - `event.detail`:  `TableColumnResizeDetail`
+   */
+  "on-ui-column-resized"?: (event: UITableEventMap["ui-column-resized"]) => void
   /**
    * `ui-searching`:  With a `search`:  a header's box was typed in;  `preventDefault()` keeps the current search (a Spell page cancels it and sets its own, which the table then shows).
    * - `event.detail`:  `{ key: string, text: string, search: TableSearchValue, originalEvent?: Event }`
@@ -67786,7 +67806,7 @@ declare module "@solidjs/web/types/jsx.js" {
        * - slots:
        *   - default:  One native `<table>`, or `<ui-row>`s of `<ui-cell>`s.
        *   - `caption`:  The rich version of `caption`:  links, emphasis, an icon.
-       * - events:  `ui-editing`, `ui-searching`, `ui-sorting`
+       * - events:  `ui-editing`, `ui-column-resized`, `ui-searching`, `ui-sorting`
        */
       "ui-table": UITableJSXAttributes
       /**
@@ -68049,6 +68069,7 @@ export interface UIEventMap {
   "ui-stuck": CustomEvent<unknown>
   "ui-unstuck": CustomEvent<unknown>
   "ui-editing": CustomEvent<unknown>
+  "ui-column-resized": CustomEvent<unknown>
   "ui-searching": CustomEvent<unknown>
   "ui-sorting": CustomEvent<unknown>
   "ui-send": CustomEvent<unknown>

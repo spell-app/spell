@@ -710,6 +710,7 @@ const JSX_DETAIL_TYPES: Readonly<Record<string, string>> = {
   SidebarCloseReason: "UIT.SidebarCloseReason",
   StickyEdge: "UIT.StickyEdge",
   TableEditDetail: "UIT.TableEditDetail",
+  TableColumnResizeDetail: "UIT.TableColumnResizeDetail",
   TableSortValue: "UIT.TableSortValue",
   TableSearchValue: "UIT.TableSearchValue",
   ThemeChoices: "UIT.ThemeChoices",

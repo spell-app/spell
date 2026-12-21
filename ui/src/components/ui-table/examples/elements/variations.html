@@ -54,6 +54,27 @@
   </section>
 
   <section>
+    <h4>Resizable columns</h4>
+    <ui-table resizable-columns fixed single-line>
+      <ui-row header>
+        <ui-cell min-width="8em">Run</ui-cell>
+        <ui-cell width="8em">Status</ui-cell>
+        <ui-cell width="8em" align="right">Duration</ui-cell>
+      </ui-row>
+      <ui-row>
+        <ui-cell>Nightly build of every package, with its slow tests</ui-cell>
+        <ui-cell>Passed</ui-cell>
+        <ui-cell align="right">4m 12s</ui-cell>
+      </ui-row>
+      <ui-row>
+        <ui-cell>Release check</ui-cell>
+        <ui-cell>Failed</ui-cell>
+        <ui-cell align="right">58s</ui-cell>
+      </ui-row>
+    </ui-table>
+  </section>
+
+  <section>
     <h4>Fixed</h4>
     <ui-table fixed>
       <table>

@@ -23,10 +23,16 @@ export const tableEs = {
     "sort-column": "columna-orden",
     "sort-direction": "direccion-orden",
     "client-sort": "orden-cliente",
+    "resizable-columns": "columnas-redimensionables",
     "column-defs": "definiciones-columnas"
   },
   values: { appearance: { striped: "rayado", structured: "estructurado" } },
-  events: { "ui-sorting": "ordenando", "ui-searching": "buscando", "ui-editing": "editando" },
+  events: {
+    "ui-sorting": "ordenando",
+    "ui-searching": "buscando",
+    "ui-editing": "editando",
+    "ui-column-resized": "columna-redimensionada"
+  },
   texts: {
     label: "Tabla",
     search: "Buscar",

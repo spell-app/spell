@@ -10572,6 +10572,13 @@
       }
     },
     {
+      "name": "--ui-table-resize-handle-color",
+      "description": {
+        "kind": "markdown",
+        "value": "`<ui-table>`'s token.  Default:  `currentColor`"
+      }
+    },
+    {
       "name": "--ui-terms-column-gap",
       "description": {
         "kind": "markdown",
@@ -12835,6 +12842,13 @@
       }
     },
     {
+      "name": "::part(resize-handle)",
+      "description": {
+        "kind": "markdown",
+        "value": "Part of:\n\n- `<ui-cell>`:  A header cell of a `<ui-table resizable-columns>`:  the handle on its right edge that resizes its column, a thin line as it's hovered, dragged or focused."
+      }
+    },
+    {
       "name": "::part(result)",
       "description": {
         "kind": "markdown",
@@ -14541,14 +14555,21 @@
       "name": ":state(resizable)",
       "description": {
         "kind": "markdown",
-        "value": "Custom state of:\n\n- `<ui-split-panel>`:  Its bars drag."
+        "value": "Custom state of:\n\n- `<ui-cell>`:  Set while it draws its column's resize handle (a header cell of a `<ui-table resizable-columns>`).\n- `<ui-split-panel>`:  Its bars drag."
+      }
+    },
+    {
+      "name": ":state(resizable-columns)",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom state of:\n\n- `<ui-table>`:  Set while its columns are resized by people (`resizable-columns`, rows and cells):  each cell fills its column, never its own `width`."
       }
     },
     {
       "name": ":state(resizing)",
       "description": {
         "kind": "markdown",
-        "value": "Custom state of:\n\n- `<ui-tree>`:  `appearance=\"columns\"`:  the line after a column is being dragged."
+        "value": "Custom state of:\n\n- `<ui-cell>`:  Set while its column's handle is dragged.\n- `<ui-tree>`:  `appearance=\"columns\"`:  the line after a column is being dragged."
       }
     },
     {
