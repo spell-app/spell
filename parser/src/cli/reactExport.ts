@@ -53,8 +53,12 @@ const CHECKS = ["typecheck", "lint", "test", "build"] as const satisfies Array<k
 export type ReactExportSource = {
   /** The project's name:  `PublicServers`;  its feature folder is this in kebab case, unless `--feature`. */
   projectName: string
-  /** Its files, in its project file's order, with their trees:  each one's path in the project, `/JSONPlaceholder.spell`. */
-  files: Array<{ path: string; part: P.ASTNode | undefined }>
+  /**
+   * Its files, in its project file's order, with their trees:  each one's path in the project, `/JSONPlaceholder.spell`.
+   * - `imported`:  a file of a project it imports compiled, its whole path:  read for its things and places
+   *   (a page's reads of another project's place), never written as a page or a view.
+   */
+  files: Array<{ path: string; part: P.ASTNode | undefined; imported?: boolean }>
   /** Its scope, parsed. */
   scope: P.Scope
   /** One page's file, when only it is exported:  `/JSONPlaceholder.spell`. */
@@ -113,6 +117,7 @@ export async function exportToReact(
   const exported = ReactWriter.exportProject({
     parts: partsFor(source),
     known: source.files.map((file) => file.part),
+    imported: source.files.filter((file) => file.imported).map((file) => file.part),
     scope: source.scope,
     profile,
     feature,
@@ -235,11 +240,13 @@ export async function loadProfile(file: string | undefined): Promise<ReactProfil
  * - throws a `CLI.CliError` when the page isn't one of the project's files
  */
 export function partsFor(source: ReactExportSource): Array<P.ASTNode | undefined> {
-  if (!source.page) return source.files.map((file) => file.part)
+  // TODO: a whole project's reads of a place of a project it imports compiled:  only one page's brings those files
+  if (!source.page) return source.files.filter((file) => !file.imported).map((file) => file.part)
   const page = source.files.find((file) => file.path === source.page)
   if (!page) throw new CLI.CliError(`${source.page} isn't a file of ${source.projectName}`)
   const drawn = new Set(source.files.flatMap((file) => tagsIn(file.part)))
-  const others = source.files.filter((file) => file !== page && !holdsAPage(file.part, drawn))
+  // a file of a project it imports is never a page's:  a thing named `... page` there (`a packet page`) is data
+  const others = source.files.filter((file) => file !== page && (file.imported || !holdsAPage(file.part, drawn)))
   const needed = [page]
   const named = namesIn(page.part)
   const tags = new Set(tagsIn(page.part))

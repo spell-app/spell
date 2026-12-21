@@ -82,10 +82,12 @@ export class ReactData {
             const filters = entriesOf(about).find(([it]) => it === "filters")?.[1]
             const fields = entriesOf(about).find(([it]) => it === "fields")?.[1]
             const namesId = fields instanceof P.ASTObjectLiteral && entriesOf(fields).some(([it]) => it === "id")
+            const idNamed = fields instanceof P.ASTObjectLiteral ? objectText(fields, "id") : undefined
             place.collections.set(plainKey(collection), {
               ...(at && { at }),
               filters: textsOf(filters),
-              ...(namesId && { namesId })
+              ...(namesId && { namesId }),
+              ...(idNamed && { idNamed })
             })
           }
         }
@@ -188,6 +190,16 @@ export class ReactData {
     return !!place.collections.get(plainKey(saved.collection))?.namesId
   }
 
+  /** The name `saved`'s place gives its things' id (`its id is its "job_id"`):  `undefined` when it names none. */
+  idNamed(saved: Pick<ReactSaved, "place" | "collection">): string | undefined {
+    return this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.idNamed
+  }
+
+  /** The key place `placeName`'s lists come wrapped under (`PlaceMap.listsIn`):  `undefined` for a bare list. */
+  listsIn(placeName: string): string | undefined {
+    return this.placeMapOf(placeName)?.listsIn
+  }
+
   /** The fields `saved`'s server filters by (`it filters by user-id`), by our name:  `userId`. */
   serverFilters(saved: ReactSaved): string[] {
     return this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.filters ?? []
@@ -255,7 +267,9 @@ export class ReactData {
       ? "void"
       : `{ ${params.join("; ")} }${reads.some((read) => !read.length) ? " | void" : ""}`
     const tag = this.tagOf(type)
-    return this.endpoint({
+    const listsIn = this.listsIn(saved.place)
+    const idNamed = this.idNamed(saved)
+    const made = this.endpoint({
       kind: "query",
       name,
       method: "GET",
@@ -264,13 +278,18 @@ export class ReactData {
       code: [
         `builder.query<${type}[], ${paramsType}>({`,
         params.length ? `  query: (params) => ({ url: "${appPath}", params }),` : `  query: () => "${appPath}",`,
+        ...(listsIn && !saved.fromWire
+          ? [`  transformResponse: (page: { ${listsIn}: ${type}[] }) => page.${listsIn},`]
+          : []),
         ...this.transformed(saved, "rows"),
         ...(saved.hasNoId
           ? [`  providesTags: [{ type: "${tag}", id: "LIST" }]${this.held(saved)}`]
           : [
               "  providesTags: (result) => [",
               `    { type: "${tag}", id: "LIST" },`,
-              `    ...(result ?? []).map(({ id }) => ({ type: "${tag}" as const, id }))`,
+              idNamed
+                ? `    ...(result ?? []).map((it) => ({ type: "${tag}" as const, id: it.${idNamed} }))`
+                : `    ...(result ?? []).map(({ id }) => ({ type: "${tag}" as const, id }))`,
               `  ]${this.held(saved)}`
             ]),
         "})"
@@ -278,6 +297,8 @@ export class ReactData {
       types: [type],
       returns: { type, list: true, every: true }
     })
+    // the app's own endpoint answers the whole wrapper:  the page reads the list off it
+    return made.from && listsIn ? { ...made, rowsIn: listsIn } : made
   }
 
   /** The hook reading list `field` under a thing of `owner`'s, its things `item`'s:  `useGetPostCommentsQuery`. */
@@ -464,9 +485,9 @@ export class ReactData {
    * The feature's `api.ts`:  its endpoints, added to the app's API object, and their hooks;  `undefined` for none.
    * - A tag type the profile doesn't list as the app's (`data.api.tagTypes`) is added here, with `enhanceEndpoints()`,
    *   so the app's own file needs no change.
-   * - `typesModule`:  how it imports `types.ts`, `./types`.
+   * - `typesModule`:  how it imports `types.ts`, `./types`;  `own`:  the app's own types (`data.types`), each's module.
    */
-  apiFile(typesModule: string): string | undefined {
+  apiFile(typesModule: string, own = new Map<string, string>()): string | undefined {
     if (!this.endpoints.size) return undefined
     const { object, from, tagTypes = [] } = this.profile.data.api
     // reads first, then writes, each as they were met
@@ -490,10 +511,18 @@ export class ReactData {
       const lazy = hook.replace(/^use/, "useLazy")
       return [`  ${hook}`, ...(this.lazyHooks.has(lazy) ? [`  ${lazy}`] : [])]
     })
+    const modules = new Map<string, string[]>()
+    for (const type of types) {
+      const module = own.get(type) ?? typesModule
+      modules.set(module, [...(modules.get(module) ?? []), type])
+    }
+    const typeImports = [...modules]
+      .sort(([a], [b]) => Number(a.startsWith(".")) - Number(b.startsWith(".")) || a.localeCompare(b))
+      .map(([module, names]) => `import type { ${names.join(", ")} } from "${module}"`)
     return [
       `import { ${object} } from "${from}"`,
       "",
-      `import type { ${types.join(", ")} } from "${typesModule}"`,
+      ...typeImports,
       "",
       `export const ${this.apiName} = ${base}.injectEndpoints({`,
       "  endpoints: (builder) => ({",
@@ -528,9 +557,9 @@ export type ReactPlace = {
   kind?: string
   /**
    * Each collection, by its name without case or underscores (`jsonplaceholderusers`):  its address, its server filters,
-   * and whether its line names its things' id field.
+   * and whether its line names its things' id field (`idNamed`:  as what, `job_id`).
    */
-  collections: Map<string, { at?: string; filters: string[]; namesId?: boolean }>
+  collections: Map<string, { at?: string; filters: string[]; namesId?: boolean; idNamed?: string }>
   /** The lists under a thing of each collection, by field:  `posts` => `/users/{id}/posts`. */
   listsUnder: Map<string, Map<string, string>>
 }
@@ -569,7 +598,12 @@ export type ReactEndpoint = {
 }
 
 /** A hook for an endpoint:  `from` when it's the app's own, else the feature's `api.ts`. */
-export type ReactHook = { hook: string; from?: string }
+export type ReactHook = {
+  hook: string
+  from?: string
+  /** One of the app's own, answering its list wrapped:  the key the things are under (`PlaceMap.listsIn`). */
+  rowsIn?: string
+}
 
 /** An endpoint the feature's `api.ts` writes. */
 type Endpoint = {

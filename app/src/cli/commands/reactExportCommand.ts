@@ -1,5 +1,7 @@
 import { SP } from "spell/parser/spell"
 import { CLI } from "spell/app/cli"
+import { LSP } from "spell/app/lsp"
+import type { ReactExportSource } from "spell/parser/cli/reactExport"
 
 /**
  * `spell react export [page | project] --profile <file>`:  a page, or every page of a project, written into a React
@@ -23,10 +25,21 @@ export async function reactExportCommand(
   // compiled in memory, saving nothing:  each file's tree is what a compile makes (`SpellProject.codeFor()` too)
   await project.compile(undefined, { save: false })
   const { reactExport } = await import("spell/parser/cli/reactExport")
-  const files = [...project.sourceImportFiles, ...project.activeImports].map((file) => ({
+  const files: ReactExportSource["files"] = [...project.sourceImportFiles, ...project.activeImports].map((file) => ({
     path: projectPathOf(project, file),
     part: file.AST
   }))
+  // the projects it imports compiled, parsed too:  their things and places are read from, never written as pages
+  await session.parseImports(project)
+  const seen = new Set(files.map((file) => file.path))
+  for (const imported of LSP.ScopeExplorer.importedProjects(project)) {
+    await imported.compile(undefined, { save: false })
+    for (const file of [...imported.sourceImportFiles, ...imported.activeImports]) {
+      if (seen.has(file.path)) continue
+      seen.add(file.path)
+      files.push({ path: file.path, part: file.AST, imported: true })
+    }
+  }
   return reactExport(
     {
       projectName: project.projectName ?? "project",

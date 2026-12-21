@@ -4,7 +4,8 @@ import type { ReactProfile } from "./ReactProfile"
  * ### `ReactExportFiles`
  * The files of a React export the writer (`ReactWriter`) doesn't write itself, and where each file sits in the app:
  * what `spell react export` adds to `ReactExport.files` before it writes them.
- * - Each page's test, in the house shape (`pageTest()`):  every data hook of the feature's `api.ts` mocked, the page
+ * - Each page's test, in the house shape (`pageTest()`):  every data hook of the feature's `api.ts` mocked, and each
+ *   of the app's own it reuses, the page
  *   drawn inside a router, and what a person does with it checked, from what the writer saw (`ComponentFacts`).
  * - Where a file is, as the app imports it (`moduleFor()`):  through the profile's aliases, `@/services/api`.
  * - Pure:  text in, text out;  formatting is the command's (the profile's quotes, semicolons and width).
@@ -38,6 +39,8 @@ export class ReactExportFiles {
    * `page`'s test, in the house shape, from `files` (the export's) and `facts` (what the writer saw it draw and do):
    * - every hook the feature's `api.ts` exports, mocked:  each read answering two made-up things of its type
    *   (from `types.ts`), each write a function to check it was called
+   * - every data hook of the app's own that the export's files import (a reused endpoint's), mocked from its module:
+   *   answering nothing, as its things' type is the app's
    * - it draws while its data loads
    * - it shows what it reads:  some text of the first thing of each list it draws
    * - what a person does (J22):  a tick sends the change, a button sends its write (after filling in the page's text
@@ -54,7 +57,10 @@ export class ReactExportFiles {
     const testPath = this.testPathFor(page)
     const apiPath = this.filled(this.profile.app.api.file)
     const api = files.get(apiPath) ?? ""
-    const hooks = hooksIn(api)
+    const own = hooksIn(api)
+    // the app's own data hooks the export reuses (the profile's `data.reuse`), by the module each comes from
+    const reused = reusedHooksIn(files, own)
+    const hooks = [...own, ...[...reused.values()].flat()]
     const reads = readsIn(api)
     const types = typesIn(files.get(this.filled(this.profile.app.api.types)) ?? "")
     const pageModule = relativeModule(testPath, page.path)
@@ -75,7 +81,9 @@ export class ReactExportFiles {
     )
     const fills = does.filter((act) => act.kind === "fill")
     const acts = does.filter((act) => act.kind !== "fill")
+    const { environment, saysEnvironment } = this.profile.app.test
     const lines = [
+      ...(saysEnvironment ? [`// @vitest-environment ${environment}`] : []),
       `import { render${shows.length || acts.length ? ", screen" : ""} } from "@testing-library/react"`,
       ...(acts.length ? [`import userEvent from "@testing-library/user-event"`] : []),
       `import { MemoryRouter } from "react-router-dom"`,
@@ -101,11 +109,14 @@ export class ReactExportFiles {
     }
     if (hooks.length) {
       lines.push(
-        "// every data hook of the feature, mocked",
+        own.length || !reused.size
+          ? "// every data hook of the feature, mocked"
+          : "// every data hook the page reads through, mocked",
         "const hooks = vi.hoisted(() => ({",
         ...hooks.map((hook) => `  ${hook}: vi.fn(),`),
         "}))",
-        `vi.mock("${relativeModule(testPath, apiPath)}", () => hooks)`,
+        ...(own.length ? [`vi.mock("${relativeModule(testPath, apiPath)}", () => hooks)`] : []),
+        ...[...reused.keys()].map((module) => `vi.mock("${module}", () => hooks)`),
         "",
         "/** Every read answered, every write ready. */",
         "function answered() {",
@@ -332,6 +343,26 @@ function constantName(name: string): string {
   return wordsOf(name)
     .map((word) => word.toUpperCase())
     .join("_")
+}
+
+/**
+ * The app's own data hooks `files` (the export's) import, by the module each comes from:
+ * `{ "@/services/api": ["useGetJobsQuery"] }`;  never one of the feature's own (`own`).
+ */
+function reusedHooksIn(files: Map<string, string>, own: string[]): Map<string, string[]> {
+  const reused = new Map<string, string[]>()
+  for (const [path, code] of files) {
+    if (!/\.tsx$/.test(path) || /\.test\.tsx$/.test(path)) continue
+    for (const [, names, module] of code.matchAll(/^import \{([^}]*)\} from ["']([^"']+)["']/gm)) {
+      if (module!.startsWith(".")) continue
+      for (const name of names!.split(",").map((it) => it.trim())) {
+        if (!/^use\w+(?:Query|Mutation)$/.test(name) || own.includes(name)) continue
+        const known = reused.get(module!) ?? []
+        if (!known.includes(name)) reused.set(module!, [...known, name])
+      }
+    }
+  }
+  return reused
 }
 
 /** The hooks an `api.ts` exports (`export const { useGetTodosQuery, ... } = ...`), in order. */

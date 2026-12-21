@@ -91,6 +91,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
     - loads the app's profile, a `.ts` file kept in the app, bundled with esbuild, `spell/...` the kit's source
     - one page:  its file and the files whose types it names or draws by their tags, never the project's other
       pages (`partsFor()`)
+      - a file of a project it imports compiled (`files[].imported`, which the app's command adds) comes along
+        when the page names its things:  read for them and its places, never written as a page or a view
     - Spell UI's element list (the app's pinned `spell-ui`'s, else the kit's own) and the app's own endpoints
       (a light scan of the files `data.reuse` names) handed to `ReactWriter.exportProject()`
     - each page's test and the paths' aliases:  the writer's leaf `ReactExportFiles`

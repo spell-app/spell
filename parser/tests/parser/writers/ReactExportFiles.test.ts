@@ -110,6 +110,36 @@ describe("ReactExportFiles", () => {
     expect(test).toContain(`expect.objectContaining({ id: CARDS[0]!.id, done: !CARDS[0]!.done })`)
   })
 
+  test("a page's test mocks the app's own hooks the export reuses, from their module, and says its DOM when the profile asks", () => {
+    const page = { name: "Deck", path: "features/cards/pages/Deck.tsx" }
+    const files = new Map([
+      [page.path, `import { useCardsQuery } from "@/services/api"\nimport { useGetCardsQuery } from "../api"\n`],
+      ["features/cards/components/CardItem.tsx", `import { useCardQuery, deskApi } from "@/services/api"\n`]
+    ])
+    const reusing = LAYOUT.pageTest(page, files)
+    expect(reusing).not.toContain("@vitest-environment")
+    expect(reusing).toContain(`// every data hook the page reads through, mocked
+const hooks = vi.hoisted(() => ({
+  useCardsQuery: vi.fn(),
+  useCardQuery: vi.fn(),
+}))
+vi.mock("@/services/api", () => hooks)`)
+    expect(reusing).not.toContain(`vi.mock("../api"`)
+    expect(reusing).toContain(
+      `  hooks.useCardsQuery.mockReturnValue({ data: undefined, isLoading: false, error: undefined })`
+    )
+    // with hooks of the feature's own too:  both modules mocked
+    const both = LAYOUT.pageTest(page, new Map([...FILES, ...files]))
+    expect(both).toContain(`vi.mock("../api", () => hooks)\nvi.mock("@/services/api", () => hooks)`)
+    const saying = new ReactExportFiles(
+      { ...SAMPLE_REACT_PROFILE, app: { ...SAMPLE_REACT_PROFILE.app, test: { ...SAMPLE_REACT_PROFILE.app.test, saysEnvironment: true } } },
+      "cards"
+    )
+    expect(saying.pageTest(page, FILES).split("\n")[0]).toBe(
+      `// @vitest-environment ${SAMPLE_REACT_PROFILE.app.test.environment}`
+    )
+  })
+
   test("a page that reads nothing gets the same test, with no mocks", () => {
     const test = LAYOUT.pageTest({ name: "Deck", path: "features/cards/pages/Deck.tsx" }, new Map())
     expect(test).not.toContain("vi.mock")

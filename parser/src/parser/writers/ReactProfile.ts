@@ -8,7 +8,7 @@
  * - Spell's example:  `SampleReactProfile`;  a real one, kept outside Spell, is the stand-in console's.
  * - Who reads what:
  *   - the writer (`ReactWriter`, `ReactData`):  `app` (paths, aliases, page export), `data`, `views`, `ui`, `icons`,
- *     `layout`, `helpers`, `names`, `spellUi` (`false`:  no Spell UI);  and Spell UI's wrappers (`ReactWrappers`):
+ *     `layout`, `leftOut`, `helpers`, `names`, `spellUi` (`false`:  no Spell UI);  and Spell UI's wrappers (`ReactWrappers`):
  *     `wrappers`, `spellUi`
  *   - the export command:  `app.format` (how its code is formatted), `app.test`, `data.reuse` (which of the app's
  *     files it reads for endpoints to reuse), `shell` (the patch it prints) and `checks` (what it runs afterwards)
@@ -56,6 +56,7 @@ export type ComponentMap = ImportRef & {
    * A table component, for a read drawn `as a table` (`show them in: <table>`):  which prop takes what.
    * - Its columns, each `{ id, header, cell: (row) => ... }`, and its rows;  the rest optional.
    * - `label`:  the prop naming it for a screen reader:  the table's `aria-label`, else its list's name, `Countries`
+   * - `shown`:  the prop naming the columns shown to start with:  all of the design's
    */
   table?: {
     columns: string
@@ -65,6 +66,11 @@ export type ComponentMap = ImportRef & {
     error?: string
     empty?: string
     label?: string
+    /**
+     * The prop naming the columns shown to start with, for a table that hides some until they're picked:
+     * every column the design draws, by id, a constant above the component (`JOBS_COLUMNS`).
+     */
+    shown?: string
   }
 }
 
@@ -89,7 +95,15 @@ export type PlaceMap = (
   | { base: string }
   | { paths: Record<string, string | { use: string; from: string } | { route: string }> }
   | { file: string }
-) & { keepsNothing?: boolean }
+) & {
+  keepsNothing?: boolean
+  /**
+   * Its lists come wrapped (`{ "items": [...], "total": 120 }`):  the key the things are under, `"items"`.
+   * - One of the app's own endpoints reused for a list (`data.reuse`) answers the whole wrapper, so the page reads
+   *   the list off it, `jobsPage?.items`;  an endpoint the export writes itself answers the list (`transformResponse`).
+   */
+  listsIn?: string
+}
 
 /** One of the app's own helpers, used for a value helper of Spell's:  see `ReactProfile.helpers`. */
 export type HelperMap = ImportRef & {
@@ -121,10 +135,19 @@ export type ReactAppProfile = {
   /**
    * A page's test, and how it runs.
    * - `file`:  under `src`, as `page.file`
-   * - `environment`:  the DOM the test runs in
+   * - `environment`:  the DOM the test runs in;  `saysEnvironment`:  the test says so itself, on its first line
    * - `mockHooksFrom`:  whether the test mocks the feature's own `api.ts` hooks, or the app's shared API's
    */
-  test: { file: string; environment: "jsdom" | "happy-dom"; mockHooksFrom: "feature api" | "shared api" }
+  test: {
+    file: string
+    environment: "jsdom" | "happy-dom"
+    mockHooksFrom: "feature api" | "shared api"
+    /**
+     * Each test says its DOM itself, on its first line (`// @vitest-environment jsdom`):  for an app whose Vitest
+     * settings name none, as its own tests do.  Default:  no line.
+     */
+    saysEnvironment?: boolean
+  }
   /**
    * How its code is formatted:  quote marks, a `;` at each line's end, the line width,
    * and a comma after a list's last item when it spans lines (`"all"`;  default `"none"`).
@@ -151,6 +174,23 @@ export type ReactDataProfile = {
    * - One for the whole app, every saved type.
    */
   idType?: "number" | "string"
+  /**
+   * Types the app already has, by the type's name as Spell writes it:  `{ Job: { from: "@/types/job" } }`,
+   * `{ JobSession: { name: "Session", from: "@/types/job" } }`.
+   * - Imported from there (`import type`), by `name` when the app calls it something else;  never written to `types.ts`.
+   * - Its fields are read by its server's names, as ever, and its id by the name its place gives it
+   *   (`its id is its "job_id"`:  `job.job_id`), as the app's own type has no `id` of Spell's making.
+   */
+  types?: Record<
+    string,
+    ImportRef & {
+      /**
+       * Fields its server sends that the app's type doesn't declare, by the server's name (`submission_time`):
+       * each is read with its type said, `job.submission_time as string | undefined`, as the app's type can't say it.
+       */
+      undeclared?: string[]
+    }
+  >
   /** Pause polling while the tab is hidden. */
   pauseHiddenPolling: boolean
   /**
@@ -221,6 +261,18 @@ export type ReactLayoutProfile = {
   container?: string
   /** The classes of the words a read that failed says (`if that fails say "..."`). */
   failed?: string
+  /**
+   * A page's outermost element, when its drawing is one stack:  its tag, the classes it takes in place of the stack's
+   * own, and any other attributes, as written:  `{ tag: "main", className: "flex h-full flex-col", props: ['data-page'] }`.
+   */
+  page?: { tag?: string; className: string; props?: string[] }
+  /**
+   * The app's component for a page's title:  the header that starts a page's drawing, with the text right after it
+   * as its description, `<PageHeader title="Jobs" description="..." />`.
+   * - `props`:  the prop its title goes in (`title`), and its description (`description`).
+   * - Left out, the header and the text are written as ever.
+   */
+  pageHeader?: ImportRef & { component: string; props: { title: string; description?: string } }
   /** The classes of a `<label>` wrapped around a control (`ComponentMap.label`). */
   label?: string
   /** The classes of a control's own label beside it (`ComponentMap.label`, `"for"`), and of the row holding the two. */
@@ -289,6 +341,17 @@ export type ReactProfile = {
    * - Left out (the default):  a tag with no component is Spell UI's own element, through its wrapper.
    */
   spellUi?: ReactSpellUIProfile | false
+  /**
+   * Tags the app has nothing for YET, each with why:  `{ popup: "hover cards come with the widgets of several parts" }`.
+   * - Keyed by the tag in words, one of Spell UI's (`popup`) or a view of the project's (`record modal`).
+   * - Each is left out of what's drawn, with everything inside it, and the export says so every time, with the
+   *   page or view it's in and the why:  never silently.
+   * - What nothing else draws once they're gone isn't written:  a view only they draw (one page exported alone),
+   *   a view's state only they are handed, the actions that only set that state, and a click that only runs one
+   *   (its link is drawn as its words alone).
+   * - Without it, such a tag stops the export, as ever.
+   */
+  leftOut?: Record<string, string>
   /** How drawing looks. */
   layout: ReactLayoutProfile
   /**

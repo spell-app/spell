@@ -294,6 +294,27 @@ describe("exportToReact", () => {
     ])
   })
 
+  test("files of a project it imports compiled:  read for their things, never a page's nor written for a whole project", () => {
+    const { scope, files } = parseSpellProject(
+      [
+        { path: "/@acme/wire/Wire.spell", contents: `a "packet page" is a thing\n\tits "name" is text\n` },
+        { path: "/Other.spell", contents: `a "other page" is a thing\n\tto draw it\n\t\t<text>Other</text>\n` },
+        { path: "/Board.spell", contents: `a "board page" is a thing\n\tits "packet" is a packet page\n\tto draw it\n\t\t<text>Board</text>\n` }
+      ],
+      { projectPath: "@acme/boards" }
+    )
+    const boards: ReactExportSource = {
+      projectName: "Boards",
+      files: files.map((file, index) => ({ path: file.path, part: file.match?.AST, ...(index === 0 && { imported: true }) })),
+      scope
+    }
+    const parts = files.map((file) => file.match?.AST)
+    // one page naming a thing of the imported file's:  it comes along, though that thing is named `... page`
+    expect(partsFor({ ...boards, page: "/Board.spell" })).toEqual([parts[0], parts[2]])
+    // the whole project:  its own files only
+    expect(partsFor(boards)).toEqual([parts[1], parts[2]])
+  })
+
   test("prints the shell's edits as a patch, saved in the export folder, never written into the app", async () => {
     const printed: string[] = []
     const result = await exported({ page: "/Deck.spell", checks: false }, printed)

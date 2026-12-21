@@ -218,6 +218,8 @@ export class ReactWriter extends TSWriter {
    *   the profile's `spellUi.react` wins, else 18
    * - `known`:  every file of the project, when `parts` are only some of them (one page's):
    *   read for what things are (`the public servers' atlas`, the page itself), never written
+   * - `imported`:  those of `parts` and `known` that are files of a project this one imports compiled:
+   *   their things and places are read from, their pages and views never written
    * - NEVER throws for what it can't write:  `ReactExport.check()` does.
    */
   static exportProject({
@@ -228,10 +230,12 @@ export class ReactWriter extends TSWriter {
     feature,
     elements,
     endpoints = [],
-    react
+    react,
+    imported = []
   }: {
     parts: Array<P.ASTNode | undefined>
     known?: Array<P.ASTNode | undefined>
+    imported?: Array<P.ASTNode | undefined>
     scope: P.Scope
     profile: ReactProfile
     feature: string
@@ -248,6 +252,10 @@ export class ReactWriter extends TSWriter {
       writer.elements = elements
       writer.react = (profile.spellUi || undefined)?.react ?? react ?? 18
       writer.data = new ReactData(profile, feature, endpoints)
+      writer.onePage = known !== parts
+      forEachNode(imported.map(statementsOf), (node) => {
+        if (node instanceof P.ASTClassDeclaration) writer.importedTypes.add(node.type.name)
+      })
       return writer.exportFiles(files, feature)
     }
     const parser = scope.parser
@@ -257,14 +265,17 @@ export class ReactWriter extends TSWriter {
   /** Every file of `files`, a project's statements, for `feature`:  see `exportProject()`. */
   protected exportFiles(files: P.ASTNode[][], feature: string): ReactExport {
     const profile = this.profile!
-    const classes = this.classesIn(files)
-    this.classes = classes
-    forEachNode(files, (node) => {
-      if (node instanceof P.ASTParseError)
-        this.noteCantWrite(`a line Spell can't read`, node, `${node.value};  fix it in the Spell first`)
-    })
     forEachNode(files, (node) => {
       if (node instanceof P.ASTJSXElement) this.tagsDrawn.add(node.tagName)
+    })
+    const every = this.classesIn(files)
+    for (const [name, declaration] of every) for (const tag of this.tagsOf(declaration)) this.typeTags.set(tag, name)
+    const classes = this.onePage ? this.drawnByAPage(every) : every
+    this.classes = classes
+    // only what's written is checked:  a line Spell can't read in a type one page alone never draws stops nothing
+    forEachNode(this.onePage ? [...classes.values()] : files, (node) => {
+      if (node instanceof P.ASTParseError)
+        this.noteCantWrite(`a line Spell can't read`, node, `${node.value};  fix it in the Spell first`)
     })
     this.data?.notePlaces(files)
     this.noteWrites(classes)
@@ -288,7 +299,7 @@ export class ReactWriter extends TSWriter {
       )
 
     // types.ts:  every type that isn't a page or a view
-    const types = [...this.dataTypes.values()].map((type) => this.typeDeclaration(type))
+    const types = [...this.dataTypes.values()].filter((type) => !type.from).map((type) => this.typeDeclaration(type))
     if (types.length) written.set(paths.types, types.join("\n\n") + "\n")
 
     // lib/<type>.ts:  each data type's derived values
@@ -301,13 +312,18 @@ export class ReactWriter extends TSWriter {
     for (const declaration of classes.values()) {
       const kind = this.componentKind(declaration)
       if (!kind) continue
+      // a view the profile leaves out (`leftOut`) is drawn nowhere:  not written
+      if (kind !== "page" && this.tagsOf(declaration).some((tag) => this.leftOutWhy(tag) !== undefined)) continue
       const name = this.componentName(declaration.type.name, kind, declaration)
       const path = kind === "page" ? paths.page(name) : paths.component(name)
       written.set(path, this.withImports(this.component(declaration, kind), path, paths))
     }
 
     // api.ts:  the endpoints the pages read and write through
-    const api = this.data?.apiFile(relativeModule(paths.api, paths.types))
+    const api = this.data?.apiFile(
+      relativeModule(paths.api, paths.types),
+      new Map([...this.dataTypes.values()].flatMap((type) => (type.from ? [[type.typeName, type.from]] : [])))
+    )
     if (api) written.set(paths.api, api)
 
     // Spell's tests
@@ -341,6 +357,228 @@ export class ReactWriter extends TSWriter {
   /** Where each file goes:  set by `exportFiles()`. */
   protected paths: ReactPaths | undefined
 
+  /** The types of the projects this one imports compiled, by name (`exportProject()`'s `imported`):  never a page or a view. */
+  protected readonly importedTypes = new Set<string>()
+
+  /** One page is exported alone (`exportProject()`'s `parts` are some of its `known`):  see `drawnByAPage()`. */
+  protected onePage = false
+
+  /** Each type of the project's by its tags (`tagsOf()`), whether it's written or not:  set by `exportFiles()`. */
+  protected readonly typeTags = new Map<string, string>()
+
+  /**
+   * The types of `classes` a page of them draws or names, through any number of views:  what one page exported alone
+   * writes.  Its files bring more (a title's file holds its card too), which the page may never draw.
+   * - A view is reached by its tag, any other type by its name, said anywhere in a type already reached.
+   * - Nothing inside a tag the profile leaves out (`leftOutWhy()`) is reached through it.
+   */
+  protected drawnByAPage(classes: Map<string, P.ASTClassDeclaration>): Map<string, P.ASTClassDeclaration> {
+    const reached = new Set<string>()
+    const visit = (name: string | undefined) => {
+      const declaration = name === undefined ? undefined : classes.get(name)
+      if (!declaration || reached.has(name!)) return
+      reached.add(name!)
+      // one of the app's own types brings none of what it names:  the app's type has them already
+      if (this.profile?.data.types?.[super.typeNameOf(name!)]) return
+      visit(declaration.superType?.name)
+      const unused = this.unusedOf(declaration)
+      walk(membersOf(declaration).filter((member) => !unused.has(memberNameOf(member) ?? "")))
+    }
+    const walk = (node: unknown) => {
+      if (Array.isArray(node)) {
+        for (const item of node) walk(item)
+        return
+      }
+      if (!(node instanceof P.ASTNode)) return
+      if (this.isLeftOut(node)) return
+      if (node instanceof P.ASTJSXElement) visit(this.typeTags.get(node.tagName))
+      const fields = node as unknown as Record<string, unknown>
+      for (const key in fields) {
+        if (key === "match" || !Object.hasOwn(fields, key)) continue
+        const value = fields[key]
+        if (typeof value === "string" && (/name$/i.test(key) || key === "value")) visit(value)
+        else if (value && typeof value === "object") walk(value)
+      }
+    }
+    for (const [name, declaration] of classes) if (this.isPage(declaration)) visit(name)
+    return new Map([...classes].filter(([name]) => reached.has(name)))
+  }
+
+  /**
+   * Why the profile leaves tag `tag` out (`ReactProfile.leftOut`), `undefined` when it doesn't:
+   * by the tag in words (`ui-popup`:  `popup`), or for a view of the project's by its type's (`record modal`).
+   */
+  protected leftOutWhy(tag: string): string | undefined {
+    const leftOut = this.profile?.leftOut
+    if (!leftOut) return undefined
+    const type = this.typeTags.get(tag)
+    return (
+      leftOut[tag.replace(/^ui-/, "").replace(/-/g, " ")] ?? (type ? leftOut[kebab(type).replace(/-/g, " ")] : undefined)
+    )
+  }
+
+  /**
+   * Is everything `node` draws left out (`leftOutWhy()`):  a tag the profile leaves out, or an `<if>`, a fragment or a
+   * list of children drawing nothing else?
+   */
+  protected isLeftOut(node: unknown): boolean {
+    if (Array.isArray(node)) {
+      const drawn = node.filter(
+        (it) => !(it instanceof P.ASTJSXEndTag) && !(it instanceof P.ASTJSXText && !it.value.trim())
+      )
+      return drawn.length > 0 && drawn.every((it) => this.isLeftOut(it))
+    }
+    if (!this.profile?.leftOut || !(node instanceof P.ASTNode)) return false
+    const inner = unwrapped(node as P.ASTExpression)
+    // a fragment is an element too:  asked first
+    if (inner instanceof P.ASTJSXFragment) return this.isLeftOut(inner.children ?? [])
+    if (inner instanceof P.ASTJSXElement) return this.leftOutWhy(this.tagOf(inner)) !== undefined
+    if (inner instanceof P.ASTArrayLiteral) return this.isLeftOut(inner.items ?? [])
+    if (inner instanceof P.ASTJSXExpression) return !!inner.output && this.isLeftOut(inner.output)
+    if (inner instanceof P.ASTJSXLiveValue) return this.isLeftOut(inner.expression)
+    if (inner instanceof P.ASTMethodDefinition) {
+      const value = returnedBy(inner)
+      return !!value && this.isLeftOut(value)
+    }
+    if (isCoreCall(inner) && (inner as P.ASTScopedMethodInvocation).methodName === "drawIf") {
+      const [, then, otherwise] = ((inner as P.ASTScopedMethodInvocation).args.args ?? []) as P.ASTExpression[]
+      return !!then && this.isLeftOut(then) && (!otherwise || this.isLeftOut(otherwise))
+    }
+    return false
+  }
+
+  /** SIDE EFFECT:  says each tag left out under `node`, once each for the page or view being written. */
+  protected sayLeftOut(node: P.ASTNode): void {
+    forEachNode(node, (inner) => {
+      if (!(inner instanceof P.ASTJSXElement)) return
+      const tag = this.tagOf(inner)
+      const why = this.leftOutWhy(tag)
+      if (why === undefined) return
+      const { kind, typeName } = this.frame ?? {}
+      const where = typeName ? `, in ${kind === "page" ? "page" : "view"} '${typeName}'` : ""
+      const type = this.typeTags.get(tag)
+      const word = type ? kebab(type) : tag.replace(/^ui-/, "")
+      const said = `<${word}>${where}, is left out:  ${why}`
+      if (!this.warnings.includes(said)) this.warnings.push(said)
+    })
+  }
+
+  /**
+   * The members of `declaration`, by Spell's name, that only its left-out tags use (`ReactProfile.leftOut`):
+   * none of them is written.
+   * - a property read only inside what's left out (`<record-modal trail={its kept}>`, or the `<if>` round it), or in
+   *   an action that isn't written
+   * - an action that only sets such properties, or hands them on, and that nothing still written runs but a click
+   * - Worked out together, as each rests on the other.
+   */
+  protected unusedOf(declaration: P.ASTClassDeclaration): Set<string> {
+    const known = this.unusedMembers.get(declaration)
+    if (known) return known
+    const unused = new Set<string>()
+    this.unusedMembers.set(declaration, unused)
+    if (!this.profile?.leftOut) return unused
+    const members = membersOf(declaration)
+    const isAction = (it: P.ASTNode): it is P.ASTPropertyDefinition =>
+      it instanceof P.ASTPropertyDefinition && !!it.method && !DRAWING.test(it.property.value)
+    const actions = new Map(members.filter(isAction).map((it) => [it.property.value, it]))
+    const state = new Set(
+      members.filter((it) => it instanceof P.ASTReactiveProperty).map((it) => (it as P.ASTReactiveProperty).property.value)
+    )
+    // who uses each:  an action by its name, a click alone by "click", anything else written by ""
+    const usedBy = new Map<string, Set<string>>()
+    const goneWith = new Set<string>()
+    const noteUse = (name: string, user: string) => usedBy.set(name, (usedBy.get(name) ?? new Set()).add(user))
+    const ownNamed = (node: P.ASTNode): string | undefined => {
+      if (node instanceof P.ASTPropertyExpression && isSelf(unwrapped(node.object))) return node.property.value
+      if (node instanceof P.ASTScopedMethodInvocation && !isCoreCall(node) && isSelf(unwrapped(node.thing)))
+        return node.methodName
+      return undefined
+    }
+    const walk = (node: unknown, user: string, gone: boolean) => {
+      if (Array.isArray(node)) {
+        for (const item of node) walk(item, user, gone)
+        return
+      }
+      if (!(node instanceof P.ASTNode)) return
+      const here = gone || this.isLeftOut(node)
+      // a click that only runs an action:  `onClick={open the session}`
+      const click = user === "" && !here ? clickedActionOf(node) : undefined
+      if (click && actions.has(click)) {
+        noteUse(click, "click")
+        return
+      }
+      const name = ownNamed(node)
+      if (name !== undefined && (state.has(name) || actions.has(name))) {
+        if (here) goneWith.add(name)
+        else noteUse(name, user)
+      }
+      const fields = node as unknown as Record<string, unknown>
+      for (const key in fields) {
+        if (key === "match" || !Object.hasOwn(fields, key)) continue
+        const value = fields[key]
+        if (value && typeof value === "object") walk(value, user, here)
+      }
+    }
+    for (const member of members) {
+      const name = memberNameOf(member)
+      if (isAction(member)) walk(member.method, name!, false)
+      else if (member instanceof P.ASTReactiveProperty) walk(member.initializer, "", false)
+      else walk(member, "", false)
+    }
+    // what each action changes of its own, and whether it does anything else
+    const changes = new Map<string, { sets: Set<string>; calls: P.ASTScopedMethodInvocation[] }>()
+    for (const [name, action] of actions) {
+      const sets = new Set<string>()
+      const calls: P.ASTScopedMethodInvocation[] = []
+      forEachNode(action.method, (node) => {
+        if (node instanceof P.ASTAssignmentStatement && !node.isNewVariable) {
+          let thing = unwrapped(node.thing)
+          while (thing instanceof P.ASTPropertyExpression && !isSelf(unwrapped(thing.object))) thing = unwrapped(thing.object)
+          if (thing instanceof P.ASTPropertyExpression) sets.add(thing.property.value)
+        } else if (node instanceof P.ASTScopedMethodInvocation && !READS.has(node.methodName)) calls.push(node)
+      })
+      changes.set(name, { sets, calls })
+    }
+    const names = (node: P.ASTNode) => {
+      const found = new Set<string>()
+      forEachNode(node, (inner) => {
+        const name = ownNamed(inner)
+        if (name !== undefined) found.add(name)
+      })
+      return found
+    }
+    // start with all that what's left out uses, or that sets it;  take out each that something written still needs
+    for (const name of state) if (goneWith.has(name)) unused.add(name)
+    for (const [name, { sets }] of changes) if ([...sets].some((it) => unused.has(it))) unused.add(name)
+    for (let changed = true; changed;) {
+      changed = false
+      for (const name of [...unused]) {
+        const users = [...(usedBy.get(name) ?? [])]
+        let needed = users.some((user) => user === "" || (user !== "click" && !unused.has(user)))
+        const change = changes.get(name)
+        if (change && !needed) {
+          needed =
+            [...change.sets].some((it) => !unused.has(it)) ||
+            change.calls.some((call) => ![...names(call)].some((it) => state.has(it) && unused.has(it)))
+        }
+        if (needed) {
+          unused.delete(name)
+          changed = true
+        }
+      }
+    }
+    return unused
+  }
+
+  /** `unusedOf()`, by declaration. */
+  private readonly unusedMembers = new Map<P.ASTClassDeclaration, Set<string>>()
+
+  /** The members of the page or view being written that only its left-out tags use:  `unusedOf()`. */
+  protected get unusedHere(): Set<string> {
+    const declaration = this.frame && this.classes.get(this.frame.typeName)
+    return declaration ? this.unusedOf(declaration) : NONE
+  }
+
   /** What component `declaration` is written as:  `undefined` when it isn't one (it doesn't draw, and isn't a page). */
   protected componentKind(declaration: P.ASTClassDeclaration): FrameKind | undefined {
     if (!this.draws(declaration) && !this.isPage(declaration)) return undefined
@@ -364,6 +602,7 @@ export class ReactWriter extends TSWriter {
 
   /** Does `declaration` draw:  a `draw` method, or a part's (`drawChecklist`)? */
   protected draws(declaration: P.ASTClassDeclaration): boolean {
+    if (this.importedTypes.has(declaration.type.name)) return false
     return membersOf(declaration).some(
       (member) => member instanceof P.ASTPropertyDefinition && !!member.method && DRAWING.test(member.property.value)
     )
@@ -378,6 +617,7 @@ export class ReactWriter extends TSWriter {
    */
   protected isPage(declaration: P.ASTClassDeclaration): boolean {
     // an app that draws is the page it shows:  React has no app of Spell's
+    if (this.importedTypes.has(declaration.type.name)) return false
     if (/^(?:Page|App)$/.test(declaration.superType?.name ?? "")) return true
     return /Page$/.test(declaration.type.name) && !this.tagsOf(declaration).some((tag) => this.tagsDrawn.has(tag))
   }
@@ -438,7 +678,17 @@ export class ReactWriter extends TSWriter {
       const declaration = classes.get(name)
       if (!declaration || this.dataTypes.has(name)) return
       const hasId = isSaved && this.hasId(name, declaration)
-      const type: DataType = { name, typeName: this.typeNameOf(name), fields: [], isSaved, hasId, style }
+      const own = this.profile?.data.types?.[super.typeNameOf(name)]
+      const type: DataType = {
+        name,
+        typeName: this.typeNameOf(name),
+        fields: [],
+        isSaved,
+        hasId,
+        style,
+        ...(own && { from: own.from }),
+        ...(own?.undeclared && { undeclared: own.undeclared })
+      }
       this.dataTypes.set(name, type)
       type.fields = this.fieldsOf(declaration, type)
       for (const field of type.fields)
@@ -535,6 +785,8 @@ export class ReactWriter extends TSWriter {
   /** A type's name as TypeScript has it:  the profile's own name for it (`names.types`), else Spell's. */
   override typeNameOf(name: string): string {
     const written = super.typeNameOf(name)
+    const own = this.profile?.data.types?.[written]
+    if (own) return own.name ?? written
     return this.profile?.names?.types?.[written] ?? written
   }
 
@@ -549,8 +801,11 @@ export class ReactWriter extends TSWriter {
       if (storedAs) named[this.propertyName(property.property)] = storedAs
     }
     const names = new FieldNames(named, type.style)
+    // one of the app's own types has its id as its place names it (`job_id`), not Spell's `id`
+    const saved = type.from ? this.reads?.savedTypeFor(type.name) : undefined
+    const idNamed = (saved && this.data?.idNamed(saved)) ?? "id"
     const fields: DataField[] = type.hasId
-      ? [{ name: "id", spellName: "id", wireName: "id", type: this.profile?.data.idType ?? "number" }]
+      ? [{ name: "id", spellName: "id", wireName: idNamed, type: this.profile?.data.idType ?? "number" }]
       : []
     for (const property of properties) {
       // a link, or a list loaded from an address of its own:  read by its own request, not on the wire
@@ -674,11 +929,21 @@ export class ReactWriter extends TSWriter {
       ...(kind === "item" && { self: this.selfName(typeName) })
     }
     const properties =
-      kind === "item" ? [] : members.filter((it): it is P.ASTReactiveProperty => it instanceof P.ASTReactiveProperty)
+      kind === "item"
+        ? []
+        : members.filter(
+            (it): it is P.ASTReactiveProperty =>
+              it instanceof P.ASTReactiveProperty && !this.unusedOf(declaration).has(it.property.value)
+          )
     const getters = kind === "item" ? [] : gettersOf(declaration)
+    // what only its left-out tags use isn't written
+    const unused = this.unusedOf(declaration)
     let actions = members.filter(
       (it): it is P.ASTPropertyDefinition =>
-        it instanceof P.ASTPropertyDefinition && !!it.method && !DRAWING.test(it.property.value)
+        it instanceof P.ASTPropertyDefinition &&
+        !!it.method &&
+        !DRAWING.test(it.property.value) &&
+        !unused.has(it.property.value)
     )
     // `when creating it`, setting where its state starts:  those values its state's own, no handler
     const starts = kind === "item" ? undefined : this.startsSetBy(actions)
@@ -704,6 +969,10 @@ export class ReactWriter extends TSWriter {
             : { kind: "prop", name }
       )
     }
+    // a thing loaded by an id it's given (`its "job read" is a job, loaded by job id`):  a read by that id, its hook
+    // skipped while there's no id;  never a prop
+    const linked = properties.filter((property) => this.linkedRead(property, frame))
+    for (const property of linked) properties.splice(properties.indexOf(property), 1)
     // a draft of a thing (`its "draft" is a draft of its recipe`):  its own state, a copy of the thing to change
     const drafts = getters.filter((getter) => draftOfIn(getter.get!))
     const placeReads = getters.filter((getter) => !drafts.includes(getter) && this.readsAPlace(getter.get!))
@@ -801,6 +1070,27 @@ export class ReactWriter extends TSWriter {
     return kind === "item" ? `${name}Item` : name
   }
 
+  /**
+   * SIDE EFFECT:  notes `property`, a thing loaded by an id the component holds (`its "job read" is a job, loaded by
+   * job id`), as one of its data hooks:  `const { data: jobRead } = useGetJobQuery(jobId, { skip: !jobId })`.
+   * - `false` for any other property;  a place the profile doesn't map is noted.
+   */
+  protected linkedRead(property: P.ASTReactiveProperty, frame: Frame): boolean {
+    const by = property.loadedBy?.value
+    const typeName = property.linksTo && typeNameIn(property.linksTo as unknown as P.ASTExpression)
+    if (!by || !typeName) return false
+    const saved = this.savedOf(typeName)
+    const id = frame.members.get(by)
+    if (!saved || !id) return false
+    const spellName = property.property.value
+    const name = this.propertyName(property.property)
+    frame.members.set(spellName, { kind: "derived", name })
+    const hook = this.data?.readById(saved)
+    if (hook) frame.reads!.set(spellName, { name, hook, args: id.name, place: saved.place, waitsOn: id.name })
+    else this.noteCantWrite(`the place '${saved.place}'`, property, PLACE_WHY)
+    return true
+  }
+
   /** A component's props, destructured and typed:  `{ todo }: { todo: Todo }`;  `""` for none. */
   protected propsOf(properties: P.ASTReactiveProperty[], frame: Frame): string {
     if (frame.kind === "item") return `{ ${frame.self} }: { ${frame.self}: ${this.typeNameOf(frame.typeName)} }`
@@ -809,7 +1099,11 @@ export class ReactWriter extends TSWriter {
     // a prop each, and each state that starts as it's given:  `initialCount`
     const given = properties.flatMap((property): Array<{ name: string; type: string; optional?: boolean }> => {
       const member = frame.members.get(property.property.value)!
-      if (member.kind === "prop") return [{ name: member.name, type: this.fieldType(property, false) }]
+      if (member.kind === "prop") {
+        const type = this.fieldType(property, false)
+        // a switch (`its "plain" is yes or no`) is off when it isn't said
+        return [{ name: member.name, type, ...(type === "boolean" && { optional: true }) }]
+      }
       if (member.kind === "state" && !property.initializer)
         return [{ name: initialName(member.name), type: this.fieldType(property, false), optional: true }]
       return []
@@ -1057,6 +1351,8 @@ export class ReactWriter extends TSWriter {
     if (!draw) return "null"
     this.drawingAt = { conditions: [], loops: new Map() }
     this.onItsOwnLine = true
+    const root = frame.kind === "page" ? returnedBy(draw.method!) : undefined
+    this.pageRoot = root ? unwrapped(root) : undefined
     let drawn = this.methodDrawn(draw.method!, declaration)
     // a thing's several elements, with no stack around them:  one block of its own (J16)
     if (frame.kind === "item" && drawn.startsWith("<>") && drawn.endsWith("</>")) {
@@ -1066,6 +1362,9 @@ export class ReactWriter extends TSWriter {
     }
     return drawn.includes("\n") ? `(\n${indented(drawn)}\n)` : drawn
   }
+
+  /** The outermost element of the page being drawn, when its drawing is one element:  see `ReactLayoutProfile.page`. */
+  protected pageRoot: P.ASTNode | undefined
 
   /**
    * What drawing method `method` draws, as JSX:  its one `return`, or its steps (`stepsDrawn()`);
@@ -1166,6 +1465,10 @@ export class ReactWriter extends TSWriter {
     if (isCoreCall(inner)) {
       const call = inner as P.ASTScopedMethodInvocation
       const args = (call.args.args ?? []) as P.ASTExpression[]
+      if (call.methodName === "drawIf" && this.isLeftOut(call)) {
+        this.sayLeftOut(call)
+        return ""
+      }
       if (call.methodName === "drawIf") return this.ifDrawn(args)
       if (call.methodName === "drawEach") return this.eachDrawn(args[0]!, args[1]!)
       if (call.methodName === "drawItems") return this.itemsDrawn(args[0]!)
@@ -1276,6 +1579,20 @@ export class ReactWriter extends TSWriter {
       return "null"
     }
     const word = tag.replace(/^ui-/, "")
+    const leftOut = this.leftOutWhy(tag)
+    if (leftOut !== undefined) {
+      this.sayLeftOut(node)
+      return ""
+    }
+    // a style of its own has no class of the app's:  left out, and said (never silently)
+    const style = (node.attrs ?? []).find((it) => it.name === "style" && !it.error)
+    if (style && !/^cursor:var\(--ui-control-cursor/.test(textValue(style.value) ?? "")) {
+      const { kind, typeName } = this.frame ?? {}
+      const where = typeName ? `, in ${kind === "page" ? "page" : "view"} '${typeName}'` : ""
+      const value = textValue(style.value)
+      const said = `<${word} style=${value === undefined ? "{...}" : `"${value}"`}>${where}:  a style of its own is left out`
+      if (!this.warnings.includes(said)) this.warnings.push(said)
+    }
     if (word === "slot") return this.slotDrawn(node)
     if (word === "form") return this.formDrawn(node)
     if (LAYOUT_TAGS.has(word)) return this.layoutDrawn(node, word)
@@ -1411,7 +1728,23 @@ export class ReactWriter extends TSWriter {
     }
     let element = "div"
     const used = new Set<string>()
-    if (tag === "stack") {
+    // a page's outermost stack:  the app's own page element and classes, and its page header
+    const page = tag === "stack" && node === this.pageRoot ? layout.page : undefined
+    let children = (node.children ?? []) as P.ASTExpression[]
+    const led: string[] = []
+    if (tag === "stack" && node === this.pageRoot) {
+      const headed = this.pageHeaderDrawn(children)
+      if (headed) {
+        led.push(headed.drawn)
+        children = headed.rest
+      }
+    }
+    if (page) {
+      element = page.tag ?? "div"
+      classes.push(page.className)
+      classFor(layout.spacing, said("spacing"), "spacing")
+      for (const name of ["direction", "wrap", "align", "justify", "spacing"]) used.add(name)
+    } else if (tag === "stack") {
       if (said("direction") !== "horizontal" && this.startsWithAHeader(node)) element = "section"
       classes.push(said("direction") === "horizontal" ? "flex" : "flex flex-col")
       if (has("wrap")) classes.push("flex-wrap")
@@ -1425,15 +1758,18 @@ export class ReactWriter extends TSWriter {
       element = has("paragraph") || this.elementOnItsOwnLine ? "p" : "span"
       classFor(layout.text, said("size"), "size")
       classFor(layout.text, said("color"), "color")
-      const styles = ["bold", "italic", "all-caps"].filter(has)
+      const styles = ["bold", "italic", "all-caps", "placeholder"].filter(has)
       for (const word of styles) classFor(layout.text, word, "style")
+      classFor(layout.text, said("font"), "font")
+      classFor(layout.text, said("wrap"), "wrap")
       // the app's habit for a word, when the text says no colour of its own:  small print is grey
       if (!has("color"))
         for (const word of [said("size"), ...styles]) {
           const also = word === undefined ? undefined : layout.textAlso?.[word]
           if (also) classes.push(also)
         }
-      for (const name of ["paragraph", "size", "color", "bold", "italic", "all-caps"]) used.add(name)
+      for (const name of ["paragraph", "size", "color", "bold", "italic", "all-caps", "placeholder", "font", "wrap"])
+        used.add(name)
     } else if (tag === "header") {
       const size = said("size") ?? HEADER_LEVELS[said("level") ?? ""] ?? "medium"
       const header = layout.headers[size]
@@ -1452,6 +1788,16 @@ export class ReactWriter extends TSWriter {
       if (layout.link) classes.push(layout.link)
       used.add("link")
     }
+    // a link whose click isn't written (it only fed what's left out), and that goes nowhere else:  its words alone
+    if (tag === "link" && !has("link") && (node.attrs ?? []).length > 0) {
+      const clicks = (node.attrs ?? []).filter((it) => /^on[A-Z]/.test(it.name))
+      if (clicks.length && !attributes.some((it) => /^on[A-Z]/.test(it.name))) {
+        const { kind, typeName } = this.frame ?? {}
+        const said = `a <link>${typeName ? ` in ${kind === "page" ? "page" : "view"} '${typeName}'` : ""} is drawn as its words alone:  its click only opens what's left out`
+        if (!this.warnings.includes(said)) this.warnings.push(said)
+        return this.fragment((node.children ?? []) as P.ASTExpression[])
+      }
+    }
     const props: string[] = []
     if (tag === "link") {
       const link = attributes.find((it) => it.name === "link")
@@ -1459,8 +1805,42 @@ export class ReactWriter extends TSWriter {
       props.push(`href=${href}`)
       if (/^"https?:/.test(href)) props.push(`target="_blank"`, `rel="noopener noreferrer"`)
     }
+    if (page) props.push(...(page.props ?? []))
     props.push(...this.htmlProps(attributes.filter((it) => !used.has(it.name))))
-    return this.jsxTag(element, [...withClasses(props, classes)], this.childrenDrawn(node.children ?? []))
+    return this.jsxTag(element, [...withClasses(props, classes)], [...led, ...this.childrenDrawn(children)])
+  }
+
+  /**
+   * The app's page header (`ReactLayoutProfile.pageHeader`) for a page's title:  the header that starts `children`,
+   * a page's outermost stack's, with the text right after it as its description;  `undefined` when the profile names
+   * none, or the stack doesn't start with the page's title (the profile's `h1`).
+   * - `rest`:  the children still to draw.
+   */
+  protected pageHeaderDrawn(children: P.ASTExpression[]): { drawn: string; rest: P.ASTExpression[] } | undefined {
+    const map = this.profile!.layout.pageHeader
+    if (!map) return undefined
+    const drawn = children.filter(
+      (child) => !(child instanceof P.ASTJSXEndTag) && !(child instanceof P.ASTJSXText && !child.value.trim())
+    )
+    const wordOf = (child: P.ASTExpression | undefined) =>
+      child instanceof P.ASTJSXElement && !(child instanceof P.ASTJSXFragment)
+        ? this.tagOf(child).replace(/^ui-/, "")
+        : undefined
+    const [first, second] = drawn
+    if (wordOf(first) !== "header") return undefined
+    const header = first as P.ASTJSXElement
+    const said = (name: string) => textValue(this.attributesOf(header).find((it) => it.name === name)?.value)
+    const size = said("size") ?? HEADER_LEVELS[said("level") ?? ""] ?? "medium"
+    if (this.profile!.layout.headers[size]?.tag !== "h1") return undefined
+    const name = this.importedComponent({ component: map.component, from: map.from, ...(map.name && { name: map.name }) })
+    const props = [`${map.props.title}=${this.textProp((header.children ?? []) as P.ASTExpression[])}`]
+    const taken = new Set<P.ASTExpression>([header])
+    if (map.props.description && wordOf(second) === "text") {
+      const text = second as P.ASTJSXElement
+      props.push(`${map.props.description}=${this.textProp((text.children ?? []) as P.ASTExpression[])}`)
+      taken.add(text)
+    }
+    return { drawn: this.jsxTag(name, props, []), rest: children.filter((child) => !taken.has(child)) }
   }
 
   /** Does stack `node` start with a header below the page's title (the profile's `h2` ... `h4`)? */
@@ -1482,7 +1862,7 @@ export class ReactWriter extends TSWriter {
     const props = this.attributesOf(node)
       .filter((it) => it.name !== "class")
       .map((it) => {
-        const prop = this.nameOf(it.name, "property")
+        const prop = this.nameOf(it.name.replace(/-/g, "_"), "property")
         return it.value ? `${prop}=${this.attributeValue(it.value)}` : prop
       })
     const { slotted, rest } = this.slottedChildren(node)
@@ -2178,7 +2558,7 @@ export class ReactWriter extends TSWriter {
 
   /** What tells an item drawn in a list from the rest, its `key`:  a saved thing's id, text itself;  else its index. */
   protected keyOf(variable: string, itemType: string | undefined): string | undefined {
-    if (itemType && this.dataTypes.get(itemType)?.hasId) return `${variable}.id`
+    if (itemType && this.dataTypes.get(itemType)?.hasId) return `${variable}.${this.idNameOf(itemType)}`
     if (!itemType || /^(?:text|number)$/.test(itemType)) return variable
     return undefined
   }
@@ -2295,7 +2675,15 @@ export class ReactWriter extends TSWriter {
           this.attributesOf(cell)
             .map((it) => textValue(it.value))
             .find((it) => it !== undefined && it !== "") ?? ""
-        const drawn = this.fragment(cell.children ?? [])
+        // a cell's text is part of its line:  a `<span>`, never a paragraph
+        const outer = this.onItsOwnLine
+        this.onItsOwnLine = false
+        let drawn: string
+        try {
+          drawn = this.fragment(cell.children ?? [])
+        } finally {
+          this.onItsOwnLine = outer
+        }
         return `{ id: ${JSON.stringify(title)}, header: ${JSON.stringify(title)}, cell: (${row}${typed}) => ${drawn} }`
       })
     } finally {
@@ -2306,24 +2694,81 @@ export class ReactWriter extends TSWriter {
       `${table.columns}={[\n${indented(columns.join(",\n"))}\n]}`,
       `${table.rows}={${list}${read ? " ?? []" : ""}}`
     ]
+    // every column the design draws shows from the start, where the table would hide some until they're picked
+    if (table.shown && this.frame?.constants) {
+      const ids = elements.map((cell) =>
+        JSON.stringify(
+          this.attributesOf(cell)
+            .map((it) => textValue(it.value))
+            .find((it) => it !== undefined && it !== "") ?? ""
+        )
+      )
+      const constant = `${/^[A-Za-z_$][\w$]*$/.test(list) ? list.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase() : "TABLE"}_COLUMNS`
+      this.frame.constants.set(constant, `const ${constant} = [${ids.join(", ")}]`)
+      props.push(`${table.shown}={${constant}}`)
+    }
     // each row told apart by its id;  a thing with none (a read-only server's, I5) by its place in the list
-    if (table.rowId && itemType && this.dataTypes.get(itemType)?.hasId)
-      props.push(`${table.rowId}={(${row}) => String(${row}.id)}`)
+    if (table.rowId && itemType && this.dataTypes.get(itemType)?.hasId) {
+      const id = `${row}.${this.idNameOf(itemType)}`
+      props.push(`${table.rowId}={(${row}) => ${this.profile?.data.idType === "string" ? id : `String(${id})`}}`)
+    }
     else if (table.rowId && itemType && this.dataTypes.get(itemType)?.isSaved)
       props.push(`${table.rowId}={(${row}) => String(${read ? `(${list} ?? [])` : list}.indexOf(${row}))}`)
-    if (read && said.has("waiting") && table.loading) {
+    // waiting drawn (`while waiting: ...`) or only said how (`loading="skeleton"`):  the table's own loading
+    if (read && (said.has("waiting") || said.has("waitingSay")) && table.loading) {
       read.loading = true
       props.push(`${table.loading}={${read.waitsOn ? `!${read.waitsOn} || ` : ""}${read.shownAs ?? read.name}Loading}`)
     }
+    // what it says when its read fails:  words (`if that fails say "..."`) or its `<failed>`'s
     const failed = said.get("failedSay")
-    if (read && failed && table.error) {
+    const failedDrawn = said.get("failed")
+    if (read && (failed || failedDrawn) && table.error) {
       read.error = true
       read.failsSaid = true
-      props.push(`${table.error}={${read.shownAs ?? read.name}Error ? ${this.bare(failed)} : undefined}`)
+      const says = failed ? this.bare(failed) : this.stateSaid(failedDrawn!)
+      props.push(`${table.error}={${read.shownAs ?? read.name}Error ? ${says} : undefined}`)
     }
-    const empty = said.get("empty")
-    if (empty && table.empty) props.push(`${table.empty}={${this.drawn(empty)}}`)
+    // what it says with nothing to show:  `<empty>`'s
+    const empty = said.get("empty") ?? said.get("none")
+    if (empty && table.empty) props.push(`${table.empty}=${this.stateSaid(empty, true)}`)
     return this.jsxTag(name, props, [])
+  }
+
+  /**
+   * What a table says in one of its states (`<empty>`, `<failed>`):  its words alone when it's one text
+   * (`<text color="grey">No jobs yet.</text>`, as the table's own component styles what it's handed), else as drawn.
+   * - `asProp`:  as a prop's whole value, `"No jobs yet."` or `{...}`;  else as a value.
+   */
+  protected stateSaid(node: P.ASTExpression, asProp = false): string {
+    const inner = unwrapped(node)
+    const children =
+      inner instanceof P.ASTJSXElement && !(inner instanceof P.ASTJSXFragment) && this.tagOf(inner).replace(/^ui-/, "") === "text"
+        ? (inner.children ?? []).filter((it) => !(it instanceof P.ASTJSXEndTag))
+        : []
+    const only = children.length === 1 ? children[0]! : undefined
+    const text =
+      only instanceof P.ASTJSXText
+        ? only.value.trim()
+        : only
+          ? textValue(only instanceof P.ASTJSXExpression ? only.output : only)
+          : undefined
+    if (text !== undefined) {
+      const quoted = this.quoted(text)
+      return asProp ? (/["\\\n{}]/.test(text) ? `{${quoted}}` : `"${text}"`) : quoted
+    }
+    const outer = this.onItsOwnLine
+    this.onItsOwnLine = false
+    try {
+      const drawn = this.drawn(node)
+      return asProp ? `{${drawn}}` : drawn
+    } finally {
+      this.onItsOwnLine = outer
+    }
+  }
+
+  /** A thing's id as its type has it:  `id`, or for one of the app's own types its place's name for it, `job_id`. */
+  protected idNameOf(typeName: string): string {
+    return this.dataTypes.get(typeName)?.fields.find((it) => it.spellName === "id")?.wireName ?? "id"
   }
 
   /** A table's name for a screen reader:  its own `aria-label`, else its list's, `countries` => `Countries`. */
@@ -2568,9 +3013,16 @@ export class ReactWriter extends TSWriter {
       this.noteCantWrite(what, call, "only a page, a view or a thing's drawing reads a place")
       return undefined
     }
+    // a test's own thing (`where its job name is not nothing`, `(job) => ...`) is known in the test:  never a value waited for
+    const given = (call.args.args ?? []).slice(1) as P.ASTNode[]
+    const named = new Set<string>()
+    forEachNode(given, (node) => {
+      if (!(node instanceof P.ASTMethodDefinition)) return
+      for (const arg of node.args ?? []) if (arg instanceof P.ASTVariableExpression) named.add(arg.name)
+    })
     let local: string | undefined
-    forEachNode((call.args.args ?? []).slice(1) as P.ASTNode[], (node) => {
-      if (node instanceof P.ASTVariableExpression && !isSelf(node)) local ??= node.name
+    forEachNode(given, (node) => {
+      if (node instanceof P.ASTVariableExpression && !isSelf(node) && !named.has(node.name)) local ??= node.name
     })
     if (local) {
       this.noteCantWrite(
@@ -2583,33 +3035,84 @@ export class ReactWriter extends TSWriter {
     const asked = this.readAsked(call, false)
     if (!asked) return undefined
     const { typeName, hook, args, here } = asked
-    const key = `read:${hook.hook}(${args})${here.map((it) => `${it.name}=${it.value}`).join(",")}`
+    const isList = call.methodName !== "savedThingWithId"
+    const looked = isList ? this.lookedThroughHere(call, typeName) : []
+    if (!looked) return undefined
+    const key = `read:${hook.hook}(${args})${here.map((it) => `${it.name}=${it.value}`).join(",")}${looked.join("")}`
     const known = frame.reads.get(key)
     if (known) return known
-    const isList = call.methodName !== "savedThingWithId"
     const base = isList ? lowerFirst(plural(this.typeNameOf(typeName))) : this.selfName(typeName)
     const taken = new Set([
       ...[...frame.members.values()].map((it) => it.name),
       ...[...frame.reads.values()].flatMap((it) => [it.name, it.shownAs ?? it.name])
     ])
     const name = [base, `saved${upperFirst(base)}`, `all${upperFirst(base)}`].find((it) => !taken.has(it)) ?? base
-    const dataName = here.length ? `all${upperFirst(name)}` : name
+    const rowsIn = isList ? hook.rowsIn : undefined
+    const derived = here.length > 0 || looked.length > 0 || !!rowsIn
+    const dataName = rowsIn ? `${name}Page` : derived ? `all${upperFirst(name)}` : name
     const read: ReadHook = {
       name: dataName,
       hook,
       args,
       place: asked.saved.place,
       ...(isList && { itemType: typeName }),
-      ...(here.length && { shownAs: name })
+      ...(derived && { shownAs: name })
     }
     frame.reads.set(key, read)
-    if (here.length) {
+    if (derived) {
       const item = this.selfName(typeName)
+      const filtered = here.length ? `.filter((${item}) => ${hereTest(item, here)})` : ""
+      const list = rowsIn ? `${dataName}?.${rowsIn}` : `${dataName}?`
+      const worked = `${filtered}${looked.join("")}`
       frame.readDerived!.push(
-        `const ${name} = useMemo(() => ${dataName}?.filter((${item}) => ${hereTest(item, here)}), [${dataName}])`
+        worked
+          ? `const ${name} = useMemo(() => ${list}${worked}, [${dataName}])`
+          : `const ${name} = ${list}`
       )
     }
     return read
+  }
+
+  /**
+   * What a read looked through here says of its things, its fourth value (`the first 20 jobs where its job name is
+   * not nothing`, `{ first: 20, where: (job) => ... }`), as what's done to the list read:
+   * `.filter((job) => job.job_name !== undefined)`, `.slice(0, 20)`.
+   * - `[]` when it says none;  `undefined`, and noted, when it says anything else (a sort).
+   */
+  protected lookedThroughHere(call: P.ASTScopedMethodInvocation, typeName: string): string[] | undefined {
+    const said = call.args.args?.[3] && unwrapped(call.args.args[3] as P.ASTExpression)
+    if (!said) return []
+    const done: string[] = []
+    const where = said instanceof P.ASTObjectLiteral ? propertyOf(said, "where") : undefined
+    const first = said instanceof P.ASTObjectLiteral ? propertyOf(said, "first") : undefined
+    const others =
+      said instanceof P.ASTObjectLiteral
+        ? (said.properties ?? []).filter(
+            (it) => !(it instanceof P.ASTObjectLiteralProperty) || !/^(?:where|first)$/.test(it.property.value)
+          )
+        : [said]
+    if (others.length) {
+      this.noteCantWrite(
+        `'${call.methodName}', which reads or writes a place`,
+        call,
+        "of a read looked through here, only its test (`where`) and how many (`the first 20`) are written so far"
+      )
+      return undefined
+    }
+    const test = where && unwrapped(where)
+    if (test instanceof P.ASTMethodDefinition) {
+      const variable = test.args?.[0] instanceof P.ASTVariableExpression ? test.args[0].name : undefined
+      if (variable) this.drawingAt.loops.set(variable, typeName)
+      try {
+        // a test that waits for nothing is no async one (a promise is always true to `filter()`)
+        const written = this.bare(test)
+        done.push(`.filter(${/\bawait\b/.test(written) ? written : written.replace(/^async /, "")})`)
+      } finally {
+        if (variable) this.drawingAt.loops.delete(variable)
+      }
+    } else if (test) done.push(`.filter(${this.bare(test)})`)
+    if (first) done.push(`.slice(0, ${this.bare(first)})`)
+    return done
   }
 
   /**
@@ -3009,19 +3512,29 @@ export class ReactWriter extends TSWriter {
       const member = this.frame.members.get(spellName)
       if (member) return member.name
     }
-    const kind = this.kindOf(node.object)
+    const kind =
+      this.kindOf(node.object) ??
+      (object instanceof P.ASTVariableExpression ? this.drawingAt.loops.get(object.name) : undefined)
     const type = kind ? this.dataTypes.get(kind) : undefined
     if (type) {
       const lib = this.libFunctions.get(`${type.name}.${spellName}`)
       if (lib) return `${lib}(${this.bare(node.object)})`
       const field = type.fields.find((it) => it.spellName === spellName)
+      // a field the app's own type doesn't declare:  read with its type said
+      const said = (read: string) =>
+        field && type.undeclared?.includes(field.wireName) && !this.isSetting(node)
+          ? `(${read} as ${field.type} | undefined)`
+          : read
       if (field && field.wireName !== field.name) {
         const written = /^[A-Za-z_$][\w$]*$/.test(field.wireName)
         const dot = this.memberDot(node)
-        return written
-          ? `${this.memberObject(node.object)}${dot}${field.wireName}`
-          : `${this.memberObject(node.object)}${dot === "." ? "" : dot}[${this.quoted(field.wireName)}]`
+        return said(
+          written
+            ? `${this.memberObject(node.object)}${dot}${field.wireName}`
+            : `${this.memberObject(node.object)}${dot === "." ? "" : dot}[${this.quoted(field.wireName)}]`
+        )
       }
+      if (field && type.undeclared?.includes(field.wireName)) return said(super.ASTPropertyExpression(node))
     }
     return super.ASTPropertyExpression(node)
   }
@@ -3229,7 +3742,12 @@ export class ReactWriter extends TSWriter {
   /** The app's own helper for core helper `name`, called with `values`:  see `ReactProfile.helpers`. */
   protected profileHelper(name: string, values: string[]): string | undefined {
     for (const [key, helper] of Object.entries(this.profile?.helpers ?? {})) {
-      if (key === name) return `${helper.use}(${values.join(", ")})`
+      if (key === name) {
+        this.frame?.imports?.add(helper)
+        // a value in brackets of its own (`(job.sent as string | undefined)`) needs none as a value handed over
+        const given = values.map((value) => (wrappedWhole(value) ? value.slice(1, -1) : value))
+        return `${helper.use}(${given.join(", ")})`
+      }
       const words = HELPER_WORDS[key]
       if (!words || words.helper !== name) continue
       const given = values.slice(values.length - words.given.length)
@@ -3427,8 +3945,13 @@ export class ReactWriter extends TSWriter {
   protected attributesOf(node: P.ASTJSXElement): Attribute[] {
     const tag = node.tagName
     const words = tag === this.tagOf(node) ? undefined : ReactWriter.packWords
+    const unused = this.unusedHere
+    const runsNothing = (value: P.ASTExpression | undefined) => {
+      const action = unused.size && value ? clickedActionOf(value) : undefined
+      return action !== undefined && unused.has(action)
+    }
     return (node.attrs ?? [])
-      .filter((it) => !it.error && !/^(?:part|in|slot|style)$/.test(it.name))
+      .filter((it) => !it.error && !/^(?:part|in|slot|style)$/.test(it.name) && !runsNothing(it.value))
       .map((it) => {
         if (!words) return { name: it.name, value: it.value }
         const said = textValue(it.value)
@@ -3496,10 +4019,17 @@ export class ReactWriter extends TSWriter {
     const app = [...modules.keys()]
       .filter(isApp)
       .sort((a, b) => Number(a.startsWith(".")) - Number(b.startsWith(".")) || a.localeCompare(b))
-    const types = [...this.dataTypes.values()]
-      .map((type) => type.typeName)
-      .filter((name) => path !== paths.types && new RegExp(`\\b${name}\\b`).test(code))
+    // a type is named as a type (`: Job`, `<Job>`, `Job[]`), never by a word in a text (`"Session"`, a column's header)
+    const namedIn = (type: DataType) =>
+      new RegExp(`(?:[:<|&(,]\\s*|\\b(?:as|keyof|new|extends|instanceof)\\s+)${type.typeName}\\b`).test(code)
+    const named = [...this.dataTypes.values()].filter((type) => path !== paths.types && namedIn(type))
+    const types = named.filter((type) => !type.from).map((type) => type.typeName)
     const groups = [external.map(line), app.map(line)]
+    // the app's own types, each from its module
+    const own = new Map<string, string[]>()
+    for (const type of named) if (type.from) own.set(type.from, [...(own.get(type.from) ?? []), type.typeName])
+    for (const [module, names] of [...own].sort(([a], [b]) => a.localeCompare(b)))
+      groups[1]!.push(`import type { ${names.sort().join(", ")} } from "${module}"`)
     if (types.length)
       groups[1]!.push(`import type { ${types.sort().join(", ")} } from "${relativeModule(path, paths.types)}"`)
     const header = groups
@@ -3789,6 +4319,10 @@ type DataType = {
   hasId: boolean
   /** How its server spells names, when it says (`it writes names like "hair_color"`). */
   style: NameStyle | undefined
+  /** One of the app's own types (`ReactProfile.data.types`):  the module it's imported from, never written to `types.ts`. */
+  from?: string
+  /** Of one of the app's own types:  the fields it doesn't declare, by their server's names (`data.types`' `undeclared`). */
+  undeclared?: string[]
 }
 
 /** A field of a data type. */
@@ -3873,6 +4407,32 @@ const HTML_ATTRIBUTES = new Set(
 ////////////////
 
 /** Is `property` a thing's id, `its "id" is a number`:  compiled by a name of its own, `idField` (epic `data` P54). */
+/** No names. */
+const NONE: Set<string> = new Set()
+
+/** A member's name as Spell has it:  a property's, a derived value's, an action's;  `undefined` for anything else. */
+function memberNameOf(member: P.ASTNode): string | undefined {
+  return member instanceof P.ASTReactiveProperty || member instanceof P.ASTPropertyDefinition
+    ? member.property.value
+    : undefined
+}
+
+/**
+ * The one action of its own type `node` runs and nothing else, when it's a handler given to an element:
+ * `onClick={open the session}` is `"openTheSession"`;  `undefined` for anything else.
+ */
+function clickedActionOf(node: P.ASTNode): string | undefined {
+  let inner = unwrapped(node as P.ASTExpression)
+  if (inner instanceof P.ASTJSXLiveValue) inner = unwrapped(inner.expression)
+  if (!(inner instanceof P.ASTMethodDefinition)) return undefined
+  let value = returnedBy(inner)
+  value = value && unwrapped(value)
+  while (value instanceof P.ASTAwaitExpression) value = unwrapped(value.expression)
+  return value instanceof P.ASTScopedMethodInvocation && !isCoreCall(value) && isSelf(unwrapped(value.thing))
+    ? value.methodName
+    : undefined
+}
+
 function isIdProperty(property: P.ASTReactiveProperty): boolean {
   return property.property.value === "id" || property.property.value === "idField"
 }

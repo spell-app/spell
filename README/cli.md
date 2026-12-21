@@ -1161,6 +1161,14 @@ plain function components, its data through the app's RTK Query hooks, in the fi
   Which:  the app's `package.json`, unless the profile's `spellUi.react` says.
 - An app that ships no Spell UI says so in its profile, `spellUi: false`:  no wrapper is written or imported,
   and a Spell UI tag the profile's `ui` names no component for stops the export, naming the tag and its page or view.
+  - A tag the app has nothing for YET is named in the profile's `leftOut`, with why (`{ popup: "comes later" }`):
+    it's left out of what's drawn, with everything inside it, and every export says so, naming its page or view.
+    What only it used isn't written:  a view's state, the actions setting it, a link's click (drawn as its words).
+  - The app's own parts, named in the profile:  its types (`data.types`, imported, never written), its table
+    (`ui.table`), a page's frame and title (`layout.page`, `layout.pageHeader`), its date helper (`helpers`).
+  - A place whose lists come wrapped says the key (`listsIn: "items"`).
+- One page exported alone writes only what that page draws, and only that can stop it.
+  What it reads of a project it imports compiled (a place, its things) is read from that project's files.
 
 | Command | What it does |
 | --- | --- |

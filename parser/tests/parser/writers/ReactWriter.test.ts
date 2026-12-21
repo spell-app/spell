@@ -1481,3 +1481,266 @@ an "atlas page" is a thing
     expect(files.get("features/cards/pages/Menu.tsx")).toContain(`<UiItem selected={picked === "a"}>A</UiItem>`)
   })
 })
+
+/** A stall's server, its goods under a code of their own (`sku`), and their makers. */
+const STALL = `stall is a web server at "https://stall.example.com"
+
+a "good" is a thing
+	it is loaded from "/goods"
+	its "sku" is text
+	its "name" is text
+	its "maker id" is text
+	its "made on" is a date, stored as "made_on"
+	its id is its "sku"
+
+a "maker" is a thing
+	it is loaded from "/makers"
+	its "name" is text
+`
+
+/** A maker by its name:  read by its id, with a hover card and a card it opens. */
+const MAKER_VIEWS = `a "maker title" is a view
+	its "maker id" is text
+	its "plain" is yes or no
+	its "maker read" is a maker, loaded by maker id
+	its "open" is yes or no
+	to open the maker
+		set its open to yes
+	its "name" is
+		return its maker read's name or ""
+	to draw it
+		<if its maker id is nothing or its maker id is "">
+			<text placeholder>—</text>
+		</if>
+		<otherwise>
+			<stack align="start" spacing="none" style="min-width: 0">
+				<if its plain><text font="typewriter" wrap="anywhere">{its name}</text></if>
+				<if its plain is no><link onClick={open the maker}>{its name}</link></if>
+				<popup position="bottom left"><maker-card maker-id={its maker id} /></popup>
+				<if its open><maker-card maker-id={its maker id} /></if>
+			</stack>
+		</otherwise>
+
+a "maker card" is a view
+	its "maker id" is text
+	to draw it
+		<text>{its maker id}</text>
+`
+
+/** The stall's page:  a title, a line under it, and the first goods with a name, as a table. */
+const STALL_PAGE = `Stall Screen is a page
+	to draw it
+		<stack spacing="md">
+			<header size="large">Stall</header>
+			<text color="grey">Everything on the shelves</text>
+			<for good in the first 20 goods where its name is not nothing as="table">
+				<cell "Name">{its name}</cell>
+				<cell "Maker"><maker-title maker-id={its maker id} /></cell>
+				<cell "Made">{its made on}</cell>
+				<empty><text color="grey">Nothing yet.</text></empty>
+				<failed><text color="grey">The stall didn't answer.</text></failed>
+			</for>
+		</stack>
+`
+
+/** Another page of the stall's, drawing what the stall's app has nothing for. */
+const STALL_OTHER = `Other Screen is a page
+	to draw it
+		<stack><spare-part /><rating value="3"/></stack>
+
+a "spare part" is a view
+	to draw it
+		<text>Spare</text>
+`
+
+/**
+ * An app with no Spell UI and parts of its own:  a type, a table that hides columns, a page's frame and title,
+ * a date helper;  hover cards and maker cards left out for now.
+ */
+const STALL_PROFILE: ReactProfile = {
+  ...NO_SPELL_UI,
+  data: {
+    ...SAMPLE_REACT_PROFILE.data,
+    idType: "string",
+    places: { "@acme/shop#stall": { base: "/stall", listsIn: "items" } },
+    types: { Good: { name: "Item", from: "@/types/stall", undeclared: ["made_on"] } }
+  },
+  ui: {
+    ...NO_SPELL_UI.ui,
+    table: {
+      component: "DataTable",
+      from: "@/components/DataTable",
+      table: {
+        columns: "columns",
+        rows: "rows",
+        rowId: "getRowId",
+        loading: "loading",
+        error: "error",
+        empty: "empty",
+        shown: "visible"
+      }
+    }
+  },
+  leftOut: { popup: "hover cards come later", "maker card": "cards come later" },
+  layout: {
+    ...SAMPLE_REACT_PROFILE.layout,
+    text: {
+      ...SAMPLE_REACT_PROFILE.layout.text,
+      placeholder: "text-faint",
+      typewriter: "font-mono",
+      anywhere: "break-words"
+    },
+    page: { tag: "main", className: "page", props: ["data-page"] },
+    pageHeader: {
+      component: "PageHeader",
+      from: "@/components/PageHeader",
+      props: { title: "title", description: "description" }
+    }
+  },
+  helpers: { dateShown: { use: "formatDate", from: "@/lib/utils" } }
+}
+
+/** The stall, exported with `STALL_PROFILE`:  its page's file and the maker's title's. */
+function stall(options: Parameters<typeof exported>[1] = {}) {
+  const result = exported(`${STALL}\n${MAKER_VIEWS}\n${STALL_PAGE}`, { profile: STALL_PROFILE, ...options })
+  return {
+    ...result,
+    page: result.files.get("features/cards/pages/StallScreen.tsx") ?? "",
+    title: result.files.get("features/cards/components/MakerTitle.tsx") ?? "",
+    api: result.files.get("features/cards/api.ts") ?? ""
+  }
+}
+
+describe("ReactWriter, for an app with parts of its own and no Spell UI", () => {
+  test("tags the profile leaves out (`leftOut`):  not drawn, said every time, and what only they used isn't written", () => {
+    const { title, files, cantWrite, warnings } = stall()
+    expect(cantWrite).toEqual([])
+    expect(warnings).toContain("<popup>, in view 'MakerTitle', is left out:  hover cards come later")
+    expect(warnings).toContain("<maker-card>, in view 'MakerTitle', is left out:  cards come later")
+    expect(warnings).toContain(
+      "a <link> in view 'MakerTitle' is drawn as its words alone:  its click only opens what's left out"
+    )
+    // no state `open`, no handler setting it, no link, and no file for the view left out
+    expect(title).toBe(`import { useGetMakerQuery } from "../api"
+
+export function MakerTitle({ makerId, plain }: { makerId: string; plain?: boolean }) {
+  const { data: makerRead } = useGetMakerQuery(makerId, { skip: !makerId })
+
+  const name = makerRead?.name || ""
+
+  return (
+    makerId === undefined || makerId === "" ? (
+      <p className="text-faint">—</p>
+    ) : (
+      <div className="flex flex-col items-start gap-0">
+        {plain && <p className="font-mono break-words">{name}</p>}
+        {!plain && name}
+      </div>
+    )
+  )
+}
+`)
+    expect(files.has("features/cards/components/MakerCard.tsx")).toBe(false)
+    // without `leftOut`, the tag stops the export, as ever
+    const { leftOut: _leftOut, ...strict } = STALL_PROFILE
+    expect(stall({ profile: strict }).cantWrite.map((it) => it.what)).toContain("the tag <popup>")
+  })
+
+  test("a style of a tag's own is left out, and said", () => {
+    expect(stall().warnings).toContain(
+      `<stack style="min-width: 0">, in view 'MakerTitle':  a style of its own is left out`
+    )
+  })
+
+  test("a page's frame and title (`layout.page`, `layout.pageHeader`), and a table's states and shown columns", () => {
+    const { page, cantWrite } = stall()
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`const ITEMS_COLUMNS = ["Name", "Maker", "Made"]`)
+    expect(page).toContain(`    <main className="page gap-4" data-page>
+      <PageHeader title="Stall" description="Everything on the shelves" />
+      <DataTable
+        columns={[
+          { id: "Name", header: "Name", cell: (good: Item) => good.name },
+          { id: "Maker", header: "Maker", cell: (good: Item) => <MakerTitle makerId={good.makerId} /> },
+          { id: "Made", header: "Made", cell: (good: Item) => formatDate(good.made_on as string | undefined) }
+        ]}
+        rows={items ?? []}
+        visible={ITEMS_COLUMNS}
+        getRowId={(good) => good.sku}
+        error={itemsError ? "The stall didn't answer." : undefined}
+        empty="Nothing yet."
+      />
+    </main>`)
+    expect(page).toContain(`import { PageHeader } from "@/components/PageHeader"`)
+    expect(page).toContain(`import { formatDate } from "@/lib/utils"`)
+  })
+
+  test("a read looked through here (`the first 20 ... where`):  filtered and cut in a memo, its test no async one", () => {
+    expect(stall().page).toContain(
+      `const items = useMemo(() => allItems?.filter((good: Item) => good.name !== undefined).slice(0, 20), [allItems])`
+    )
+  })
+
+  test("one of the app's own types (`data.types`):  imported by the app's name, never written, its id by its place's name", () => {
+    const { page, api, files } = stall()
+    expect(page).toContain(`import type { Item } from "@/types/stall"`)
+    // a column's header word is no use of a type:  `Maker` isn't imported
+    expect(page).not.toContain("import type { Maker }")
+    expect(files.get("features/cards/types.ts")).toBe(`export type Maker = {
+  name: string
+}
+`)
+    expect(api).toContain(`import type { Item } from "@/types/stall"
+import type { Maker } from "./types"`)
+    // the place's lists come wrapped (`listsIn`):  an endpoint written here answers the list
+    expect(api).toContain(`    getItems: builder.query<Item[], void>({
+      query: () => "/stall/goods",
+      transformResponse: (page: { items: Item[] }) => page.items,
+      providesTags: (result) => [
+        { type: "Item", id: "LIST" },
+        ...(result ?? []).map((it) => ({ type: "Item" as const, id: it.sku }))
+      ]
+    })`)
+  })
+
+  test("one of the app's own hooks for a wrapped list:  the page reads the list off what it answers", () => {
+    const { page, api } = stall({
+      endpoints: [{ method: "GET", path: "/stall/goods", hook: "useItemsQuery", from: "@/services/api" }]
+    })
+    expect(page).toContain(`const { data: itemsPage, error: itemsError } = useItemsQuery()`)
+    expect(page).toContain(
+      `const items = useMemo(() => itemsPage?.items.filter((good: Item) => good.name !== undefined).slice(0, 20), [itemsPage])`
+    )
+    expect(api).not.toContain("getItems")
+  })
+
+  test("a thing loaded by an id handed in:  its by-id hook, skipped while there's no id", () => {
+    expect(stall().title).toContain(`const { data: makerRead } = useGetMakerQuery(makerId, { skip: !makerId })`)
+  })
+
+  test("one page exported alone:  only what it draws is written, and only that can stop it", () => {
+    const { scope, files } = parseSpellProject(
+      [
+        { path: "/Stall.api.spell", contents: STALL },
+        { path: "/Makers.spell", contents: MAKER_VIEWS },
+        { path: "/Stall.spell", contents: STALL_PAGE },
+        { path: "/Other.spell", contents: STALL_OTHER }
+      ],
+      { projectPath: "@acme/shop" }
+    )
+    const known = files.map((file) => file.match?.AST)
+    const given = { scope, profile: STALL_PROFILE, feature: "cards", elements: undefined }
+    const one = ReactWriter.exportProject({ ...given, parts: known.slice(0, 3), known, imported: [known[0]] })
+    expect(one.cantWrite).toEqual([])
+    expect([...one.files.keys()].sort()).toEqual([
+      "features/cards/api.ts",
+      "features/cards/components/MakerTitle.tsx",
+      "features/cards/pages/StallScreen.tsx",
+      "features/cards/types.ts"
+    ])
+    // the whole project:  the other page too, and what stops it
+    const whole = ReactWriter.exportProject({ ...given, parts: known })
+    expect(whole.files.has("features/cards/pages/OtherScreen.tsx")).toBe(true)
+    expect(whole.cantWrite.map((it) => it.what)).toEqual(["the tag <rating>"])
+  })
+})
