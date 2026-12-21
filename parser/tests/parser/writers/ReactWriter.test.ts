@@ -1744,3 +1744,44 @@ import type { Maker } from "./types"`)
     expect(whole.cantWrite.map((it) => it.what)).toEqual(["the tag <rating>"])
   })
 })
+
+describe("ReactWriter.namesType():  a type a written file names", () => {
+  test.each([
+    ["a value's type", "const job: Job = first"],
+    ["what a function answers", "const pick = (): Job => first"],
+    ["after an arrow", "type Pick = (id: string) => Job"],
+    ["after an equals", "type Jobs = Job[]"],
+    ["first in a list", "const pair: [Job, Run] = [first, run]"],
+    ["later in a list", "const pair: [Run, Job] = [run, first]"],
+    ["after `satisfies`", "const job = { id: 1 } satisfies Job"],
+    ["after `as`", "const job = first as Job"],
+    ["inside another type", "const jobs: Array<Job> = []"],
+    ["one of two", "let job: Job | undefined"],
+    ["a hook's", "const [job, setJob] = useState<Job>()"],
+    ["a column's cell", '{ id: "Name", header: "Name", cell: (it: Job) => it.name }'],
+    ["in what a template holds", "const said = `Job ${(first as Job).name}`"]
+  ])("%s:  named", (_what, code) => {
+    expect(ReactWriter.namesType(code, "Job")).toBe(true)
+  })
+
+  test.each([
+    ["a double-quoted text", `{ id: "Job", header: "Job", cell: (it: Run) => it.name }`],
+    ["a single-quoted text", `const header = 'The Job'`],
+    ["a text with a quote in it", `const header = "a \\"Job\\" of work"`],
+    ["a template's words", "const header = `Job ${run.name}`"],
+    ["the words between two tags", `<th>Job</th>`],
+    ["words over lines between two tags", `<p>\n  Every Job\n</p>`],
+    ["an attribute's text", `<PageHeader title="Job" />`],
+    ["a longer word", "const jobs: Jobs = []; const it: MyJob = first"]
+  ])("%s:  not named", (_what, code) => {
+    expect(ReactWriter.namesType(code, "Job")).toBe(false)
+  })
+
+  test("in a text and used as a type:  named", () => {
+    expect(ReactWriter.namesType(`{ header: "Job", cell: (it: Job) => it.name }`, "Job")).toBe(true)
+    expect(ReactWriter.namesType(`<th>Job</th>\n<td>{(row as Job).name}</td>`, "Job")).toBe(true)
+    expect(
+      ReactWriter.namesType(`const said = 'Job'\nexport const pick = (jobs: Run[]) => jobs as unknown as Job[]`, "Job")
+    ).toBe(true)
+  })
+})

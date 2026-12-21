@@ -413,7 +413,8 @@ export class ReactWriter extends TSWriter {
     if (!leftOut) return undefined
     const type = this.typeTags.get(tag)
     return (
-      leftOut[tag.replace(/^ui-/, "").replace(/-/g, " ")] ?? (type ? leftOut[kebab(type).replace(/-/g, " ")] : undefined)
+      leftOut[tag.replace(/^ui-/, "").replace(/-/g, " ")] ??
+      (type ? leftOut[kebab(type).replace(/-/g, " ")] : undefined)
     )
   }
 
@@ -482,7 +483,9 @@ export class ReactWriter extends TSWriter {
       it instanceof P.ASTPropertyDefinition && !!it.method && !DRAWING.test(it.property.value)
     const actions = new Map(members.filter(isAction).map((it) => [it.property.value, it]))
     const state = new Set(
-      members.filter((it) => it instanceof P.ASTReactiveProperty).map((it) => (it as P.ASTReactiveProperty).property.value)
+      members
+        .filter((it) => it instanceof P.ASTReactiveProperty)
+        .map((it) => (it as P.ASTReactiveProperty).property.value)
     )
     // who uses each:  an action by its name, a click alone by "click", anything else written by ""
     const usedBy = new Map<string, Set<string>>()
@@ -533,7 +536,8 @@ export class ReactWriter extends TSWriter {
       forEachNode(action.method, (node) => {
         if (node instanceof P.ASTAssignmentStatement && !node.isNewVariable) {
           let thing = unwrapped(node.thing)
-          while (thing instanceof P.ASTPropertyExpression && !isSelf(unwrapped(thing.object))) thing = unwrapped(thing.object)
+          while (thing instanceof P.ASTPropertyExpression && !isSelf(unwrapped(thing.object)))
+            thing = unwrapped(thing.object)
           if (thing instanceof P.ASTPropertyExpression) sets.add(thing.property.value)
         } else if (node instanceof P.ASTScopedMethodInvocation && !READS.has(node.methodName)) calls.push(node)
       })
@@ -620,6 +624,17 @@ export class ReactWriter extends TSWriter {
     if (this.importedTypes.has(declaration.type.name)) return false
     if (/^(?:Page|App)$/.test(declaration.superType?.name ?? "")) return true
     return /Page$/.test(declaration.type.name) && !this.tagsOf(declaration).some((tag) => this.tagsDrawn.has(tag))
+  }
+
+  /**
+   * Does `code`, a file as written, name the type `name`:  the word, anywhere but in a text?
+   * - Anywhere:  `: Job`, `<Job>`, `=> Job`, `= Job[]`, `[Job, Run]`, `satisfies Job` ...
+   * - Never in a text, which says it without using it (`header: "Session"`, a column's header):
+   *   a quoted string, a template's words (what its `${...}` hold still counts), the words between two tags.
+   */
+  static namesType(code: string, name: string): boolean {
+    const used = code.replace(TEXTS, (text) => (text[0] === "`" ? (text.match(/\$\{[^}]*\}/g) ?? []).join(" ") : " "))
+    return new RegExp(`\\b${name}\\b`).test(used)
   }
 
   /** The tags a drawing draws `declaration` by:  see `ReactWriter.tagsFor()`. */
@@ -1832,7 +1847,11 @@ export class ReactWriter extends TSWriter {
     const said = (name: string) => textValue(this.attributesOf(header).find((it) => it.name === name)?.value)
     const size = said("size") ?? HEADER_LEVELS[said("level") ?? ""] ?? "medium"
     if (this.profile!.layout.headers[size]?.tag !== "h1") return undefined
-    const name = this.importedComponent({ component: map.component, from: map.from, ...(map.name && { name: map.name }) })
+    const name = this.importedComponent({
+      component: map.component,
+      from: map.from,
+      ...(map.name && { name: map.name })
+    })
     const props = [`${map.props.title}=${this.textProp((header.children ?? []) as P.ASTExpression[])}`]
     const taken = new Set<P.ASTExpression>([header])
     if (map.props.description && wordOf(second) === "text") {
@@ -2711,8 +2730,7 @@ export class ReactWriter extends TSWriter {
     if (table.rowId && itemType && this.dataTypes.get(itemType)?.hasId) {
       const id = `${row}.${this.idNameOf(itemType)}`
       props.push(`${table.rowId}={(${row}) => ${this.profile?.data.idType === "string" ? id : `String(${id})`}}`)
-    }
-    else if (table.rowId && itemType && this.dataTypes.get(itemType)?.isSaved)
+    } else if (table.rowId && itemType && this.dataTypes.get(itemType)?.isSaved)
       props.push(`${table.rowId}={(${row}) => String(${read ? `(${list} ?? [])` : list}.indexOf(${row}))}`)
     // waiting drawn (`while waiting: ...`) or only said how (`loading="skeleton"`):  the table's own loading
     if (read && (said.has("waiting") || said.has("waitingSay")) && table.loading) {
@@ -2742,7 +2760,9 @@ export class ReactWriter extends TSWriter {
   protected stateSaid(node: P.ASTExpression, asProp = false): string {
     const inner = unwrapped(node)
     const children =
-      inner instanceof P.ASTJSXElement && !(inner instanceof P.ASTJSXFragment) && this.tagOf(inner).replace(/^ui-/, "") === "text"
+      inner instanceof P.ASTJSXElement &&
+      !(inner instanceof P.ASTJSXFragment) &&
+      this.tagOf(inner).replace(/^ui-/, "") === "text"
         ? (inner.children ?? []).filter((it) => !(it instanceof P.ASTJSXEndTag))
         : []
     const only = children.length === 1 ? children[0]! : undefined
@@ -3065,9 +3085,7 @@ export class ReactWriter extends TSWriter {
       const list = rowsIn ? `${dataName}?.${rowsIn}` : `${dataName}?`
       const worked = `${filtered}${looked.join("")}`
       frame.readDerived!.push(
-        worked
-          ? `const ${name} = useMemo(() => ${list}${worked}, [${dataName}])`
-          : `const ${name} = ${list}`
+        worked ? `const ${name} = useMemo(() => ${list}${worked}, [${dataName}])` : `const ${name} = ${list}`
       )
     }
     return read
@@ -4019,10 +4037,9 @@ export class ReactWriter extends TSWriter {
     const app = [...modules.keys()]
       .filter(isApp)
       .sort((a, b) => Number(a.startsWith(".")) - Number(b.startsWith(".")) || a.localeCompare(b))
-    // a type is named as a type (`: Job`, `<Job>`, `Job[]`), never by a word in a text (`"Session"`, a column's header)
-    const namedIn = (type: DataType) =>
-      new RegExp(`(?:[:<|&(,]\\s*|\\b(?:as|keyof|new|extends|instanceof)\\s+)${type.typeName}\\b`).test(code)
-    const named = [...this.dataTypes.values()].filter((type) => path !== paths.types && namedIn(type))
+    const named = [...this.dataTypes.values()].filter(
+      (type) => path !== paths.types && ReactWriter.namesType(code, type.typeName)
+    )
     const types = named.filter((type) => !type.from).map((type) => type.typeName)
     const groups = [external.map(line), app.map(line)]
     // the app's own types, each from its module
@@ -4039,6 +4056,9 @@ export class ReactWriter extends TSWriter {
     return header ? `${header}\n\n${code}` : code
   }
 }
+
+/** Each text in a written file:  a quoted string, a template string, the words between a tag and a closing one. */
+const TEXTS = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|>[^<>{}]*<\//g
 
 ////////////////
 // ## The export
