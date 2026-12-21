@@ -68,7 +68,7 @@ export type ComponentMap = ImportRef & {
     label?: string
     /**
      * The prop naming the columns shown to start with, for a table that hides some until they're picked:
-     * every column the design draws, by id, a constant above the component (`JOBS_COLUMNS`).
+     * every column the design draws, by id, a constant above the component (`TICKETS_COLUMNS`).
      */
     shown?: string
   }
@@ -98,9 +98,10 @@ export type PlaceMap = (
 ) & {
   keepsNothing?: boolean
   /**
-   * Its lists come wrapped (`{ "items": [...], "total": 120 }`):  the key the things are under, `"items"`.
+   * Its lists come wrapped (`{ "results": [...], "count": 37 }`):  the key the things are under, `"results"`.
    * - One of the app's own endpoints reused for a list (`data.reuse`) answers the whole wrapper, so the page reads
-   *   the list off it, `jobsPage?.items`;  an endpoint the export writes itself answers the list (`transformResponse`).
+   *   the list off it, `ticketsPage?.results`;  an endpoint the export writes itself answers the list
+   *   (`transformResponse`).
    */
   listsIn?: string
 }
@@ -175,18 +176,18 @@ export type ReactDataProfile = {
    */
   idType?: "number" | "string"
   /**
-   * Types the app already has, by the type's name as Spell writes it:  `{ Job: { from: "@/types/job" } }`,
-   * `{ JobSession: { name: "Session", from: "@/types/job" } }`.
+   * Types the app already has, by the type's name as Spell writes it:  `{ Ticket: { from: "@/types/desk" } }`,
+   * `{ DeskAgent: { name: "Agent", from: "@/types/desk" } }`.
    * - Imported from there (`import type`), by `name` when the app calls it something else;  never written to `types.ts`.
    * - Its fields are read by its server's names, as ever, and its id by the name its place gives it
-   *   (`its id is its "job_id"`:  `job.job_id`), as the app's own type has no `id` of Spell's making.
+   *   (`its id is its "ticket_no"`:  `ticket.ticket_no`), as the app's own type has no `id` of Spell's making.
    */
   types?: Record<
     string,
     ImportRef & {
       /**
-       * Fields its server sends that the app's type doesn't declare, by the server's name (`submission_time`):
-       * each is read with its type said, `job.submission_time as string | undefined`, as the app's type can't say it.
+       * Fields its server sends that the app's type doesn't declare, by the server's name (`opened_at`):
+       * each is read with its type said, `ticket.opened_at as string | undefined`, as the app's type can't say it.
        */
       undeclared?: string[]
     }
@@ -263,12 +264,13 @@ export type ReactLayoutProfile = {
   failed?: string
   /**
    * A page's outermost element, when its drawing is one stack:  its tag, the classes it takes in place of the stack's
-   * own, and any other attributes, as written:  `{ tag: "main", className: "flex h-full flex-col", props: ['data-page'] }`.
+   * own, and any other attributes, as written:
+   * `{ tag: "section", className: "grid gap-6 p-6", props: ['role="main"'] }`.
    */
   page?: { tag?: string; className: string; props?: string[] }
   /**
    * The app's component for a page's title:  the header that starts a page's drawing, with the text right after it
-   * as its description, `<PageHeader title="Jobs" description="..." />`.
+   * as its description, `<PageHeader title="Tickets" description="..." />`.
    * - `props`:  the prop its title goes in (`title`), and its description (`description`).
    * - Left out, the header and the text are written as ever.
    */
@@ -342,8 +344,8 @@ export type ReactProfile = {
    */
   spellUi?: ReactSpellUIProfile | false
   /**
-   * Tags the app has nothing for YET, each with why:  `{ popup: "hover cards come with the widgets of several parts" }`.
-   * - Keyed by the tag in words, one of Spell UI's (`popup`) or a view of the project's (`record modal`).
+   * Tags the app has nothing for YET, each with why:  `{ popup: "the desk has no popovers yet" }`.
+   * - Keyed by the tag in words, one of Spell UI's (`popup`) or a view of the project's (`agent picker`).
    * - Each is left out of what's drawn, with everything inside it, and the export says so every time, with the
    *   page or view it's in and the why:  never silently.
    * - What nothing else draws once they're gone isn't written:  a view only they draw (one page exported alone),

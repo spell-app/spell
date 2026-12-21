@@ -258,61 +258,71 @@ describe("exportToReact", () => {
     const { scope, files } = parseSpellProject(
       [
         {
+          path: "/Layout.spell",
+          contents: `a "desk page" is a view\n\tits "queue" is text\n\tto draw it\n\t\t<stack spacing="lg"><header>{its queue}</header><children/></stack>\n`
+        },
+        { path: "/Reports.spell", contents: `a "reports page" is a thing\n\tto draw it\n\t\t<text>Reports</text>\n` },
+        {
           path: "/Panel.spell",
-          contents: `a "titled panel" is a view\n\tto draw it\n\t\t<stack><children/></stack>\n`
+          contents: `a "queue panel" is a view\n\tto draw it\n\t\t<stack><children/></stack>\n`
         },
         {
-          path: "/Detail.spell",
-          contents: `a "detail page" is a view\n\tto draw it\n\t\t<stack><children/></stack>\n`
-        },
-        { path: "/Other.spell", contents: `a "other page" is a thing\n\tto draw it\n\t\t<text>Other</text>\n` },
-        {
-          path: "/Board.spell",
-          contents: `a "board page" is a thing
+          path: "/Triage.spell",
+          contents: `a "triage page" is a thing
 	to draw it
-		<detail-page>
-			<titled-panel><text>Inside</text></titled-panel>
-		</detail-page>
+		<desk-page queue="Billing">
+			<queue-panel><text>Waiting on a reply</text></queue-panel>
+		</desk-page>
 `
         }
       ],
-      { projectPath: "@acme/boards" }
+      { projectPath: "@acme/desk" }
     )
-    const boards: ReactExportSource = {
-      projectName: "Boards",
+    const desk: ReactExportSource = {
+      projectName: "Desk",
       files: files.map((file) => ({ path: file.path, part: file.match?.AST })),
       scope,
-      page: "/Board.spell"
+      page: "/Triage.spell"
     }
-    expect(partsFor(boards)).toEqual([files[0]!.match?.AST, files[1]!.match?.AST, files[3]!.match?.AST])
-    const result = await exportToReact(boards, { app, out, checks: false }, { profile: PROFILE, print: () => {} })
+    expect(partsFor(desk)).toEqual([files[0]!.match?.AST, files[2]!.match?.AST, files[3]!.match?.AST])
+    const result = await exportToReact(desk, { app, out, checks: false }, { profile: PROFILE, print: () => {} })
     expect(result.written.map((done) => done.path)).toEqual([
-      "features/boards/components/TitledPanel.tsx",
-      "features/boards/components/DetailPage.tsx",
-      "features/boards/pages/Board.tsx",
-      "features/boards/pages/Board.verify.test.tsx"
+      "features/desk/components/DeskPage.tsx",
+      "features/desk/components/QueuePanel.tsx",
+      "features/desk/pages/Triage.tsx",
+      "features/desk/pages/Triage.verify.test.tsx"
     ])
   })
 
   test("files of a project it imports compiled:  read for their things, never a page's nor written for a whole project", () => {
     const { scope, files } = parseSpellProject(
       [
-        { path: "/@acme/wire/Wire.spell", contents: `a "packet page" is a thing\n\tits "name" is text\n` },
-        { path: "/Other.spell", contents: `a "other page" is a thing\n\tto draw it\n\t\t<text>Other</text>\n` },
-        { path: "/Board.spell", contents: `a "board page" is a thing\n\tits "packet" is a packet page\n\tto draw it\n\t\t<text>Board</text>\n` }
+        { path: "/Reports.spell", contents: `a "reports page" is a thing\n\tto draw it\n\t\t<text>Reports</text>\n` },
+        {
+          path: "/@acme/help/Articles.spell",
+          contents: `a "faq page" is a thing\n\tits "question" is text\n\tits "answer" is text\n`
+        },
+        {
+          path: "/Triage.spell",
+          contents: `a "triage page" is a thing\n\tits "faq" is a faq page\n\tto draw it\n\t\t<text>Triage</text>\n`
+        }
       ],
-      { projectPath: "@acme/boards" }
+      { projectPath: "@acme/desk" }
     )
-    const boards: ReactExportSource = {
-      projectName: "Boards",
-      files: files.map((file, index) => ({ path: file.path, part: file.match?.AST, ...(index === 0 && { imported: true }) })),
+    const desk: ReactExportSource = {
+      projectName: "Desk",
+      files: files.map((file, index) => ({
+        path: file.path,
+        part: file.match?.AST,
+        ...(index === 1 && { imported: true })
+      })),
       scope
     }
     const parts = files.map((file) => file.match?.AST)
     // one page naming a thing of the imported file's:  it comes along, though that thing is named `... page`
-    expect(partsFor({ ...boards, page: "/Board.spell" })).toEqual([parts[0], parts[2]])
+    expect(partsFor({ ...desk, page: "/Triage.spell" })).toEqual([parts[1], parts[2]])
     // the whole project:  its own files only
-    expect(partsFor(boards)).toEqual([parts[1], parts[2]])
+    expect(partsFor(desk)).toEqual([parts[0], parts[2]])
   })
 
   test("prints the shell's edits as a patch, saved in the export folder, never written into the app", async () => {

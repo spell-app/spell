@@ -347,7 +347,7 @@ function constantName(name: string): string {
 
 /**
  * The app's own data hooks `files` (the export's) import, by the module each comes from:
- * `{ "@/services/api": ["useGetJobsQuery"] }`;  never one of the feature's own (`own`).
+ * `{ "@/services/api": ["useOpenTicketsQuery"] }`;  never one of the feature's own (`own`).
  */
 function reusedHooksIn(files: Map<string, string>, own: string[]): Map<string, string[]> {
   const reused = new Map<string, string[]>()

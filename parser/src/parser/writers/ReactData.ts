@@ -190,7 +190,7 @@ export class ReactData {
     return !!place.collections.get(plainKey(saved.collection))?.namesId
   }
 
-  /** The name `saved`'s place gives its things' id (`its id is its "job_id"`):  `undefined` when it names none. */
+  /** The name `saved`'s place gives its things' id (`its id is its "ticket_no"`):  `undefined` when it names none. */
   idNamed(saved: Pick<ReactSaved, "place" | "collection">): string | undefined {
     return this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.idNamed
   }
@@ -557,7 +557,7 @@ export type ReactPlace = {
   kind?: string
   /**
    * Each collection, by its name without case or underscores (`jsonplaceholderusers`):  its address, its server filters,
-   * and whether its line names its things' id field (`idNamed`:  as what, `job_id`).
+   * and whether its line names its things' id field (`idNamed`:  as what, `ticket_no`).
    */
   collections: Map<string, { at?: string; filters: string[]; namesId?: boolean; idNamed?: string }>
   /** The lists under a thing of each collection, by field:  `posts` => `/users/{id}/posts`. */

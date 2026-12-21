@@ -1166,7 +1166,7 @@ plain function components, its data through the app's RTK Query hooks, in the fi
     What only it used isn't written:  a view's state, the actions setting it, a link's click (drawn as its words).
   - The app's own parts, named in the profile:  its types (`data.types`, imported, never written), its table
     (`ui.table`), a page's frame and title (`layout.page`, `layout.pageHeader`), its date helper (`helpers`).
-  - A place whose lists come wrapped says the key (`listsIn: "items"`).
+  - A place whose lists come wrapped says the key (`listsIn: "results"`).
 - One page exported alone writes only what that page draws, and only that can stop it.
   What it reads of a project it imports compiled (a place, its things) is read from that project's files.
 

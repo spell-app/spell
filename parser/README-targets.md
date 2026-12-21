@@ -468,7 +468,7 @@ its folders, its components, its data hooks, all named in a profile the app keep
     checked against Spell UI's list of elements, which the export is handed.
     An app that ships no Spell UI (its profile's `spellUi: false`) gets none:  such a tag stops the export.
     A tag its profile leaves out for now (`leftOut`, with why) isn't drawn, and the export says so each time.
-  - One of the project's own views, by its tag (`<titled-panel>`):  its component, in whichever file it is.
+  - One of the project's own views, by its tag (`<queue-panel>`):  its component, in whichever file it is.
   - An icon through the profile's map;  a `lucide:` name straight to its lucide-react component.
 - What it reads from a place becomes RTK Query hooks, in the feature's own `api.ts`:
   `useGetTodosQuery({ userId: 1 })`, the place's `check it every 30 seconds` as polling,

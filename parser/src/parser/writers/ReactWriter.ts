@@ -176,7 +176,7 @@ export class ReactWriter extends TSWriter {
    */
   protected readonly viewTags = new Map<string, string>()
 
-  /** Every tag the project's drawings draw, as Spell read it (`<my-app-status-pill>`):  set by `exportFiles()`. */
+  /** Every tag the project's drawings draw, as Spell read it (`<my-app-priority-badge>`):  set by `exportFiles()`. */
   protected readonly tagsDrawn = new Set<string>()
 
   /** The modules a file's drawing and hooks import, by module, each with its names:  `withImports()` writes them. */
@@ -406,7 +406,7 @@ export class ReactWriter extends TSWriter {
 
   /**
    * Why the profile leaves tag `tag` out (`ReactProfile.leftOut`), `undefined` when it doesn't:
-   * by the tag in words (`ui-popup`:  `popup`), or for a view of the project's by its type's (`record modal`).
+   * by the tag in words (`ui-popup`:  `popup`), or for a view of the project's by its type's (`agent picker`).
    */
   protected leftOutWhy(tag: string): string | undefined {
     const leftOut = this.profile?.leftOut
@@ -467,7 +467,7 @@ export class ReactWriter extends TSWriter {
   /**
    * The members of `declaration`, by Spell's name, that only its left-out tags use (`ReactProfile.leftOut`):
    * none of them is written.
-   * - a property read only inside what's left out (`<record-modal trail={its kept}>`, or the `<if>` round it), or in
+   * - a property read only inside what's left out (`<agent-picker team={its team}>`, or the `<if>` round it), or in
    *   an action that isn't written
    * - an action that only sets such properties, or hands them on, and that nothing still written runs but a click
    * - Worked out together, as each rests on the other.
@@ -504,7 +504,7 @@ export class ReactWriter extends TSWriter {
       }
       if (!(node instanceof P.ASTNode)) return
       const here = gone || this.isLeftOut(node)
-      // a click that only runs an action:  `onClick={open the session}`
+      // a click that only runs an action:  `onClick={show the picker}`
       const click = user === "" && !here ? clickedActionOf(node) : undefined
       if (click && actions.has(click)) {
         noteUse(click, "click")
@@ -615,7 +615,7 @@ export class ReactWriter extends TSWriter {
   /**
    * Is `declaration` a page:  a `Page` or an `App`, or a type named `... page` (`a "jsonplaceholder page" is a thing`)?
    * - Any other type that draws is a view.
-   * - So is a type named `... page` that a drawing draws by its tag (`<detail-page heading="...">`, a layout other
+   * - So is a type named `... page` that a drawing draws by its tag (`<desk-page queue="...">`, a layout other
    *   pages are drawn in):  a page is gone to, never drawn inside another.
    * - TODO: P4 finishes it -- the profile may name the project's pages
    */
@@ -628,8 +628,8 @@ export class ReactWriter extends TSWriter {
 
   /**
    * Does `code`, a file as written, name the type `name`:  the word, anywhere but in a text?
-   * - Anywhere:  `: Job`, `<Job>`, `=> Job`, `= Job[]`, `[Job, Run]`, `satisfies Job` ...
-   * - Never in a text, which says it without using it (`header: "Session"`, a column's header):
+   * - Anywhere:  `: Ticket`, `<Ticket>`, `=> Ticket`, `= Ticket[]`, `[Ticket, Reply]`, `satisfies Ticket` ...
+   * - Never in a text, which says it without using it (`header: "Agent"`, a column's header):
    *   a quoted string, a template's words (what its `${...}` hold still counts), the words between two tags.
    */
   static namesType(code: string, name: string): boolean {
@@ -643,9 +643,9 @@ export class ReactWriter extends TSWriter {
   }
 
   /**
-   * The tags a drawing draws `declaration` by:  its name's (`<status-pill>`), and for a type that is a view, with an
-   * element of its own, that element's, which starts with its project's name (`<my-app-status-pill>`):
-   * Spell reads `<status-pill>` as that (`SpellJSX.componentTagFor()`).
+   * The tags a drawing draws `declaration` by:  its name's (`<priority-badge>`), and for a type that is a view, with an
+   * element of its own, that element's, which starts with its project's name (`<my-app-priority-badge>`):
+   * Spell reads `<priority-badge>` as that (`SpellJSX.componentTagFor()`).
    */
   static tagsFor(declaration: P.ASTClassDeclaration): string[] {
     const name = declaration.type.name
@@ -656,7 +656,7 @@ export class ReactWriter extends TSWriter {
 
   /**
    * The view `declaration` is built on and drawn as, when it's a view that draws nothing itself:
-   * `a "control view" is a part tree` is drawn by `PartTree`'s component.
+   * `a "queue view" is a ticket list` is drawn by `TicketList`'s component.
    * - `undefined` for any other type, and for one that says anything of its own (a field, an action), which that
    *   component wouldn't have:  noted, the export stops naming it.
    */
@@ -816,7 +816,7 @@ export class ReactWriter extends TSWriter {
       if (storedAs) named[this.propertyName(property.property)] = storedAs
     }
     const names = new FieldNames(named, type.style)
-    // one of the app's own types has its id as its place names it (`job_id`), not Spell's `id`
+    // one of the app's own types has its id as its place names it (`ticket_no`), not Spell's `id`
     const saved = type.from ? this.reads?.savedTypeFor(type.name) : undefined
     const idNamed = (saved && this.data?.idNamed(saved)) ?? "id"
     const fields: DataField[] = type.hasId
@@ -984,8 +984,8 @@ export class ReactWriter extends TSWriter {
             : { kind: "prop", name }
       )
     }
-    // a thing loaded by an id it's given (`its "job read" is a job, loaded by job id`):  a read by that id, its hook
-    // skipped while there's no id;  never a prop
+    // a thing loaded by an id it's given (`its "assignee" is an agent, loaded by agent id`):  a read by that id,
+    // its hook skipped while there's no id;  never a prop
     const linked = properties.filter((property) => this.linkedRead(property, frame))
     for (const property of linked) properties.splice(properties.indexOf(property), 1)
     // a draft of a thing (`its "draft" is a draft of its recipe`):  its own state, a copy of the thing to change
@@ -1086,8 +1086,9 @@ export class ReactWriter extends TSWriter {
   }
 
   /**
-   * SIDE EFFECT:  notes `property`, a thing loaded by an id the component holds (`its "job read" is a job, loaded by
-   * job id`), as one of its data hooks:  `const { data: jobRead } = useGetJobQuery(jobId, { skip: !jobId })`.
+   * SIDE EFFECT:  notes `property`, a thing loaded by an id the component holds (`its "assignee" is an agent, loaded
+   * by agent id`), as one of its data hooks:
+   * `const { data: assignee } = useGetAgentQuery(agentId, { skip: !agentId })`.
    * - `false` for any other property;  a place the profile doesn't map is noted.
    */
   protected linkedRead(property: P.ASTReactiveProperty, frame: Frame): boolean {
@@ -1116,7 +1117,7 @@ export class ReactWriter extends TSWriter {
       const member = frame.members.get(property.property.value)!
       if (member.kind === "prop") {
         const type = this.fieldType(property, false)
-        // a switch (`its "plain" is yes or no`) is off when it isn't said
+        // a switch (`its "compact" is yes or no`) is off when it isn't said
         return [{ name: member.name, type, ...(type === "boolean" && { optional: true }) }]
       }
       if (member.kind === "state" && !property.initializer)
@@ -2754,8 +2755,9 @@ export class ReactWriter extends TSWriter {
 
   /**
    * What a table says in one of its states (`<empty>`, `<failed>`):  its words alone when it's one text
-   * (`<text color="grey">No jobs yet.</text>`, as the table's own component styles what it's handed), else as drawn.
-   * - `asProp`:  as a prop's whole value, `"No jobs yet."` or `{...}`;  else as a value.
+   * (`<text color="grey">The queue is clear.</text>`, as the table's own component styles what it's handed),
+   * else as drawn.
+   * - `asProp`:  as a prop's whole value, `"The queue is clear."` or `{...}`;  else as a value.
    */
   protected stateSaid(node: P.ASTExpression, asProp = false): string {
     const inner = unwrapped(node)
@@ -2786,7 +2788,7 @@ export class ReactWriter extends TSWriter {
     }
   }
 
-  /** A thing's id as its type has it:  `id`, or for one of the app's own types its place's name for it, `job_id`. */
+  /** A thing's id as its type has it:  `id`, or for one of the app's own types its place's name for it, `ticket_no`. */
   protected idNameOf(typeName: string): string {
     return this.dataTypes.get(typeName)?.fields.find((it) => it.spellName === "id")?.wireName ?? "id"
   }
@@ -3033,7 +3035,8 @@ export class ReactWriter extends TSWriter {
       this.noteCantWrite(what, call, "only a page, a view or a thing's drawing reads a place")
       return undefined
     }
-    // a test's own thing (`where its job name is not nothing`, `(job) => ...`) is known in the test:  never a value waited for
+    // a test's own thing (`where its subject is not nothing`, `(ticket) => ...`) is known in the test:
+    // never a value waited for
     const given = (call.args.args ?? []).slice(1) as P.ASTNode[]
     const named = new Set<string>()
     forEachNode(given, (node) => {
@@ -3092,9 +3095,9 @@ export class ReactWriter extends TSWriter {
   }
 
   /**
-   * What a read looked through here says of its things, its fourth value (`the first 20 jobs where its job name is
-   * not nothing`, `{ first: 20, where: (job) => ... }`), as what's done to the list read:
-   * `.filter((job) => job.job_name !== undefined)`, `.slice(0, 20)`.
+   * What a read looked through here says of its things, its fourth value (`the first 50 tickets where its subject is
+   * not nothing`, `{ first: 50, where: (ticket) => ... }`), as what's done to the list read:
+   * `.filter((ticket) => ticket.subject !== undefined)`, `.slice(0, 50)`.
    * - `[]` when it says none;  `undefined`, and noted, when it says anything else (a sort).
    */
   protected lookedThroughHere(call: P.ASTScopedMethodInvocation, typeName: string): string[] | undefined {
@@ -3762,7 +3765,7 @@ export class ReactWriter extends TSWriter {
     for (const [key, helper] of Object.entries(this.profile?.helpers ?? {})) {
       if (key === name) {
         this.frame?.imports?.add(helper)
-        // a value in brackets of its own (`(job.sent as string | undefined)`) needs none as a value handed over
+        // a value in brackets of its own (`(ticket.opened_at as string | undefined)`) needs none as a value handed over
         const given = values.map((value) => (wrappedWhole(value) ? value.slice(1, -1) : value))
         return `${helper.use}(${given.join(", ")})`
       }
@@ -4439,7 +4442,7 @@ function memberNameOf(member: P.ASTNode): string | undefined {
 
 /**
  * The one action of its own type `node` runs and nothing else, when it's a handler given to an element:
- * `onClick={open the session}` is `"openTheSession"`;  `undefined` for anything else.
+ * `onClick={show the picker}` is `"showThePicker"`;  `undefined` for anything else.
  */
 function clickedActionOf(node: P.ASTNode): string | undefined {
   let inner = unwrapped(node as P.ASTExpression)

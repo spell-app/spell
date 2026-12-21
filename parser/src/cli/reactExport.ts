@@ -235,7 +235,7 @@ export async function loadProfile(file: string | undefined): Promise<ReactProfil
 /**
  * The parts to write:  every file's;  or, for one page, its own file's and those of the files it needs.
  * - A file is needed when it declares a type a needed file names (`todo`, in the page) or draws by its tag
- *   (`<titled-panel>`, a view of the project's), and holds no page itself:
+ *   (`<queue-panel>`, a view of the project's), and holds no page itself:
  *   so the page's place, its things and the views it draws come along, and the project's other pages don't.
  * - throws a `CLI.CliError` when the page isn't one of the project's files
  */
@@ -245,7 +245,7 @@ export function partsFor(source: ReactExportSource): Array<P.ASTNode | undefined
   const page = source.files.find((file) => file.path === source.page)
   if (!page) throw new CLI.CliError(`${source.page} isn't a file of ${source.projectName}`)
   const drawn = new Set(source.files.flatMap((file) => tagsIn(file.part)))
-  // a file of a project it imports is never a page's:  a thing named `... page` there (`a packet page`) is data
+  // a file of a project it imports is never a page's:  a thing named `... page` there (`a faq page`) is data
   const others = source.files.filter((file) => file !== page && (file.imported || !holdsAPage(file.part, drawn)))
   const needed = [page]
   const named = namesIn(page.part)
@@ -265,7 +265,7 @@ export function partsFor(source: ReactExportSource): Array<P.ASTNode | undefined
   return source.files.filter((file) => needed.includes(file)).map((file) => file.part)
 }
 
-/** Every tag `part`'s drawings draw, as Spell read it:  `my-app-titled-panel` for `<titled-panel>`, a view's. */
+/** Every tag `part`'s drawings draw, as Spell read it:  `my-app-queue-panel` for `<queue-panel>`, a view's. */
 function tagsIn(part: P.ASTNode | undefined): string[] {
   const tags: string[] = []
   P.forEachNode(part, (node) => {

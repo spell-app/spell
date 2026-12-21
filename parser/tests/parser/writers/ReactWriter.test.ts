@@ -684,120 +684,120 @@ export function Pill({ label, actions }: { label: string; actions?: ReactNode })
   })
 
   test("a view of ours in another file, drawn by its element's tag, its project's name first:  its component", () => {
-    // `a "..." is a view` has an element of its own, so Spell reads `<titled-panel>` as `<test-project-titled-panel>`
+    // `a "..." is a view` has an element of its own, so Spell reads `<queue-panel>` as `<test-project-queue-panel>`
     const { scope, files: parsed } = parseSpellProject(
       [
         {
-          path: "/Views.spell",
-          contents: `a "titled panel" is a view
-	its "title" is text
+          path: "/Triage.spell",
+          contents: `a "triage page" is a thing
 	to draw it
-		<stack>
-			<text>{its title}</text>
-			<children name="actions"/>
-			<children/>
-		</stack>
+		<queue-panel queue="Billing">
+			<text>Waiting on a reply</text>
+			<button in="tools">Assign</button>
+		</queue-panel>
 `
         },
         {
-          path: "/Board.spell",
-          contents: `a "board page" is a thing
+          path: "/Panels.spell",
+          contents: `a "queue panel" is a view
+	its "queue" is text
 	to draw it
-		<titled-panel title="Open">
-			<button in="actions">Close</button>
-			<text>Inside</text>
-		</titled-panel>
+		<stack spacing="sm">
+			<header size="small">{its queue}</header>
+			<children/>
+			<children name="tools"/>
+		</stack>
 `
         }
       ],
-      { projectPath: "@acme/shop" }
+      { projectPath: "@acme/desk" }
     )
     const tags: string[] = []
-    P.forEachNode(parsed[1]!.match?.AST, (node) => {
+    P.forEachNode(parsed[0]!.match?.AST, (node) => {
       if (node instanceof P.ASTJSXElement) tags.push(node.tagName)
     })
-    expect(tags[0]).toBe("test-project-titled-panel")
+    expect(tags[0]).toBe("test-project-queue-panel")
     const { files, cantWrite } = ReactWriter.exportProject({
       parts: parsed.map((file) => file.match?.AST),
       scope,
       profile: SAMPLE_REACT_PROFILE,
-      feature: "cards",
+      feature: "desk",
       elements: ELEMENTS
     })
     expect(cantWrite).toEqual([])
-    expect(files.get("features/cards/components/TitledPanel.tsx")).toContain(
-      "export function TitledPanel({ title, actions, children }"
+    expect(files.get("features/desk/components/QueuePanel.tsx")).toContain(
+      "export function QueuePanel({ queue, children, tools }"
     )
-    expect(files.get("features/cards/pages/Board.tsx")).toBe(`import { Button } from "@/components/ui/button"
-import { TitledPanel } from "../components/TitledPanel"
+    expect(files.get("features/desk/pages/Triage.tsx")).toBe(`import { Button } from "@/components/ui/button"
+import { QueuePanel } from "../components/QueuePanel"
 
-export default function Board() {
+export default function Triage() {
   return (
-    <TitledPanel title="Open" actions={<Button>Close</Button>}>
-      <span>Inside</span>
-    </TitledPanel>
+    <QueuePanel queue="Billing" tools={<Button>Assign</Button>}>
+      <span>Waiting on a reply</span>
+    </QueuePanel>
   )
 }
 `)
   })
 
   test("a view named `... page` that's drawn by its tag is a view;  one that draws nothing, the view it's built on", () => {
-    const { files, cantWrite } = exported(`a "part tree" is a view
-	its "title" is text
+    const { files, cantWrite } = exported(`a "desk page" is a view
+	its "queue" is text
 	to draw it
-		<text>{its title}</text>
-
-a "control view" is a part tree
-
-a "detail page" is a view
-	its "heading" is text
-	to draw it
-		<stack>
-			<text>{its heading}</text>
+		<stack spacing="lg">
+			<header size="large">{its queue}</header>
 			<children/>
 		</stack>
 
-a "board page" is a thing
+a "ticket list" is a view
+	its "heading" is text
 	to draw it
-		<detail-page heading="Open">
-			<control-view title="Parts"/>
-		</detail-page>
+		<header size="small">{its heading}</header>
+
+a "queue view" is a ticket list
+
+a "triage page" is a thing
+	to draw it
+		<desk-page queue="Billing">
+			<queue-view heading="Unassigned"/>
+		</desk-page>
 `)
     expect(cantWrite).toEqual([])
     expect([...files.keys()]).toEqual([
-      "features/cards/components/PartTree.tsx",
-      "features/cards/components/DetailPage.tsx",
-      "features/cards/pages/Board.tsx"
+      "features/cards/components/DeskPage.tsx",
+      "features/cards/components/TicketList.tsx",
+      "features/cards/pages/Triage.tsx"
     ])
-    expect(files.get("features/cards/pages/Board.tsx")).toBe(`import { DetailPage } from "../components/DetailPage"
-import { PartTree } from "../components/PartTree"
+    expect(files.get("features/cards/pages/Triage.tsx")).toBe(`import { DeskPage } from "../components/DeskPage"
+import { TicketList } from "../components/TicketList"
 
-export default function Board() {
+export default function Triage() {
   return (
-    <DetailPage heading="Open">
-      <PartTree title="Parts" />
-    </DetailPage>
+    <DeskPage queue="Billing">
+      <TicketList heading="Unassigned" />
+    </DeskPage>
   )
 }
 `)
   })
 
   test("a view that draws nothing itself, with a member of its own:  noted, never drawn as the view it's built on", () => {
-    const { cantWrite } = exported(`a "part tree" is a view
-	its "title" is text
+    const { cantWrite } = exported(`a "ticket list" is a view
+	its "heading" is text
 	to draw it
-		<text>{its title}</text>
+		<header size="small">{its heading}</header>
 
-a "control view" is a part tree
-	its "depth" is a number
+a "queue view" is a ticket list
+	its "page size" is a number
 
-a "board page" is a thing
+a "triage page" is a thing
 	to draw it
-		<control-view title="Parts"/>
+		<queue-view heading="Unassigned"/>
 `)
     expect(cantWrite.map((it) => it.what)).toEqual([
-      "the view 'ControlView', drawn as 'PartTree' with members of its own",
-      "the tag <test-project-control-view>"
+      "the view 'QueueView', drawn as 'TicketList' with members of its own",
+      "the tag <test-project-queue-view>"
     ])
   })
 
@@ -1482,306 +1482,316 @@ an "atlas page" is a thing
   })
 })
 
-/** A stall's server, its goods under a code of their own (`sku`), and their makers. */
-const STALL = `stall is a web server at "https://stall.example.com"
+/** A help desk's server:  its tickets under a number of their own, and the agents they're assigned to. */
+const DESK = `desk is a web server at "https://desk.example.com"
 
-a "good" is a thing
-	it is loaded from "/goods"
-	its "sku" is text
+an "agent" is a thing
+	it is loaded from "/agents"
 	its "name" is text
-	its "maker id" is text
-	its "made on" is a date, stored as "made_on"
-	its id is its "sku"
+	its "team" is text
 
-a "maker" is a thing
-	it is loaded from "/makers"
-	its "name" is text
+a "ticket" is a thing
+	it is loaded from "/tickets"
+	its "number" is text
+	its "subject" is text
+	its "priority" is text
+	its "assignee id" is text
+	its "opened at" is a date, stored as "opened_at"
+	its id is its "number"
 `
 
-/** A maker by its name:  read by its id, with a hover card and a card it opens. */
-const MAKER_VIEWS = `a "maker title" is a view
-	its "maker id" is text
-	its "plain" is yes or no
-	its "maker read" is a maker, loaded by maker id
-	its "open" is yes or no
-	to open the maker
-		set its open to yes
-	its "name" is
-		return its maker read's name or ""
+/** Who a ticket is assigned to:  the agent read by its id, with a popover and a picker it opens. */
+const ASSIGNEE_VIEWS = `an "assignee chip" is a view
+	its "agent id" is text
+	its "compact" is yes or no
+	its "assignee" is an agent, loaded by agent id
+	its "picking" is yes or no
+	its "label" is
+		return its assignee's name or "Unassigned"
+	to show the picker
+		set its picking to yes
 	to draw it
-		<if its maker id is nothing or its maker id is "">
-			<text placeholder>—</text>
+		<if its agent id is nothing>
+			<text placeholder>Nobody</text>
 		</if>
 		<otherwise>
-			<stack align="start" spacing="none" style="min-width: 0">
-				<if its plain><text font="typewriter" wrap="anywhere">{its name}</text></if>
-				<if its plain is no><link onClick={open the maker}>{its name}</link></if>
-				<popup position="bottom left"><maker-card maker-id={its maker id} /></popup>
-				<if its open><maker-card maker-id={its maker id} /></if>
+			<stack spacing="xs" style="max-width: 12rem">
+				<popup position="top"><agent-picker agent-id={its agent id} /></popup>
+				<if its compact is no><link onClick={show the picker}>{its label}</link></if>
+				<if its compact><text font="typewriter" wrap="anywhere">{its label}</text></if>
+				<if its picking><agent-picker agent-id={its agent id} /></if>
 			</stack>
 		</otherwise>
 
-a "maker card" is a view
-	its "maker id" is text
+an "agent picker" is a view
+	its "agent id" is text
 	to draw it
-		<text>{its maker id}</text>
+		<button>Reassign</button>
 `
 
-/** The stall's page:  a title, a line under it, and the first goods with a name, as a table. */
-const STALL_PAGE = `Stall Screen is a page
+/** The desk's queue:  a title, a line under it, and the first tickets with a subject, as a table. */
+const QUEUE_PAGE = `Queue Screen is a page
 	to draw it
-		<stack spacing="md">
-			<header size="large">Stall</header>
-			<text color="grey">Everything on the shelves</text>
-			<for good in the first 20 goods where its name is not nothing as="table">
-				<cell "Name">{its name}</cell>
-				<cell "Maker"><maker-title maker-id={its maker id} /></cell>
-				<cell "Made">{its made on}</cell>
-				<empty><text color="grey">Nothing yet.</text></empty>
-				<failed><text color="grey">The stall didn't answer.</text></failed>
+		<stack spacing="lg">
+			<header size="large">Open tickets</header>
+			<text color="grey">Newest first, across every queue</text>
+			<for ticket in the first 50 tickets where its subject is not nothing as="table">
+				<cell "Ticket">{its number}</cell>
+				<cell "Subject">{its subject}</cell>
+				<cell "Priority">{its priority}</cell>
+				<cell "Agent"><assignee-chip agent-id={its assignee id} /></cell>
+				<cell "Opened">{its opened at}</cell>
+				<empty><text color="grey">The queue is clear.</text></empty>
+				<failed><text color="grey">Couldn't reach the help desk.</text></failed>
 			</for>
 		</stack>
 `
 
-/** Another page of the stall's, drawing what the stall's app has nothing for. */
-const STALL_OTHER = `Other Screen is a page
+/** Another page of the desk's, drawing what the desk's app has nothing for. */
+const REPORTS_PAGE = `Reports Screen is a page
 	to draw it
-		<stack><spare-part /><rating value="3"/></stack>
+		<stack><rating value="4"/><report-card /></stack>
 
-a "spare part" is a view
+a "report card" is a view
 	to draw it
-		<text>Spare</text>
+		<text>Reports</text>
 `
 
 /**
- * An app with no Spell UI and parts of its own:  a type, a table that hides columns, a page's frame and title,
- * a date helper;  hover cards and maker cards left out for now.
+ * An app with no Spell UI and parts of its own:  a type, a grid that hides columns, a screen's frame and title,
+ * a date helper;  popovers and the agent picker left out for now.
  */
-const STALL_PROFILE: ReactProfile = {
+const DESK_PROFILE: ReactProfile = {
   ...NO_SPELL_UI,
   data: {
     ...SAMPLE_REACT_PROFILE.data,
     idType: "string",
-    places: { "@acme/shop#stall": { base: "/stall", listsIn: "items" } },
-    types: { Good: { name: "Item", from: "@/types/stall", undeclared: ["made_on"] } }
+    places: { "@acme/shop#desk": { base: "/desk", listsIn: "results" } },
+    types: { Ticket: { name: "TicketRow", from: "@/models/tickets", undeclared: ["opened_at"] } }
   },
   ui: {
     ...NO_SPELL_UI.ui,
     table: {
-      component: "DataTable",
-      from: "@/components/DataTable",
+      component: "Grid",
+      from: "@/shared/grid",
       table: {
-        columns: "columns",
-        rows: "rows",
-        rowId: "getRowId",
-        loading: "loading",
-        error: "error",
-        empty: "empty",
-        shown: "visible"
+        columns: "cols",
+        rows: "data",
+        rowId: "rowKey",
+        loading: "busy",
+        error: "problem",
+        empty: "emptyText",
+        shown: "initialColumns"
       }
     }
   },
-  leftOut: { popup: "hover cards come later", "maker card": "cards come later" },
+  leftOut: { popup: "the desk has no popovers yet", "agent picker": "the picker isn't built" },
   layout: {
     ...SAMPLE_REACT_PROFILE.layout,
     text: {
       ...SAMPLE_REACT_PROFILE.layout.text,
-      placeholder: "text-faint",
-      typewriter: "font-mono",
-      anywhere: "break-words"
+      placeholder: "italic opacity-50",
+      typewriter: "font-mono text-xs",
+      anywhere: "break-all"
     },
-    page: { tag: "main", className: "page", props: ["data-page"] },
+    page: { tag: "section", className: "desk-screen", props: ['role="main"'] },
     pageHeader: {
-      component: "PageHeader",
-      from: "@/components/PageHeader",
-      props: { title: "title", description: "description" }
+      component: "ScreenTitle",
+      from: "@/shared/layout",
+      props: { title: "heading", description: "subheading" }
     }
   },
-  helpers: { dateShown: { use: "formatDate", from: "@/lib/utils" } }
+  helpers: { dateShown: { use: "shortDate", from: "@/shared/dates" } }
 }
 
-/** The stall, exported with `STALL_PROFILE`:  its page's file and the maker's title's. */
-function stall(options: Parameters<typeof exported>[1] = {}) {
-  const result = exported(`${STALL}\n${MAKER_VIEWS}\n${STALL_PAGE}`, { profile: STALL_PROFILE, ...options })
+/** The desk, exported with `DESK_PROFILE`:  its queue page's file and the assignee chip's. */
+function desk(options: Parameters<typeof exported>[1] = {}) {
+  const result = exported(`${DESK}\n${ASSIGNEE_VIEWS}\n${QUEUE_PAGE}`, { profile: DESK_PROFILE, ...options })
   return {
     ...result,
-    page: result.files.get("features/cards/pages/StallScreen.tsx") ?? "",
-    title: result.files.get("features/cards/components/MakerTitle.tsx") ?? "",
+    page: result.files.get("features/cards/pages/QueueScreen.tsx") ?? "",
+    chip: result.files.get("features/cards/components/AssigneeChip.tsx") ?? "",
     api: result.files.get("features/cards/api.ts") ?? ""
   }
 }
 
 describe("ReactWriter, for an app with parts of its own and no Spell UI", () => {
   test("tags the profile leaves out (`leftOut`):  not drawn, said every time, and what only they used isn't written", () => {
-    const { title, files, cantWrite, warnings } = stall()
+    const { chip, files, cantWrite, warnings } = desk()
     expect(cantWrite).toEqual([])
-    expect(warnings).toContain("<popup>, in view 'MakerTitle', is left out:  hover cards come later")
-    expect(warnings).toContain("<maker-card>, in view 'MakerTitle', is left out:  cards come later")
+    expect(warnings).toContain("<popup>, in view 'AssigneeChip', is left out:  the desk has no popovers yet")
+    expect(warnings).toContain("<agent-picker>, in view 'AssigneeChip', is left out:  the picker isn't built")
     expect(warnings).toContain(
-      "a <link> in view 'MakerTitle' is drawn as its words alone:  its click only opens what's left out"
+      "a <link> in view 'AssigneeChip' is drawn as its words alone:  its click only opens what's left out"
     )
-    // no state `open`, no handler setting it, no link, and no file for the view left out
-    expect(title).toBe(`import { useGetMakerQuery } from "../api"
+    // no state `picking`, no handler setting it, no link, and no file for the view left out
+    expect(chip).toBe(`import { useGetAgentQuery } from "../api"
 
-export function MakerTitle({ makerId, plain }: { makerId: string; plain?: boolean }) {
-  const { data: makerRead } = useGetMakerQuery(makerId, { skip: !makerId })
+export function AssigneeChip({ agentId, compact }: { agentId: string; compact?: boolean }) {
+  const { data: assignee } = useGetAgentQuery(agentId, { skip: !agentId })
 
-  const name = makerRead?.name || ""
+  const label = assignee?.name || "Unassigned"
 
   return (
-    makerId === undefined || makerId === "" ? (
-      <p className="text-faint">—</p>
+    agentId === undefined ? (
+      <p className="italic opacity-50">Nobody</p>
     ) : (
-      <div className="flex flex-col items-start gap-0">
-        {plain && <p className="font-mono break-words">{name}</p>}
-        {!plain && name}
+      <div className="flex flex-col gap-1">
+        {!compact && label}
+        {compact && <p className="font-mono text-xs break-all">{label}</p>}
       </div>
     )
   )
 }
 `)
-    expect(files.has("features/cards/components/MakerCard.tsx")).toBe(false)
+    expect(files.has("features/cards/components/AgentPicker.tsx")).toBe(false)
     // without `leftOut`, the tag stops the export, as ever
-    const { leftOut: _leftOut, ...strict } = STALL_PROFILE
-    expect(stall({ profile: strict }).cantWrite.map((it) => it.what)).toContain("the tag <popup>")
+    const { leftOut: _leftOut, ...strict } = DESK_PROFILE
+    expect(desk({ profile: strict }).cantWrite.map((it) => it.what)).toContain("the tag <popup>")
   })
 
   test("a style of a tag's own is left out, and said", () => {
-    expect(stall().warnings).toContain(
-      `<stack style="min-width: 0">, in view 'MakerTitle':  a style of its own is left out`
+    expect(desk().warnings).toContain(
+      `<stack style="max-width: 12rem">, in view 'AssigneeChip':  a style of its own is left out`
     )
   })
 
   test("a page's frame and title (`layout.page`, `layout.pageHeader`), and a table's states and shown columns", () => {
-    const { page, cantWrite } = stall()
+    const { page, cantWrite } = desk()
     expect(cantWrite).toEqual([])
-    expect(page).toContain(`const ITEMS_COLUMNS = ["Name", "Maker", "Made"]`)
-    expect(page).toContain(`    <main className="page gap-4" data-page>
-      <PageHeader title="Stall" description="Everything on the shelves" />
-      <DataTable
-        columns={[
-          { id: "Name", header: "Name", cell: (good: Item) => good.name },
-          { id: "Maker", header: "Maker", cell: (good: Item) => <MakerTitle makerId={good.makerId} /> },
-          { id: "Made", header: "Made", cell: (good: Item) => formatDate(good.made_on as string | undefined) }
+    expect(page).toContain(`const TICKET_ROWS_COLUMNS = ["Ticket", "Subject", "Priority", "Agent", "Opened"]`)
+    expect(page).toContain(`    <section className="desk-screen gap-6" role="main">
+      <ScreenTitle heading="Open tickets" subheading="Newest first, across every queue" />
+      <Grid
+        cols={[
+          { id: "Ticket", header: "Ticket", cell: (ticket: TicketRow) => ticket.number },
+          { id: "Subject", header: "Subject", cell: (ticket: TicketRow) => ticket.subject },
+          { id: "Priority", header: "Priority", cell: (ticket: TicketRow) => ticket.priority },
+          { id: "Agent", header: "Agent", cell: (ticket: TicketRow) => <AssigneeChip agentId={ticket.assigneeId} /> },
+          { id: "Opened", header: "Opened", cell: (ticket: TicketRow) => shortDate(ticket.opened_at as string | undefined) }
         ]}
-        rows={items ?? []}
-        visible={ITEMS_COLUMNS}
-        getRowId={(good) => good.sku}
-        error={itemsError ? "The stall didn't answer." : undefined}
-        empty="Nothing yet."
+        data={ticketRows ?? []}
+        initialColumns={TICKET_ROWS_COLUMNS}
+        rowKey={(ticket) => ticket.number}
+        problem={ticketRowsError ? "Couldn't reach the help desk." : undefined}
+        emptyText="The queue is clear."
       />
-    </main>`)
-    expect(page).toContain(`import { PageHeader } from "@/components/PageHeader"`)
-    expect(page).toContain(`import { formatDate } from "@/lib/utils"`)
+    </section>`)
+    expect(page).toContain(`import { ScreenTitle } from "@/shared/layout"`)
+    expect(page).toContain(`import { shortDate } from "@/shared/dates"`)
   })
 
-  test("a read looked through here (`the first 20 ... where`):  filtered and cut in a memo, its test no async one", () => {
-    expect(stall().page).toContain(
-      `const items = useMemo(() => allItems?.filter((good: Item) => good.name !== undefined).slice(0, 20), [allItems])`
+  test("a read looked through here (`the first 50 ... where`):  filtered and cut in a memo, its test no async one", () => {
+    expect(desk().page).toContain(
+      `const ticketRows = useMemo(() => allTicketRows?.filter((ticket: TicketRow) => ticket.subject !== undefined).slice(0, 50), [allTicketRows])`
     )
   })
 
   test("one of the app's own types (`data.types`):  imported by the app's name, never written, its id by its place's name", () => {
-    const { page, api, files } = stall()
-    expect(page).toContain(`import type { Item } from "@/types/stall"`)
-    // a column's header word is no use of a type:  `Maker` isn't imported
-    expect(page).not.toContain("import type { Maker }")
-    expect(files.get("features/cards/types.ts")).toBe(`export type Maker = {
+    const { page, api, files } = desk()
+    expect(page).toContain(`import type { TicketRow } from "@/models/tickets"`)
+    // a column's header word is no use of a type:  `Agent` isn't imported
+    expect(page).not.toContain("import type { Agent }")
+    expect(files.get("features/cards/types.ts")).toBe(`export type Agent = {
   name: string
+  team: string
 }
 `)
-    expect(api).toContain(`import type { Item } from "@/types/stall"
-import type { Maker } from "./types"`)
+    expect(api).toContain(`import type { TicketRow } from "@/models/tickets"
+import type { Agent } from "./types"`)
     // the place's lists come wrapped (`listsIn`):  an endpoint written here answers the list
-    expect(api).toContain(`    getItems: builder.query<Item[], void>({
-      query: () => "/stall/goods",
-      transformResponse: (page: { items: Item[] }) => page.items,
+    expect(api).toContain(`    getTicketRows: builder.query<TicketRow[], void>({
+      query: () => "/desk/tickets",
+      transformResponse: (page: { results: TicketRow[] }) => page.results,
       providesTags: (result) => [
-        { type: "Item", id: "LIST" },
-        ...(result ?? []).map((it) => ({ type: "Item" as const, id: it.sku }))
+        { type: "TicketRow", id: "LIST" },
+        ...(result ?? []).map((it) => ({ type: "TicketRow" as const, id: it.number }))
       ]
     })`)
   })
 
   test("one of the app's own hooks for a wrapped list:  the page reads the list off what it answers", () => {
-    const { page, api } = stall({
-      endpoints: [{ method: "GET", path: "/stall/goods", hook: "useItemsQuery", from: "@/services/api" }]
+    const { page, api } = desk({
+      endpoints: [{ method: "GET", path: "/desk/tickets", hook: "useTicketRowsQuery", from: "@/services/api" }]
     })
-    expect(page).toContain(`const { data: itemsPage, error: itemsError } = useItemsQuery()`)
+    expect(page).toContain(`const { data: ticketRowsPage, error: ticketRowsError } = useTicketRowsQuery()`)
     expect(page).toContain(
-      `const items = useMemo(() => itemsPage?.items.filter((good: Item) => good.name !== undefined).slice(0, 20), [itemsPage])`
+      `const ticketRows = useMemo(() => ticketRowsPage?.results.filter((ticket: TicketRow) => ticket.subject !== undefined).slice(0, 50), [ticketRowsPage])`
     )
-    expect(api).not.toContain("getItems")
+    expect(api).not.toContain("getTicketRows")
   })
 
   test("a thing loaded by an id handed in:  its by-id hook, skipped while there's no id", () => {
-    expect(stall().title).toContain(`const { data: makerRead } = useGetMakerQuery(makerId, { skip: !makerId })`)
+    expect(desk().chip).toContain(`const { data: assignee } = useGetAgentQuery(agentId, { skip: !agentId })`)
   })
 
   test("one page exported alone:  only what it draws is written, and only that can stop it", () => {
     const { scope, files } = parseSpellProject(
       [
-        { path: "/Stall.api.spell", contents: STALL },
-        { path: "/Makers.spell", contents: MAKER_VIEWS },
-        { path: "/Stall.spell", contents: STALL_PAGE },
-        { path: "/Other.spell", contents: STALL_OTHER }
+        { path: "/Desk.api.spell", contents: DESK },
+        { path: "/Assignees.spell", contents: ASSIGNEE_VIEWS },
+        { path: "/Queue.spell", contents: QUEUE_PAGE },
+        { path: "/Reports.spell", contents: REPORTS_PAGE }
       ],
       { projectPath: "@acme/shop" }
     )
     const known = files.map((file) => file.match?.AST)
-    const given = { scope, profile: STALL_PROFILE, feature: "cards", elements: undefined }
+    const given = { scope, profile: DESK_PROFILE, feature: "cards", elements: undefined }
     const one = ReactWriter.exportProject({ ...given, parts: known.slice(0, 3), known, imported: [known[0]] })
     expect(one.cantWrite).toEqual([])
     expect([...one.files.keys()].sort()).toEqual([
       "features/cards/api.ts",
-      "features/cards/components/MakerTitle.tsx",
-      "features/cards/pages/StallScreen.tsx",
+      "features/cards/components/AssigneeChip.tsx",
+      "features/cards/pages/QueueScreen.tsx",
       "features/cards/types.ts"
     ])
     // the whole project:  the other page too, and what stops it
     const whole = ReactWriter.exportProject({ ...given, parts: known })
-    expect(whole.files.has("features/cards/pages/OtherScreen.tsx")).toBe(true)
+    expect(whole.files.has("features/cards/pages/ReportsScreen.tsx")).toBe(true)
     expect(whole.cantWrite.map((it) => it.what)).toEqual(["the tag <rating>"])
   })
 })
 
 describe("ReactWriter.namesType():  a type a written file names", () => {
   test.each([
-    ["a value's type", "const job: Job = first"],
-    ["what a function answers", "const pick = (): Job => first"],
-    ["after an arrow", "type Pick = (id: string) => Job"],
-    ["after an equals", "type Jobs = Job[]"],
-    ["first in a list", "const pair: [Job, Run] = [first, run]"],
-    ["later in a list", "const pair: [Run, Job] = [run, first]"],
-    ["after `satisfies`", "const job = { id: 1 } satisfies Job"],
-    ["after `as`", "const job = first as Job"],
-    ["inside another type", "const jobs: Array<Job> = []"],
-    ["one of two", "let job: Job | undefined"],
-    ["a hook's", "const [job, setJob] = useState<Job>()"],
-    ["a column's cell", '{ id: "Name", header: "Name", cell: (it: Job) => it.name }'],
-    ["in what a template holds", "const said = `Job ${(first as Job).name}`"]
+    ["a value's type", "const ticket: Ticket = first"],
+    ["what a function answers", "const pick = (): Ticket => first"],
+    ["after an arrow", "type Pick = (no: string) => Ticket"],
+    ["after an equals", "type Tickets = Ticket[]"],
+    ["first in a list", "const pair: [Ticket, Reply] = [first, reply]"],
+    ["later in a list", "const pair: [Reply, Ticket] = [reply, first]"],
+    ["after `satisfies`", 'const ticket = { number: "T-1" } satisfies Ticket'],
+    ["after `as`", "const ticket = first as Ticket"],
+    ["inside another type", "const open: Array<Ticket> = []"],
+    ["one of two", "let ticket: Ticket | null"],
+    ["a hook's", "const [ticket, setTicket] = useState<Ticket>()"],
+    ["a column's cell", '{ id: "Subject", header: "Subject", cell: (it: Ticket) => it.subject }'],
+    ["in what a template holds", "const said = `Ticket ${(first as Ticket).number}`"]
   ])("%s:  named", (_what, code) => {
-    expect(ReactWriter.namesType(code, "Job")).toBe(true)
+    expect(ReactWriter.namesType(code, "Ticket")).toBe(true)
   })
 
   test.each([
-    ["a double-quoted text", `{ id: "Job", header: "Job", cell: (it: Run) => it.name }`],
-    ["a single-quoted text", `const header = 'The Job'`],
-    ["a text with a quote in it", `const header = "a \\"Job\\" of work"`],
-    ["a template's words", "const header = `Job ${run.name}`"],
-    ["the words between two tags", `<th>Job</th>`],
-    ["words over lines between two tags", `<p>\n  Every Job\n</p>`],
-    ["an attribute's text", `<PageHeader title="Job" />`],
-    ["a longer word", "const jobs: Jobs = []; const it: MyJob = first"]
+    ["a double-quoted text", `{ id: "Ticket", header: "Ticket", cell: (it: Reply) => it.body }`],
+    ["a single-quoted text", `const header = 'Your Ticket'`],
+    ["a text with a quote in it", `const header = "the \\"Ticket\\" you opened"`],
+    ["a template's words", "const header = `Ticket ${reply.body}`"],
+    ["the words between two tags", `<th>Ticket</th>`],
+    ["words over lines between two tags", `<p>\n  Each Ticket\n</p>`],
+    ["an attribute's text", `<ScreenTitle heading="Ticket" />`],
+    ["a longer word", "const open: Tickets = []; const it: OpenTicket = first"]
   ])("%s:  not named", (_what, code) => {
-    expect(ReactWriter.namesType(code, "Job")).toBe(false)
+    expect(ReactWriter.namesType(code, "Ticket")).toBe(false)
   })
 
   test("in a text and used as a type:  named", () => {
-    expect(ReactWriter.namesType(`{ header: "Job", cell: (it: Job) => it.name }`, "Job")).toBe(true)
-    expect(ReactWriter.namesType(`<th>Job</th>\n<td>{(row as Job).name}</td>`, "Job")).toBe(true)
+    expect(ReactWriter.namesType(`{ header: "Ticket", cell: (it: Ticket) => it.subject }`, "Ticket")).toBe(true)
+    expect(ReactWriter.namesType(`<th>Ticket</th>\n<td>{(row as Ticket).subject}</td>`, "Ticket")).toBe(true)
     expect(
-      ReactWriter.namesType(`const said = 'Job'\nexport const pick = (jobs: Run[]) => jobs as unknown as Job[]`, "Job")
+      ReactWriter.namesType(
+        `const said = 'Ticket'\nexport const pick = (replies: Reply[]) => replies as unknown as Ticket[]`,
+        "Ticket"
+      )
     ).toBe(true)
   })
 })
