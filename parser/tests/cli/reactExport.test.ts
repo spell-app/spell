@@ -1,4 +1,13 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 
@@ -181,12 +190,108 @@ describe("exportToReact", () => {
     expect(printed).toContain("1 file(s) clashed with hand edits:  resolve the conflict markers in each")
   })
 
+  test("a clash keeps its base, and is reported on every export until it's settled by hand;  then it merges", async () => {
+    await exported({ checks: false })
+    const deck = join(src, DECK)
+    const base = join(out, "bases", DECK)
+    const generated = readFileSync(deck, "utf8")
+    // the same line changed by hand, and (through its kept base) by the export
+    const lastExport = generated.replace('useState("")', 'useState("x")')
+    write(base, lastExport)
+    write(deck, generated.replace('useState("")', 'useState("y")'))
+    const clashed = await exported({ checks: false })
+    expect(clashed.code).toBe(1)
+    expect(clashed.written.find((done) => done.path === DECK)?.action).toBe("clashed")
+    expect(readFileSync(base, "utf8")).toBe(lastExport)
+    const conflict = readFileSync(deck, "utf8")
+    expect(conflict).toContain("<<<<<<<")
+
+    // the same export again:  the same clash, the file and its base as they were
+    const printed: string[] = []
+    const again = await exported({ checks: false }, printed)
+    expect(again.code).toBe(1)
+    expect(again.written.filter((done) => done.action !== "unchanged")).toEqual([{ path: DECK, action: "clashed" }])
+    expect(printed).toContain("1 file(s) clashed with hand edits:  resolve the conflict markers in each")
+    expect(readFileSync(deck, "utf8")).toBe(conflict)
+    expect(readFileSync(base, "utf8")).toBe(lastExport)
+
+    // settled in the app's file, the hand's side kept:  the next export merges, and its text is the base
+    const settled = generated.replace('useState("")', 'useState("y")')
+    write(deck, settled)
+    const merged = await exported({ checks: false })
+    expect(merged.code).toBe(0)
+    expect(merged.written.filter((done) => done.action !== "unchanged")).toEqual([{ path: DECK, action: "merged" }])
+    expect(readFileSync(deck, "utf8")).toBe(settled)
+    expect(readFileSync(base, "utf8")).toBe(generated)
+  })
+
+  test("the export folder given (`out`) holds everything kept:  nothing goes to the default one, in the home folder", async () => {
+    const home = join(folder, "home")
+    const before = process.env.HOME
+    process.env.HOME = home
+    try {
+      await exported({ checks: false })
+      expect(existsSync(join(out, "bases", DECK))).toBe(true)
+      expect(existsSync(join(out, "shell.patch"))).toBe(true)
+      expect(existsSync(home)).toBe(false)
+      // none given:  the default, one per checkout, under the home folder
+      rmSync(join(src, "features"), { recursive: true })
+      await exportToReact(source(), { app, checks: false }, { profile: PROFILE, print: () => {} })
+      const [kept] = readdirSync(join(home, ".spell", "react-exports"))
+      expect(kept).toMatch(/^app-[0-9a-f]{8}$/)
+      expect(existsSync(join(home, ".spell", "react-exports", kept!, "bases", DECK))).toBe(true)
+    } finally {
+      if (before === undefined) delete process.env.HOME
+      else process.env.HOME = before
+    }
+  })
+
   test("one page:  its own file and what it needs, never the project's other pages", async () => {
     const parts = partsFor(source("/Deck.spell"))
     expect(parts).toHaveLength(2)
     const result = await exported({ page: "/Deck.spell", checks: false })
     expect(result.written.map((done) => done.path)).not.toContain("features/cards/pages/Hand.tsx")
     expect(() => partsFor(source("/Nowhere.spell"))).toThrow("/Nowhere.spell isn't a file of Cards")
+  })
+
+  test("one page that draws the project's views by their tags:  their files come along, a `... page` layout's too", async () => {
+    const { scope, files } = parseSpellProject(
+      [
+        {
+          path: "/Panel.spell",
+          contents: `a "titled panel" is a view\n\tto draw it\n\t\t<stack><children/></stack>\n`
+        },
+        {
+          path: "/Detail.spell",
+          contents: `a "detail page" is a view\n\tto draw it\n\t\t<stack><children/></stack>\n`
+        },
+        { path: "/Other.spell", contents: `a "other page" is a thing\n\tto draw it\n\t\t<text>Other</text>\n` },
+        {
+          path: "/Board.spell",
+          contents: `a "board page" is a thing
+	to draw it
+		<detail-page>
+			<titled-panel><text>Inside</text></titled-panel>
+		</detail-page>
+`
+        }
+      ],
+      { projectPath: "@acme/boards" }
+    )
+    const boards: ReactExportSource = {
+      projectName: "Boards",
+      files: files.map((file) => ({ path: file.path, part: file.match?.AST })),
+      scope,
+      page: "/Board.spell"
+    }
+    expect(partsFor(boards)).toEqual([files[0]!.match?.AST, files[1]!.match?.AST, files[3]!.match?.AST])
+    const result = await exportToReact(boards, { app, out, checks: false }, { profile: PROFILE, print: () => {} })
+    expect(result.written.map((done) => done.path)).toEqual([
+      "features/boards/components/TitledPanel.tsx",
+      "features/boards/components/DetailPage.tsx",
+      "features/boards/pages/Board.tsx",
+      "features/boards/pages/Board.verify.test.tsx"
+    ])
   })
 
   test("prints the shell's edits as a patch, saved in the export folder, never written into the app", async () => {

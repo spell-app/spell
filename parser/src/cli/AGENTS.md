@@ -89,7 +89,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - the app's `reactExportCommand` finds the project (a page's file, or a project), parses and compiles it in memory
   - then [reactExport.ts](reactExport.ts), here, does the rest (`exportToReact()`):
     - loads the app's profile, a `.ts` file kept in the app, bundled with esbuild, `spell/...` the kit's source
-    - one page:  its file and the files whose types it names, never the project's other pages (`partsFor()`)
+    - one page:  its file and the files whose types it names or draws by their tags, never the project's other
+      pages (`partsFor()`)
     - Spell UI's element list (the app's pinned `spell-ui`'s, else the kit's own) and the app's own endpoints
       (a light scan of the files `data.reuse` names) handed to `ReactWriter.exportProject()`
     - each page's test and the paths' aliases:  the writer's leaf `ReactExportFiles`
@@ -133,9 +134,10 @@ As WWOD §20, plus:
   the two runners, the API's with a fake `fetch`, [claudeRunners.test.ts](../../tests/cli/claudeRunners.test.ts);
   the command end to end, the app folder's [cli.test.ts](../../../app/tests/cli/cli.test.ts).
 - `spell react export`'s:  [reactExport.test.ts](../../tests/cli/reactExport.test.ts), the sample profile into a temp app:
-  exported twice with a hand edit between, a clash, a deleted file, one page of several, the shell patch, the checks
+  exported twice with a hand edit between, a clash (said again until it's settled by hand, then merged), a deleted
+  file, the export folder given, one page of several and the views it draws, the shell patch, the checks
   by a stand-in runner, a profile loaded from outside Spell.
-  The pilot, Spell's own Rest Countries page, exported twice through the real `spell` command (a hand edit
-  merged, then a clash):  the app folder's [reactExportCommand.test.ts](../../../app/tests/cli/commands/reactExportCommand.test.ts).
+  The pilot, Spell's own Rest Countries page, exported through the real `spell` command (a hand edit
+  merged, then a clash and its settling;  and into an app with no Spell UI, refused):  the app folder's [reactExportCommand.test.ts](../../../app/tests/cli/commands/reactExportCommand.test.ts).
 - `spell place ingest`'s and `update`'s:  [PlaceIngest.test.ts](../../tests/spell/ingest/PlaceIngest.test.ts), on a source it writes and the demo's real servers,
   with a stubbed agent and a real read through the Spell.

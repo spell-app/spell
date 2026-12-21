@@ -3,6 +3,7 @@ import { describe, expect, test } from "vite-plus/test"
 import { ReactElements } from "spell/parser/parser/writers/ReactElements"
 import type { ReactEndpoint } from "spell/parser/parser/writers/ReactData"
 import type { ComponentMap, ReactProfile } from "spell/parser/parser/writers/ReactProfile"
+import { P } from "spell/parser/parser"
 import { ReactWriter, lucideComponentName, type ReactExport } from "spell/parser/parser/writers/ReactWriter"
 import { SAMPLE_REACT_PROFILE } from "spell/parser/parser/writers/SampleReactProfile"
 import { parseSpellProject } from "spell/parser/spell/test"
@@ -66,6 +67,22 @@ const MANIFEST = {
     }
   ]
 }
+
+/** The sample profile, for an app that ships no Spell UI:  no wrapper asked for (its `ui.tree`). */
+const NO_SPELL_UI: ReactProfile = {
+  ...SAMPLE_REACT_PROFILE,
+  spellUi: false,
+  ui: Object.fromEntries(Object.entries(SAMPLE_REACT_PROFILE.ui).filter(([, map]) => "component" in map))
+}
+
+/** A page drawing one of Spell UI's elements the sample profile names no component for, and one it does. */
+const RATED_PAGE = `a "review page" is a thing
+	to draw it
+		<stack>
+			<rating value="3"/>
+			<button>Send</button>
+		</stack>
+`
 
 /** Those elements, the app's pinned Spell UI's. */
 const ELEMENTS = ReactElements.fromManifest(MANIFEST, "app")
@@ -664,6 +681,176 @@ export function Pill({ label, actions }: { label: string; actions?: ReactNode })
     const page = files.get("features/cards/pages/Board.tsx")!
     expect(page).toContain(`import { Pill } from "../components/Pill"`)
     expect(page).toContain(`return <Pill label="Open" actions={<Button>Close</Button>} />`)
+  })
+
+  test("a view of ours in another file, drawn by its element's tag, its project's name first:  its component", () => {
+    // `a "..." is a view` has an element of its own, so Spell reads `<titled-panel>` as `<test-project-titled-panel>`
+    const { scope, files: parsed } = parseSpellProject(
+      [
+        {
+          path: "/Views.spell",
+          contents: `a "titled panel" is a view
+	its "title" is text
+	to draw it
+		<stack>
+			<text>{its title}</text>
+			<children name="actions"/>
+			<children/>
+		</stack>
+`
+        },
+        {
+          path: "/Board.spell",
+          contents: `a "board page" is a thing
+	to draw it
+		<titled-panel title="Open">
+			<button in="actions">Close</button>
+			<text>Inside</text>
+		</titled-panel>
+`
+        }
+      ],
+      { projectPath: "@acme/shop" }
+    )
+    const tags: string[] = []
+    P.forEachNode(parsed[1]!.match?.AST, (node) => {
+      if (node instanceof P.ASTJSXElement) tags.push(node.tagName)
+    })
+    expect(tags[0]).toBe("test-project-titled-panel")
+    const { files, cantWrite } = ReactWriter.exportProject({
+      parts: parsed.map((file) => file.match?.AST),
+      scope,
+      profile: SAMPLE_REACT_PROFILE,
+      feature: "cards",
+      elements: ELEMENTS
+    })
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/TitledPanel.tsx")).toContain(
+      "export function TitledPanel({ title, actions, children }"
+    )
+    expect(files.get("features/cards/pages/Board.tsx")).toBe(`import { Button } from "@/components/ui/button"
+import { TitledPanel } from "../components/TitledPanel"
+
+export default function Board() {
+  return (
+    <TitledPanel title="Open" actions={<Button>Close</Button>}>
+      <span>Inside</span>
+    </TitledPanel>
+  )
+}
+`)
+  })
+
+  test("a view named `... page` that's drawn by its tag is a view;  one that draws nothing, the view it's built on", () => {
+    const { files, cantWrite } = exported(`a "part tree" is a view
+	its "title" is text
+	to draw it
+		<text>{its title}</text>
+
+a "control view" is a part tree
+
+a "detail page" is a view
+	its "heading" is text
+	to draw it
+		<stack>
+			<text>{its heading}</text>
+			<children/>
+		</stack>
+
+a "board page" is a thing
+	to draw it
+		<detail-page heading="Open">
+			<control-view title="Parts"/>
+		</detail-page>
+`)
+    expect(cantWrite).toEqual([])
+    expect([...files.keys()]).toEqual([
+      "features/cards/components/PartTree.tsx",
+      "features/cards/components/DetailPage.tsx",
+      "features/cards/pages/Board.tsx"
+    ])
+    expect(files.get("features/cards/pages/Board.tsx")).toBe(`import { DetailPage } from "../components/DetailPage"
+import { PartTree } from "../components/PartTree"
+
+export default function Board() {
+  return (
+    <DetailPage heading="Open">
+      <PartTree title="Parts" />
+    </DetailPage>
+  )
+}
+`)
+  })
+
+  test("a view that draws nothing itself, with a member of its own:  noted, never drawn as the view it's built on", () => {
+    const { cantWrite } = exported(`a "part tree" is a view
+	its "title" is text
+	to draw it
+		<text>{its title}</text>
+
+a "control view" is a part tree
+	its "depth" is a number
+
+a "board page" is a thing
+	to draw it
+		<control-view title="Parts"/>
+`)
+    expect(cantWrite.map((it) => it.what)).toEqual([
+      "the view 'ControlView', drawn as 'PartTree' with members of its own",
+      "the tag <test-project-control-view>"
+    ])
+  })
+
+  test("an app with no Spell UI (`spellUi: false`):  a tag with no component of the app's is noted, with its page", () => {
+    const result = exported(RATED_PAGE, { profile: NO_SPELL_UI })
+    const { files, cantWrite, setup } = result
+    expect(cantWrite).toEqual([
+      {
+        what: "the tag <rating>, in page 'ReviewPage'",
+        line: `<rating value="3"/>`,
+        why: "the profile names no component of the app's for it (`ui`), and the app ships no Spell UI (`spellUi: false`)"
+      }
+    ])
+    expect(() => result.check()).toThrow(
+      `- the tag <rating>, in page 'ReviewPage', in "<rating value="3"/>":  the profile`
+    )
+    expect(setup).toEqual([])
+    expect([...files.keys()].filter((path) => path.includes("spell-ui"))).toEqual([])
+  })
+
+  test("an app with no Spell UI, every tag a component of the app's:  nothing written names spell-ui", () => {
+    const rating = { component: "Stars", from: "@/components/ui/stars" }
+    const strict = exported(RATED_PAGE, { profile: { ...NO_SPELL_UI, ui: { ...NO_SPELL_UI.ui, rating } } })
+    expect(strict.cantWrite).toEqual([])
+    expect(strict.setup).toEqual([])
+    expect(strict.warnings).toEqual([])
+    expect([...strict.files.keys()]).toEqual(["features/cards/pages/Review.tsx"])
+    expect(strict.files.get("features/cards/pages/Review.tsx")).toContain(`<Stars value="3" />`)
+    for (const code of strict.files.values()) expect(code).not.toContain("spell-ui")
+    // left out, as before:  the same page, the unmapped tag through Spell UI's wrapper, with its shared files
+    const loose = exported(RATED_PAGE)
+    expect(loose.cantWrite).toEqual([])
+    expect(loose.files.get("features/cards/pages/Review.tsx")).toContain(
+      `import { UiRating } from "@/components/spell-ui/UiRating"`
+    )
+    expect([...loose.files.keys()].filter((path) => path.startsWith("components/spell-ui/")).sort()).toEqual([
+      "components/spell-ui/UiRating.tsx",
+      "components/spell-ui/spell-ui.css",
+      "components/spell-ui/spellUiTheme.ts",
+      "components/spell-ui/useElement.ts"
+    ])
+    expect(loose.setup.length).toBeGreaterThan(0)
+  })
+
+  test("an app with no Spell UI, its profile asking for a wrapper (`ui.tree`):  noted once, the profile's to fix", () => {
+    const { cantWrite } = exported(RATED_PAGE, { profile: { ...SAMPLE_REACT_PROFILE, spellUi: false } })
+    expect(cantWrite.map((it) => it.what)).toEqual([
+      "the profile's ui.tree, Spell UI's <ui-tree> through a wrapper",
+      "the tag <rating>, in page 'ReviewPage'"
+    ])
+    expect(cantWrite[0]!.why).toBe(
+      "the profile says the app ships no Spell UI (`spellUi: false`):  name the app's component for it, or take it out"
+    )
   })
 
   test("Spell UI's element the app lacks:  its wrapper, its parts as props", () => {

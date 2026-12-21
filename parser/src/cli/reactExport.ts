@@ -229,39 +229,61 @@ export async function loadProfile(file: string | undefined): Promise<ReactProfil
 
 /**
  * The parts to write:  every file's;  or, for one page, its own file's and those of the files it needs.
- * - A file is needed when it declares a type a needed file names (`todo`, in the page), and holds no page itself:
- *   so the page's place and its things come along, and the project's other pages don't.
+ * - A file is needed when it declares a type a needed file names (`todo`, in the page) or draws by its tag
+ *   (`<titled-panel>`, a view of the project's), and holds no page itself:
+ *   so the page's place, its things and the views it draws come along, and the project's other pages don't.
  * - throws a `CLI.CliError` when the page isn't one of the project's files
  */
 export function partsFor(source: ReactExportSource): Array<P.ASTNode | undefined> {
   if (!source.page) return source.files.map((file) => file.part)
   const page = source.files.find((file) => file.path === source.page)
   if (!page) throw new CLI.CliError(`${source.page} isn't a file of ${source.projectName}`)
-  const others = source.files.filter((file) => file !== page && !holdsAPage(file.part))
+  const drawn = new Set(source.files.flatMap((file) => tagsIn(file.part)))
+  const others = source.files.filter((file) => file !== page && !holdsAPage(file.part, drawn))
   const needed = [page]
   const named = namesIn(page.part)
+  const tags = new Set(tagsIn(page.part))
+  const isNamed = (type: P.ASTClassDeclaration) =>
+    named.has(type.type.name) || ReactWriter.tagsFor(type).some((tag) => tags.has(tag))
   for (let added = true; added;) {
     added = false
     for (const file of others) {
-      if (needed.includes(file) || !typesIn(file.part).some((type) => named.has(type))) continue
+      if (needed.includes(file) || !typesIn(file.part).some(isNamed)) continue
       needed.push(file)
       for (const name of namesIn(file.part)) named.add(name)
+      for (const tag of tagsIn(file.part)) tags.add(tag)
       added = true
     }
   }
   return source.files.filter((file) => needed.includes(file)).map((file) => file.part)
 }
 
-/** Does `part` declare a page (a `Page`, or a type named `... page`, as `ReactWriter` reads one)? */
-function holdsAPage(part: P.ASTNode | undefined): boolean {
-  return typesIn(part, (node) => node.superType?.name === "Page" || /Page$/.test(node.type.name)).length > 0
+/** Every tag `part`'s drawings draw, as Spell read it:  `my-app-titled-panel` for `<titled-panel>`, a view's. */
+function tagsIn(part: P.ASTNode | undefined): string[] {
+  const tags: string[] = []
+  P.forEachNode(part, (node) => {
+    if (node instanceof P.ASTJSXElement) tags.push(node.tagName)
+  })
+  return tags
 }
 
-/** The names of the types `part` declares, those `which` picks. */
-function typesIn(part: P.ASTNode | undefined, which: (node: P.ASTClassDeclaration) => boolean = () => true): string[] {
-  const types: string[] = []
+/**
+ * Does `part` declare a page (a `Page`, or a type named `... page`, as `ReactWriter` reads one)?
+ * - Never a type named so that a drawing draws by its tag (`drawn`, every tag the project draws):  a view.
+ */
+function holdsAPage(part: P.ASTNode | undefined, drawn: ReadonlySet<string>): boolean {
+  return typesIn(part).some(
+    (node) =>
+      node.superType?.name === "Page" ||
+      (/Page$/.test(node.type.name) && !ReactWriter.tagsFor(node).some((tag) => drawn.has(tag)))
+  )
+}
+
+/** The types `part` declares. */
+function typesIn(part: P.ASTNode | undefined): P.ASTClassDeclaration[] {
+  const types: P.ASTClassDeclaration[] = []
   P.forEachNode(part, (node) => {
-    if (node instanceof P.ASTClassDeclaration && which(node)) types.push(node.type.name)
+    if (node instanceof P.ASTClassDeclaration) types.push(node)
   })
   return types
 }

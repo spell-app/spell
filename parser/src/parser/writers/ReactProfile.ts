@@ -8,7 +8,8 @@
  * - Spell's example:  `SampleReactProfile`;  a real one, kept outside Spell, is the stand-in console's.
  * - Who reads what:
  *   - the writer (`ReactWriter`, `ReactData`):  `app` (paths, aliases, page export), `data`, `views`, `ui`, `icons`,
- *     `layout`, `helpers`, `names`;  and Spell UI's wrappers (`ReactWrappers`):  `wrappers`, `spellUi`
+ *     `layout`, `helpers`, `names`, `spellUi` (`false`:  no Spell UI);  and Spell UI's wrappers (`ReactWrappers`):
+ *     `wrappers`, `spellUi`
  *   - the export command:  `app.format` (how its code is formatted), `app.test`, `data.reuse` (which of the app's
  *     files it reads for endpoints to reuse), `shell` (the patch it prints) and `checks` (what it runs afterwards)
  */
@@ -259,7 +260,10 @@ export type ReactProfile = {
   checks?: ReactChecks
   /** Spell views the app already has a component for, by the view's Spell name:  `"page head"`. */
   views: Record<string, ComponentMap>
-  /** Spell UI tags, by tag:  the app's component first, else Spell UI's element through its wrapper. */
+  /**
+   * Spell UI tags, by tag:  the app's component first, else Spell UI's element through its wrapper
+   * (never, with `spellUi: false`).
+   */
   ui: Record<string, ComponentMap | ElementMap>
   /**
    * Spell's icon names to the app's icon components:  `close` => `X`.
@@ -273,8 +277,18 @@ export type ReactProfile = {
    * without a `wrapper`, or doesn't name.  Default:  `@/components/spell-ui/{Wrapper}`.
    */
   wrappers?: string
-  /** Spell UI in the app:  which React its wrappers are written for, and its token bridge (`ReactSpellUIProfile`). */
-  spellUi?: ReactSpellUIProfile
+  /**
+   * Spell UI in the app:  which React its wrappers are written for, and its token bridge (`ReactSpellUIProfile`).
+   * - `false`:  the app ships NO Spell UI, so every Spell UI tag is drawn by one of the app's own components (`ui`).
+   *   - A tag `ui` names no component for stops the export, naming the tag and the page or view it's in.
+   *   - No wrapper is written or imported, nor the files they share (`useElement.ts`, the token bridge), and the
+   *     export prints no Spell UI setup:  nothing written names `spell-ui`.
+   *   - An entry of `ui` asking for a wrapper (`ElementMap`) stops the export too, once, naming the entry:
+   *     the profile says two things at once.
+   *   - Layout words (`stack`, `text`, `header` ...), the project's own views and plain HTML are written as ever.
+   * - Left out (the default):  a tag with no component is Spell UI's own element, through its wrapper.
+   */
+  spellUi?: ReactSpellUIProfile | false
   /** How drawing looks. */
   layout: ReactLayoutProfile
   /**

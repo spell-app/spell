@@ -1159,6 +1159,8 @@ plain function components, its data through the app's RTK Query hooks, in the fi
 - A Spell UI element the app has no component for gets a typed wrapper (`<UiComment>`):
   React 18's form sets properties and hears `ui-*` events through a ref, React 19's is thin.
   Which:  the app's `package.json`, unless the profile's `spellUi.react` says.
+- An app that ships no Spell UI says so in its profile, `spellUi: false`:  no wrapper is written or imported,
+  and a Spell UI tag the profile's `ui` names no component for stops the export, naming the tag and its page or view.
 
 | Command | What it does |
 | --- | --- |
@@ -1180,6 +1182,8 @@ plain function components, its data through the app's RTK Query hooks, in the fi
 2. Each is written into the app, merged with the app's copy the way git merges two branches:
    - the export folder keeps what it wrote last time, as the merge's base
    - a hand edit survives the next export;  a clash is left as git's conflict markers, and the export exits 1
+   - a clash stays one:  every export says it again, touching nothing, until the markers are taken out of the
+     app's file;  then that file is settled, and the next export merges into it
    - a file the app deleted stays deleted
 3. The app's shell files (its routes, router, side menu and breadcrumbs) are NEVER written:
    the edits a new page needs are printed as a patch, `shell.patch` in the export folder, for a person to apply

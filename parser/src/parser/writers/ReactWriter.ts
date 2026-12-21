@@ -1,10 +1,20 @@
 import { FieldNames, nameStyleLike, type NameStyle } from "spell/places/FieldNames"
+import { elementTagFor } from "spell/util"
 import { P } from "spell/parser/parser"
 
 // Import directly to avoid circular import
 import { TSWriter } from "./TSWriter"
 import { forEachNode } from "./WriterProject"
-import { isCoreCall, kindFromDatatype, objectText, textValue, topLevelOf, unwrapped } from "./jsShapes"
+import {
+  elementNameOf,
+  elementProjectOf,
+  isCoreCall,
+  kindFromDatatype,
+  objectText,
+  textValue,
+  topLevelOf,
+  unwrapped
+} from "./jsShapes"
 import { ReactData, plural, type ReactEndpoint, type ReactHook, type ReactSaved, type WriteKind } from "./ReactData"
 import { camel, type ReactElements } from "./ReactElements"
 import { relativeModule, type ComponentFacts, type PersonDoes } from "./ReactExportFiles"
@@ -96,6 +106,8 @@ const TIMES = new Set(["created", "modified"])
  * - Drawing (`drawing()`, `drawn()`):  JSX, each tag as the profile says -- the app's component, Spell UI's element
  *   through its wrapper (checked against Spell UI's element list, `ReactElements`), layout words as plain elements
  *   with the app's classes;  `<if>` a `?:`, `<for>` a `.map()` with its `key`, a table the app's table component.
+ *   - An app that ships no Spell UI (the profile's `spellUi: false`):  no wrapper, ever;  a Spell UI tag the profile
+ *     names no component for is noted, with the page or view it's in.
  * - Data (`ReactData`, the RTK Query adapter):  `api.ts`, each read an endpoint and its hook, each write a mutation;
  *   a read waiting on another skipped until it answers;  a read under each thing of a list read by the thing's own
  *   component (`PostItem`), as a hook can't be called in a loop;  every hook before the drawing.
@@ -158,8 +170,14 @@ export class ReactWriter extends TSWriter {
   /** Each class the project declares, by name:  set by `exportFiles()`. */
   protected classes = new Map<string, P.ASTClassDeclaration>()
 
-  /** Each view type of ours by its tag, `<status-pill>`:  its type's name. */
+  /**
+   * Each view type of ours by its tags (`tagsOf()`), the name of the type whose component draws it:
+   * its own, or the view it's built on (`viewBuiltOn()`).
+   */
   protected readonly viewTags = new Map<string, string>()
+
+  /** Every tag the project's drawings draw, as Spell read it (`<my-app-status-pill>`):  set by `exportFiles()`. */
+  protected readonly tagsDrawn = new Set<string>()
 
   /** The modules a file's drawing and hooks import, by module, each with its names:  `withImports()` writes them. */
   protected readonly drawingImports = new Map<string, Set<string>>()
@@ -228,7 +246,7 @@ export class ReactWriter extends TSWriter {
       const writer = ReactWriter.instance.forProject(known === parts ? files : known.map(statementsOf), scope)
       writer.profile = profile
       writer.elements = elements
-      writer.react = profile.spellUi?.react ?? react ?? 18
+      writer.react = (profile.spellUi || undefined)?.react ?? react ?? 18
       writer.data = new ReactData(profile, feature, endpoints)
       return writer.exportFiles(files, feature)
     }
@@ -245,6 +263,9 @@ export class ReactWriter extends TSWriter {
       if (node instanceof P.ASTParseError)
         this.noteCantWrite(`a line Spell can't read`, node, `${node.value};  fix it in the Spell first`)
     })
+    forEachNode(files, (node) => {
+      if (node instanceof P.ASTJSXElement) this.tagsDrawn.add(node.tagName)
+    })
     this.data?.notePlaces(files)
     this.noteWrites(classes)
     this.noteDataTypes(files, classes)
@@ -252,12 +273,16 @@ export class ReactWriter extends TSWriter {
     const paths = new ReactPaths(profile, feature)
     this.paths = paths
     for (const [name, declaration] of classes) {
-      if (this.draws(declaration) && !this.isPage(declaration) && !this.dataTypes.has(name))
-        this.viewTags.set(kebab(name), name)
+      if (this.isPage(declaration) || this.dataTypes.has(name)) continue
+      // a view that draws nothing itself is drawn as the view it's built on, by that view's component
+      const drawnAs = this.draws(declaration) ? name : this.viewBuiltOn(declaration)
+      if (drawnAs) for (const tag of this.tagsOf(declaration)) this.viewTags.set(tag, drawnAs)
     }
+    this.noteWrappersAskedFor()
     if (!this.elements)
       this.warnings.push("Spell UI's element list wasn't handed in:  its tags and attributes weren't checked")
-    else if (this.elements.source === "spell")
+    // an app with no Spell UI pins none:  nothing to say
+    else if (this.elements.source === "spell" && !this.noSpellUi)
       this.warnings.push(
         "Spell UI's tags were checked against Spell's own element list:  the app's pinned Spell UI ships none, and may differ"
       )
@@ -299,7 +324,7 @@ export class ReactWriter extends TSWriter {
       written.set(path, this.withImports(this.testFile(tests, type), path, paths))
     }
     // Spell UI's wrappers, for the elements drawn through them, and what the app's setup needs once
-    const wrappers = this.elements && new ReactWrappers(this.elements, profile, this.react)
+    const wrappers = this.elements && !this.noSpellUi && new ReactWrappers(this.elements, profile, this.react)
     const setup = this.wrapped.size && wrappers ? wrappers.setup() : []
     if (wrappers) for (const [path, code] of wrappers.files(this.wrapped, this.warnings)) written.set(path, code)
 
@@ -347,11 +372,58 @@ export class ReactWriter extends TSWriter {
   /**
    * Is `declaration` a page:  a `Page` or an `App`, or a type named `... page` (`a "jsonplaceholder page" is a thing`)?
    * - Any other type that draws is a view.
+   * - So is a type named `... page` that a drawing draws by its tag (`<detail-page heading="...">`, a layout other
+   *   pages are drawn in):  a page is gone to, never drawn inside another.
    * - TODO: P4 finishes it -- the profile may name the project's pages
    */
   protected isPage(declaration: P.ASTClassDeclaration): boolean {
     // an app that draws is the page it shows:  React has no app of Spell's
-    return /^(?:Page|App)$/.test(declaration.superType?.name ?? "") || /Page$/.test(declaration.type.name)
+    if (/^(?:Page|App)$/.test(declaration.superType?.name ?? "")) return true
+    return /Page$/.test(declaration.type.name) && !this.tagsOf(declaration).some((tag) => this.tagsDrawn.has(tag))
+  }
+
+  /** The tags a drawing draws `declaration` by:  see `ReactWriter.tagsFor()`. */
+  protected tagsOf(declaration: P.ASTClassDeclaration): string[] {
+    return ReactWriter.tagsFor(declaration)
+  }
+
+  /**
+   * The tags a drawing draws `declaration` by:  its name's (`<status-pill>`), and for a type that is a view, with an
+   * element of its own, that element's, which starts with its project's name (`<my-app-status-pill>`):
+   * Spell reads `<status-pill>` as that (`SpellJSX.componentTagFor()`).
+   */
+  static tagsFor(declaration: P.ASTClassDeclaration): string[] {
+    const name = declaration.type.name
+    const project = elementProjectOf(declaration)
+    if (project === undefined) return [kebab(name)]
+    return [kebab(name), elementTagFor(project, elementNameOf(declaration) ?? name)]
+  }
+
+  /**
+   * The view `declaration` is built on and drawn as, when it's a view that draws nothing itself:
+   * `a "control view" is a part tree` is drawn by `PartTree`'s component.
+   * - `undefined` for any other type, and for one that says anything of its own (a field, an action), which that
+   *   component wouldn't have:  noted, the export stops naming it.
+   */
+  protected viewBuiltOn(declaration: P.ASTClassDeclaration): string | undefined {
+    if (elementProjectOf(declaration) === undefined || this.draws(declaration)) return undefined
+    const seen = new Set([declaration])
+    let above = this.classes.get(declaration.superType?.name ?? "")
+    while (above && !seen.has(above) && !this.draws(above)) {
+      seen.add(above)
+      above = this.classes.get(above.superType?.name ?? "")
+    }
+    if (!above || !this.draws(above) || this.isPage(above)) return undefined
+    const itsOwn = membersOf(declaration).some(
+      (member) => member instanceof P.ASTPropertyDefinition || member instanceof P.ASTReactiveProperty
+    )
+    if (!itsOwn) return above.type.name
+    this.noteCantWrite(
+      `the view '${declaration.type.name}', drawn as '${above.type.name}' with members of its own`,
+      declaration,
+      "only a view that says nothing of its own is written as the component of the view it's built on, so far"
+    )
+    return undefined
   }
 
   /**
@@ -376,7 +448,9 @@ export class ReactWriter extends TSWriter {
     for (const [name, declaration] of classes) {
       const isThing =
         !declaration.superType || declaration.superType.name === "Thing" || classes.has(declaration.superType.name)
-      if (isThing && !this.draws(declaration) && !this.isPage(declaration)) add(name, undefined, false)
+      // a view drawn as the view it's built on is that view's component, never a type of data
+      const isData = !this.draws(declaration) && !this.isPage(declaration) && !this.viewBuiltOn(declaration)
+      if (isThing && isData) add(name, undefined, false)
     }
     // a thing that draws, made as a value (`a new fact with label "Mass", ...`), that never changes itself:
     // a plain object, drawn by its item component;  never a view of Spell's own kinds (`a clickable two sided view`)
@@ -1149,6 +1223,7 @@ export class ReactWriter extends TSWriter {
    * - a view of ours:  its component
    * - one the profile names:  the app's component, or Spell UI's element through its wrapper
    * - one of Spell UI's elements:  through its wrapper
+   *   - with no Spell UI in the app (`noSpellUi`), neither of those wrappers:  noted, the export stops naming it
    * - plain HTML:  as it is
    * - anything else:  noted, the export stops naming it
    * - Its waiting and failing (`<failed>` inside it):  `withLooking()`.
@@ -1208,9 +1283,18 @@ export class ReactWriter extends TSWriter {
     if (view) return this.viewDrawn(node, view)
     const mapped = this.profile?.views[tag.replace(/-/g, " ")] ?? this.uiMapOf(tag)
     if (mapped && "component" in mapped) return this.componentDrawn(node, mapped)
+    const isSpellUis = !!mapped || !!this.elements?.element(tag) || (!this.elements && tag.startsWith("ui-"))
+    if (isSpellUis && this.noSpellUi) {
+      const { kind, typeName } = this.frame ?? {}
+      this.noteCantWrite(
+        `the tag <${node.tagName}>${typeName ? `, in ${kind === "page" ? "page" : "view"} '${typeName}'` : ""}`,
+        node,
+        "the profile names no component of the app's for it (`ui`), and the app ships no Spell UI (`spellUi: false`)"
+      )
+      return "null"
+    }
     if (mapped) return this.wrapperDrawn(node, mapped)
-    if (this.elements?.element(tag) || (!this.elements && tag.startsWith("ui-")))
-      return this.wrapperDrawn(node, { element: `ui-${tag.replace(/^ui-/, "")}` })
+    if (isSpellUis) return this.wrapperDrawn(node, { element: `ui-${tag.replace(/^ui-/, "")}` })
     if (HTML_TAGS.has(tag)) return this.htmlDrawn(node)
     this.noteCantWrite(
       `the tag <${node.tagName}>`,
@@ -1247,6 +1331,27 @@ export class ReactWriter extends TSWriter {
     const map = this.uiMapOf("button")
     if (map && "component" in map) return this.componentDrawn(node, map, extra)
     return this.jsxTag("button", ['type="button"', ...extra.props], extra.children)
+  }
+
+  /** Does the profile say the app ships no Spell UI (`ReactProfile.spellUi`, `false`)?  Then no wrapper is written. */
+  protected get noSpellUi(): boolean {
+    return this.profile?.spellUi === false
+  }
+
+  /**
+   * SIDE EFFECT:  with no Spell UI in the app, notes each entry of the profile's `ui` asking for a wrapper
+   * (`ElementMap`) as something it can't write, once, wherever the tag is drawn or not:  the profile's to fix.
+   */
+  protected noteWrappersAskedFor(): void {
+    if (!this.noSpellUi) return
+    for (const [tag, map] of Object.entries(this.profile?.ui ?? {})) {
+      if ("component" in map) continue
+      this.noteCantWrite(
+        `the profile's ui.${tag}, Spell UI's <${map.element}> through a wrapper`,
+        undefined,
+        "the profile says the app ships no Spell UI (`spellUi: false`):  name the app's component for it, or take it out"
+      )
+    }
   }
 
   /** The profile's entry for Spell UI tag `tag`, as written (`button`) or in full (`ui-button`). */

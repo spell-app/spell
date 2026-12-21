@@ -466,6 +466,8 @@ its folders, its components, its data hooks, all named in a profile the app keep
   `<for>` a `.map()` with keys, and each thing drawn by its type its own component (`<TodoItem todo={todo} />`).
   - A Spell UI element the app has no component for goes through its React wrapper (`<UiComment>`),
     checked against Spell UI's list of elements, which the export is handed.
+    An app that ships no Spell UI (its profile's `spellUi: false`) gets none:  such a tag stops the export.
+  - One of the project's own views, by its tag (`<titled-panel>`):  its component, in whichever file it is.
   - An icon through the profile's map;  a `lucide:` name straight to its lucide-react component.
 - What it reads from a place becomes RTK Query hooks, in the feature's own `api.ts`:
   `useGetTodosQuery({ userId: 1 })`, the place's `check it every 30 seconds` as polling,
