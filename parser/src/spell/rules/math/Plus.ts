@@ -1,6 +1,7 @@
 import { proto } from "spell/util"
 import { P } from "spell/parser/parser"
 import { InfixOperatorSuffix, type OperatorOperands, Precedence } from "spell/parser/spell/rules/expressions"
+import { viewThingAST } from "spell/parser/spell/rules/classes/classes.shared"
 import { dateMathAST, dateMathDatatype } from "./dateMath"
 
 /**
@@ -41,13 +42,22 @@ export class Plus extends InfixOperatorSuffix {
   compileASTExpression(match: P.MatchFor<this>, { lhs, operator, rhs }: OperatorOperands): P.ASTNode {
     const moved = dateMathAST(match, "plus", lhs, rhs)
     if (moved) return moved
-    return super.compileASTExpression(match, { lhs: Plus.dateShown(lhs), operator, rhs: Plus.dateShown(rhs) })
+    const thing = viewThingAST(match)
+    return super.compileASTExpression(match, {
+      lhs: Plus.dateShown(lhs, thing),
+      operator,
+      rhs: Plus.dateShown(rhs, thing)
+    })
   }
 
-  /** `side`, through `core.dateShown()` if it's a date. */
-  private static dateShown(side: P.ASTExpression | undefined): P.ASTExpression | undefined {
+  /** `side`, through `core.dateShown()` if it's a date;  in a view's method, handed its `thing` (`viewThingAST()`). */
+  private static dateShown(
+    side: P.ASTExpression | undefined,
+    thing: P.ASTExpression | undefined
+  ): P.ASTExpression | undefined {
     if (side?.match.datatype !== "date") return side
-    return new P.ASTCoreMethodInvocation(side.match, { methodName: "dateShown", args: [side] })
+    const args = thing ? [side, thing] : [side]
+    return new P.ASTCoreMethodInvocation(side.match, { methodName: "dateShown", args })
   }
 
   /** Is `datatype` text, or one letter of it? */

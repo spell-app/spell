@@ -121,3 +121,16 @@ export function isViewType(type: P.TypeScope): boolean {
 
 /** The built-in types whose sub-types draw as their own elements -- see `isViewType()`. */
 const VIEW_TYPES = ["view", "viewable list"]
+
+/**
+ * The thing a VIEW's method runs on, `this`, when `match` is in one:  what its `&` and a date's `+` hand
+ * `core.joined()` / `core.dateShown()`, so its dates follow its view's line with no drawing around them
+ * (a click handler, code after an `await`;  epic `spell-main` P15).
+ * - `undefined` anywhere else:  outside a method, or in a method of a type that isn't a view.
+ */
+export function viewThingAST(match: P.AnyMatch): P.ASTExpression | undefined {
+  const method = P.MethodScope.withThing(match.scope)
+  const type = match.scope.getType(method?.itDatatype)
+  if (!method || !type || !isViewType(type)) return undefined
+  return new P.ASTVariableExpression(match, { name: method.thingName ?? "this" })
+}

@@ -874,11 +874,22 @@ expressions.addRule(TheDate, {
 expressions.addRule(
   Wording.specialize({
     ruleName: "date_style",
-    meanings: ["short", "long", "abbreviated", "short_time", "long_time", "date_and_time", "timestamp"]
+    meanings: [
+      "short",
+      "long",
+      "abbreviated",
+      "short_time",
+      "long_time",
+      "date_and_time",
+      "numeric_date_and_time",
+      "short_numeric_date_and_time",
+      "timestamp"
+    ]
   }),
   {
+    // `datetime` is `date and time`, in each (epic `spell-main` P15, Q12)
     syntax:
-      "((short:short date)|(long:long date)|(abbreviated:(abbreviated|abbrev|abbr) date)|(short_time:short time)|(long_time:long time)|(date_and_time:date and time)|(timestamp:timestamp))"
+      "((short:short date)|(long:long date)|(abbreviated:(abbreviated|abbrev|abbr) date)|(short_time:short time)|(long_time:long time)|(date_and_time:(date and time|datetime))|(numeric_date_and_time:numeric (date and time|datetime))|(short_numeric_date_and_time:short numeric (date and time|datetime))|(timestamp:timestamp))"
   }
 )
 expressions.addRule(AsADate, {
@@ -895,6 +906,11 @@ expressions.addRule(AsADate, {
         ["due as an abbreviated date", 'core.dateAs(due, "abbreviated")'],
         ["due as a long time", 'core.dateAs(due, "long time")'],
         ["due as a date and time", 'core.dateAs(due, "date and time")'],
+        ["due as a datetime", 'core.dateAs(due, "date and time")'],
+        ["due as a numeric date and time", 'core.dateAs(due, "numeric date and time")'],
+        ["due as a numeric datetime", 'core.dateAs(due, "numeric date and time")'],
+        ["due as a short numeric date and time", 'core.dateAs(due, "short numeric date and time")'],
+        ["due as a short numeric datetime", 'core.dateAs(due, "short numeric date and time")'],
         ["due as a timestamp", 'core.dateAs(due, "timestamp")']
       ]
     }

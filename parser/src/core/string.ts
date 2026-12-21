@@ -36,9 +36,27 @@ export const stringMethods = defineCoreModule({
    * - Nothing, or anything that isn't a date, stays as it is.
    * - Typed so a date comes back as text, and anything else as itself (epic `mockup` P14, T24):
    *   compiled TypeScript puts it in a drawing, which takes text, not `unknown`.
+   * - A view can say otherwise for what it draws:  `dates are shown as ...` under its heading (`datesShownHere()`).
+   * - `thing`:  the view a method's `&` or `+` runs in, for code no drawing is around (`datesShownHere()`).
    */
-  dateShown<Shown>(date: Shown): Shown extends Date ? string : Shown {
-    return stringMethods.dateAs(date, shownDates) as Shown extends Date ? string : Shown
+  dateShown<Shown>(date: Shown, thing?: object): Shown extends Date ? string : Shown {
+    if (!(date instanceof Date)) return date as Shown extends Date ? string : Shown
+    return stringMethods.dateAs(date, stringMethods.datesShownHere(thing)) as Shown extends Date ? string : Shown
+  },
+  /**
+   * How a date shown here looks:  the nearest view's line around the drawing (`core.datesHere()`, epic `spell-main`
+   * P15), else the line `thing` was drawn with last, else the program's (`showDatesAs()`).
+   * - `thing` is for code no drawing is around:  a view's click handler, or its code after an `await`.
+   *   A view's methods hand their `&` and `+` their thing, so its handler's text says its dates as its drawing does.
+   * - Code outside any view, or a view never drawn:  the program's.
+   */
+  datesShownHere(thing?: object): DateStyle {
+    const here = core.datesHere?.() ?? (thing ? DRAWN_DATES.get(thing) : undefined)
+    return here && here in DATE_STYLES ? (here as DateStyle) : shownDates
+  },
+  /** SIDE EFFECT:  `thing` is drawn with its dates as `style`, its view's line or one around it:  see `datesShownHere()`. */
+  noteDatesDrawn(thing: object, style: string): void {
+    DRAWN_DATES.set(thing, style)
   },
   /**
    * Show every date the program draws or joins to text as `style` from now on:  `dates are shown as short dates`.
@@ -60,6 +78,8 @@ export const stringMethods = defineCoreModule({
    *   - `reader`:  as the reader's own browser says a date, `Nov 7, 2026` in the US, `7 nov 2026` in Spain
    *   - `numeric date and time`:  `11/07/26 09:14:42`, the same for every reader:  month first, each part two digits,
    *     a 24-hour clock whatever their region or saved clock;  a day alone (its midnight) `11/07/26`
+   *   - `short numeric date and time`:  `11/07 09:14`, as `numeric date and time` with no seconds ever, and no year
+   *     this year:  `11/07/25 09:14` last year;  a day alone `11/07`
    * - Nothing, or anything that isn't a date, stays as it is;  a style it doesn't know is `plain`.
    */
   dateAs(date: unknown, style: string): unknown {
@@ -82,10 +102,11 @@ export const stringMethods = defineCoreModule({
   /**
    * `left` and `right` joined into one text, `separator` between:  what `&` and `&&` compile to (HyperTalk's).
    * - Each said as a drawing says it:  a date as the program shows dates (`dateShown()`), nothing as `""`.
+   *   - `thing`:  the view whose method it's in, whose dates line it follows with no drawing around (`dateShown()`).
    * - Text whatever they are:  `joined(1, 2)` is `"12"`.
    */
-  joined(left: unknown, right: unknown, separator = ""): string {
-    return `${joinable(left)}${separator}${joinable(right)}`
+  joined(left: unknown, right: unknown, separator = "", thing?: object): string {
+    return `${joinable(left, thing)}${separator}${joinable(right, thing)}`
   },
 
   /** A date's day, short:  `11/7/26` -- `the short date of its time`, HyperTalk's `the short date`. */
@@ -233,6 +254,7 @@ const DATE_STYLES = {
     }),
   timestamp: (date: Date) => date.toISOString(),
   "numeric date and time": numericDateAndTime,
+  "short numeric date and time": shortNumericDateAndTime,
   reader: (date: Date) => date.toLocaleDateString(undefined, { dateStyle: "medium" })
 } satisfies Record<string, (date: Date) => string>
 
@@ -241,10 +263,32 @@ const DATE_STYLES = {
  * - A day alone, read as its midnight (`core.dateFrom("2026-11-07")`):  `11/07/26`.
  */
 function numericDateAndTime(date: Date): string {
-  const two = (part: number) => String(part).padStart(2, "0")
-  const day = `${two(date.getMonth() + 1)}/${two(date.getDate())}/${two(date.getFullYear() % 100)}`
+  const day = `${numericDay(date)}/${two(date.getFullYear() % 100)}`
   if (isMidnight(date)) return day
   return `${day} ${two(date.getHours())}:${two(date.getMinutes())}:${two(date.getSeconds())}`
+}
+
+/**
+ * `date` as `12/09 12:11`:  `numericDateAndTime()` with NO seconds, ever, and no year this year (`12/09/25 12:11`).
+ * - Its seconds are cut, never rounded:  `12:11:59` is `12:11`, so it never shows a minute that hasn't come yet.
+ * - A day alone:  `12/09`, `12/09/25` another year.
+ * - "This year" is the year it's drawn in, as `short` says it.
+ */
+function shortNumericDateAndTime(date: Date): string {
+  const year = date.getFullYear() === new Date().getFullYear() ? "" : `/${two(date.getFullYear() % 100)}`
+  const day = `${numericDay(date)}${year}`
+  if (isMidnight(date)) return day
+  return `${day} ${two(date.getHours())}:${two(date.getMinutes())}`
+}
+
+/** `date`'s month and day, two digits each, month first:  `12/09`. */
+function numericDay(date: Date): string {
+  return `${two(date.getMonth() + 1)}/${two(date.getDate())}`
+}
+
+/** `part` in two digits at least:  `09`. */
+function two(part: number): string {
+  return String(part).padStart(2, "0")
 }
 
 /** Is `date` its day's midnight to the millisecond, as a day alone is read? */
@@ -258,11 +302,17 @@ type DateStyle = keyof typeof DATE_STYLES
 /** How the program shows a date it draws or joins to text -- see `showDatesAs()`. */
 let shownDates: DateStyle = "plain"
 
-/** `value` as `joined()` puts it in text:  a date said in words, nothing as `""`. */
-function joinable(value: unknown): string {
+/** `value` as `joined()` puts it in text:  a date said in words (as `thing`'s view shows them), nothing as `""`. */
+function joinable(value: unknown, thing?: object): string {
   if (value == null) return ""
-  return `${stringMethods.dateShown(value) as string}`
+  return `${stringMethods.dateShown(value, thing) as string}`
 }
+
+/**
+ * Each view's thing => how its dates were shown when it was drawn last (`noteDatesDrawn()`):  its view's line, or one
+ * around it.  Read by its methods' `&` and `+` with no drawing around them (`datesShownHere()`).
+ */
+const DRAWN_DATES = new WeakMap<object, string>()
 
 /** A word's first letter, after the start or anything but a letter, digit, `_` or apostrophe (Python's twin:  `[^\w'’]`). */
 const TITLE_CASE_WORD_START = /(^|[^\p{L}\p{N}_'’])(\p{L})/gu

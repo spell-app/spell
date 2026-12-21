@@ -597,6 +597,97 @@ describe("SpellElement", () => {
     })
   })
 
+  describe("a view's dates line reaches the views inside it, however deep (epic `spell-main` P15, Q14)", () => {
+    // this year's December 9th:  short numeric leaves its year out
+    const year = new Date().getFullYear()
+    const yy = String(year % 100).padStart(2, "0")
+    const created = new Date(year, 11, 9, 12, 11, 5)
+    type Drawn = ReturnType<View["draw"]>
+    /** A fact:  its date, as the views around it say;  no line of its own. */
+    class Fact extends View {
+      static elementTag = core.defineElement(this, "Dated")
+      draw(): Drawn {
+        return (h("span", { class: "when" }, () => core.dateShown(created)) as unknown as () => Drawn)()
+      }
+    }
+    /** A fact that says its own:  short numeric. */
+    class ShortFact extends Fact {
+      static elementTag = core.defineElement(this, "Dated")
+      static datesShown = "short numeric date and time"
+    }
+    /** A card holding a fact and a short fact;  no line of its own. */
+    class Card extends View {
+      static elementTag = core.defineElement(this, "Dated")
+      fact = new Fact()
+      short = new ShortFact()
+      draw(): Drawn {
+        return (
+          h(
+            "div",
+            {},
+            () => core.drawThing(this.fact),
+            () => core.drawThing(this.short)
+          ) as unknown as () => Drawn
+        )()
+      }
+    }
+    /** A job title:  numeric datetimes, with seconds, for all it draws. */
+    class JobTitle extends View {
+      static elementTag = core.defineElement(this, "Dated")
+      static datesShown = "numeric date and time"
+      card = new Card()
+      draw(): Drawn {
+        return (h("div", {}, () => core.drawThing(this.card)) as unknown as () => Drawn)()
+      }
+      /** What a click handler's `&` compiles to in a view's method. */
+      clicked() {
+        return core.joined("Created ", created, "", this)
+      }
+    }
+
+    /** The element drawn for `tag` inside `host`'s shadow root, once it's ready. */
+    async function inside(host: Element, tag: string): Promise<HTMLElement> {
+      const element = host.shadowRoot!.querySelector(tag) as HTMLElement & { ready: Promise<void> }
+      await element.ready
+      flush()
+      return element
+    }
+
+    test("a view inside follows the outer view's line, two views deep;  one with its own keeps its own", async () => {
+      const title = new JobTitle()
+      const root = document.createElement("div")
+      document.body.append(root)
+      onTestFinished(() => root.remove())
+      root.append(core.drawThing(title) as unknown as Node)
+      flush()
+      const titleElement = root.querySelector("dated-job-title") as HTMLElement & { ready: Promise<void> }
+      await titleElement.ready
+      flush()
+      const card = await inside(titleElement, "dated-card")
+      const fact = await inside(card, "dated-fact")
+      const short = await inside(card, "dated-short-fact")
+      expect(fact.shadowRoot!.querySelector(".when")?.textContent).toBe(`12/09/${yy} 12:11:05`)
+      expect(short.shadowRoot!.querySelector(".when")?.textContent).toBe("12/09 12:11")
+      // its handler, with no drawing around it, says it as its view was drawn;  code outside any view, the program's
+      expect(title.clicked()).toBe(`Created 12/09/${yy} 12:11:05`)
+      expect(core.joined("Created ", created)).toBe(`Created December 9, ${year}`)
+    })
+
+    test("a fact drawn on its own, outside the job title, follows the program's line", async () => {
+      core.showDatesAs("short numeric date and time")
+      onTestFinished(() => core.showDatesAs("plain"))
+      const root = document.createElement("div")
+      document.body.append(root)
+      onTestFinished(() => root.remove())
+      root.append(core.drawThing(new Fact()) as unknown as Node)
+      flush()
+      const fact = root.querySelector("dated-fact") as HTMLElement & { ready: Promise<void> }
+      await fact.ready
+      flush()
+      expect(fact.shadowRoot!.querySelector(".when")?.textContent).toBe("12/09 12:11")
+    })
+  })
+
   describe("a viewable list's items are its element's children (P6)", () => {
     /** A card, drawn as its name. */
     class Chip extends View {

@@ -100,6 +100,57 @@ describe("dates as HyperTalk says them", () => {
     }
   })
 
+  test("`short numeric datetimes`:  `MM/DD HH:MM`, never its seconds, the year only when it isn't this year (P15)", () => {
+    const due = [...NOTE, "set the due of the note to now", "dates are shown as short numeric datetimes"]
+    try {
+      // 21:05:07 shows 21:05:  cut, never rounded
+      expect(valueOf('"due" && the due of the note', due)).toBe("due 11/17 21:05")
+      expect(core.dateShown(new Date(2026, 11, 9, 12, 11, 59))).toBe("12/09 12:11")
+      expect(core.dateShown(new Date(2025, 11, 9, 12, 11, 5))).toBe("12/09/25 12:11")
+      // a day alone:  the day only
+      expect(core.dateShown(core.dateFrom("2026-12-09"))).toBe("12/09")
+      expect(core.dateShown(core.dateFrom("2025-12-09"))).toBe("12/09/25")
+      // one value said another way keeps it
+      expect(valueOf("the due of the note as a numeric datetime", due)).toBe("11/17/26 21:05:07")
+    } finally {
+      runSpell(["dates are shown as plain dates"])
+    }
+  })
+
+  test("`datetime` is `date and time`, and `datetimes` `dates and times`, in every style (P15, Q12)", () => {
+    const due = [...NOTE, "set the due of the note to now"]
+    expect(valueOf("the due of the note as a datetime", due)).toBe(
+      valueOf("the due of the note as a date and time", due)
+    )
+    expect(valueOf("the due of the note as a short numeric datetime", due)).toBe("11/17 21:05")
+    expect(valueOf("the due of the note as a short numeric date and time", due)).toBe("11/17 21:05")
+    expect(valueOf("the due of the note as a numeric date and time", due)).toBe("11/17/26 21:05:07")
+    // the date style, never `as a date` and a word left over
+    expect(compiled([...NOTE, "set answer to the due of the note as a datetime"]).js).toContain(
+      'core.dateAs(note.due, "date and time")'
+    )
+    for (const [line, style] of [
+      ["dates are shown as datetimes", "date and time"],
+      ["dates are shown as numeric datetimes", "numeric date and time"],
+      ["dates are shown as short numeric datetimes", "short numeric date and time"],
+      ["dates are shown as short numeric dates and times", "short numeric date and time"]
+    ]) {
+      expect(compiled([line!]).js).toContain(`core.showDatesAs("${style}")`)
+    }
+  })
+
+  test("`date-time`, `date time`, and the singular `datetime` for the whole program, aren't taken (P15, Q12)", () => {
+    for (const line of [
+      "dates are shown as date-times",
+      "dates are shown as date times",
+      "dates are shown as datetime",
+      "dates are shown as short numeric datetime"
+    ]) {
+      expect(compiled([line]).errors, line).not.toEqual([])
+    }
+    expect(compiled([...NOTE, "set answer to the due of the note as a date time"]).js).not.toContain('"date and time"')
+  })
+
   test("a date handed to a view's text property is said as the program shows dates;  to its date property, as it is", () => {
     const { js, errors } = compiled([
       ...NOTE,
@@ -119,6 +170,67 @@ describe("dates as HyperTalk says them", () => {
 
   test("a program's own `time` wins over today's", () => {
     expect(valueOf("the time", ['set the time to "tea"'])).toBe("tea")
+  })
+})
+
+describe("a view's own dates line (epic `spell-main` P15, Q14, Q15)", () => {
+  const VIEW = [
+    ...NOTE,
+    'a "job title" is a view',
+    '\tits "created" is a date',
+    "\tdates are shown as numeric datetimes",
+    "\tto draw it",
+    "\t\t<text>{its created}</text>",
+    "\tto click it",
+    '\t\tprint "Created " & its created'
+  ]
+
+  test("under a view's heading, it's the view's:  kept on its class, never the whole program's", () => {
+    const { js, errors } = compiled(["dates are shown as short numeric datetimes", ...VIEW])
+    expect(errors).toEqual([])
+    expect(js).toContain('static datesShown = "numeric date and time"')
+    expect(js.match(/core\.showDatesAs\(/g)).toHaveLength(1)
+    expect(js).toContain('core.showDatesAs("short numeric date and time")')
+  })
+
+  test("a page says its own too;  a type that isn't a view can't", () => {
+    expect(compiled(['a "home" is a page', "\tdates are shown as short numeric datetimes"]).js).toContain(
+      'static datesShown = "short numeric date and time"'
+    )
+    const { errors } = compiled(['a "pair" is a thing', "\tdates are shown as short dates"])
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain("Only a view or a page can say how its own dates look")
+  })
+
+  test("in Spanish, as in English", () => {
+    const { js, errors } = compiled(
+      ['una "ficha" es una vista', "\tlas fechas se muestran como fechas y horas numéricas cortas"],
+      "/Prueba.es.spell"
+    )
+    expect(errors).toEqual([])
+    expect(js).toContain('static datesShown = "short numeric date and time"')
+  })
+
+  test("a view's methods hand `&` and `+` its thing;  code outside any view doesn't", () => {
+    const { js } = compiled([...VIEW, "to greet", '\tprint "Due " & the due of the note'])
+    expect(js).toMatch(/core\.joined\(\s*"Created ",\s*this\.created,\s*"",\s*this\s*\)/)
+    expect(js).toMatch(/core\.joined\(\s*"Due ",\s*note\.due\s*\)/)
+  })
+
+  test("a click handler's `&` says the date as its view was drawn;  a handler outside any view, as the program does", () => {
+    const view = {}
+    const created = new Date(2026, 11, 9, 12, 11, 5)
+    try {
+      runSpell(["dates are shown as short numeric datetimes"])
+      expect(core.joined("Created ", created, "", view)).toBe("Created 12/09 12:11")
+      core.noteDatesDrawn(view, "numeric date and time")
+      expect(core.joined("Created ", created, "", view)).toBe("Created 12/09/26 12:11:05")
+      expect(core.dateShown(created, view)).toBe("12/09/26 12:11:05")
+      // the stated limit:  no view, the program's
+      expect(core.joined("Created ", created)).toBe("Created 12/09 12:11")
+    } finally {
+      runSpell(["dates are shown as plain dates"])
+    }
   })
 })
 

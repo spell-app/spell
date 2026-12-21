@@ -833,11 +833,22 @@ expressionsEs.addRule(TheDate, {
 expressionsEs.addRule(
   Wording.specialize({
     ruleName: "date_style",
-    meanings: ["short", "long", "abbreviated", "short_time", "long_time", "date_and_time", "timestamp"]
+    meanings: [
+      "short",
+      "long",
+      "abbreviated",
+      "short_time",
+      "long_time",
+      "short_numeric_date_and_time",
+      "numeric_date_and_time",
+      "date_and_time",
+      "timestamp"
+    ]
   }),
   {
+    // the longer first:  `fecha y hora` would stop before its `numérica`
     syntax:
-      "((short:fecha corta)|(long:fecha larga)|(abbreviated:fecha abreviada)|(short_time:hora corta)|(long_time:hora larga)|(date_and_time:fecha y hora)|(timestamp:marca de tiempo))"
+      "((short:fecha corta)|(long:fecha larga)|(abbreviated:fecha abreviada)|(short_time:hora corta)|(long_time:hora larga)|(short_numeric_date_and_time:fecha y hora numérica corta)|(numeric_date_and_time:fecha y hora numérica)|(date_and_time:fecha y hora)|(timestamp:marca de tiempo))"
   }
 )
 expressionsEs.addRule(AsADate, {
@@ -850,7 +861,9 @@ expressionsEs.addRule(AsADate, {
       },
       tests: [
         ["due como fecha corta", 'core.dateAs(due, "short")'],
-        ["due como fecha y hora", 'core.dateAs(due, "date and time")']
+        ["due como fecha y hora", 'core.dateAs(due, "date and time")'],
+        ["due como una fecha y hora numérica", 'core.dateAs(due, "numeric date and time")'],
+        ["due como una fecha y hora numérica corta", 'core.dateAs(due, "short numeric date and time")']
       ]
     }
   ]

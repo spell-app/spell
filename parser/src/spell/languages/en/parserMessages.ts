@@ -785,6 +785,9 @@ export const PARSER_MESSAGES = {
     "Spell {deprecatedIn} changed this on {date}, and from Spell {droppedIn} on it's an error.  Fix it to run your program.",
   /** A `<css>` block in a type that doesn't draw. */
   "css-not-a-view": 'Only a view has its own <css>:  "{type}" isn\'t a view:  say "a ... is a view"',
+  /** `dates are shown as ...` under a type that doesn't draw (epic `spell-main` P15). */
+  "dates-not-a-view":
+    'Only a view or a page can say how its own dates look:  "{type}" isn\'t a view:  put the line at the top of the file for the whole program',
   /** A `<css>` block outside a type's outline. */
   "css-outside-outline": "Only a view has its own <css>:  put it in a type's outline",
   /** `red if ...` outside a getter. */

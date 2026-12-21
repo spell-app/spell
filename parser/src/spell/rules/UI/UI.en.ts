@@ -121,11 +121,22 @@ UI.addRule(Print, {
 UI.addRule(
   Wording.specialize({
     ruleName: "shown_dates",
-    meanings: ["short", "long", "abbreviated", "date_and_time", "numeric_date_and_time", "timestamp", "plain", "reader"]
+    meanings: [
+      "short",
+      "long",
+      "abbreviated",
+      "date_and_time",
+      "numeric_date_and_time",
+      "short_numeric_date_and_time",
+      "timestamp",
+      "plain",
+      "reader"
+    ]
   }),
   {
+    // `datetimes` is `dates and times`, in each (epic `spell-main` P15, Q12)
     syntax:
-      "((short:short dates)|(long:long dates)|(abbreviated:(abbreviated|abbrev|abbr) dates)|(date_and_time:dates and times)|(numeric_date_and_time:numeric dates and times)|(timestamp:timestamps)|(plain:plain dates)|(reader:the reader's))"
+      "((short:short dates)|(long:long dates)|(abbreviated:(abbreviated|abbrev|abbr) dates)|(date_and_time:(dates and times|datetimes))|(numeric_date_and_time:numeric (dates and times|datetimes))|(short_numeric_date_and_time:short numeric (dates and times|datetimes))|(timestamp:timestamps)|(plain:plain dates)|(reader:the reader's))"
   }
 )
 UI.addRule(ShowDatesAs, {
@@ -136,7 +147,11 @@ UI.addRule(ShowDatesAs, {
       tests: [
         ["dates are shown as short dates", 'core.showDatesAs("short")'],
         ["dates are shown as dates and times", 'core.showDatesAs("date and time")'],
+        ["dates are shown as datetimes", 'core.showDatesAs("date and time")'],
         ["dates are shown as numeric dates and times", 'core.showDatesAs("numeric date and time")'],
+        ["dates are shown as numeric datetimes", 'core.showDatesAs("numeric date and time")'],
+        ["dates are shown as short numeric datetimes", 'core.showDatesAs("short numeric date and time")'],
+        ["dates are shown as short numeric dates and times", 'core.showDatesAs("short numeric date and time")'],
         ["dates are shown as the reader's", 'core.showDatesAs("reader")']
       ]
     }

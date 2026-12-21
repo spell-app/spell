@@ -1633,7 +1633,7 @@
           "ruleNames": ["joined"],
           "internal": false,
           "file": "src/spell/rules/expressions/Joined.ts",
-          "line": 15,
+          "line": 19,
           "purpose": "Joins two things into one text, as HyperTalk's `&` and `&&` do.",
           "syntaxes": [
             {
@@ -1659,7 +1659,7 @@
           "ruleNames": ["as_a_date"],
           "internal": false,
           "file": "src/spell/rules/expressions/AsADate.ts",
-          "line": 16,
+          "line": 17,
           "purpose": "A date said one of HyperTalk's ways, or as a timestamp, e.g. `its time as a short date`.",
           "syntaxes": [
             {
@@ -2243,7 +2243,7 @@
               "syntax": "((date:fecha)|(time:hora)|(timestamp:marca de tiempo)|(time_zone:zona horaria))"
             },
             {
-              "syntax": "((short:fecha corta)|(long:fecha larga)|(abbreviated:fecha abreviada)|(short_time:hora corta)|(long_time:hora larga)|(date_and_time:fecha y hora)|(timestamp:marca de tiempo))"
+              "syntax": "((short:fecha corta)|(long:fecha larga)|(abbreviated:fecha abreviada)|(short_time:hora corta)|(long_time:hora larga)|(short_numeric_date_and_time:fecha y hora numérica corta)|(numeric_date_and_time:fecha y hora numérica)|(date_and_time:fecha y hora)|(timestamp:marca de tiempo))"
             },
             {
               "syntax": "((short:corta)|(long:larga))"
@@ -2300,7 +2300,7 @@
               "syntax": "((small:pequeño|chico)|(big:grande)|(huge:enorme))"
             },
             {
-              "syntax": "((short:fechas cortas)|(long:fechas largas)|(abbreviated:fechas abreviadas)|(date_and_time:fechas y horas)|(timestamp:marcas de tiempo)|(plain:fechas simples)|(reader:las del lector))"
+              "syntax": "((short:fechas cortas)|(long:fechas largas)|(abbreviated:fechas abreviadas)|(short_numeric_date_and_time:fechas y horas numéricas cortas)|(numeric_date_and_time:fechas y horas numéricas)|(date_and_time:fechas y horas)|(timestamp:marcas de tiempo)|(plain:fechas simples)|(reader:las del lector))"
             },
             {
               "syntax": "((sound:sonido)|(video:vídeo|video|película))"
@@ -2735,7 +2735,7 @@
           "ruleNames": ["plus"],
           "internal": false,
           "file": "src/spell/rules/math/Plus.ts",
-          "line": 9,
+          "line": 10,
           "purpose": "`plus` / `+`, e.g. `price + tax` -- `Precedence.sum`: tighter than comparisons, looser than `*` `/`.",
           "syntaxes": [
             {
@@ -6744,7 +6744,7 @@
           "ruleNames": ["show_dates_as"],
           "internal": false,
           "file": "src/spell/rules/UI/ShowDatesAs.ts",
-          "line": 15,
+          "line": 25,
           "purpose": "How the program shows every date it draws or joins to text, from then on.",
           "syntaxes": [
             {

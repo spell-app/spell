@@ -241,6 +241,41 @@
       "expected": "11/17/26"
     },
     {
+      "method": "dateAs",
+      "args": [{ "date": "2026-12-09T12:11:59" }, "short numeric date and time"],
+      "lang": "en",
+      "region": "US",
+      "expected": "12/09 12:11"
+    },
+    {
+      "method": "dateAs",
+      "args": [{ "date": "2025-12-09T12:11:05" }, "short numeric date and time"],
+      "lang": "en",
+      "region": "US",
+      "expected": "12/09/25 12:11"
+    },
+    {
+      "method": "dateAs",
+      "args": [{ "date": "2026-12-09T00:00:00" }, "short numeric date and time"],
+      "lang": "en",
+      "region": "GB",
+      "expected": "12/09"
+    },
+    {
+      "method": "dateAs",
+      "args": [{ "date": "2025-12-09T00:00:00" }, "short numeric date and time"],
+      "lang": "es",
+      "region": "ES",
+      "expected": "12/09/25"
+    },
+    {
+      "method": "dateAs",
+      "args": [{ "date": "2026-11-17T21:05:07" }, "short numeric date and time"],
+      "lang": "es",
+      "region": "ES",
+      "expected": "11/17 21:05"
+    },
+    {
       "method": "timeFromNow",
       "args": [{ "date": "2026-11-18T21:05:07" }],
       "lang": "en",
