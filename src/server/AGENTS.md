@@ -358,6 +358,8 @@ Only what's local is below;  a section named like a WWOD rule extends it.
   - `KeptBaseWriter` -- writes generated files people edit by hand:  keeps each file's last written text as the base,
     merges the next write into the file as it stands, reports `written` / `merged` / `clashed` / `deleted` /
     `unchanged` (epic `back2react` P8);  uses `Git.mergeFile()`
+    - a clash never moves the base:  the file says `clashed` on every write until its conflict markers are taken
+      out, and only then is the text it clashed with its base
   - `RealPath` -- comparing paths by where they really are, links followed (`of()`, `same()`, `isIn()`, `from()`;
     from spell-epic, epic `coherence` P7)
     - and `pathInside(folder, path)` beside it, the ONE inside check (epic `coherence` P29):  the path from the

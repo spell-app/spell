@@ -662,7 +662,8 @@ GitError.prototype.name = "GitError"
  * What `KeptBaseWriter.write()` did with one file:
  * - `written`:  a new file, or one nobody had changed since the last write
  * - `merged`:  the file was edited, and the new text merged into it cleanly
- * - `clashed`:  both changed the same lines;  the file holds git's conflict markers
+ * - `clashed`:  both changed the same lines;  the file holds git's conflict markers, and says so on every write
+ *   until someone takes them out
  * - `deleted`:  someone deleted it after the first write;  it stays deleted
  * - `unchanged`:  the file already holds the new text
  */
