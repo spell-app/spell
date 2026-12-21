@@ -1425,7 +1425,7 @@
     "marked": "^18.0.0",
     "mermaid": "^12.3.0",
     "node-filter-async": "^3.0.0",
-    "parse5": "^7.3.0",
+    "parse5": "^8.1.1",
     "plotly.js-basic-dist-min": "^4.3.1",
     "pluralize": "^8.0.0",
     "postcss": "^8.5.28",
