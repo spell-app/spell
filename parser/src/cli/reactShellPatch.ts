@@ -85,10 +85,14 @@ export class ReactShellPatch {
     const last = items.at(-1)
     if (!last) return this.noted(text, file, "no menu item to copy", page)
     const { title, icon } = page.section
-    let item = last[0]
-      .replace(/(title:\s*)(["'])[^"']*\2/, `$1$2${page.title}$2`)
-      .replace(new RegExp(`${this.routesObject}\\.[\\w.]+`), page.routeRef(this.routesObject))
-    if (icon) item = item.replace(/(icon:\s*)\w+/, `$1${icon}`)
+    // a copy of `copied`, the page's title, route and icon put in
+    const itemFrom = (copied: string) => {
+      const item = copied
+        .replace(/(title:\s*)(["'])[^"']*\2/, `$1$2${page.title}$2`)
+        .replace(new RegExp(`${this.routesObject}\\.[\\w.]+`), page.routeRef(this.routesObject))
+      return icon ? item.replace(/(icon:\s*)\w+/, `$1${icon}`) : item
+    }
+    const item = itemFrom(last[0])
     const sections = sectionsIn(text)
     const section = sections.find((it) => it.title === title)
     let edited: string
@@ -96,7 +100,8 @@ export class ReactShellPatch {
       const inSection = items.filter((it) => it.index > section.start && it.index < section.end).at(-1)
       if (!inSection) return this.noted(text, file, `no item in its section, ${title}, to copy`, page)
       const end = inSection.index + inSection[0].length
-      edited = `${text.slice(0, end)}, ${item}${text.slice(end)}`
+      // copied from its section's last item
+      edited = `${text.slice(0, end)}, ${itemFrom(inSection[0])}${text.slice(end)}`
     } else if (sections.length) {
       const lastSection = sections.at(-1)!
       const copied = text.slice(lastSection.start, lastSection.end + 1)
@@ -105,7 +110,9 @@ export class ReactShellPatch {
       const open = itemsAt.index + itemsAt[0].length - 1
       const close = matchingBrace(copied, open, "[", "]")
       const newSection =
-        copied.slice(0, open + 1).replace(/(title:\s*)(["'])[^"']*\2/, `$1$2${title}$2`) + item + copied.slice(close)
+        copied.slice(0, open + 1).replace(/((?:title|label):\s*)(["'])[^"']*\2/, `$1$2${title}$2`) +
+        item +
+        copied.slice(close)
       const indent = /([ \t]*)$/.exec(text.slice(0, lastSection.start))![1]
       // after the last section, in the menu's comma style:  `},` => `},\n  {new},`;  `}` => `},\n  {new}`
       const hasComma = text[lastSection.end + 1] === ","
@@ -241,7 +248,8 @@ function withCommaBefore(text: string, close: number): string {
  */
 function sectionsIn(text: string): Array<{ title: string; start: number; end: number }> {
   const sections: Array<{ title: string; start: number; end: number }> = []
-  for (const found of text.matchAll(/\{\s*title\s*:\s*(["'])([^"']*)\1\s*,\s*items\s*:/g)) {
+  // its title said as `title:` or `label:`
+  for (const found of text.matchAll(/\{\s*(?:title|label)\s*:\s*(["'])([^"']*)\1\s*,\s*items\s*:/g)) {
     const end = matchingBrace(text, found.index)
     if (end > 0) sections.push({ title: found[2]!, start: found.index, end })
   }
