@@ -1889,20 +1889,25 @@ export class ReactWriter extends TSWriter {
       this.sayLeftOut(node)
       return ""
     }
-    // a style of its own has no class of the app's:  left out, and said (never silently)
+    // a style of its own:  the app's class for each of its declarations the profile names (`layout.styles`), on a
+    // layout tag;  the rest left out, and said (never silently)
     const style = (node.attrs ?? []).find((it) => it.name === "style" && !it.error)
+    let styled: string[] = []
     if (style && !/^cursor:var\(--ui-control-cursor/.test(textValue(style.value) ?? "")) {
-      const { kind, typeName } = this.frame ?? {}
-      const where = typeName ? `, in ${kind === "page" ? "page" : "view"} '${typeName}'` : ""
       const value = textValue(style.value)
-      const said = `<${word} style=${value === undefined ? "{...}" : `"${value}"`}>${where}:  a style of its own is left out`
-      if (!this.warnings.includes(said)) this.warnings.push(said)
+      const { classes, left } =
+        value === undefined ? { classes: [], left: ["{...}"] } : this.styleClasses(value, LAYOUT_TAGS.has(word))
+      styled = classes
+      if (left.length) {
+        const said = value === undefined ? "{...}" : `"${left.join("; ")}"`
+        this.warn(`<${word} style=${said}>${this.whereSaid}:  a style of its own is left out`)
+      }
     }
     const eachPart = this.eachParts?.get(word)
     if (eachPart) return this.eachPartDrawn(node, eachPart.part, eachPart.from)
     if (word === "slot") return this.slotDrawn(node)
     if (word === "form") return this.formDrawn(node)
-    if (LAYOUT_TAGS.has(word)) return this.layoutDrawn(node, word)
+    if (LAYOUT_TAGS.has(word)) return this.layoutDrawn(node, word, styled)
     const view = this.viewTags.get(tag)
     if (view) return this.viewDrawn(node, view)
     const mapped = this.profile?.views[tag.replace(/-/g, " ")] ?? this.uiMapFor(node)
@@ -2027,7 +2032,7 @@ export class ReactWriter extends TSWriter {
    * - `<link link="...">`:  an `<a>`, opening another site in a new tab
    * - A word the profile has no class for:  noted, the export stops naming it.
    */
-  protected layoutDrawn(node: P.ASTJSXElement, tag: string): string {
+  protected layoutDrawn(node: P.ASTJSXElement, tag: string, styled: string[] = []): string {
     const layout = this.profile!.layout
     const attributes = this.attributesOf(node)
     const said = (name: string) => textValue(attributes.find((it) => it.name === name)?.value)
@@ -2127,7 +2132,25 @@ export class ReactWriter extends TSWriter {
     }
     if (page) props.push(...(page.props ?? []))
     props.push(...this.htmlProps(attributes.filter((it) => !used.has(it.name))))
-    return this.jsxTag(element, [...withClasses(props, classes)], [...led, ...this.childrenDrawn(children)])
+    const all = [...classes, ...styled.filter((it) => !classes.includes(it))]
+    return this.jsxTag(element, [...withClasses(props, all)], [...led, ...this.childrenDrawn(children)])
+  }
+
+  /**
+   * Style `style`'s declarations as the app's classes (`OutputLayoutProfile.styles`):  `min-width: 0` => `min-w-0`;
+   * `left`, those it names none for, as written.  `drawn`:  is the tag one the export draws with classes of its own
+   * (a layout tag)?  Else every declaration is left.
+   */
+  protected styleClasses(style: string, drawn: boolean): { classes: string[]; left: string[] } {
+    const styles = new Map(Object.entries(this.profile?.layout.styles ?? {}).map(([it, to]) => [declared(it), to]))
+    const classes: string[] = []
+    const left: string[] = []
+    for (const declaration of style.split(";").map(declared).filter(Boolean)) {
+      const to = drawn ? styles.get(declaration) : undefined
+      if (to) classes.push(to)
+      else left.push(declaration)
+    }
+    return { classes, left }
   }
 
   /**
@@ -2409,11 +2432,9 @@ export class ReactWriter extends TSWriter {
     const control = this.controlProps(node, map, attributes)
     const source = this.partSource(node, map, attributes)
     const props = [...control.props]
-    let field: string | undefined
     for (const attribute of attributes) {
       if (control.used.has(attribute.name) || source.held.has(attribute.name)) continue
       if (attribute.name === "name" && this.drawingAt.form && map.bind) {
-        field = textValue(attribute.value)
         props.push(...(this.boundControl(attribute, map.bind, node) ?? []))
         continue
       }
@@ -2429,9 +2450,27 @@ export class ReactWriter extends TSWriter {
         if (!this.warnings.includes(said)) this.warnings.push(said)
       }
     }
-    void field
     props.push(...control.events, ...(map.with ?? []))
+    // a widget whose parts hold a heading, given none (a dialog):  the part is left out, and said
+    if (holdsHeld(map.holds ?? [], "attribute heading")) {
+      const given = attributes.some((it) => it.name === "heading") || source.children.has("header")
+      if (!given)
+        this.warn(
+          `<${this.tagOf(node).replace(/^ui-/, "")}>${this.whereSaid}:  it has no heading, so the part of the app's that holds one is left out, and a screen reader has nothing to call it;  give it a heading`
+        )
+    }
     return this.jsxTag(this.importedComponent(map), props, this.heldDrawn(map.holds ?? [], source, map))
+  }
+
+  /** Where the export is drawing, for a note:  `, in page 'TicketScreen'`;  `""` outside a page or view. */
+  protected get whereSaid(): string {
+    const { kind, typeName } = this.frame ?? {}
+    return typeName ? `, in ${kind === "page" ? "page" : "view"} '${typeName}'` : ""
+  }
+
+  /** SIDE EFFECT:  `said` among the export's notes, once. */
+  protected warn(said: string): void {
+    if (!this.warnings.includes(said)) this.warnings.push(said)
   }
 
   /** Attribute `attribute` of `node` as `map` names it (`props`, `values`):  its prop, or none when its value has none. */
@@ -2552,7 +2591,14 @@ export class ReactWriter extends TSWriter {
         drawn.push(this.jsxTag(name, [...props, ...(held.with ?? [])], inside))
       } else if (held === "rest") drawn.push(...this.childrenDrawn(source.rest))
       else if (held === "before") {
-        if (source.before) drawn.push(this.drawn(source.before))
+        if (!source.before) continue
+        // what opens it is the app's button, so a keyboard reaches it:  anything else is drawn as it is, and said
+        const opener = this.tagOf(source.before).replace(/^ui-/, "")
+        if (opener !== "button")
+          this.warn(
+            `<${this.tagOf(source.node).replace(/^ui-/, "")}>${this.whereSaid} opens from a <${opener}>, not a button:  a keyboard can't open it;  make it a button`
+          )
+        drawn.push(this.drawn(source.before))
       } else if (held.startsWith("attribute ")) {
         const value = source.attributes.find((it) => it.name === held.slice(10))?.value
         if (!value) continue
@@ -5453,6 +5499,17 @@ function keyed(drawn: string, key: string, importFragment: (name: string) => voi
   return drawn
 }
 
+/** A style's declaration said one way, to look it up:  `Min-Width:0 ` => `min-width: 0`. */
+function declared(declaration: string): string {
+  const at = declaration.indexOf(":")
+  if (at < 0) return declaration.trim()
+  const value = declaration
+    .slice(at + 1)
+    .trim()
+    .replace(/\s+/g, " ")
+  return `${declaration.slice(0, at).trim().toLowerCase()}: ${value}`
+}
+
 /** ` className="..."`, or `""` for none. */
 function classProp(classes: string | undefined): string {
   return classes ? ` className="${classes}"` : ""
@@ -5607,7 +5664,6 @@ function rootOf(node: P.ASTExpression): P.ASTExpression {
   return inner
 }
 
-/** Is `name` an attribute a component takes as it is:  plain HTML's, `aria-*`, `data-*`, a handler? */
 /** Each page of a site among `files` (`static pages`, nested as its lines nest), with its address taken apart. */
 function sitePagesIn(files: P.ASTNode[][]): SitePage[] {
   const pages: SitePage[] = []
@@ -5695,9 +5751,15 @@ function uiEventOf(name: string): string | undefined {
 
 /** Do `holds`, or any part they hold, hold the element before the widget (`"before"`)? */
 function holdsBefore(holds: Held[]): boolean {
-  return holds.some((it) => it === "before" || (typeof it !== "string" && !it.each && holdsBefore(it.holds ?? [])))
+  return holdsHeld(holds, "before")
 }
 
+/** Do `holds`, or any part they hold (not one written for each child), hold `held`:  `"attribute heading"`? */
+function holdsHeld(holds: Held[], held: string): boolean {
+  return holds.some((it) => it === held || (typeof it !== "string" && !it.each && holdsHeld(it.holds ?? [], held)))
+}
+
+/** Is `name` an attribute a component takes as it is:  plain HTML's, `aria-*`, `data-*`, a handler? */
 function isHTMLAttribute(name: string): boolean {
   return HTML_ATTRIBUTES.has(name) || /^(?:aria|data)-/.test(name) || /^on[A-Z]/.test(name)
 }

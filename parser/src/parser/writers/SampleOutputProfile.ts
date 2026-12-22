@@ -188,7 +188,16 @@ export const SAMPLE_OUTPUT_PROFILE = defineOutputProfile({
     container: "mx-auto w-full max-w-5xl px-4",
     failed: "text-sm text-destructive",
     label: "flex items-center gap-2 text-sm",
-    row: "flex gap-2"
+    row: "flex gap-2",
+    // a design's own styles the app has classes for:  a long subject cut short in its row
+    styles: {
+      "min-width: 0": "min-w-0",
+      "max-width: 100%": "max-w-full",
+      "white-space: nowrap": "whitespace-nowrap",
+      "overflow: hidden": "overflow-hidden",
+      "text-overflow: ellipsis": "text-ellipsis",
+      "flex: 1": "flex-1"
+    }
   },
   helpers: {
     "as a date and time": { use: "formatDate", from: "@/lib/utils" }

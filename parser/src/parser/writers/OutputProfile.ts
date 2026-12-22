@@ -360,6 +360,14 @@ export type OutputLayoutProfile = {
   labelFor?: { row?: string; label?: string }
   /** The classes of a row holding a control and what's drawn after it (`ComponentMap.children`). */
   row?: string
+  /**
+   * A design's own style declarations as the app's classes, each said as one `property: value`:
+   * `{ "min-width: 0": "min-w-0", "white-space: nowrap": "whitespace-nowrap" }`.
+   * - On a layout tag (a stack, a text, a header, a link, a container), each declaration named here is its class;
+   *   any other, or one on another tag, is left out and said in a note, never dropped silently.
+   * - Matched however it's spaced or cased (`Min-Width:0`).
+   */
+  styles?: Record<string, string>
 }
 
 /**

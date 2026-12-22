@@ -1962,6 +1962,77 @@ describe("ReactWriter:  widgets of several parts (`holds`)", () => {
     </Dialog>`)
   })
 
+  test("a dialog with no heading:  drawn as it is, and said, a screen reader having nothing to call it", () => {
+    const said =
+      "<modal>, in page 'TriageScreen':  it has no heading, so the part of the app's that holds one is left out, and a screen reader has nothing to call it;  give it a heading"
+    const { warnings } = triage(
+      `Triage Screen is a page
+	its "asking" is yes or no
+	to draw it
+		<modal visible={its asking}>
+			<content><text>The queue</text></content>
+		</modal>
+`
+    )
+    expect(warnings).toContain(said)
+    // one with a heading, as an attribute or a <header>:  nothing said
+    expect(triage().warnings).not.toContain(said)
+    const { warnings: headed } = triage(
+      `Triage Screen is a page
+	its "asking" is yes or no
+	to draw it
+		<modal visible={its asking}>
+			<header>The queue</header>
+			<content><text>Its tickets</text></content>
+		</modal>
+`
+    )
+    expect(headed.some((it) => it.includes("has no heading"))).toBe(false)
+  })
+
+  test("a click popover opened by something that isn't a button:  drawn as it is, and said", () => {
+    const { page, warnings } = triage(
+      `Triage Screen is a page
+	to draw it
+		<stack>
+			<label size="small">Urgent</label>
+			<popup open-on="click" position="bottom left">
+				<text>Answer within the hour</text>
+			</popup>
+		</stack>
+`
+    )
+    expect(warnings).toContain(
+      "<popup>, in page 'TriageScreen' opens from a <label>, not a button:  a keyboard can't open it;  make it a button"
+    )
+    expect(page).toContain("<PopoverTrigger asChild>")
+    // the triage page's popover opens from a button:  nothing said
+    expect(triage().warnings.some((it) => it.includes("not a button"))).toBe(false)
+  })
+
+  test("a style of its own (`layout.styles`):  the app's class for each declaration it names, the rest said", () => {
+    const { page, warnings } = triage(
+      `Triage Screen is a page
+	to draw it
+		<stack>
+			<stack style="min-width: 0; Max-Width:100%">
+				<text style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">A long subject</text>
+			</stack>
+			<stack style="flex: 1; min-width: 0; outline: 1px dashed">
+				<text>Its tickets</text>
+			</stack>
+		</stack>
+`
+    )
+    expect(page).toContain(`<div className="flex flex-col min-w-0 max-w-full">`)
+    expect(page).toContain(`<p className="whitespace-nowrap overflow-hidden text-ellipsis">A long subject</p>`)
+    expect(page).toContain(`<div className="flex flex-col flex-1 min-w-0">`)
+    // what it names no class for:  left out, and said
+    expect(warnings).toEqual([
+      `<stack style="outline: 1px dashed">, in page 'TriageScreen':  a style of its own is left out`
+    ])
+  })
+
   test("a key naming an attribute:  it draws the tags that say so, the plain key or `leftOut` the rest", () => {
     const hovered = `Triage Screen is a page
 	to draw it
