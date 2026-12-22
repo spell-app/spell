@@ -1388,6 +1388,35 @@ a "shop page" is a thing
       <div className="flex flex-col">`)
   })
 
+  test("a drawing that returns first when there's nothing to draw:  an early return, then its JSX", () => {
+    const { files, cantWrite } = exported(`a "stock stamp" is a view
+	its "counted" is text
+	its "by" is text
+	to draw it
+		// nothing counted yet:  nothing drawn
+		if its counted is nothing
+			return
+		if its by is ""
+			return <text>{its counted}</text>
+		<stack direction="horizontal">
+			<text>{its counted}</text>
+			<text>{its by}</text>
+		</stack>
+`)
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/StockStamp.tsx")).toContain(`  if (counted === undefined) return null
+
+  if (by === "") return <p>{counted}</p>
+
+  return (
+    <div className="flex">
+      <p>{counted}</p>
+      <p>{by}</p>
+    </div>
+  )
+}`)
+  })
+
   test("a list read where it's drawn:  the component's hook, named for the things", () => {
     const { page } = shop(RESTOCK)
     expect(page).toContain(`  const { data: products } = useGetProductsQuery()`)

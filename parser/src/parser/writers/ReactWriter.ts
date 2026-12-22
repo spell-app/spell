@@ -1234,7 +1234,7 @@ export class ReactWriter extends TSWriter {
         [...hooks, ...frame.locals!.values()].join("\n"),
         [...frame.readDerived!, ...derived, ...(frame.columns ?? []), ...icons].join("\n"),
         handlers.join("\n\n"),
-        `return ${drawing}`
+        drawing
       ]
         .filter(Boolean)
         .join("\n\n")
@@ -1728,26 +1728,43 @@ export class ReactWriter extends TSWriter {
   ////////////////
 
   /**
-   * The JSX a component returns, from its `draw` method:  `(<div className="flex flex-col gap-2">...</div>)`.
+   * The `return` of the JSX a component draws, from its `draw` method:
+   * `return (<div className="flex flex-col gap-2">...</div>)`.
    * - Its other drawing methods (`to draw its checklist`) are drawn where it calls them, inline.
-   * - `null` when it draws nothing (a page with no `to draw it`).
+   * - `return null` when it draws nothing (a page with no `to draw it`).
+   * - `if` ... `return` first, drawing nothing or something else:  returned early, before it
+   *   (`if (time === undefined) return null`;  `stepsDrawn()`)
    */
   protected drawing(declaration: P.ASTClassDeclaration, drawings: P.ASTPropertyDefinition[], frame: Frame): string {
     const draw = drawings.find((it) => it.property.value === "draw")
-    if (!draw) return "null"
+    if (!draw) return "return null"
     this.drawingAt = { conditions: [], loops: new Map() }
     this.onItsOwnLine = true
     const root = frame.kind === "page" ? returnedBy(draw.method!) : undefined
     this.pageRoot = root ? unwrapped(root) : undefined
-    let drawn = this.methodDrawn(draw.method!, declaration)
+    const outer = this.earlyReturns
+    const early: string[] = []
+    this.earlyReturns = early
+    let drawn: string
+    try {
+      drawn = this.methodDrawn(draw.method!, declaration)
+    } finally {
+      this.earlyReturns = outer
+    }
     // a thing's several elements, with no stack around them:  one block of its own (J16)
     if (frame.kind === "item" && drawn.startsWith("<>") && drawn.endsWith("</>")) {
       const layout = this.profile!.layout
       const classes = layout.article ?? `flex flex-col ${layout.spacing.sm ?? ""}`.trim()
       drawn = `<article${classProp(classes)}>${drawn.slice(2, -3)}</article>`
     }
-    return drawn.includes("\n") ? `(\n${indented(drawn)}\n)` : drawn
+    return [...early, `return ${returnedJSX(drawn)}`].join("\n\n")
   }
+
+  /**
+   * The early returns of the component being drawn, while its `draw` method is (`drawing()`):  `if (...) return null`;
+   * `undefined` drawing anything else, a drawing method drawn inline, whose `if`s are `?:`s.
+   */
+  protected earlyReturns: string[] | undefined
 
   /** The outermost element of the page being drawn, when its drawing is one element:  see `OutputLayoutProfile.page`. */
   protected pageRoot: P.ASTNode | undefined
@@ -1760,7 +1777,10 @@ export class ReactWriter extends TSWriter {
     const value = returnedBy(method)
     if (value) return this.drawn(value)
     const body = method.body as P.ASTNode & { statements?: P.ASTNode[] }
-    const steps = this.stepsDrawn(Array.isArray(body.statements) ? body.statements : [body])
+    // the component's own drawing:  its first `if`s that return may return early
+    const early = this.earlyReturns
+    this.earlyReturns = undefined
+    const steps = this.stepsDrawn(Array.isArray(body.statements) ? body.statements : [body], early)
     if (steps !== undefined) return steps
     this.noteCantWrite(
       `the drawing of '${declaration?.type.name ?? this.frame?.typeName}', which has steps before what it draws`,
@@ -1773,13 +1793,35 @@ export class ReactWriter extends TSWriter {
    * A drawing's steps, each drawing something or choosing what to:  `undefined` for any other step.
    * - `if its showing` ... `otherwise` ...:  a `?:`, each branch its own steps;  no `otherwise`, `null`
    * - an `if` whose branches all draw, with steps after it:  those steps are its `otherwise`, as a `return` leaves
+   *   - `early`, the component's own drawing's:  an `if` alone before anything is drawn, returned early, added to it,
+   *     `if (time === undefined) return null`
+   * - a `return` with nothing:  nothing drawn, `null`
    * - one thing drawn:  it;  several:  a fragment of them
    */
-  protected stepsDrawn(statements: P.ASTNode[]): string | undefined {
-    const lines = statements.filter((it) => !(it instanceof P.ASTBlankLine) && !(it instanceof P.ASTComment))
+  protected stepsDrawn(statements: P.ASTNode[], early?: string[]): string | undefined {
+    const lines = drawnSteps(statements)
     const parts: string[] = []
     for (let at = 0; at < lines.length; at++) {
       const line = lines[at]!
+      const after = lines[at + 1]
+      const returns = line instanceof P.ASTIfStatement ? drawnSteps(line.statements?.statements ?? []) : []
+      if (
+        early &&
+        !parts.length &&
+        returns.at(-1) instanceof P.ASTReturnStatement &&
+        after &&
+        !(after instanceof P.ASTElseIfStatement) &&
+        !(after instanceof P.ASTElseStatement)
+      ) {
+        const drawn = this.stepsDrawn(returns)
+        if (drawn === undefined) return undefined
+        early.push(`if (${this.bare(unwrapped((line as P.ASTIfStatement).condition))}) return ${returnedJSX(drawn)}`)
+        continue
+      }
+      if (line instanceof P.ASTReturnStatement && !line.value) {
+        if (!parts.length) parts.push("null")
+        break
+      }
       if (line instanceof P.ASTIfStatement) {
         const branches: Array<[string, string]> = []
         let last: string | undefined
@@ -5876,6 +5918,16 @@ function lowerFirst(name: string): string {
 /** `name` with its first letter a capital. */
 function upperFirst(name: string): string {
   return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+/** `statements` but their blank lines and comments. */
+function drawnSteps(statements: P.ASTNode[]): P.ASTNode[] {
+  return statements.filter((it) => !(it instanceof P.ASTBlankLine) && !(it instanceof P.ASTComment))
+}
+
+/** JSX `drawn` as a `return` gives it back:  in parentheses of its own when it takes more than a line. */
+function returnedJSX(drawn: string): string {
+  return drawn.includes("\n") ? `(\n${indented(drawn)}\n)` : drawn
 }
 
 /** `code`, each line indented 2 spaces. */
