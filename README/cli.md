@@ -1179,8 +1179,16 @@ plain function components, its data through the app's RTK Query hooks, in the fi
     plain key the rest;  `leftOut` takes the same keys.
   - `childProps`:  children handed to props by their tag (`{ text: "description", button: "action" }`), looking
     through one stack.
+  - A dialog with no heading, and a popover opened from something that isn't a button, are written as the design
+    says, with a note:  a screen reader has nothing to call the one, a keyboard can't open the other.
 - A table's `<failed>` that draws more than one line of words is drawn in place of the table;  `the error` it's
   handed is the read's error in words, `errorMessage(ticketsError)`, a function written below the page.
+- A design's own style (`style="min-width: 0"`) is the app's class where the profile names one (`layout.styles`,
+  `{ "min-width: 0": "min-w-0" }`), on a stack, a text, a header, a link or a container;  any other is left out, and
+  said.
+- `the first 20 tickets` never cuts the list in the browser:  every thing the server sends is shown.  Where the
+  place's line says how many it gives at a time (`its next page is asked for with "limit" and "offset"`), the read
+  asks for that many (`useGetTicketsQuery({ limit: 20 })`);  else a note says it can't.
 - The app's naming habits:  `names.pages` (a page's own name), and for a table `table.columnsType` (its columns a
   typed memo, `ticketColumns`) and `table.ids: "snake"` (`opened_at`).
 - The app's router (`routing`, React Router's):  a link to one of its pages is its link component (`routing.link`),

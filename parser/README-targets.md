@@ -478,6 +478,8 @@ its folders, its components, its data hooks, all named in a profile the app keep
   `useGetTodosQuery({ userId: 1 })`, the place's `check it every 30 seconds` as polling,
   a waiting and failing read a loader and its words;  an add, change or remove a mutation.
   - Where the app already has an endpoint for the same address, its hook instead.
+  - `the first 20 todos`:  that many asked of the server where its place's line says how (`{ limit: 20 }`), never
+    cut in the browser.
 - What it can't write yet, it never guesses:  the export stops and names each one.
 
 Where it stands:  built, and two example pages export into a React 18 app with its checks passing.
