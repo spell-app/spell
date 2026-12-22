@@ -1166,7 +1166,11 @@ plain function components, its data through the app's RTK Query hooks, in the fi
     What only it used isn't written:  a view's state, the actions setting it, a link's click (drawn as its words).
   - The app's own parts, named in the profile:  its types (`data.types`, imported, never written), its table
     (`ui.table`), a page's frame and title (`layout.page`, `layout.pageHeader`), its date helper (`helpers`).
-  - A place whose lists come wrapped says the key (`listsIn: "results"`).
+  - A place whose lists come wrapped says the key (`listsIn: "results"`);  a path whose lists come another way says
+    its own, `{ at: "/search/items", listsIn: "data" }`, or `listsIn: false` for a bare list.
+  - A list its server answers ONE thing of (`the status lives at "/status"`, `loads are asked for by their team`) is
+    read as a list of one, with what it was asked put in it, as Spell reads it;  a thing read by an id its address
+    holds (`/agents/{id}/workload`) has the id put there.
 - A widget the app writes as several of its components (tabs, a dialog, a popover, a select) says what each holds,
   in its `ui` entry (`holds`):  its parts, each holding the Spell tag's children, one of its attributes
   (`"attribute label"`), a child by its tag (`"child description"`), a slot (`"slot actions"`), or the element just

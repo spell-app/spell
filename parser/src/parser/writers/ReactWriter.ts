@@ -302,7 +302,7 @@ export class ReactWriter extends TSWriter {
     })
     this.data?.notePlaces(files)
     this.noteWrites(classes)
-    this.noteDataTypes(files, classes)
+    this.noteDataTypes(files, classes, every)
     const written = new Map<string, string>()
     const paths = new ReactPaths(profile, feature)
     this.paths = paths
@@ -327,6 +327,8 @@ export class ReactWriter extends TSWriter {
 
     // lib/<type>.ts:  each data type's derived values
     for (const type of this.dataTypes.values()) {
+      // one of the app's own, known only for its names (`noteDataTypes()`):  nothing of it is written
+      if (!classes.has(type.name)) continue
       const lib = this.libFile(classes.get(type.name)!, type)
       if (lib) written.set(paths.lib(type), this.withImports(lib, paths.lib(type), paths))
     }
@@ -768,15 +770,22 @@ export class ReactWriter extends TSWriter {
    * SIDE EFFECT:  notes every type of `classes` written to `types.ts` (`dataTypes`):
    * - each saved in a place, and each a field of one holds, its server's names
    * - each other type that doesn't draw, our names
+   * - one of the app's own types (`data.types`) a field of another holds, though no page reaches it
+   *   (`drawnByAPage()`):  its server's names too, as what's read of it is written;  never written itself
+   * - `every`:  every type, `classes` those written
    */
-  protected noteDataTypes(files: P.ASTNode[][], classes: Map<string, P.ASTClassDeclaration>): void {
+  protected noteDataTypes(
+    files: P.ASTNode[][],
+    classes: Map<string, P.ASTClassDeclaration>,
+    every: Map<string, P.ASTClassDeclaration> = classes
+  ): void {
     const styles = placeStylesIn(files)
     const saved = this.reads?.savedTypes ?? new Map<string, { place: string }>()
     const add = (name: string, style: NameStyle | undefined, isSaved: boolean) => {
-      const declaration = classes.get(name)
+      const own = this.profile?.data.types?.[super.typeNameOf(name)]
+      const declaration = classes.get(name) ?? (own ? every.get(name) : undefined)
       if (!declaration || this.dataTypes.has(name)) return
       const hasId = isSaved && this.hasId(name, declaration)
-      const own = this.profile?.data.types?.[super.typeNameOf(name)]
       const type: DataType = {
         name,
         typeName: this.typeNameOf(name),
@@ -789,8 +798,7 @@ export class ReactWriter extends TSWriter {
       }
       this.dataTypes.set(name, type)
       type.fields = this.fieldsOf(declaration, type)
-      for (const field of type.fields)
-        if (field.typeName && classes.has(field.typeName)) add(field.typeName, style, false)
+      for (const field of type.fields) if (field.typeName) add(field.typeName, style, false)
     }
     for (const [name, { place }] of saved) add(name, styles.get(place), true)
     for (const [name, declaration] of classes) {
@@ -811,7 +819,7 @@ export class ReactWriter extends TSWriter {
     }
     // a type that draws, read from a place:  its type here, its component an item's
     for (const type of this.dataTypes.values()) {
-      for (const getter of gettersOf(classes.get(type.name)!)) {
+      for (const getter of gettersOf((classes.get(type.name) ?? every.get(type.name))!)) {
         this.libFunctions.set(`${type.name}.${getter.property.value}`, `${this.nameOf(getter.property.value)}Of`)
       }
     }
@@ -3979,6 +3987,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
   ): { onServer: ServerFilter[]; here: Array<{ name: string; value: string }> } {
     const type = this.dataTypes.get(typeName)
     const serverFilters = new Set(this.data?.serverFilters(saved) ?? [])
+    const askedBy = new Set(this.data?.askedBy(saved) ?? [])
     const onServer: ServerFilter[] = []
     const here: Array<{ name: string; value: string }> = []
     for (const property of filter instanceof P.ASTObjectLiteral ? (filter.properties ?? []) : []) {
@@ -3987,8 +3996,10 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       const field = type?.fields.find((it) => it.name === ours || it.spellName === ours)
       const wire = field?.wireName ?? ours
       const value = this.bare(property.value)
-      if (serverFilters.has(ours) || (field && serverFilters.has(field.name)))
-        onServer.push({ name: wire, type: field?.type ?? "unknown", value })
+      if (serverFilters.has(ours) || (field && serverFilters.has(field.name))) {
+        const asked = askedBy.has(ours) || (!!field && askedBy.has(field.name))
+        onServer.push({ name: wire, type: field?.type ?? "unknown", value, ...(asked && { asked }) })
+      }
       else here.push({ name: wire, value })
     }
     return { onServer, here }
@@ -4113,23 +4124,24 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       ...[...frame.reads.values()].flatMap((it) => [it.name, it.shownAs ?? it.name])
     ])
     const name = [base, `saved${upperFirst(base)}`, `all${upperFirst(base)}`].find((it) => !taken.has(it)) ?? base
-    const rowsIn = isList ? hook.rowsIn : undefined
-    const derived = here.length > 0 || looked.length > 0 || !!rowsIn
-    const dataName = rowsIn ? `${name}Page` : derived ? `all${upperFirst(name)}` : name
+    const wrapped = isList && (!!hook.rowsIn || !!hook.one)
+    const derived = here.length > 0 || looked.length > 0 || wrapped
+    const dataName = wrapped ? `${name}Page` : derived ? `all${upperFirst(name)}` : name
     const read: ReadHook = {
       name: dataName,
       hook,
       args,
       place: asked.saved.place,
       ...(isList && { itemType: typeName }),
-      ...(derived && { shownAs: name })
+      ...(derived && { shownAs: name }),
+      ...(wrapped && { readOff: true })
     }
     frame.reads.set(key, read)
     if (derived) {
       const item = this.selfName(typeName)
       const filtered = here.length ? `.filter((${item}) => ${hereTest(item, here)})` : ""
-      const list = rowsIn ? `${dataName}?.${rowsIn}` : `${dataName}?`
       const worked = `${filtered}${looked.join("")}`
+      const list = wrapped ? listOff(dataName, hook, !!worked) : `${dataName}?`
       frame.readDerived!.push(
         worked ? `const ${name} = useMemo(() => ${list}${worked}, [${dataName}])` : `const ${name} = ${list}`
       )
@@ -4334,7 +4346,9 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     const lines: string[] = []
     const places = new Set([...frame.reads!.values()].map((read) => read.place))
     for (const read of frame.reads!.values()) {
-      const parts = [`data: ${read.name}`]
+      // the app's own hook answers the list wrapped, or one thing:  the list read off it, in a line of its own
+      const readOff = !!read.itemType && !read.readOff && (!!read.hook.rowsIn || !!read.hook.one)
+      const parts = [`data: ${readOff ? `${read.name}Page` : read.name}`]
       const shown = read.shownAs ?? read.name
       if (read.loading) parts.push(`isLoading: ${shown}Loading`)
       if (read.error) parts.push(`error: ${shown}Error`)
@@ -4352,6 +4366,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       const args = [read.args || (optionsCode ? "undefined" : ""), optionsCode].filter(Boolean).join(", ")
       this.imported(read.hook.from ?? "@api", read.hook.hook)
       lines.push(`${read.comment ?? ""}const { ${parts.join(", ")} } = ${read.hook.hook}(${args})`)
+      if (readOff) lines.push(`const ${read.name} = ${listOff(`${read.name}Page`, read.hook)}`)
     }
     for (const [hook, { name, from }] of frame.mutations!) {
       this.imported(from ?? "@api", hook)
@@ -5380,7 +5395,12 @@ type ReadHook = {
   /** What the drawing calls it, when its data is filtered here first:  `todos` (its data `allTodos`). */
   shownAs?: string
   /** Its hook. */
-  hook: { hook: string; from?: string }
+  hook: ReactHook
+  /**
+   * Its things are read off its data where it's read (`componentRead()`), when the app's own hook answers them wrapped
+   * or as one thing:  else in a line after the hook's (`dataHooks()`).
+   */
+  readOff?: boolean
   /** What it's called with:  `{ userId: 1 }`, `person?.id ?? 0`;  `""` for nothing. */
   args: string
   /** Its place's name. */
@@ -5528,7 +5548,8 @@ const RELOAD_MARK = "\u0000reloadSaved\u0000"
 const READS = new Set(["savedThings", "savedThingWithId"])
 
 /** A filter a place's server is sent:  its name there, its TypeScript type, its value. */
-type ServerFilter = { name: string; type: string; value: string }
+/** A filter its server is sent:  its name there, its type, its value;  `asked`, one it's asked for by (`ReactData.askedBy()`). */
+type ServerFilter = { name: string; type: string; value: string; asked?: boolean }
 
 /** Why a place's read isn't written:  its shape isn't one the writer knows. */
 const READ_WHY = "only a read of one thing by its id, or of every thing filtered, is written as a data hook so far"
@@ -5719,6 +5740,16 @@ function filterArgument(onServer: ServerFilter[]): string {
 }
 
 /** A read's filters done here, as a test of `item`:  `product.inStock === true`. */
+/**
+ * A list read off `data`, what one of the app's own hooks answers:  under its key when it comes wrapped
+ * (`ticketsPage?.results`), or the one thing it answers as a list of one (`status ? [status] : undefined`).
+ * - `chained`:  more is done to it after (`.filter(...)`), so a list of one is in brackets
+ */
+function listOff(data: string, hook: ReactHook, chained = false): string {
+  if (hook.rowsIn) return `${data}?.${hook.rowsIn}`
+  return chained ? `(${data} ? [${data}] : undefined)` : `${data} ? [${data}] : undefined`
+}
+
 function hereTest(item: string, here: Array<{ name: string; value: string }>): string {
   return here
     .map((it) => `${item}.${quotedKey(it.name) === it.name ? it.name : `[${JSON.stringify(it.name)}]`} === ${it.value}`)

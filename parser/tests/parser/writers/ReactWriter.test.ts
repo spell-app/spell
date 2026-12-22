@@ -1890,6 +1890,125 @@ import type { Agent } from "./types"`)
   })
 })
 
+/**
+ * A desk whose server answers each list its own way:  its status one thing at its address, a team's load one thing
+ * asked for by its team, an agent's workload at an address holding the agent's id, its tickets in "results" and its
+ * agents a bare list.
+ */
+const LOADS = `desk is a web server at "https://desk.example.com"
+	it writes names like "open_count"
+	the desk status lives at "/status"
+
+a "desk status" is a thing
+	it lives in desk
+	its "open" is a number
+
+a "team load" is a thing
+	it is loaded from "/load"
+	its "team" is text
+	its "waiting" is a number
+	it is asked for by its team
+
+an "agent" is a thing
+	it is loaded from "/agents"
+	its "name" is text
+	its "team" is an agent team
+
+an "agent team" is a thing
+	its "lead name" is text
+
+a "workload" is a thing
+	it is loaded from "/agents/{id}/workload"
+	its "open" is a number
+
+Load Screen is a page
+	its "wanted" is text
+	its "agent id" is text
+	its "workload" is the workload whose id is its agent id
+	to draw it
+		<stack>
+			<for status in every desk status><text>{status's open}</text></for>
+			<for load in every team load where its team is the wanted><text>{load's waiting}</text></for>
+			<for agent in every agent><text>{agent's name}</text><text>{agent's team's lead name}</text></for>
+			<text>{its workload's open}</text>
+		</stack>
+`
+
+/** The desk's paths on the app's server:  its lists wrapped in "results", its agents a bare list. */
+const LOADS_PROFILE: OutputProfile = {
+  ...SAMPLE_OUTPUT_PROFILE,
+  data: {
+    ...SAMPLE_OUTPUT_PROFILE.data,
+    idType: "string",
+    places: {
+      "@acme/shop#desk": {
+        paths: {
+          "/status": "/desk/status",
+          "/load": "/desk/load",
+          "/agents": { at: "/desk/agents", listsIn: false },
+          "/agents/{id}/workload": "/desk/agents/{id}/workload"
+        },
+        listsIn: "results"
+      }
+    }
+  }
+}
+
+describe("ReactWriter, for a server answering each list its own way", () => {
+  const page = (result: ReactExport) => result.files.get("features/cards/pages/LoadScreen.tsx") ?? ""
+  const api = (result: ReactExport) => result.files.get("features/cards/api.ts") ?? ""
+
+  test("a path's own list wrapper (`{ at, listsIn }`):  a bare list read as it comes, the place's others unwrapped", () => {
+    const result = exported(LOADS, { profile: LOADS_PROFILE })
+    expect(result.cantWrite).toEqual([])
+    expect(api(result)).toContain(`    getAgents: builder.query<Agent[], void>({
+      query: () => "/desk/agents",
+      providesTags: [{ type: "Agent", id: "LIST" }]
+    })`)
+  })
+
+  test("one thing at its address, read as a list:  that thing, as a list of one", () => {
+    expect(api(exported(LOADS, { profile: LOADS_PROFILE }))).toContain(`    getDeskStatuses: builder.query<DeskStatus[], void>({
+      query: () => "/desk/status",
+      transformResponse: (one: DeskStatus) => [one],`)
+  })
+
+  test("one thing asked for by a field:  asked with it, and it put in the thing, as the core reads it", () => {
+    const result = exported(LOADS, { profile: LOADS_PROFILE })
+    expect(api(result)).toContain(`    getTeamLoads: builder.query<TeamLoad[], { team: string }>({
+      query: (params) => ({ url: "/desk/load", params }),
+      transformResponse: (one: TeamLoad, _meta, asked) => [{ ...one, team: asked.team }],`)
+    expect(page(result)).toContain("useGetTeamLoadsQuery({ team: wanted })")
+  })
+
+  test("a thing read by an id its address holds:  the id put there, not after it", () => {
+    expect(api(exported(LOADS, { profile: LOADS_PROFILE }))).toContain(`    getWorkload: builder.query<Workload, string>({
+      query: (id) => \`/desk/agents/\${id}/workload\`,`)
+  })
+
+  test("the app's own hooks:  the list read off a wrapper, or the one thing it answers;  one by an id its address holds", () => {
+    const endpoints: ReactEndpoint[] = [
+      { method: "GET", path: "/desk/status", hook: "useDeskStatusQuery", from: "@/services/api" },
+      { method: "GET", path: "/desk/agents/{agentId}/workload", hook: "useWorkloadQuery", from: "@/services/api" }
+    ]
+    const result = exported(LOADS, { profile: LOADS_PROFILE, endpoints })
+    expect(page(result)).toContain("const { data: deskStatusesPage } = useDeskStatusQuery()")
+    expect(page(result)).toContain("const deskStatuses = deskStatusesPage ? [deskStatusesPage] : undefined")
+    expect(page(result)).toContain("useWorkloadQuery(agentId")
+    expect(api(result)).not.toContain("getDeskStatuses")
+    expect(api(result)).not.toContain("getWorkload:")
+  })
+
+  test("one of the app's own types a field of another holds:  its fields by its server's names, though nothing writes it", () => {
+    const types = { Agent: { name: "AgentRow", from: "@/models/desk" }, AgentTeam: { name: "TeamRow", from: "@/models/desk" } }
+    const profile = { ...LOADS_PROFILE, data: { ...LOADS_PROFILE.data, types } }
+    const result = exported(LOADS, { profile })
+    expect(result.cantWrite).toEqual([])
+    expect(page(result)).toContain("{agent.team?.lead_name}")
+    expect(result.files.get("features/cards/types.ts")).not.toContain("TeamRow")
+  })
+})
+
 describe("ReactWriter.namesType():  a type a written file names", () => {
   test.each([
     ["a value's type", "const ticket: Ticket = first"],

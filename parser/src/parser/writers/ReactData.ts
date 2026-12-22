@@ -34,7 +34,7 @@ export class ReactData {
   readonly endpoints = new Map<string, Endpoint>()
 
   /** The filters each read of a list gave, by its endpoint's name:  `readList()` writes one endpoint for them all. */
-  private readonly listReads = new Map<string, Array<Array<{ name: string; type: string }>>>()
+  private readonly listReads = new Map<string, Array<Array<{ name: string; type: string; asked?: boolean }>>>()
 
   /** Each tag type the endpoints use:  `Todo`. */
   readonly tagTypes = new Set<string>()
@@ -88,11 +88,15 @@ export class ReactData {
             const fields = entriesOf(about).find(([it]) => it === "fields")?.[1]
             const namesId = fields instanceof P.ASTObjectLiteral && entriesOf(fields).some(([it]) => it === "id")
             const idNamed = fields instanceof P.ASTObjectLiteral ? objectText(fields, "id") : undefined
+            const askedBy = textsOf(entriesOf(about).find(([it]) => it === "askedBy")?.[1])
+            const isOne = entriesOf(about).some(([it]) => it === "isOne")
             place.collections.set(plainKey(collection), {
               ...(at && { at }),
               filters: textsOf(filters),
               ...(namesId && { namesId }),
-              ...(idNamed && { idNamed })
+              ...(idNamed && { idNamed }),
+              ...(askedBy.length && { askedBy }),
+              ...(isOne && { isOne })
             })
           }
         }
@@ -122,7 +126,7 @@ export class ReactData {
     if ("base" in map) return `${map.base.replace(/\/$/, "")}${path}`
     if ("paths" in map) {
       const mapped = map.paths[path]
-      return typeof mapped === "string" ? mapped : undefined
+      return typeof mapped === "string" ? mapped : mapped && "at" in mapped ? mapped.at : undefined
     }
     return undefined
   }
@@ -208,14 +212,38 @@ export class ReactData {
     return this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.idNamed
   }
 
-  /** The key place `placeName`'s lists come wrapped under (`PlaceMap.listsIn`):  `undefined` for a bare list. */
-  listsIn(placeName: string): string | undefined {
-    return this.placeMapOf(placeName)?.listsIn
+  /**
+   * The key place `placeName`'s lists come wrapped under (`PlaceMap.listsIn`):  `undefined` for a bare list.
+   * - `path`, one of its paths, its own when the profile says (`PathMap.listsIn`)
+   */
+  listsIn(placeName: string, path?: string): string | undefined {
+    const map = this.placeMapOf(placeName)
+    const mapped = path && map && "paths" in map ? map.paths[path] : undefined
+    if (mapped && typeof mapped === "object" && "at" in mapped && mapped.listsIn !== undefined)
+      return mapped.listsIn || undefined
+    return map?.listsIn
   }
 
-  /** The fields `saved`'s server filters by (`it filters by user-id`), by our name:  `userId`. */
+  /**
+   * The fields `saved`'s place answers ONE of them for, asked by (`RestCollection.askedBy`:  `forecasts are asked
+   * for by their latitude and longitude`), by our names;  `[]` for none.
+   */
+  askedBy(saved: Pick<ReactSaved, "place" | "collection">): string[] {
+    return this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.askedBy ?? []
+  }
+
+  /** Is `saved`'s collection ONE thing at its address, not a list (`the server status lives at "/api/status"`)? */
+  isOne(saved: Pick<ReactSaved, "place" | "collection">): boolean {
+    return !!this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.isOne
+  }
+
+  /**
+   * The fields `saved`'s server filters by (`it filters by user-id`), by our name:  `userId`;
+   * and those it's asked for by (`askedBy()`).
+   */
   serverFilters(saved: ReactSaved): string[] {
-    return this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.filters ?? []
+    const collection = this.places.get(saved.place)?.collections.get(plainKey(saved.collection))
+    return [...(collection?.filters ?? []), ...(collection?.askedBy ?? [])]
   }
 
   /** The address of list `field` under a thing of `owner`'s:  `/users/{id}/posts`;  `undefined` for none. */
@@ -237,15 +265,17 @@ export class ReactData {
     if (!appPath) return undefined
     const type = saved.typeName
     const tag = this.tagOf(type)
+    // an address holding its id (`/systems/{id}/status`):  the id there, else after it
+    const holdsId = /\{[^}]*\}/.test(appPath)
     return this.endpoint({
       kind: "query",
       name: `get${type}`,
       method: "GET",
-      path: `${appPath}/{id}`,
+      path: holdsId ? appPath : `${appPath}/{id}`,
       tag,
       code: [
         `builder.query<${type}, ${this.idType}>({`,
-        `  query: (id) => \`${appPath}/\${id}\`,`,
+        `  query: (id) => \`${holdsId ? appPath.replace(/\{[^}]*\}/, "${id}") : `${appPath}/\${id}`}\`,`,
         ...this.transformed(saved, "row"),
         `  providesTags: (_result, _error, id) => [{ type: "${tag}", id }]${this.held(saved)}`,
         "})"
@@ -260,8 +290,14 @@ export class ReactData {
    * name and its TypeScript type):  `useGetTodosQuery`.
    * - ONE endpoint for every read of the list:  its parameters are every read's filters,
    *   each optional when another read doesn't give it, and `void` allowed when one gives none.
+   * - A list its place answers ONE thing of (`isOne()`, `askedBy()`):  that thing, as a list of one, with what it was
+   *   asked by (`asked`, each filter's) put in it, as the core reads it;  the app's own endpoint answers the thing
+   *   (`ReactHook.one`).
    */
-  readList(saved: ReactSaved, filters: Array<{ name: string; type: string }>): ReactHook | undefined {
+  readList(
+    saved: ReactSaved,
+    filters: Array<{ name: string; type: string; asked?: boolean }>
+  ): ReactHook | undefined {
     const path = this.collectionPath(saved)
     const appPath = path && this.appPath(saved.place, path)
     if (!appPath) return undefined
@@ -280,8 +316,19 @@ export class ReactData {
       ? "void"
       : `{ ${params.join("; ")} }${reads.some((read) => !read.length) ? " | void" : ""}`
     const tag = this.tagOf(type)
-    const listsIn = this.listsIn(saved.place)
+    const one = this.isOne(saved) || this.askedBy(saved).length > 0
+    const listsIn = one ? undefined : this.listsIn(saved.place, path)
     const idNamed = this.idNamed(saved)
+    const asked = [...new Set(reads.flatMap((read) => read.filter((it) => it.asked).map((it) => it.name)))]
+    const askedAlways = asked.length > 0 && !reads.some((read) => !read.length)
+    const askedIn = asked.map((field) => `${field}: asked.${field}`).join(", ")
+    const oneAsList = !one
+      ? []
+      : !asked.length
+        ? [`  transformResponse: (one: ${type}) => [one],`]
+        : askedAlways
+          ? [`  transformResponse: (one: ${type}, _meta, asked) => [{ ...one, ${askedIn} }],`]
+          : [`  transformResponse: (one: ${type}, _meta, asked) => [{ ...one, ...(asked && { ${askedIn} }) }],`]
     const made = this.endpoint({
       kind: "query",
       name,
@@ -294,6 +341,7 @@ export class ReactData {
         ...(listsIn && !saved.fromWire
           ? [`  transformResponse: (page: { ${listsIn}: ${type}[] }) => page.${listsIn},`]
           : []),
+        ...(saved.fromWire ? [] : oneAsList),
         ...this.transformed(saved, "rows"),
         ...(saved.hasNoId
           ? [`  providesTags: [{ type: "${tag}", id: "LIST" }]${this.held(saved)}`]
@@ -310,7 +358,8 @@ export class ReactData {
       types: [type],
       returns: { type, list: true, every: true }
     })
-    // the app's own endpoint answers the whole wrapper:  the page reads the list off it
+    // the app's own endpoint answers the whole wrapper, or the one thing:  the page reads the list off it
+    if (made.from && one) return { ...made, one }
     return made.from && listsIn ? { ...made, rowsIn: listsIn } : made
   }
 
@@ -572,9 +621,13 @@ export type ReactPlace = {
   sizeAskedWith?: string
   /**
    * Each collection, by its name without case or underscores (`jsonplaceholderusers`):  its address, its server filters,
-   * and whether its line names its things' id field (`idNamed`:  as what, `ticket_no`).
+   * whether its line names its things' id field (`idNamed`:  as what, `ticket_no`), what it's asked for by
+   * (`askedBy`), and whether it's one thing at its address (`isOne`).
    */
-  collections: Map<string, { at?: string; filters: string[]; namesId?: boolean; idNamed?: string }>
+  collections: Map<
+    string,
+    { at?: string; filters: string[]; namesId?: boolean; idNamed?: string; askedBy?: string[]; isOne?: boolean }
+  >
   /** The lists under a thing of each collection, by field:  `posts` => `/users/{id}/posts`. */
   listsUnder: Map<string, Map<string, string>>
 }
@@ -618,6 +671,8 @@ export type ReactHook = {
   from?: string
   /** One of the app's own, answering its list wrapped:  the key the things are under (`PlaceMap.listsIn`). */
   rowsIn?: string
+  /** One of the app's own, answering ONE thing for a list (`ReactData.isOne()`):  the page reads it as a list of one. */
+  one?: boolean
 }
 
 /** An endpoint the feature's `api.ts` writes. */

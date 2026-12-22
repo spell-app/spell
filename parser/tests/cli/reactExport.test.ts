@@ -423,6 +423,16 @@ describe("endpointsInText", () => {
       { method: "PUT", path: "/tickets/{id}/close", hook: "useCloseTicketMutation", from: "@/features/tickets/api" }
     ])
   })
+
+  test("a parameter worked out in the path is read as one", () => {
+    const api = `    getTicketHistory: builder.query<Change[], string>({
+      query: (ticketId) => \`/tickets/\${encodeURIComponent(ticketId)}/history\`,
+    }),
+`
+    expect(endpointsInText(api, "@/services/api")).toEqual([
+      { method: "GET", path: "/tickets/{ticketId}/history", hook: "useGetTicketHistoryQuery", from: "@/services/api" }
+    ])
+  })
 })
 
 describe("ReactShellPatch", () => {

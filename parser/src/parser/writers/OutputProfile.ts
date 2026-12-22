@@ -204,7 +204,8 @@ export type ElementMap = {
 /**
  * How a place's reads land in the app.
  * - `base`:  the same paths, under this prefix of the app's server
- * - `paths`:  path by path
+ * - `paths`:  path by path;  a path whose lists come wrapped another way than the place's (`listsIn`), as
+ *   `{ at, listsIn }`:  `{ at: "/search/items", listsIn: "results" }`, or `listsIn: false` for a bare list
  * - `file`:  rows shipped with the page as a JSON import
  * - `keepsNothing`:  its server answers a write as if it saved it, and keeps nothing (JSONPlaceholder):
  *   a write puts its change into the lists already read (RTK Query's `updateQueryData`), never reading them again,
@@ -212,7 +213,7 @@ export type ElementMap = {
  */
 export type PlaceMap = (
   | { base: string }
-  | { paths: Record<string, string | { use: string; from: string } | { route: string }> }
+  | { paths: Record<string, string | PathMap | { use: string; from: string } | { route: string }> }
   | { file: string }
 ) & {
   keepsNothing?: boolean
@@ -224,6 +225,13 @@ export type PlaceMap = (
    */
   listsIn?: string
 }
+
+/**
+ * One path of a place (`PlaceMap.paths`), where its lists come another way than the place's others:
+ * - `at`:  where it is on the app's server
+ * - `listsIn`:  the key its lists come wrapped under (`"results"`), or `false` for a bare list;  left out, the place's
+ */
+export type PathMap = { at: string; listsIn?: string | false }
 
 /** One of the app's own helpers, used for a value helper of Spell's:  see `OutputProfile.helpers`. */
 export type HelperMap = ImportRef & {
