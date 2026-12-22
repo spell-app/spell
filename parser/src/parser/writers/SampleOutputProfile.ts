@@ -156,7 +156,11 @@ export const SAMPLE_OUTPUT_PROFILE = defineOutputProfile({
         {
           component: "SelectContent",
           holds: [
-            { component: "SelectItem", each: "item", props: { value: "value", disabled: "disabled" }, holds: ["rest"] }
+            {
+              component: "SelectItem",
+              each: "item",
+              emptyAs: "placeholder",
+              props: { value: "value", disabled: "disabled" }, holds: ["rest"] }
           ]
         }
       ]

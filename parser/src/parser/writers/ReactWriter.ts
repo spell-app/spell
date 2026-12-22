@@ -2431,6 +2431,7 @@ export class ReactWriter extends TSWriter {
     const attributes = this.attributesOf(node)
     const control = this.controlProps(node, map, attributes)
     const source = this.partSource(node, map, attributes)
+    this.emptyItemWords(map, source)
     const props = [...control.props]
     for (const attribute of attributes) {
       if (control.used.has(attribute.name) || source.held.has(attribute.name)) continue
@@ -2585,6 +2586,12 @@ export class ReactWriter extends TSWriter {
         const props = source.attributes.flatMap((attribute) =>
           source.ownerOf(attribute.name) === held ? this.mappedProp(source.node, held, attribute) : []
         )
+        // the words of an item with no value, for a prop the widget was given none of
+        for (const [name, words] of source.emptyWords ?? [])
+          if (held.props?.[name] && !source.attributes.some((it) => it.name === name))
+            props.push(
+              /["\\{}]/.test(words) ? `${held.props[name]}={${JSON.stringify(words)}}` : `${held.props[name]}="${words}"`
+            )
         const inside = this.heldDrawn(held.holds ?? [], source, { ...held, from: held.from ?? from })
         if (held.holds?.length && !inside.length) continue
         const name = this.importedComponent({ component: held.component, from: held.from ?? from ?? "" })
@@ -2615,13 +2622,14 @@ export class ReactWriter extends TSWriter {
   /**
    * A widget's child drawn as the part written for each of them (`PartMap.each`):  `<TabsTrigger value="open">`,
    * its props and what it holds read from the child;  a `<for>` or `<if>` round it is drawn round it, as ever.
-   * - One whose value is empty (`value=""`, a list's stand-in while it loads) is left out, and said:  the app's part
-   *   takes none.
+   * - One whose value is empty (`value=""`, a list's stand-in while it loads) is left out:  the app's part takes none.
+   *   Its words are the widget's placeholder instead (`PartMap.emptyAs`), or, when there is none to give, it is said.
    */
   protected eachPartDrawn(node: P.ASTJSXElement, part: PartMap, from: string | undefined): string {
     const attributes = this.attributesOf(node)
     const value = attributes.find((it) => it.name === "value")
     if (value && part.props?.value && textValue(value.value) === "") {
+      if (this.emptyShown.has(node)) return ""
       const said = `<${this.tagOf(node).replace(/^ui-/, "")} value="">:  the app's ${part.component} takes no empty value, so it's left out`
       if (!this.warnings.includes(said)) this.warnings.push(said)
       return ""
@@ -2643,6 +2651,43 @@ export class ReactWriter extends TSWriter {
       this.eachParts = outer
     }
   }
+
+  /**
+   * SIDE EFFECT:  an item with an empty value (`PartMap.emptyAs`) among `source`'s children, whose words are plain text:
+   * they go in `source.emptyWords` as the widget's `emptyAs` attribute, unless it was given one, and the item is noted
+   * as shown (`eachPartDrawn()` leaves it out without a note).
+   * - Given a placeholder of its own, the item's words are lost, and said.
+   */
+  protected emptyItemWords(map: ComponentMap, source: PartSource): void {
+    const walk = (holds: Held[]) => {
+      for (const part of holds) {
+        if (typeof part === "string") continue
+        if (!part.each) walk(part.holds ?? [])
+        else if (part.emptyAs && part.props?.value) {
+          for (const item of source.each.get(part.each) ?? []) {
+            if (!(item instanceof P.ASTJSXElement) || item instanceof P.ASTJSXFragment) continue
+            const value = this.attributesOf(item).find((it) => it.name === "value")
+            if (!value || textValue(value.value) !== "") continue
+            const kids = ((item.children ?? []) as P.ASTExpression[]).filter((it) => !(it instanceof P.ASTJSXEndTag))
+            const words = kids.every((it) => it instanceof P.ASTJSXText)
+              ? kids
+                  .map((it) => (it as P.ASTJSXText).value)
+                  .join("")
+                  .replace(/\s+/g, " ")
+                  .trim()
+              : ""
+            if (!words || source.attributes.some((it) => it.name === part.emptyAs)) continue
+            ;(source.emptyWords ??= new Map()).set(part.emptyAs, words)
+            this.emptyShown.add(item)
+          }
+        }
+      }
+    }
+    walk(map.holds ?? [])
+  }
+
+  /** Items with an empty value whose words are the widget's `emptyAs` attribute instead. */
+  protected readonly emptyShown = new WeakSet<P.ASTJSXElement>()
 
   /** The parts written for each of a widget's children, by the child's tag, while its children are drawn. */
   protected eachParts: Map<string, { part: PartMap; from: string | undefined }> | undefined
@@ -5092,6 +5137,8 @@ type PartSource = {
   slotted: Map<string, P.ASTExpression[]>
   /** Its children held by their tag (`"child content"`), by the tag. */
   children: Map<string, P.ASTJSXElement>
+  /** What an empty-valued child's words stand for (`PartMap.emptyAs`):  attribute => words. */
+  emptyWords?: Map<string, string>
   /** Its children a part is written for, each (`PartMap.each`), with the `<for>`s and `<if>`s round them, by the tag. */
   each: Map<string, P.ASTExpression[]>
   /** Its other children:  `"rest"`. */

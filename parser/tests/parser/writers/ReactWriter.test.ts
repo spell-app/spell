@@ -1931,9 +1931,21 @@ describe("ReactWriter:  widgets of several parts (`holds`)", () => {
         </SelectContent>
       </Select>`)
     // what the app's parts can't take:  left out, and said
+    // the select has a placeholder of its own:  the empty item's words are lost, and said
     expect(warnings).toContain(`<item value="">:  the app's SelectItem takes no empty value, so it's left out`)
     expect(warnings).toContain(`<dropdown search>:  none of the app's parts for it takes it, so it's left out`)
     expect(warnings).toContain(`<tabs appearance>:  none of the app's parts for it takes it, so it's left out`)
+  })
+
+  test("a select's item with no value:  its words are the placeholder, none given;  no note", () => {
+    const { page, warnings } = triage(
+      TRIAGE_PAGE.replace(' placeholder="Pick a queue"', "").replace("Loading queues", "Loading ...")
+    )
+    expect(page).toContain(`        <SelectTrigger aria-label="Queue">
+          <SelectValue placeholder="Loading ..." />
+        </SelectTrigger>`)
+    expect(page).not.toContain("Loading queues")
+    expect(warnings.filter((it) => it.includes("SelectItem"))).toEqual([])
   })
 
   test("a click popover (`popup[open-on=click]`):  the button before it its trigger, `with` as written, a value mapped", () => {

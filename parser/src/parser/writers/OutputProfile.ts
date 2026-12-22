@@ -38,6 +38,12 @@ export type PartMap = {
    * - A `<for>` round those children is a `.map()` round the part, keyed as a `<for>` is;  an `<if>` a condition.
    */
   each?: string
+  /**
+   * With `each`:  the widget's Spell attribute that an empty-valued child's words become (`"placeholder"`), the app's
+   * part taking no empty value:  an empty value is shown when nothing is chosen, which is what a placeholder is.
+   * - Not when the widget has that attribute:  its own is kept, and the child's words are left out, and said.
+   */
+  emptyAs?: string
   /** Spell attribute => this part's prop, as `ComponentMap.props`.  An attribute goes to the first part naming it. */
   props?: Record<string, string>
   /** A Spell attribute's values => this part's, as `ComponentMap.values`. */
