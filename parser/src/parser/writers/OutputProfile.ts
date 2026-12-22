@@ -24,6 +24,42 @@ export type ImportRef = {
   default?: boolean
 }
 
+/**
+ * One of the app's components inside a widget made of several (`ComponentMap.holds`):  `TabsList` inside `Tabs`.
+ */
+export type PartMap = {
+  /** The component's name:  `TabsTrigger`. */
+  component: string
+  /** Its module, when it isn't the widget's own (`ComponentMap.from`). */
+  from?: string
+  /**
+   * Written once for each of the widget's children of this Spell tag:  `"tab"`, `"item"`.
+   * - Its `props` and `holds` then read that child, not the widget.
+   * - A `<for>` round those children is a `.map()` round the part, keyed as a `<for>` is;  an `<if>` a condition.
+   */
+  each?: string
+  /** Spell attribute => this part's prop, as `ComponentMap.props`.  An attribute goes to the first part naming it. */
+  props?: Record<string, string>
+  /** A Spell attribute's values => this part's, as `ComponentMap.values`. */
+  values?: Record<string, Record<string, string>>
+  /** Props written as they are, whatever the design says:  `["asChild"]`, `['className="shadcn-scope"']`. */
+  with?: string[]
+  /** What it holds, in order.  None at all:  written empty, always (`<SelectValue />`). */
+  holds?: Held[]
+}
+
+/**
+ * One thing a component holds (`ComponentMap.holds`):
+ * - `"rest"`:  the Spell tag's children that nothing else holds
+ * - `"before"`:  the element written just before the Spell tag, which opens it (a popup's button);
+ *   it is written here, and not where it was
+ * - `"attribute label"`:  that attribute, drawn as content:  its words, or its icon for `icon`
+ * - `"child content"`:  what is inside the tag's child of that name, `<content>`
+ * - `"slot actions"`:  its children that say `in="actions"`
+ * - a `PartMap`:  another of the app's components, holding things in turn
+ */
+export type Held = "rest" | "before" | `attribute ${string}` | `child ${string}` | `slot ${string}` | PartMap
+
 /** A Spell view or Spell UI tag drawn as one of the app's components. */
 export type ComponentMap = ImportRef & {
   /** The component's name:  `Button`. */
@@ -35,12 +71,41 @@ export type ComponentMap = ImportRef & {
   /** Slots (`in="actions"`) => props that take nodes. */
   slots?: Record<string, string>
   /**
-   * A form control's value, when it's inside `<form value={...}>` and names a field (`name="title"`):
-   * the prop its value goes in, and the handler its change comes back by.
+   * A control's value:  the prop its value goes in, and the handler its change comes back by.
    * - `{ value: "value", onChange: "onChange", parameter: "event", read: "event.target.value" }` for an input
    * - `{ value: "checked", onChange: "onCheckedChange", parameter: "checked", read: "checked === true" }` for a checkbox
+   * - Read for a control naming a field (`name="title"`):  of the form's value inside `<form value={...}>`, else of
+   *   the page or view drawing it (`<tabs name="tab">`:  `value={tab} onValueChange={setTab}`)
+   * - and for one saying its value and its change itself (`value={its value}`, `on-ui-changed={pick the event's
+   *   detail's value}`):  `value={value} onValueChange={(value) => handlePick(value)}`
    */
   bind?: { value: string; onChange: string; parameter: string; read: string }
+  /** Props written as they are, whatever the design says:  `["asChild"]`, `['className="shadcn-scope"']`. */
+  with?: string[]
+  /**
+   * Spell UI's events => the handler prop each becomes, by the event's name:
+   * `{ "ui-closed": { prop: "onOpenChange", parameter: "open", when: "!open" } }` writes
+   * `onOpenChange={(open) => { if (!open) handleForget() }}`.
+   * - `parameter`:  what the handler is handed;  `when`:  run the design's steps only then.
+   * - A value changing (`ui-changed`) needs none:  that is `bind`.
+   */
+  events?: Record<string, { prop: string; parameter?: string; when?: string }>
+  /**
+   * The widget is several components used together:  what this one holds, in order (`Held`).
+   * - A part whose held things are all missing from the Spell source isn't written (a dialog with no actions
+   *   gets no footer).
+   * - A Spell attribute goes to the first component naming it in `props` or `values`, the widget first, then its
+   *   parts in order;  a plain HTML one no part names stays on the widget.
+   * - Left out:  one component, its children inside it, as ever.
+   */
+  holds?: Held[]
+  /**
+   * Children that go into props, by their tag:  `{ text: "message", button: "actions" }`, looking through one
+   * stack the tag holds alone.
+   * - A `<text>`:  its words;  any other:  as drawn.
+   * - Children it doesn't name stay its children.
+   */
+  childProps?: Record<string, string>
   /**
    * Where the component's `label="..."` goes, when it has no prop for it:
    * - `"wrap"`:  in a `<label>` around it (`layout.label`'s classes)
@@ -317,6 +382,8 @@ export type OutputProfile = {
   /**
    * Spell UI tags, by tag:  the app's component first, else Spell UI's element through its wrapper
    * (never, with `spellUi: false`).
+   * - A key may name one attribute and its value, `"popup[open-on=click]"`:  it draws the tags that say so,
+   *   and the plain key (`popup`) the rest.  `leftOut` takes the same keys.
    */
   ui: Record<string, ComponentMap | ElementMap>
   /**

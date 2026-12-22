@@ -18,7 +18,7 @@ import {
 import { ReactData, plural, type ReactEndpoint, type ReactHook, type ReactSaved, type WriteKind } from "./ReactData"
 import { camel, type ReactElements } from "./ReactElements"
 import { relativeModule, type ComponentFacts, type PersonDoes } from "./ReactExportFiles"
-import type { ComponentMap, ElementMap, OutputProfile } from "./OutputProfile"
+import type { ComponentMap, ElementMap, Held, OutputProfile, PartMap } from "./OutputProfile"
 import { HELPER_FUNCTIONS, HELPER_WORDS, VALUE_HELPERS, tight } from "./ReactValues"
 import { ReactWrappers, type ReactVersion } from "./ReactWrappers"
 
@@ -408,14 +408,35 @@ export class ReactWriter extends TSWriter {
    * Why the profile leaves tag `tag` out (`OutputProfile.leftOut`), `undefined` when it doesn't:
    * by the tag in words (`ui-popup`:  `popup`), or for a view of the project's by its type's (`agent picker`).
    */
-  protected leftOutWhy(tag: string): string | undefined {
+  protected leftOutWhy(tag: string, node?: P.ASTJSXElement): string | undefined {
     const leftOut = this.profile?.leftOut
     if (!leftOut) return undefined
+    // a key naming one of its attributes first (`popup[open-on=click]`);  one `ui` draws so is drawn
+    if (node) {
+      const keyed = this.attributeKeyed(leftOut, node)
+      if (keyed !== undefined) return keyed
+      if (this.attributeKeyed(this.profile?.ui ?? {}, node)) return undefined
+    }
     const type = this.typeTags.get(tag)
     return (
       leftOut[tag.replace(/^ui-/, "").replace(/-/g, " ")] ??
       (type ? leftOut[kebab(type).replace(/-/g, " ")] : undefined)
     )
+  }
+
+  /**
+   * The entry of `entries` (the profile's `ui` or `leftOut`) under a key naming `node`'s tag and one of its attributes
+   * with its value, `popup[open-on=click]`;  `undefined` for none.
+   */
+  protected attributeKeyed<T>(entries: Record<string, T>, node: P.ASTJSXElement): T | undefined {
+    const word = this.tagOf(node).replace(/^ui-/, "")
+    for (const [key, entry] of Object.entries(entries)) {
+      const keyed = /^(?:ui-)?([\w-]+)\[([\w-]+)=([^\]]*)\]$/.exec(key)
+      if (!keyed || keyed[1] !== word) continue
+      const attribute = this.attributesOf(node).find((it) => it.name === keyed[2])
+      if (attribute && (textValue(attribute.value) ?? "") === keyed[3]) return entry
+    }
+    return undefined
   }
 
   /**
@@ -433,7 +454,7 @@ export class ReactWriter extends TSWriter {
     const inner = unwrapped(node as P.ASTExpression)
     // a fragment is an element too:  asked first
     if (inner instanceof P.ASTJSXFragment) return this.isLeftOut(inner.children ?? [])
-    if (inner instanceof P.ASTJSXElement) return this.leftOutWhy(this.tagOf(inner)) !== undefined
+    if (inner instanceof P.ASTJSXElement) return this.leftOutWhy(this.tagOf(inner), inner) !== undefined
     if (inner instanceof P.ASTArrayLiteral) return this.isLeftOut(inner.items ?? [])
     if (inner instanceof P.ASTJSXExpression) return !!inner.output && this.isLeftOut(inner.output)
     if (inner instanceof P.ASTJSXLiveValue) return this.isLeftOut(inner.expression)
@@ -453,7 +474,7 @@ export class ReactWriter extends TSWriter {
     forEachNode(node, (inner) => {
       if (!(inner instanceof P.ASTJSXElement)) return
       const tag = this.tagOf(inner)
-      const why = this.leftOutWhy(tag)
+      const why = this.leftOutWhy(tag, inner)
       if (why === undefined) return
       const { kind, typeName } = this.frame ?? {}
       const where = typeName ? `, in ${kind === "page" ? "page" : "view"} '${typeName}'` : ""
@@ -1516,10 +1537,39 @@ export class ReactWriter extends TSWriter {
     // text beside them:  they're part of a line of text
     if (children.some((child) => child instanceof P.ASTJSXText && child.value.trim())) this.onItsOwnLine = false
     try {
-      return children.map((child) => this.childDrawn(child)).filter(Boolean)
+      const moved = this.beforesIn(children)
+      return children
+        .filter((child) => !moved.has(child))
+        .map((child) => this.childDrawn(child))
+        .filter(Boolean)
     } finally {
       this.onItsOwnLine = outer
     }
+  }
+
+  /**
+   * SIDE EFFECT:  the elements among `children` that a widget right after them holds (`"before"`, a popup's button),
+   * each noted as that widget's (`befores`):  they're drawn there, not here.
+   */
+  protected beforesIn(children: P.ASTExpression[]): Set<P.ASTExpression> {
+    const moved = new Set<P.ASTExpression>()
+    children.forEach((child, at) => {
+      if (!(child instanceof P.ASTJSXElement) || child instanceof P.ASTJSXFragment) return
+      const tag = this.tagOf(child)
+      if (this.viewTags.has(tag) || this.leftOutWhy(tag, child) !== undefined) return
+      const map = this.profile?.views[tag.replace(/-/g, " ")] ?? this.uiMapFor(child)
+      if (!map || !("component" in map) || !holdsBefore(map.holds ?? [])) return
+      for (let back = at - 1; back >= 0; back--) {
+        const before = children[back]
+        if (before instanceof P.ASTJSXEndTag || (before instanceof P.ASTJSXText && !before.value.trim())) continue
+        if (before instanceof P.ASTJSXElement && !(before instanceof P.ASTJSXFragment) && !moved.has(before)) {
+          moved.add(before)
+          this.befores.set(child, before)
+        }
+        break
+      }
+    })
+    return moved
   }
 
   /** `children` in a fragment, `<>...</>`:  the one child alone, when it's JSX. */
@@ -1595,7 +1645,7 @@ export class ReactWriter extends TSWriter {
       return "null"
     }
     const word = tag.replace(/^ui-/, "")
-    const leftOut = this.leftOutWhy(tag)
+    const leftOut = this.leftOutWhy(tag, node)
     if (leftOut !== undefined) {
       this.sayLeftOut(node)
       return ""
@@ -1609,13 +1659,16 @@ export class ReactWriter extends TSWriter {
       const said = `<${word} style=${value === undefined ? "{...}" : `"${value}"`}>${where}:  a style of its own is left out`
       if (!this.warnings.includes(said)) this.warnings.push(said)
     }
+    const eachPart = this.eachParts?.get(word)
+    if (eachPart) return this.eachPartDrawn(node, eachPart.part, eachPart.from)
     if (word === "slot") return this.slotDrawn(node)
     if (word === "form") return this.formDrawn(node)
     if (LAYOUT_TAGS.has(word)) return this.layoutDrawn(node, word)
     const view = this.viewTags.get(tag)
     if (view) return this.viewDrawn(node, view)
-    const mapped = this.profile?.views[tag.replace(/-/g, " ")] ?? this.uiMapOf(tag)
-    if (mapped && "component" in mapped) return this.componentDrawn(node, mapped)
+    const mapped = this.profile?.views[tag.replace(/-/g, " ")] ?? this.uiMapFor(node)
+    if (mapped && "component" in mapped)
+      return mapped.holds ? this.partsDrawn(node, mapped) : this.componentDrawn(node, mapped)
     const isSpellUis = !!mapped || !!this.elements?.element(tag) || (!this.elements && tag.startsWith("ui-"))
     if (isSpellUis && this.noSpellUi) {
       const { kind, typeName } = this.frame ?? {}
@@ -1685,6 +1738,11 @@ export class ReactWriter extends TSWriter {
         "the profile says the app ships no Spell UI (`spellUi: false`):  name the app's component for it, or take it out"
       )
     }
+  }
+
+  /** The profile's entry for element `node`:  under a key naming one of its attributes first, else its tag's. */
+  protected uiMapFor(node: P.ASTJSXElement): ComponentMap | ElementMap | undefined {
+    return this.attributeKeyed(this.profile?.ui ?? {}, node) ?? this.uiMapOf(this.tagOf(node))
   }
 
   /** The profile's entry for Spell UI tag `tag`, as written (`button`) or in full (`ui-button`). */
@@ -1906,12 +1964,14 @@ export class ReactWriter extends TSWriter {
     extra: { props: string[]; children: string[] } = { props: [], children: [] }
   ): string {
     const name = this.importedComponent(map)
-    const props: string[] = []
+    const control = this.controlProps(node, map, this.attributesOf(node))
+    const props: string[] = [...control.props]
     const children: string[] = []
     let label: string | undefined
     let field: string | undefined
     for (const attribute of this.attributesOf(node)) {
       const { name: attributeName, value } = attribute
+      if (control.used.has(attributeName)) continue
       if (attributeName === "icon") {
         const icon = value && this.iconDrawn(value, node)
         if (icon) children.push(icon)
@@ -1949,7 +2009,14 @@ export class ReactWriter extends TSWriter {
         props.push(value ? `${attributeName}=${this.attributeValue(value)}` : attributeName)
       }
     }
-    const { slotted, rest } = this.slottedChildren(node)
+    props.push(...control.events, ...(map.with ?? []))
+    const { slotted, rest: unslotted } = this.slottedChildren(node)
+    let rest = unslotted
+    if (map.childProps) {
+      const taken = this.childPropsDrawn(unslotted, map.childProps)
+      props.push(...taken.props)
+      rest = taken.rest
+    }
     const after: string[] = []
     for (const [slot, slotChildren] of slotted) {
       const prop = map.slots?.[slot]
@@ -1981,6 +2048,310 @@ export class ReactWriter extends TSWriter {
     if (after.length) drawn = wrapped(`<div${classProp(this.profile!.layout.row)}>`, [drawn, ...after], "</div>")
     return drawn
   }
+
+  /**
+   * A control's value and events, as the profile's component takes them (`ComponentMap.bind`, `events`):  its props,
+   * and the attributes they used, which nothing else writes.
+   * - `name="tab"` outside a form:  the page's or view's own state of that name, `value={tab} onValueChange={setTab}`
+   *   (in a form:  `boundControl()`, as ever)
+   * - `value={...}` with `on-ui-changed={...}`:  the value, and the handler handed the new one,
+   *   `onValueChange={(value) => handlePick(value)}`
+   * - another of Spell UI's events the profile names, `on-ui-closed`:  its handler prop, run when `when` says,
+   *   `onOpenChange={(open) => { if (!open) handleStopAsking() }}`
+   */
+  protected controlProps(
+    node: P.ASTJSXElement,
+    map: ComponentMap,
+    attributes: Attribute[]
+  ): { props: string[]; events: string[]; used: Set<string> } {
+    const props: string[] = []
+    const used = new Set<string>()
+    const bind = map.bind
+    const changed = bind && attributes.find((it) => uiEventOf(it.name) === "ui-changed")
+    const value = changed && attributes.find((it) => it.name === "value")
+    if (bind && changed?.value && value?.value) {
+      used.add(value.name).add(changed.name)
+      props.push(
+        `${bind.value}=${this.attributeValue(value.value)}`,
+        `${bind.onChange}={(${bind.parameter}) => ${this.handlerCall(changed.value, bind.read)}}`
+      )
+    }
+    const named = bind && !this.drawingAt.form && attributes.find((it) => it.name === "name")
+    if (bind && named) {
+      used.add(named.name)
+      const field = textValue(named.value)
+      const member = field === undefined ? undefined : this.frame?.members.get(field)
+      if (member?.kind === "state" && member.setter)
+        props.push(
+          `${bind.value}={${member.name}}`,
+          `${bind.onChange}={${bind.read === bind.parameter ? member.setter : `(${bind.parameter}) => ${member.setter}(${bind.read})`}}`
+        )
+      else
+        this.noteCantWrite(
+          `the control naming '${field ?? "..."}'`,
+          node,
+          "a control outside a form names a value its page or view holds itself"
+        )
+    }
+    const events: string[] = []
+    for (const attribute of attributes) {
+      const event = uiEventOf(attribute.name)
+      const said = event && map.events?.[event]
+      if (!said || !attribute.value || used.has(attribute.name)) continue
+      used.add(attribute.name)
+      const call = this.handlerCall(attribute.value)
+      events.push(`${said.prop}={(${said.parameter ?? ""}) => ${said.when ? `{ if (${said.when}) ${call} }` : call}}`)
+    }
+    return { props, events, used }
+  }
+
+  /**
+   * What a handler written in the design (`on-ui-closed={stop asking}`) does, as an arrow's body:  `handleStopAsking()`.
+   * - `read`:  what the arrow reads its new value with, written for the event's (`the event's detail's value`).
+   */
+  protected handlerCall(value: P.ASTExpression, read?: string): string {
+    const inner = unwrapped(value)
+    if (!(inner instanceof P.ASTMethodDefinition)) return `${this.bare(inner)}()`
+    const returned = returnedBy(inner)
+    const written = returned ? this.bare(returned).replace(/^await /, "") : this.functionBody(inner)
+    return read === undefined ? written : written.replace(/\bevent\.detail\??\.value\b/g, read)
+  }
+
+  /**
+   * `children`, some going into props as the profile's component takes them (`ComponentMap.childProps`), by their tag:
+   * `message="..."`, `actions={<Button ...>}`;  looking through one stack they're all in.
+   * - A `<text>`:  its words;  any other:  as drawn.
+   * - `rest`:  those it doesn't name, still its children.
+   */
+  protected childPropsDrawn(
+    children: P.ASTExpression[],
+    childProps: Record<string, string>
+  ): { props: string[]; rest: P.ASTExpression[] } {
+    const drawn = (list: P.ASTExpression[]) =>
+      list.filter((it) => !(it instanceof P.ASTJSXEndTag) && !(it instanceof P.ASTJSXText && !it.value.trim()))
+    const wordOf = (child: P.ASTExpression) =>
+      child instanceof P.ASTJSXElement && !(child instanceof P.ASTJSXFragment)
+        ? this.tagOf(child).replace(/^ui-/, "")
+        : undefined
+    const [only, ...others] = drawn(children)
+    const looked = only && !others.length && wordOf(only) === "stack" ? ((only as P.ASTJSXElement).children ?? []) : children
+    const byProp = new Map<string, P.ASTJSXElement[]>()
+    const rest: P.ASTExpression[] = []
+    for (const child of looked) {
+      const prop = childProps[wordOf(child) ?? ""]
+      if (prop) byProp.set(prop, [...(byProp.get(prop) ?? []), child as P.ASTJSXElement])
+      else rest.push(child)
+    }
+    if (!byProp.size) return { props: [], rest: children }
+    const props = [...byProp].map(([prop, taken]) =>
+      taken.length === 1 && wordOf(taken[0]!) === "text"
+        ? `${prop}=${this.textProp((taken[0]!.children ?? []) as P.ASTExpression[])}`
+        : `${prop}={${this.asOneNode(taken)}}`
+    )
+    return { props, rest: drawn(rest).length ? rest : [] }
+  }
+
+  /**
+   * A widget of several of the app's components (`ComponentMap.holds`):  the widget, holding its parts, each holding
+   * what the profile says, read from the Spell tag's attributes and children (`heldDrawn()`).
+   * - Each attribute goes to the first of them naming it (`props`, `values`), the widget first;  a plain HTML one none
+   *   names stays on the widget;  any other is left out, and said.
+   */
+  protected partsDrawn(node: P.ASTJSXElement, map: ComponentMap): string {
+    const attributes = this.attributesOf(node)
+    const control = this.controlProps(node, map, attributes)
+    const source = this.partSource(node, map, attributes)
+    const props = [...control.props]
+    let field: string | undefined
+    for (const attribute of attributes) {
+      if (control.used.has(attribute.name) || source.held.has(attribute.name)) continue
+      if (attribute.name === "name" && this.drawingAt.form && map.bind) {
+        field = textValue(attribute.value)
+        props.push(...(this.boundControl(attribute, map.bind, node) ?? []))
+        continue
+      }
+      const owner = source.ownerOf(attribute.name)
+      if (owner === map) props.push(...this.mappedProp(node, map, attribute))
+      else if (owner) continue
+      else if (attribute.name === "class")
+        props.push(`className=${attribute.value ? this.attributeValue(attribute.value) : '""'}`)
+      else if (isHTMLAttribute(attribute.name) && !uiEventOf(attribute.name))
+        props.push(this.propWritten(attribute.name, attribute.value))
+      else {
+        const said = `<${this.tagOf(node).replace(/^ui-/, "")} ${attribute.name}>:  none of the app's parts for it takes it, so it's left out`
+        if (!this.warnings.includes(said)) this.warnings.push(said)
+      }
+    }
+    void field
+    props.push(...control.events, ...(map.with ?? []))
+    return this.jsxTag(this.importedComponent(map), props, this.heldDrawn(map.holds ?? [], source, map))
+  }
+
+  /** Attribute `attribute` of `node` as `map` names it (`props`, `values`):  its prop, or none when its value has none. */
+  protected mappedProp(node: P.ASTJSXElement, map: ComponentMap | PartMap, attribute: Attribute): string[] {
+    const { name, value } = attribute
+    const prop = map.props?.[name]
+    const values = map.values?.[name]
+    if (!values) return [prop && value ? `${prop}=${this.attributeValue(value)}` : (prop ?? name)]
+    const word = textValue(value)
+    const mapped = word !== undefined ? values[word] : undefined
+    if (mapped !== undefined) return [`${prop ?? name}="${mapped}"`]
+    this.warnings.push(
+      `<${this.tagOf(node)} ${name}="${word ?? "..."}">:  the profile's component has no value for it, so it's left out`
+    )
+    return []
+  }
+
+  /**
+   * What a widget's parts read from Spell tag `node` (`ComponentMap.holds`):  its attributes and who takes each, its
+   * children by what holds them, and the element before it.
+   * - `owners`:  the components its attributes may go to, in order:  the widget (or a part written for each of its
+   *   children) and the parts it holds, but those written for each child, which read their child.
+   */
+  protected partSource(node: P.ASTJSXElement, map: ComponentMap | PartMap, attributes: Attribute[]): PartSource {
+    const owners: Array<ComponentMap | PartMap> = [map]
+    const held = new Set<string>()
+    const named = new Set<string>()
+    const eachTags = new Set<string>()
+    const walk = (holds: Held[]) => {
+      for (const it of holds) {
+        if (typeof it !== "string") {
+          if (it.each) eachTags.add(it.each)
+          else {
+            owners.push(it)
+            walk(it.holds ?? [])
+          }
+        } else if (it.startsWith("attribute ")) held.add(it.slice(10))
+        else if (it.startsWith("child ")) named.add(it.slice(6))
+      }
+    }
+    walk(map.holds ?? [])
+    const wordOf = (child: P.ASTExpression) =>
+      child instanceof P.ASTJSXElement && !(child instanceof P.ASTJSXFragment)
+        ? this.tagOf(child).replace(/^ui-/, "")
+        : undefined
+    const drawsTag = (child: P.ASTExpression, tag: string) => {
+      let found = false
+      forEachNode(child, (inner) => {
+        if (inner instanceof P.ASTJSXElement && this.tagOf(inner).replace(/^ui-/, "") === tag) found = true
+      })
+      return found
+    }
+    const { slotted, rest: unslotted } = this.slottedChildren(node)
+    const children = new Map<string, P.ASTJSXElement>()
+    const each = new Map<string, P.ASTExpression[]>()
+    const rest: P.ASTExpression[] = []
+    for (const child of unslotted) {
+      const word = wordOf(child)
+      if (word && named.has(word) && !children.has(word)) {
+        children.set(word, child as P.ASTJSXElement)
+        continue
+      }
+      const tag = [...eachTags].find((it) => word === it || (!word && drawsTag(child, it)))
+      if (tag) each.set(tag, [...(each.get(tag) ?? []), child])
+      else rest.push(child)
+    }
+    return {
+      node,
+      attributes,
+      held,
+      ownerOf: (name) => owners.find((it) => it.props?.[name] !== undefined || it.values?.[name] !== undefined),
+      slotted,
+      children,
+      each,
+      rest,
+      before: this.befores.get(node)
+    }
+  }
+
+  /**
+   * What `holds` hold, drawn in order, from `source`, a widget's Spell tag (or one of its children, for a part written
+   * for each):  see `Held`.
+   * - A part with things to hold, none of them there, isn't written.
+   */
+  protected heldDrawn(holds: Held[], source: PartSource, widget: ComponentMap | PartMap): string[] {
+    const outer = this.onItsOwnLine
+    // what a part holds is a block of its own:  a text alone in it a paragraph
+    this.onItsOwnLine = true
+    try {
+      return this.heldDrawnHere(holds, source, widget)
+    } finally {
+      this.onItsOwnLine = outer
+    }
+  }
+
+  /** `heldDrawn()`, on its own line. */
+  protected heldDrawnHere(holds: Held[], source: PartSource, widget: ComponentMap | PartMap): string[] {
+    const drawn: string[] = []
+    const from = (widget as ComponentMap).from
+    for (const held of holds) {
+      if (typeof held !== "string") {
+        if (held.each) {
+          const outer = this.eachParts
+          this.eachParts = new Map(outer).set(held.each, { part: held, from: held.from ?? from })
+          try {
+            drawn.push(...this.childrenDrawn(source.each.get(held.each) ?? []))
+          } finally {
+            this.eachParts = outer
+          }
+          continue
+        }
+        const props = source.attributes.flatMap((attribute) =>
+          source.ownerOf(attribute.name) === held ? this.mappedProp(source.node, held, attribute) : []
+        )
+        const inside = this.heldDrawn(held.holds ?? [], source, { ...held, from: held.from ?? from })
+        if (held.holds?.length && !inside.length) continue
+        const name = this.importedComponent({ component: held.component, from: held.from ?? from ?? "" })
+        drawn.push(this.jsxTag(name, [...props, ...(held.with ?? [])], inside))
+      } else if (held === "rest") drawn.push(...this.childrenDrawn(source.rest))
+      else if (held === "before") {
+        if (source.before) drawn.push(this.drawn(source.before))
+      } else if (held.startsWith("attribute ")) {
+        const value = source.attributes.find((it) => it.name === held.slice(10))?.value
+        if (!value) continue
+        const shown = held === "attribute icon" ? this.iconDrawn(value, source.node) : this.childDrawn(value)
+        if (shown) drawn.push(shown)
+      } else if (held.startsWith("child ")) {
+        const child = source.children.get(held.slice(6))
+        if (child) drawn.push(...this.childrenDrawn((child.children ?? []) as P.ASTExpression[]))
+      } else if (held.startsWith("slot ")) drawn.push(...this.childrenDrawn(source.slotted.get(held.slice(5)) ?? []))
+    }
+    return drawn
+  }
+
+  /**
+   * A widget's child drawn as the part written for each of them (`PartMap.each`):  `<TabsTrigger value="open">`,
+   * its props and what it holds read from the child;  a `<for>` or `<if>` round it is drawn round it, as ever.
+   * - One whose value is empty (`value=""`, a list's stand-in while it loads) is left out, and said:  the app's part
+   *   takes none.
+   */
+  protected eachPartDrawn(node: P.ASTJSXElement, part: PartMap, from: string | undefined): string {
+    const attributes = this.attributesOf(node)
+    const value = attributes.find((it) => it.name === "value")
+    if (value && part.props?.value && textValue(value.value) === "") {
+      const said = `<${this.tagOf(node).replace(/^ui-/, "")} value="">:  the app's ${part.component} takes no empty value, so it's left out`
+      if (!this.warnings.includes(said)) this.warnings.push(said)
+      return ""
+    }
+    const source = this.partSource(node, part, attributes)
+    const props = attributes.flatMap((attribute) =>
+      source.ownerOf(attribute.name) === part ? this.mappedProp(node, part, attribute) : []
+    )
+    const outer = this.eachParts
+    this.eachParts = undefined
+    try {
+      const name = this.importedComponent({ component: part.component, from: part.from ?? from ?? "" })
+      return this.jsxTag(name, [...props, ...(part.with ?? [])], this.heldDrawn(part.holds ?? [], source, { ...part, from }))
+    } finally {
+      this.eachParts = outer
+    }
+  }
+
+  /** The parts written for each of a widget's children, by the child's tag, while its children are drawn. */
+  protected eachParts: Map<string, { part: PartMap; from: string | undefined }> | undefined
+
+  /** Each widget's element before it, which it holds (`"before"`), by the widget:  `childrenDrawn()` sets them. */
+  protected readonly befores = new Map<P.ASTJSXElement, P.ASTJSXElement>()
 
   /**
    * SIDE EFFECT:  notes what a person does with control `node`, for the page's test (`ComponentFacts`, J22):
@@ -2534,6 +2905,18 @@ export class ReactWriter extends TSWriter {
       const field = textValue(node.attrs?.find((it) => it.name === "name")?.value)
       if (field) changed.add(field)
     })
+    // a control outside any form naming one of its own values (`<tabs name="tab">`), through the profile's `bind`
+    const inForms = new Set<P.ASTNode>()
+    forEachNode(membersOf(declaration), (node) => {
+      if (node instanceof P.ASTJSXElement && /^(?:ui-)?form$/.test(node.tagName))
+        forEachNode(node.children ?? [], (inner) => void inForms.add(inner))
+    })
+    forEachNode(membersOf(declaration), (node) => {
+      if (!(node instanceof P.ASTJSXElement) || inForms.has(node)) return
+      const field = textValue(node.attrs?.find((it) => it.name === "name")?.value)
+      const map = field && this.uiMapFor(node)
+      if (map && "component" in map && map.bind) changed.add(field)
+    })
     return changed
   }
 
@@ -2753,13 +3136,8 @@ export class ReactWriter extends TSWriter {
     return this.jsxTag(name, props, [])
   }
 
-  /**
-   * What a table says in one of its states (`<empty>`, `<failed>`):  its words alone when it's one text
-   * (`<text color="grey">The queue is clear.</text>`, as the table's own component styles what it's handed),
-   * else as drawn.
-   * - `asProp`:  as a prop's whole value, `"The queue is clear."` or `{...}`;  else as a value.
-   */
-  protected stateSaid(node: P.ASTExpression, asProp = false): string {
+  /** What a table's state (`<empty>`, `<failed>`) says when it's one text alone, its words;  else `undefined`. */
+  protected wordsOf(node: P.ASTExpression): string | undefined {
     const inner = unwrapped(node)
     const children =
       inner instanceof P.ASTJSXElement &&
@@ -2768,12 +3146,21 @@ export class ReactWriter extends TSWriter {
         ? (inner.children ?? []).filter((it) => !(it instanceof P.ASTJSXEndTag))
         : []
     const only = children.length === 1 ? children[0]! : undefined
-    const text =
-      only instanceof P.ASTJSXText
-        ? only.value.trim()
-        : only
-          ? textValue(only instanceof P.ASTJSXExpression ? only.output : only)
-          : undefined
+    return only instanceof P.ASTJSXText
+      ? only.value.trim()
+      : only
+        ? textValue(only instanceof P.ASTJSXExpression ? only.output : only)
+        : undefined
+  }
+
+  /**
+   * What a table says in one of its states (`<empty>`, `<failed>`):  its words alone when it's one text
+   * (`<text color="grey">The queue is clear.</text>`, as the table's own component styles what it's handed),
+   * else as drawn.
+   * - `asProp`:  as a prop's whole value, `"The queue is clear."` or `{...}`;  else as a value.
+   */
+  protected stateSaid(node: P.ASTExpression, asProp = false): string {
+    const text = this.wordsOf(node)
     if (text !== undefined) {
       const quoted = this.quoted(text)
       return asProp ? (/["\\\n{}]/.test(text) ? `{${quoted}}` : `"${text}"`) : quoted
@@ -3506,6 +3893,7 @@ export class ReactWriter extends TSWriter {
   ASTVariableExpression(node: P.ASTVariableExpression): string {
     return isSelf(node) ? this.ASTSelfLiteral(node) : super.ASTVariableExpression(node)
   }
+
 
   /**
    * `object.property`, as React has it:
@@ -4305,6 +4693,28 @@ type DrawingAt = {
 /** An element's attribute:  its name, and its value (none for a bare one, `hidden`). */
 type Attribute = { name: string; value: P.ASTExpression | undefined }
 
+/** What a widget's parts read from its Spell tag:  see `ReactWriter.partSource()`. */
+type PartSource = {
+  /** The Spell tag:  the widget's, or one of its children's, for a part written for each. */
+  node: P.ASTJSXElement
+  /** Its attributes. */
+  attributes: Attribute[]
+  /** The attributes its parts hold as content (`"attribute label"`):  never a prop. */
+  held: Set<string>
+  /** The component an attribute goes to:  the first naming it. */
+  ownerOf: (name: string) => ComponentMap | PartMap | undefined
+  /** Its children by the slot each goes in (`in="actions"`). */
+  slotted: Map<string, P.ASTExpression[]>
+  /** Its children held by their tag (`"child content"`), by the tag. */
+  children: Map<string, P.ASTJSXElement>
+  /** Its children a part is written for, each (`PartMap.each`), with the `<for>`s and `<if>`s round them, by the tag. */
+  each: Map<string, P.ASTExpression[]>
+  /** Its other children:  `"rest"`. */
+  rest: P.ASTExpression[]
+  /** The element before it, which it holds (`"before"`). */
+  before: P.ASTJSXElement | undefined
+}
+
 /** A page's or view's member, as React has it. */
 type Member = {
   /** Its kind. */
@@ -4856,6 +5266,17 @@ function rootOf(node: P.ASTExpression): P.ASTExpression {
 }
 
 /** Is `name` an attribute a component takes as it is:  plain HTML's, `aria-*`, `data-*`, a handler? */
+/** The Spell UI event attribute `name` hears, by the event's name:  `on-ui-closed`, `onUi-closed` => `ui-closed`. */
+function uiEventOf(name: string): string | undefined {
+  const event = /^on-?(ui-?[A-Za-z][\w-]*)$/i.exec(name)?.[1]
+  return event && kebab(event).replace(/-+/g, "-").replace(/^ui(?=[a-z])/, "ui-")
+}
+
+/** Do `holds`, or any part they hold, hold the element before the widget (`"before"`)? */
+function holdsBefore(holds: Held[]): boolean {
+  return holds.some((it) => it === "before" || (typeof it !== "string" && !it.each && holdsBefore(it.holds ?? [])))
+}
+
 function isHTMLAttribute(name: string): boolean {
   return HTML_ATTRIBUTES.has(name) || /^(?:aria|data)-/.test(name) || /^on[A-Z]/.test(name)
 }

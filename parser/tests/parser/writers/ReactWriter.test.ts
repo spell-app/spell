@@ -1795,3 +1795,172 @@ describe("ReactWriter.namesType():  a type a written file names", () => {
     ).toBe(true)
   })
 })
+
+/** A desk's triage page:  a tab bar, a select of queues, a click popover off a button, a dialog asking first. */
+const TRIAGE_PAGE = `Triage Screen is a page
+	its "tab" is text
+	its "queue" is text
+	its "queues" is a list of text
+	its "asking" is yes or no
+	to pick (chosen as text)
+		set its queue to chosen
+	to ask
+		set its asking to yes
+	to stop asking
+		set its asking to no
+	to draw it
+		<stack spacing="md">
+			<tabs name="tab" appearance="segmented" aria-label="Tickets">
+				<tab label="Open" value="open" icon="inbox" />
+				<tab label="Closed" value="closed" icon="check circle" />
+			</tabs>
+			<dropdown search value={its queue} placeholder="Pick a queue" aria-label="Queue" onUi-changed={pick the event's detail's value}>
+				<item value="">Loading queues</item>
+				<for queue in its queues>
+					<item value={queue}>{queue}</item>
+				</for>
+			</dropdown>
+			<button icon="close" appearance="basic" size="small">Columns</button>
+			<popup open-on="click" position="bottom right">
+				<text>Pick the columns</text>
+			</popup>
+			<button onClick={ask}>Close the queue</button>
+			<modal visible={its asking} heading="Close the queue?" on-ui-closed={stop asking}>
+				<description>Its tickets are kept.</description>
+				<actions>
+					<button appearance="basic" onClick={stop asking}>Cancel</button>
+					<button color="red" onClick={stop asking}>Close it</button>
+				</actions>
+			</modal>
+		</stack>
+`
+
+/** The triage page, exported with the sample profile, no Spell UI:  its file. */
+function triage(contents = TRIAGE_PAGE, profile: OutputProfile = NO_SPELL_UI) {
+  const result = exported(contents, { profile })
+  return { ...result, page: result.files.get("features/cards/pages/TriageScreen.tsx") ?? "" }
+}
+
+describe("ReactWriter:  widgets of several parts (`holds`)", () => {
+  test("tabs:  the widget, its list, a trigger for each tab, its icon then its words;  `name` the page's state", () => {
+    const { page, cantWrite } = triage()
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"`)
+    expect(page).toContain(`import { CircleCheck, Inbox, X } from "lucide-react"`)
+    expect(page).toContain(`      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList aria-label="Tickets">
+          <TabsTrigger value="open">
+            <Inbox aria-hidden />
+            Open
+          </TabsTrigger>
+          <TabsTrigger value="closed">
+            <CircleCheck aria-hidden />
+            Closed
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>`)
+  })
+
+  test("a select:  its value and its change through `bind`, an item for each, a .map() round a <for>'s", () => {
+    const { page, warnings } = triage()
+    expect(page).toContain(`      <Select value={queue} onValueChange={(value) => handlePickChosen(value)}>
+        <SelectTrigger aria-label="Queue">
+          <SelectValue placeholder="Pick a queue" />
+        </SelectTrigger>
+        <SelectContent>
+          {queues.map((queue) => <SelectItem key={queue} value={queue}>{queue}</SelectItem>)}
+        </SelectContent>
+      </Select>`)
+    // what the app's parts can't take:  left out, and said
+    expect(warnings).toContain(`<item value="">:  the app's SelectItem takes no empty value, so it's left out`)
+    expect(warnings).toContain(`<dropdown search>:  none of the app's parts for it takes it, so it's left out`)
+    expect(warnings).toContain(`<tabs appearance>:  none of the app's parts for it takes it, so it's left out`)
+  })
+
+  test("a click popover (`popup[open-on=click]`):  the button before it its trigger, `with` as written, a value mapped", () => {
+    const { page } = triage()
+    expect(page).toContain(`      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="outline" size="sm">
+            <X aria-hidden />
+            Columns
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end">
+          <p>Pick the columns</p>
+        </PopoverContent>
+      </Popover>`)
+    // the button is drawn once, inside the popover
+    expect(page.match(/Columns/g)).toHaveLength(1)
+  })
+
+  test("a dialog:  open by its value, its close event's handler when it closes, header and footer when it has them", () => {
+    const { page } = triage()
+    expect(page).toContain(`      <Dialog open={asking} onOpenChange={(open) => { if (!open) handleStopAsking() }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Close the queue?</DialogTitle>
+            <DialogDescription>Its tickets are kept.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={handleStopAsking}>Cancel</Button>
+            <Button variant="destructive" onClick={handleStopAsking}>Close it</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>`)
+    // a dialog with no heading, description or actions:  no header, no footer
+    const { page: plain } = triage(
+      `Triage Screen is a page
+	its "asking" is yes or no
+	to draw it
+		<modal visible={its asking}>
+			<content><text>The queue</text></content>
+		</modal>
+`
+    )
+    expect(plain).toContain(`<Dialog open={asking}>
+      <DialogContent>
+        <p>The queue</p>
+      </DialogContent>
+    </Dialog>`)
+  })
+
+  test("a key naming an attribute:  it draws the tags that say so, the plain key or `leftOut` the rest", () => {
+    const hovered = `Triage Screen is a page
+	to draw it
+		<stack>
+			<link link="https://desk.example.com">Desk</link>
+			<popup position="bottom left"><text>The desk</text></popup>
+		</stack>
+`
+    const leftOut = { ...NO_SPELL_UI, leftOut: { popup: "a hover card:  the desk has none yet" } }
+    const { page, warnings } = triage(hovered, leftOut)
+    expect(warnings).toContain("<popup>, in page 'TriageScreen', is left out:  a hover card:  the desk has none yet")
+    expect(page).toContain(`        Desk
+      </a>`)
+    expect(page).not.toContain("Popover")
+    // the click one is drawn, though the plain key is left out
+    expect(triage(TRIAGE_PAGE, leftOut).page).toContain("<PopoverTrigger asChild>")
+  })
+})
+
+describe("ReactWriter:  a read that fails, drawn", () => {
+  test("an error message (`message[state=error]`):  its words and button props (`childProps`);  another message as ever", () => {
+    const { page } = triage(
+      `Triage Screen is a page
+	to draw it
+		<stack>
+			<message state="error" heading="Stuck">
+				<stack spacing="sm"><text>The queue is stuck.</text><button size="small">Retry</button></stack>
+			</message>
+			<message state="warning" heading="Slow">The queue is slow.</message>
+		</stack>
+`,
+      { ...NO_SPELL_UI, ui: { ...NO_SPELL_UI.ui, message: { component: "Note", from: "@/shared/note", props: { heading: "title" } } } }
+    )
+    expect(page).toContain(
+      `<Alert title="Stuck" description="The queue is stuck." action={<Button size="sm">Retry</Button>} />`
+    )
+    expect(page).toContain(`<Note title="Slow">The queue is slow.</Note>`)
+  })
+})

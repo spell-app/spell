@@ -85,9 +85,84 @@ export const SAMPLE_OUTPUT_PROFILE = defineOutputProfile({
         label: "ariaLabel"
       }
     },
-    tree: { element: "ui-tree", wrapper: "@/components/spell-ui/UiTree" }
+    tree: { element: "ui-tree", wrapper: "@/components/spell-ui/UiTree" },
+    // widgets of several parts (`holds`):  a tab bar, a dialog, a click popover, a select
+    tabs: {
+      component: "Tabs",
+      from: "@/components/ui/tabs",
+      bind: { value: "value", onChange: "onValueChange", parameter: "value", read: "value" },
+      holds: [
+        {
+          component: "TabsList",
+          props: { "aria-label": "aria-label" },
+          holds: [
+            { component: "TabsTrigger", each: "tab", props: { value: "value" }, holds: ["attribute icon", "attribute label"] }
+          ]
+        }
+      ]
+    },
+    modal: {
+      component: "Dialog",
+      from: "@/components/ui/dialog",
+      props: { visible: "open" },
+      events: { "ui-closed": { prop: "onOpenChange", parameter: "open", when: "!open" } },
+      holds: [
+        {
+          component: "DialogContent",
+          props: { class: "className" },
+          holds: [
+            {
+              component: "DialogHeader",
+              holds: [
+                { component: "DialogTitle", holds: ["attribute heading", "child header"] },
+                { component: "DialogDescription", holds: ["child description"] }
+              ]
+            },
+            "child content",
+            "rest",
+            { component: "DialogFooter", holds: ["child actions"] }
+          ]
+        }
+      ]
+    },
+    "popup[open-on=click]": {
+      component: "Popover",
+      from: "@/components/ui/popover",
+      holds: [
+        { component: "PopoverTrigger", with: ["asChild"], holds: ["before"] },
+        {
+          component: "PopoverContent",
+          props: { position: "align" },
+          values: { position: { "bottom left": "start", "bottom right": "end" } },
+          holds: ["rest"]
+        }
+      ]
+    },
+    dropdown: {
+      component: "Select",
+      from: "@/components/ui/select",
+      bind: { value: "value", onChange: "onValueChange", parameter: "value", read: "value" },
+      holds: [
+        {
+          component: "SelectTrigger",
+          props: { "aria-label": "aria-label" },
+          holds: [{ component: "SelectValue", props: { placeholder: "placeholder" } }]
+        },
+        {
+          component: "SelectContent",
+          holds: [{ component: "SelectItem", each: "item", props: { value: "value", disabled: "disabled" }, holds: ["rest"] }]
+        }
+      ]
+    },
+    // an error message, its words and its button as the alert's props (`childProps`);  other messages aren't alerts
+    "message[state=error]": {
+      component: "Alert",
+      from: "@/components/ui/alert",
+      props: { heading: "title" },
+      childProps: { text: "description", button: "action" }
+    }
   },
-  icons: { close: "X", search: "Search" },
+  icons: { close: "X", search: "Search", inbox: "Inbox", "check circle": "CircleCheck" },
   layout: {
     spacing: { none: "gap-0", xs: "gap-1", sm: "gap-2", md: "gap-4", lg: "gap-6", xl: "gap-8" },
     text: {
