@@ -2684,6 +2684,52 @@ describe("ReactWriter:  a page handed to a view", () => {
   })
 })
 
+describe("ReactWriter:  a page handing itself to a view, and a view asking what it is", () => {
+  test("`screen={it}` in a page:  its values, a setter for each, and its actions, by the names the view calls", () => {
+    const { files, cantWrite } = exported(
+      `${TICKET_SECTION_BAR}
+Ticket Screen is a ticket browser page
+	to clear it
+		set its note search to ""
+	to draw it
+		<ticket-section-bar screen={it} />
+`,
+      { profile: NO_SPELL_UI }
+    )
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/pages/TicketScreen.tsx")).toContain(
+      "<TicketSectionBar screen={{ section, setSection, noteSearch, setNoteSearch, clear: handleClear }} />"
+    )
+  })
+
+  test("`it is a <view>` in a view built on another:  known as each is written, its own component", () => {
+    const { files, cantWrite } = exported(
+      `a "ticket list" is a view
+	its "label" is
+		if it is a closed list
+			return "Closed"
+		return "Open"
+	to draw it
+		<text>{its label}</text>
+
+a "closed list" is a ticket list
+	its "page size" is a number
+
+a "desk page" is a thing
+	to draw it
+		<stack>
+			<ticket-list />
+			<closed-list page-size={5} />
+		</stack>
+`,
+      { profile: NO_SPELL_UI }
+    )
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/TicketList.tsx")).toContain("if (false) return")
+    expect(files.get("features/cards/components/ClosedList.tsx")).toContain("if (true) return")
+  })
+})
+
 /** A desk's summary page:  boxes, an id in code, icons, a table written out row by row, a note with its icon. */
 const SUMMARY_PAGE = `a "queue badge" is a view
 	its "icon" is text

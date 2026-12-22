@@ -4818,8 +4818,39 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
   /** `it`:  an item's or a lib function's thing (`todo`);  in a page or a view, not a value React has. */
   ASTSelfLiteral(node: P.ASTSelfLiteral | P.ASTVariableExpression): string {
     if (this.frame?.self) return this.frame.self
+    // a page handing itself to a view (`<view-switch screen={it}/>`):  its values, a setter for each, and its actions,
+    // as the view reads them off what it's handed (`screen.section`, `screen.setSection("notes")`)
+    if (this.frame?.kind === "page") return this.pageHanded(this.frame)
     if (this.frame) this.noteCantWrite(`'it', the ${this.frame.kind} itself, as a value`, node)
     return "this"
+  }
+
+  /** Is type `typeName`, as declared, type `wanted` (Spell's words or its name), or built on it? */
+  protected isOrIsBuiltOn(typeName: string, wanted: string): boolean {
+    const seen = new Set<string>()
+    for (let at = this.everyClass.get(typeName); at && !seen.has(at.type.name); ) {
+      const name = at.type.name
+      seen.add(name)
+      if (plainWords(name) === plainWords(wanted)) return true
+      at = this.everyClass.get(at.superType?.name ?? "")
+    }
+    return false
+  }
+
+  /** `frame`, a page, as the object a view it's handed to reads:  `{ section, setSection, pickPart: handlePickPart }`. */
+  protected pageHanded(frame: Frame): string {
+    const parts: string[] = []
+    for (const [spellName, member] of frame.members) {
+      // what a view changes or reads of it:  its own values, never what it works out (the view works that out itself)
+      if (member.kind === "state") {
+        parts.push(member.name)
+        if (member.setter) parts.push(member.setter)
+      } else if (member.kind === "handler") {
+        const key = this.nameOf(spellName, "method")
+        parts.push(key === member.name ? key : `${quotedKey(key)}: ${member.name}`)
+      }
+    }
+    return `{ ${parts.join(", ")} }`
   }
 
   /** `tight()`, but never two parentheses where one will do:  a read written as its data, `(todos ?? [])`, already has its own. */
@@ -4985,6 +5016,11 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     if (this.profile?.routing && name === "siteAddressOf") return this.siteAddress(node)
     if (this.profile?.routing && name === "showSitePart") return `navigate(${this.siteAddress(node)})`
     if (name === "isDefined" && first) return `${this.tight(first)} !== undefined`
+    // `it is an instance view`, in a component:  known as it's written, each view built on another its own component
+    if (name === "isOfType" && first && isSelf(unwrapped(first)) && !this.frame?.self && rest.length === 1) {
+      const wanted = textValue(rest[0])
+      if (wanted && this.frame) return String(this.isOrIsBuiltOn(this.frame.typeName, wanted))
+    }
     if (first && name in ROUNDING) return `Math.${ROUNDING[name]}(${this.bare(first)})`
     if (name === "now") return "new Date()"
     // a value worked out from what may still be arriving (`core.waitedValue(this, "matches", () => ...)`):
