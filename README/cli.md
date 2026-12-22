@@ -1176,7 +1176,17 @@ plain function components, its data through the app's RTK Query hooks, in the fi
     it says (`{ "ui-closed": { prop: "onOpenChange", parameter: "open", when: "!open" } }`);  `bind`:  a control's
     value and change, in a form, named outside one (`<tabs name="tab">`, the page's own state), or said outright.
   - A key may name one attribute and its value, `"popup[open-on=click]"`:  it draws the tags that say so, and the
-    plain key the rest;  `leftOut` takes the same keys.
+    plain key the rest;  `leftOut` takes the same keys.  The attribute it names isn't written again
+    (`"segment[class=Flush]"` writes no `className="Flush"`);  `"row[header=]"` names one with no value.
+  - An HTML element in place of a component, its name in small letters and no `from` (`{ component: "code" }`):
+    written as it is, never imported.
+  - A table written out row by row (`<row>`s), not a read shown as one:  the table entry's `rows` (shadcn's
+    `Table`), its rows and cells as `ui` says (`row`, `row[header=]`, a part for each `cell`);  without it, such a
+    table stops the export.  A whole number for one of React's number props is written as one (`colSpan={2}`).
+  - An `<icon>`, with `layout.icon`:  the app's icon component itself (`icons`), its `size` and `color` words its
+    classes (`<Inbox className="size-3 text-muted-foreground" aria-hidden />`), its `aria-label` kept;  an icon a
+    part holds (`"attribute icon"`) at the size of one saying none (`medium`).  One named by a value stops the
+    export.
   - `childProps`:  children handed to props by their tag (`{ text: "description", button: "action" }`), looking
     through one stack.
   - A dialog with no heading, and a popover opened from something that isn't a button, are written as the design

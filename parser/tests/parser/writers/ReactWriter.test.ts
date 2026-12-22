@@ -2304,3 +2304,130 @@ describe("ReactWriter:  the app's router (`routing`)", () => {
     expect(cantWrite.map((it) => it.what)).toContain("'showSitePart'")
   })
 })
+
+/** A desk's summary page:  boxes, an id in code, icons, a table written out row by row, a note with its icon. */
+const SUMMARY_PAGE = `Summary Screen is a page
+	its "kind" is text
+	to draw it
+		<stack>
+			<segment class="Flush">
+				<code>ticket_no</code>
+			</segment>
+			<segment><text>Open queues</text></segment>
+			<icon name="inbox" size="small" color="grey" />
+			<icon name="close" aria-label="Closed" />
+			<icon name={its kind} />
+			<message state="warning" icon="close">The queue is slow.</message>
+			<table>
+				<row header>
+					<cell columns="2">Queues</cell>
+				</row>
+				<for queue from 1 to 3>
+					<row>
+						<cell>Queue</cell>
+						<cell>{queue}</cell>
+					</row>
+				</for>
+			</table>
+		</stack>
+`
+
+/** The sample profile, no Spell UI, with the desk's parts for boxes, code, notes and tables, and its icons' look. */
+const SUMMARY_PROFILE: OutputProfile = {
+  ...NO_SPELL_UI,
+  ui: {
+    ...NO_SPELL_UI.ui,
+    segment: { component: "Box", from: "@/shared/box", holds: [{ component: "BoxBody", holds: ["rest"] }] },
+    "segment[class=Flush]": { component: "Box", from: "@/shared/box", with: ['className="p-0"'], holds: ["rest"] },
+    code: { component: "code", with: ['className="font-mono"'] },
+    "message[state=warning]": {
+      component: "Note",
+      from: "@/shared/note",
+      holds: ["attribute icon", { component: "NoteText", holds: ["rest"] }]
+    },
+    table: { ...(NO_SPELL_UI.ui.table as ComponentMap), rows: { component: "Table", from: "@/shared/table" } },
+    "row[header=]": {
+      component: "Row",
+      from: "@/shared/table",
+      holds: [{ component: "Head", each: "cell", props: { columns: "colSpan" }, holds: ["rest"] }]
+    },
+    row: {
+      component: "Row",
+      from: "@/shared/table",
+      holds: [{ component: "Cell", each: "cell", holds: ["rest"] }]
+    }
+  },
+  layout: {
+    ...NO_SPELL_UI.layout,
+    icon: { size: { small: "size-3", medium: "size-4" }, color: { grey: "text-muted" } }
+  }
+}
+
+/** The summary page, exported with `profile`:  its file. */
+function summary(profile: OutputProfile = SUMMARY_PROFILE) {
+  const result = exported(SUMMARY_PAGE, { profile })
+  return { ...result, page: result.files.get("features/cards/pages/SummaryScreen.tsx") ?? "" }
+}
+
+describe("ReactWriter:  Spell UI's tags as the app's own parts, with no Spell UI", () => {
+  test("a key naming an attribute (`segment[class=Flush]`):  the attribute isn't written again", () => {
+    const { page } = summary()
+    expect(page).toContain(`      <Box className="p-0">
+        <code className="font-mono">ticket_no</code>
+      </Box>`)
+    expect(page).not.toContain("Flush")
+    expect(page).toContain(`      <Box>
+        <BoxBody>
+          <p>Open queues</p>
+        </BoxBody>
+      </Box>`)
+  })
+
+  test("an HTML element (`code`):  written as it is, never imported", () => {
+    const { page } = summary()
+    expect(page).toContain(`<code className="font-mono">ticket_no</code>`)
+    expect(page).not.toMatch(/import .*\bcode\b/)
+  })
+
+  test("an <icon> (`layout.icon`):  the app's icon itself, its size and colour its classes;  a label kept", () => {
+    const { page, cantWrite } = summary()
+    expect(page).toContain(`import { Inbox, X } from "lucide-react"`)
+    expect(page).toContain(`      <Inbox className="size-3 text-muted" aria-hidden />`)
+    // no size:  the medium one
+    expect(page).toContain(`      <X className="size-4" aria-label="Closed" role="img" />`)
+    // named by a value:  not written yet, and said
+    expect(cantWrite.map((it) => it.what)).toEqual(["an icon named by a value"])
+  })
+
+  test("an icon a part holds (`attribute icon`):  at an <icon>'s medium size", () => {
+    expect(summary().page).toContain(`      <Note>
+        <X className="size-4" aria-hidden />
+        <NoteText>The queue is slow.</NoteText>
+      </Note>`)
+  })
+
+  test("a table written out row by row (`ui.table.rows`):  its rows and cells as `ui` says, a whole number a number", () => {
+    const { page } = summary()
+    expect(page).toContain(`      <Table>
+        <Row>
+          <Head colSpan={2}>Queues</Head>
+        </Row>
+        {getRange(1, 3).map((queue) => <Row key={queue}>
+          <Cell>Queue</Cell>
+          <Cell>{queue}</Cell>
+        </Row>)}
+      </Table>`)
+    // with no entry for it, it stops the export:  the read's table can't draw it
+    const { table, ...ui } = SUMMARY_PROFILE.ui
+    const { rows: _rows, ...readsOnly } = table as ComponentMap
+    expect(summary({ ...SUMMARY_PROFILE, ui: { ...ui, table: readsOnly } }).cantWrite.map((it) => it.what)).toContain(
+      "the table written out row by row, in page 'SummaryScreen'"
+    )
+  })
+
+  test("without `layout.icon`, an <icon> is drawn as `ui` says, as any tag:  none, so it stops the export", () => {
+    const { icon: _icon, ...layout } = SUMMARY_PROFILE.layout
+    const { cantWrite } = summary({ ...SUMMARY_PROFILE, layout })
+    expect(cantWrite.map((it) => it.what)).toContain("the tag <icon>")
+  })
+})

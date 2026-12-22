@@ -464,14 +464,30 @@ export class ReactWriter extends TSWriter {
    * with its value, `popup[open-on=click]`;  `undefined` for none.
    */
   protected attributeKeyed<T>(entries: Record<string, T>, node: P.ASTJSXElement): T | undefined {
+    return this.attributeKey(entries, node)?.entry
+  }
+
+  /** `attributeKeyed()`, and the attribute its key names (`open-on`). */
+  protected attributeKey<T>(
+    entries: Record<string, T>,
+    node: P.ASTJSXElement
+  ): { entry: T; attribute: string } | undefined {
     const word = this.tagOf(node).replace(/^ui-/, "")
     for (const [key, entry] of Object.entries(entries)) {
       const keyed = /^(?:ui-)?([\w-]+)\[([\w-]+)=([^\]]*)\]$/.exec(key)
       if (!keyed || keyed[1] !== word) continue
       const attribute = this.attributesOf(node).find((it) => it.name === keyed[2])
-      if (attribute && (textValue(attribute.value) ?? "") === keyed[3]) return entry
+      if (attribute && (textValue(attribute.value) ?? "") === keyed[3]) return { entry, attribute: attribute.name }
     }
     return undefined
+  }
+
+  /**
+   * The attribute naming the profile's `ui` entry drawing `node` (`message[state=warning]`:  `state`):  the entry
+   * says it already, so it isn't written again (a `class` the key names is no class of the app's).
+   */
+  protected keyedAttributeOf(node: P.ASTJSXElement): string | undefined {
+    return this.attributeKey(this.profile?.ui ?? {}, node)?.attribute
   }
 
   /**
@@ -1918,10 +1934,13 @@ export class ReactWriter extends TSWriter {
     // layout tag;  the rest left out, and said (never silently)
     const style = (node.attrs ?? []).find((it) => it.name === "style" && !it.error)
     let styled: string[] = []
+    const iconTag = this.isIconTag(node, word)
     if (style && !/^cursor:var\(--ui-control-cursor/.test(textValue(style.value) ?? "")) {
       const value = textValue(style.value)
       const { classes, left } =
-        value === undefined ? { classes: [], left: ["{...}"] } : this.styleClasses(value, LAYOUT_TAGS.has(word))
+        value === undefined
+          ? { classes: [], left: ["{...}"] }
+          : this.styleClasses(value, LAYOUT_TAGS.has(word) || iconTag)
       styled = classes
       if (left.length) {
         const said = value === undefined ? "{...}" : `"${left.join("; ")}"`
@@ -1933,9 +1952,22 @@ export class ReactWriter extends TSWriter {
     if (word === "slot") return this.slotDrawn(node)
     if (word === "form") return this.formDrawn(node)
     if (LAYOUT_TAGS.has(word)) return this.layoutDrawn(node, word, styled)
+    if (iconTag) return this.iconTagDrawn(node, styled)
     const view = this.viewTags.get(tag)
     if (view) return this.viewDrawn(node, view)
-    const mapped = this.profile?.views[tag.replace(/-/g, " ")] ?? this.uiMapFor(node)
+    let mapped = this.profile?.views[tag.replace(/-/g, " ")] ?? this.uiMapFor(node)
+    // a table written out row by row, not a read shown as one:  its own entry (`ComponentMap.rows`)
+    if (mapped && "component" in mapped && mapped.table && word === "table" && this.writtenRowByRow(node)) {
+      if (!mapped.rows) {
+        this.noteCantWrite(
+          `the table written out row by row${this.whereSaid}`,
+          node,
+          `the profile's table (\`ui.table\`, ${mapped.component}) draws a read shown as a table:  name the app's component for one written row by row (\`rows\`)`
+        )
+        return "null"
+      }
+      mapped = mapped.rows
+    }
     if (mapped && "component" in mapped)
       return mapped.holds ? this.partsDrawn(node, mapped) : this.componentDrawn(node, mapped)
     const isSpellUis = !!mapped || !!this.elements?.element(tag) || (!this.elements && tag.startsWith("ui-"))
@@ -1986,6 +2018,15 @@ export class ReactWriter extends TSWriter {
     const map = this.uiMapOf("button")
     if (map && "component" in map) return this.componentDrawn(node, map, extra)
     return this.jsxTag("button", ['type="button"', ...extra.props], extra.children)
+  }
+
+  /** Is `<table>` `node` written out row by row (a `<row>` in it), not a read shown as a table? */
+  protected writtenRowByRow(node: P.ASTJSXElement): boolean {
+    let found = false
+    forEachNode(node.children ?? [], (inner) => {
+      if (inner instanceof P.ASTJSXElement && this.tagOf(inner).replace(/^ui-/, "") === "row") found = true
+    })
+    return found
   }
 
   /** Does the profile say the app ships no Spell UI (`OutputProfile.spellUi`, `false`)?  Then no wrapper is written. */
@@ -2263,9 +2304,10 @@ export class ReactWriter extends TSWriter {
     const children: string[] = []
     let label: string | undefined
     let field: string | undefined
+    const keyed = this.keyedAttributeOf(node)
     for (const attribute of this.attributesOf(node)) {
       const { name: attributeName, value } = attribute
-      if (control.used.has(attributeName)) continue
+      if (control.used.has(attributeName) || attributeName === keyed) continue
       if (attributeName === "icon") {
         const icon = value && this.iconDrawn(value, node)
         if (icon) children.push(icon)
@@ -2458,8 +2500,9 @@ export class ReactWriter extends TSWriter {
     const source = this.partSource(node, map, attributes)
     this.emptyItemWords(map, source)
     const props = [...control.props]
+    const keyed = this.keyedAttributeOf(node)
     for (const attribute of attributes) {
-      if (control.used.has(attribute.name) || source.held.has(attribute.name)) continue
+      if (control.used.has(attribute.name) || source.held.has(attribute.name) || attribute.name === keyed) continue
       if (attribute.name === "name" && this.drawingAt.form && map.bind) {
         props.push(...(this.boundControl(attribute, map.bind, node) ?? []))
         continue
@@ -2504,6 +2547,9 @@ export class ReactWriter extends TSWriter {
     const { name, value } = attribute
     const prop = map.props?.[name]
     const values = map.values?.[name]
+    // a whole number for one of React's number props (`columns="8"`:  `colSpan={8}`), as its type says
+    const number = prop && NUMBER_PROPS.has(prop) && value ? textValue(value) : undefined
+    if (!values && number !== undefined && /^\d+$/.test(number)) return [`${prop}={${number}}`]
     if (!values) return [prop && value ? `${prop}=${this.attributeValue(value)}` : (prop ?? name)]
     const word = textValue(value)
     const mapped = word !== undefined ? values[word] : undefined
@@ -2634,7 +2680,10 @@ export class ReactWriter extends TSWriter {
       } else if (held.startsWith("attribute ")) {
         const value = source.attributes.find((it) => it.name === held.slice(10))?.value
         if (!value) continue
-        const shown = held === "attribute icon" ? this.iconDrawn(value, source.node) : this.childDrawn(value)
+        const shown =
+          held === "attribute icon"
+            ? this.iconDrawn(value, source.node, this.profile?.layout.icon?.size?.medium)
+            : this.childDrawn(value)
         if (shown) drawn.push(shown)
       } else if (held.startsWith("child ")) {
         const child = source.children.get(held.slice(6))
@@ -2994,6 +3043,16 @@ export class ReactWriter extends TSWriter {
 
   /** The component `map` names, imported:  its name here. */
   protected importedComponent(map: ComponentMap): string {
+    // an HTML element (`code`, `div`):  written as it is, never imported
+    if (isHTMLElementName(map.component)) return map.component
+    if (map.from === undefined) {
+      this.noteCantWrite(
+        `the profile's component '${map.component}'`,
+        undefined,
+        "it names no module to import it from (`from`):  only an HTML element, in small letters, needs none"
+      )
+      return map.component
+    }
     if (map.default) this.imported(map.from, `default as ${map.component}`)
     else
       this.imported(
@@ -3004,11 +3063,72 @@ export class ReactWriter extends TSWriter {
   }
 
   /**
+   * Is `node` an `<icon>` drawn as the app's icon component itself (`iconTagDrawn()`):  the app ships no Spell UI, its
+   * profile says how an icon looks (`layout.icon`), and its `ui` names no component for it?
+   */
+  protected isIconTag(node: P.ASTJSXElement, word: string): boolean {
+    return word === "icon" && this.noSpellUi && !!this.profile?.layout.icon && !this.uiMapFor(node)
+  }
+
+  /**
+   * `<icon name="clock outline" size="small" color="grey" />`:  the app's icon component, as `icon="..."` is
+   * (`iconDrawn()`), with the profile's classes for its size and colour (`layout.icon`):
+   * `<Clock className="size-3 text-muted-foreground" aria-hidden />`.
+   * - No size:  the profile's `medium`, Spell UI's own.
+   * - `aria-label`:  it says something, so it's kept, as an image (`role="img"`);  else hidden from a screen reader.
+   * - `styled`:  the classes of its own style's declarations (`layout.styles`).
+   * - A size, or a colour, the profile has no class for, or one given by a value:  left out, and said.
+   * - Named by a value (`name={its icon}`):  not written yet, and said.
+   */
+  protected iconTagDrawn(node: P.ASTJSXElement, styled: string[]): string {
+    const look = this.profile!.layout.icon!
+    const attributes = this.attributesOf(node)
+    const named = attributes.find((it) => it.name === "name")
+    const name = named?.value && textValue(named.value)
+    if (name === undefined) {
+      this.noteCantWrite(
+        "an icon named by a value",
+        node,
+        "the app's icons are components, one a name:  an icon whose name is only known as the page runs isn't written yet"
+      )
+      return "null"
+    }
+    const component = this.profile?.icons[name] ?? lucideComponentName(name)
+    if (!component) {
+      this.warn(`The icon '${name}' is left out:  the profile's icons don't name it, and it isn't a Lucide name`)
+      return ""
+    }
+    this.imported(this.profile?.iconsFrom ?? "lucide-react", component)
+    const classes: string[] = look.className ? [look.className] : []
+    for (const [what, words] of [
+      ["size", look.size],
+      ["color", look.color]
+    ] as const) {
+      const attribute = attributes.find((it) => it.name === what)
+      const word = attribute ? textValue(attribute.value) : what === "size" ? "medium" : undefined
+      if (attribute && word === undefined) {
+        this.warn(`<icon ${what}={...}>${this.whereSaid}:  a ${what} given by a value has no class, so it's left out`)
+        continue
+      }
+      if (word === undefined) continue
+      const found = words?.[word]
+      if (found) classes.push(found)
+      else if (attribute) this.warn(`<icon ${what}="${word}">:  the profile's layout has no class for it, so it's left out`)
+    }
+    classes.push(...styled)
+    const props = classes.length ? [`className="${classes.join(" ")}"`] : []
+    const label = attributes.find((it) => it.name === "aria-label")
+    if (label?.value) props.push(this.propWritten("aria-label", label.value), 'role="img"')
+    else props.push("aria-hidden")
+    return this.jsxTag(component, props, [])
+  }
+
+  /**
    * An icon, `icon="close"`, as the app's icon component:  `<X aria-hidden />`.
    * - The profile's `icons` first;  a Lucide name (`lucide:arrow-up-right`) is lucide-react's, `ArrowUpRight`.
    * - Any other:  noted, the export stops naming it.
    */
-  protected iconDrawn(value: P.ASTExpression, node: P.ASTNode): string | undefined {
+  protected iconDrawn(value: P.ASTExpression, node: P.ASTNode, classes?: string): string | undefined {
     const name = textValue(value)
     const component = name === undefined ? undefined : (this.profile?.icons[name] ?? lucideComponentName(name))
     if (!component) {
@@ -3019,7 +3139,7 @@ export class ReactWriter extends TSWriter {
       return undefined
     }
     this.imported(this.profile?.iconsFrom ?? "lucide-react", component)
-    return `<${component} aria-hidden />`
+    return classes ? `<${component} className="${classes}" aria-hidden />` : `<${component} aria-hidden />`
   }
 
   /**
@@ -5295,6 +5415,9 @@ const UI_BIND = { value: "value", onChange: "onUiChanged", parameter: "event", r
 /** Spell's layout words:  plain elements with the profile's classes, never a component (`ReactWriter.layoutDrawn()`). */
 const LAYOUT_TAGS = new Set(["stack", "text", "header", "link", "container"])
 
+/** React's props for HTML attributes that take a number, not text:  a whole number's written as one (`colSpan={8}`). */
+const NUMBER_PROPS = new Set(["colSpan", "rowSpan", "span", "tabIndex", "maxLength", "minLength", "rows", "cols"])
+
 /** The layout words whose children are each on a line of their own (`ReactWriter.onItsOwnLine`). */
 const BLOCK_TAGS = new Set(["stack", "container"])
 
@@ -5854,6 +5977,11 @@ function holdsHeld(holds: Held[], held: string): boolean {
 }
 
 /** Is `name` an attribute a component takes as it is:  plain HTML's, `aria-*`, `data-*`, a handler? */
+/** Is `component`, as a profile names it, an HTML element (`code`, `div`), not a component:  a small first letter. */
+function isHTMLElementName(component: string): boolean {
+  return /^[a-z]/.test(component)
+}
+
 function isHTMLAttribute(name: string): boolean {
   return HTML_ATTRIBUTES.has(name) || /^(?:aria|data)-/.test(name) || /^on[A-Z]/.test(name)
 }
