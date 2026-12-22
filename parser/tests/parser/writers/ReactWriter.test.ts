@@ -1441,6 +1441,56 @@ a "shop page" is a thing
   }`)
   })
 
+  test("value helpers:  a loop in turn, characters, upper case, pause, dialog, short date, a date joined", () => {
+    const { files, cantWrite } = shop(`a "sale" is a thing
+	its "ends" is a date
+	its "said" is
+		return "" & its ends
+
+a "board" is a view
+	its "wanted" is text starting at ""
+	its "stock" is a list of products
+	its "ends" is a date
+	its "shout" is
+		return its wanted as upper case
+	its "first one" is
+		set looking to its wanted
+		return the first item of (products in its stock where its name is looking)
+	its "in store" is
+		return the products in its stock where its in stock is yes
+	its "letters" is
+		return the characters of its wanted
+	to ring
+		pause for 50 msec
+		alert "Closing soon" titled "Shop"
+		alert "Closing"
+		if its ends as a short date is now as a short date
+			set its wanted to "today"
+	to draw it
+		<button onClick={ring it}>{its shout}</button>
+
+board app is an app
+	"board" is a new board
+	to draw it
+		<stack>{draw the board}</stack>
+`)
+    const page = files.get("features/cards/components/Board.tsx") ?? ""
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`stock.filter((product: Product) => product.name === looking)[0]`)
+    expect(page).not.toMatch(/async \(product/)
+    expect(page).toContain(`[...wanted]`)
+    expect(page).toContain(`wanted.toLocaleUpperCase()`)
+    expect(page).toContain(`await new Promise((resolve) => setTimeout(resolve, 50))`)
+    expect(page).toContain(`window.alert("Shop\\n\\nClosing soon")`)
+    expect(page).toContain(`window.alert("Closing")`)
+    expect(page).not.toContain(`await window.alert`)
+    expect(page).toContain(`shortDate(ends) === shortDate(new Date())`)
+    expect(page).toContain(`function shortDate(`)
+    expect([...files.values()].join("\n")).toContain(
+      `\${sale.ends ? new Date(sale.ends).toLocaleString(undefined, { dateStyle: "long" }) : ""}`
+    )
+  })
+
   test("things a read-only server sends with no id (I5):  none in their type;  a table's rows keyed by place", () => {
     const { files, cantWrite } = exported(
       `atlas is a web server at "https://atlas.example.com"

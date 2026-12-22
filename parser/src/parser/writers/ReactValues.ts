@@ -37,6 +37,23 @@ function timeOf(value: string): string {
   return `new Date(${value}).getTime()`
 }
 
+/** Is `kind` a type of the project's, by name (`Format`), not one of the plain kinds the writer names? */
+function isTypeName(kind: string | undefined): boolean {
+  return !!kind && /^[A-Z]/.test(kind) && !["Date", "Object", "List", "Array"].includes(kind)
+}
+
+/** Text in `how` (`toLocaleUpperCase`) case:  a type of the project's may hold nothing, which is no text. */
+function caseOf(how: string): ValueHelper {
+  return ([text], [kind]) =>
+    !text
+      ? undefined
+      : kind === "text" || kind === undefined
+        ? `${tight(text)}.${how}()`
+        : isTypeName(kind)
+          ? `(${text} ?? "").${how}()`
+          : undefined
+}
+
 /** A text search, `how` to compare (`includes`, `startsWith` ...), capitals ignored. */
 function textSearch(how: string): ValueHelper {
   return ([text, looking], [kind]) =>
@@ -74,12 +91,16 @@ function objectLiteral(options: Record<string, string>): string {
     .join(", ")} }`
 }
 
-/** A list's loop that waits for each item in Spell, `method` here:  not written for a function that waits (`await`). */
+/**
+ * A list's loop that waits for each item in Spell, `method` here:  Spell marks its function `async` though nothing in
+ * it waits once data is plain objects, so one with no `await` is written plain, with no `async`.
+ * - Not written for a function that does wait (`await`):  React has none to wait for in turn.
+ */
 function sequential(method: string): ValueHelper {
-  return ([list, callback], [kind]) =>
-    list && callback && isListKind(kind) && !/\b(?:await|async)\b/.test(callback)
-      ? `${tight(list)}.${method}(${callback})`
-      : undefined
+  return ([list, callback], [kind]) => {
+    if (!list || !callback || !isListKind(kind) || /\bawait\b/.test(callback)) return undefined
+    return `${tight(list)}.${method}(${callback.replace(/^async /, "")})`
+  }
 }
 
 /** Does function `callback`, as written, take the position too (`(card, position) => ...`)?  The writer hands those over from 1. */
@@ -96,6 +117,22 @@ const DATE_STYLE_OPTIONS: Readonly<Record<string, string>> = {
   "long time": `{ hour: "numeric", minute: "2-digit", second: "2-digit" }`,
   "date and time": `{ year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }`,
   timestamp: "iso"
+}
+
+/** Milliseconds in each unit `pauseFor` takes, as the core's `TIME_UNITS_MAP` (`ui.ts`). */
+const PAUSE_UNITS: Readonly<Record<string, number>> = {
+  millisecond: 1,
+  milliseconds: 1,
+  msec: 1,
+  second: 1000,
+  seconds: 1000,
+  sec: 1000,
+  minute: 60_000,
+  minutes: 60_000,
+  hour: 3_600_000,
+  hours: 3_600_000,
+  day: 86_400_000,
+  days: 86_400_000
 }
 
 /**
@@ -172,7 +209,9 @@ export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
   totalOf: ([list], [kind]) =>
     list && isListKind(kind) ? `${tight(list)}.reduce((total, n) => total + n, 0)` : undefined,
   duplicateList: ([list, ...rest], [kind]) => (list && isListKind(kind) && !rest.length ? `[...${list}]` : undefined),
-  valuesOf: ([list, ...rest], [kind]) => (list && isListKind(kind) && !rest.length ? `[...${list}]` : undefined),
+  // a list's items as a new one, or text's characters (by code point, as `getItemAt` counts them)
+  valuesOf: ([list, ...rest], [kind]) =>
+    list && (isListKind(kind) || kind === "text") && !rest.length ? `[...${list}]` : undefined,
   // a list of lists, as one
   mergeLists: ([lists, ...rest], [kind]) =>
     lists && isListKind(kind) && !rest.length ? `${tight(lists)}.flat()` : undefined,
@@ -202,17 +241,17 @@ export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
   // ## Text
   ////////////////
 
-  // text, or what the writer can't tell
-  upperCase: ([text], [kind]) =>
-    text && (kind === "text" || kind === undefined) ? `${tight(text)}.toLocaleUpperCase()` : undefined,
-  lowerCase: ([text], [kind]) =>
-    text && (kind === "text" || kind === undefined) ? `${tight(text)}.toLocaleLowerCase()` : undefined,
-  // `&` and `&&`:  one text, nothing said as "";  text and numbers as they are (a date is said in words:  not yet)
+  // text, what the writer can't tell, or a type of the project's (a choice of words):  nothing is no text
+  upperCase: ([text], [kind]) => caseOf("toLocaleUpperCase")([text!], [kind]),
+  lowerCase: ([text], [kind]) => caseOf("toLocaleLowerCase")([text!], [kind]),
+  // `&` and `&&`:  one text, nothing said as "";  text and numbers as they are, a date said in words as a drawing says it
   joined: ([left, right, separator = '""'], kinds) => {
-    if (!left || !right || kinds.slice(0, 2).some((kind) => kind === "date" || kind === "Date")) return undefined
+    if (!left || !right) return undefined
     const part = (value: string, kind: string | undefined) => {
       const literal = /^"((?:[^"\\`$]|\\.)*)"$/.exec(value)
       if (literal) return literal[1]!
+      if (kind === "date" || kind === "Date")
+        return `\${${tight(value)} ? new Date(${value}).toLocaleString(undefined, ${DATE_STYLE_OPTIONS.plain}) : ""}`
       return kind === "text" || kind === "number" ? `\${${value}}` : `\${${value} ?? ""}`
     }
     const between = part(separator, "text")
@@ -229,6 +268,35 @@ export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
   unicode: ([code]) => (code ? `unicode(${code})` : undefined),
   withCommas: ([number], [kind]) =>
     number && kind === "number" ? `${tight(number)}.toLocaleString("en-US")` : undefined,
+
+  ////////////////
+  // ## Waiting and talking
+  ////////////////
+
+  // `pause for 50 msec`:  a promise that resolves after the time, in milliseconds (units as the core's `TIME_UNITS_MAP`)
+  pauseFor: ([amount, units = '"seconds"']) => {
+    const times = PAUSE_UNITS[units.replace(/^"|"$/g, "")] ?? (/^"/.test(units) ? 1000 : undefined)
+    if (!amount || times === undefined) return undefined
+    const ms =
+      times === 1
+        ? amount
+        : /^\d+(?:\.\d+)?$/.test(amount)
+          ? String(Number(amount) * times)
+          : `${tight(amount)} * ${times}`
+    return `new Promise((resolve) => setTimeout(resolve, ${ms}))`
+  },
+  // `alert "..." titled "..."`:  the browser's own dialog, which has no title:  a title is the message's first line
+  // (the app names its own dialog helper in the profile, `OutputProfile.helpers`)
+  alert: ([message, options]) => {
+    if (!message) return undefined
+    const title = options && /^\{ title: ("(?:[^"\\]|\\.)*") \}$/.exec(options)?.[1]
+    if (options && !title && !/^"/.test(options)) return undefined
+    if (!title) return `window.alert(${message})`
+    const whole = /^"(?:[^"\\]|\\.)*"$/
+    return whole.test(message)
+      ? `window.alert(${title.slice(0, -1)}\\n\\n${message.slice(1)})`
+      : `window.alert(\`\${${title}}\\n\\n\${${message}}\`)`
+  },
 
   ////////////////
   // ## Numbers
@@ -259,6 +327,7 @@ export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
   // (`short`) or the person's clock is said as `Intl` says it by default
   dateAs: ([date, style]) => {
     const options = style && DATE_STYLE_OPTIONS[style.replace(/^"|"$/g, "")]
+    if (date && style && style.replace(/^"|"$/g, "") === "short") return `shortDate(${date})`
     if (!date || options === undefined) return undefined
     return options === "iso"
       ? `new Date(${date}).toISOString()`
@@ -397,6 +466,14 @@ export const HELPER_FUNCTIONS: Readonly<Record<string, string>> = {
     "function unicode(code: unknown): string {",
     "  const point = Number(code)",
     '  return code === null || code === undefined || !Number.isInteger(point) || point < 0 || point > 0x10ffff ? "" : String.fromCodePoint(point)',
+    "}"
+  ].join("\n"),
+  // `as a short date`:  `11/7`, with the year (`11/7/26`) when it isn't this year, in the app's locale
+  shortDate: [
+    "function shortDate(date: Date | string): string {",
+    "  const day = new Date(date)",
+    "  const thisYear = day.getFullYear() === new Date().getFullYear()",
+    '  return day.toLocaleString(undefined, { month: "numeric", day: "numeric", ...(thisYear ? {} : { year: "2-digit" }) })',
     "}"
   ].join("\n"),
   startOfDay: [

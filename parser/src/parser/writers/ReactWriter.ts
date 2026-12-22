@@ -4031,6 +4031,11 @@ export class ReactWriter extends TSWriter {
     return super.ASTAwaitExpression(node)
   }
 
+  /** What a step waits for, waited for:  `await text`;  but not the browser's own dialog, `window.alert()`, which waits for nothing. */
+  protected override waited(text: string): string {
+    return text.startsWith("window.alert(") ? text : super.waited(text)
+  }
+
   /** Does `node`'s call wait?  Never a read or write of a place:  `dataCall()` says itself where it's waited for. */
   /**
    * A loop, as `JSWriter` writes it;  and over a list a step reads or works out

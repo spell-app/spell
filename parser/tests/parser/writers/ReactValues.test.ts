@@ -23,6 +23,12 @@ function run(name: string, kinds: Array<string | undefined>, ...values: unknown[
   return new Function(...names, `${FUNCTIONS}\nreturn ${written}`)(...values)
 }
 
+/** `written`, a value helper's code over its first argument `a`, run on `value`. */
+function runWritten(written: string, value: unknown): unknown {
+  // oxlint-disable-next-line typescript/no-implied-eval -- runs the TypeScript the writer wrote, as the app would
+  return new Function("a", `${FUNCTIONS}\nreturn ${written}`)(value)
+}
+
 /** The core's own helper `name`, on `values`. */
 function inCore(name: string, ...values: unknown[]): unknown {
   return (core as unknown as Record<string, (...args: unknown[]) => unknown>)[name]!(...values)
@@ -60,7 +66,65 @@ describe("ReactValues", () => {
       'new Date(sent).toLocaleString(undefined, { hour: "numeric", minute: "2-digit" })'
     )
     expect(VALUE_HELPERS.dateAs!(["sent", '"timestamp"'], ["date"])).toBe("new Date(sent).toISOString()")
-    expect(VALUE_HELPERS.dateAs!(["sent", '"short"'], ["date"])).toBeUndefined()
+    expect(VALUE_HELPERS.dateAs!(["sent", '"nonsense"'], ["date"])).toBeUndefined()
+  })
+
+  test("a short date:  no year this year, two digits another;  as the core says it", () => {
+    expect(VALUE_HELPERS.dateAs!(["sent", '"short"'], ["date"])).toBe("shortDate(sent)")
+    const thisYear = new Date(new Date().getFullYear(), 10, 7, 9, 14)
+    const written = VALUE_HELPERS.dateAs!(["a", '"short"'], ["date", "text"])!
+    for (const date of [thisYear, new Date(2019, 0, 3)])
+      expect(runWritten(written, date), String(date)).toBe(inCore("dateAs", date, "short"))
+  })
+
+  test("a date joined to text:  said in words, as the core's plain style says it;  nothing is empty", () => {
+    const when = new Date(2026, 10, 7, 9, 14)
+    agrees(
+      "joined",
+      ["text", "date"],
+      [
+        ["", when],
+        ["", undefined]
+      ]
+    )
+    expect(VALUE_HELPERS.joined!(['"on "', "made"], ["text", "date"])).toContain("new Date(made).toLocaleString(")
+  })
+
+  test("text's characters, as a list;  upper and lower case of text, or a type's value that may be nothing", () => {
+    agrees("valuesOf", ["text"], [["abc"], [""], ["🂡🂢"]])
+    expect(VALUE_HELPERS.valuesOf!(["wanted"], ["text"])).toBe("[...wanted]")
+    agrees("upperCase", ["Format"], [["csv"], [undefined]])
+    agrees("lowerCase", ["Format"], [["CSV"], [undefined]])
+    expect(VALUE_HELPERS.upperCase!(["format"], ["Format"])).toBe('(format ?? "").toLocaleUpperCase()')
+    expect(VALUE_HELPERS.upperCase!(["format"], ["number"])).toBeUndefined()
+  })
+
+  test("a pause, in the unit it's said in;  a unit it can't tell isn't written", async () => {
+    expect(VALUE_HELPERS.pauseFor!(["50", '"msec"'], ["number", "text"])).toBe(
+      "new Promise((resolve) => setTimeout(resolve, 50))"
+    )
+    expect(VALUE_HELPERS.pauseFor!(["2", '"seconds"'], ["number", "text"])).toBe(
+      "new Promise((resolve) => setTimeout(resolve, 2000))"
+    )
+    expect(VALUE_HELPERS.pauseFor!(["delay"], ["number"])).toBe(
+      "new Promise((resolve) => setTimeout(resolve, delay * 1000))"
+    )
+    expect(VALUE_HELPERS.pauseFor!(["2", "unit"], ["number", undefined])).toBeUndefined()
+    const before = Date.now()
+    await runWritten(VALUE_HELPERS.pauseFor!(["a", '"msec"'], ["number", "text"])!, 20)
+    expect(Date.now() - before).toBeGreaterThanOrEqual(15)
+  })
+
+  test("a dialog:  the browser's own, a title its first line;  more than a title isn't written", () => {
+    expect(VALUE_HELPERS.alert!(['"Closing"'], ["text"])).toBe('window.alert("Closing")')
+    expect(VALUE_HELPERS.alert!(['"Closing"', '"Close"'], ["text", "text"])).toBe('window.alert("Closing")')
+    expect(VALUE_HELPERS.alert!(['"Closing"', '{ title: "Shop" }'], ["text", "Object"])).toBe(
+      'window.alert("Shop\\n\\nClosing")'
+    )
+    expect(VALUE_HELPERS.alert!(["words", '{ title: "Shop" }'], ["text", "Object"])).toBe(
+      'window.alert(`${"Shop"}\\n\\n${words}`)'
+    )
+    expect(VALUE_HELPERS.alert!(['"Closing"', '{ title: "Shop", size: "big" }'], ["text", "Object"])).toBeUndefined()
   })
 
   test("two digits:  05, -05, 12;  a random item is one of the list's", () => {
@@ -258,6 +322,13 @@ describe("ReactValues", () => {
       "cards.filter((card) => card.up)"
     )
     expect(VALUE_HELPERS.forEachSequential!(["cards", "async (card) => await show(card)"], ["list"])).toBeUndefined()
+    // nothing in it waits, though Spell marks it `async`:  plain
+    expect(VALUE_HELPERS.filterInTurn!(["cards", "async (card) => card.up"], ["list"])).toBe(
+      "cards.filter((card) => card.up)"
+    )
+    expect(VALUE_HELPERS.itemWhereInTurn!(["cards", "async (card) => card.up"], ["list"])).toBe(
+      "cards.find((card) => card.up)"
+    )
     const lastOf = (column: number[]) => column.at(-1)
     expect(run("pickFromEach", ["list"], [[1], [], [3]], lastOf)).toEqual([
       ...(inCore("pickFromEach", [[1], [], [3]], lastOf) as Iterable<number>)
