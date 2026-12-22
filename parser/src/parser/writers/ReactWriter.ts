@@ -27,7 +27,7 @@ import type {
   OutputRoutingProfile,
   PartMap
 } from "./OutputProfile"
-import { routeKeyOf } from "./ReactRoutes"
+import { routeKeyOf, slugOf } from "./ReactRoutes"
 import { HELPER_FUNCTIONS, HELPER_WORDS, VALUE_HELPERS, tight } from "./ReactValues"
 import { ReactWrappers, type ReactVersion } from "./ReactWrappers"
 
@@ -270,6 +270,7 @@ export class ReactWriter extends TSWriter {
       writer.ownFiles = parts.filter((part) => !imported.includes(part)).map(statementsOf)
       writer.section = profile.shell.section?.title ?? section ?? feature.replace(/[-_]+/g, " ")
       writer.sitePages = sitePagesIn(known.map(statementsOf))
+      writer.siteDialogs = siteDialogsIn(known.map(statementsOf))
       forEachNode(imported.map(statementsOf), (node) => {
         if (node instanceof P.ASTClassDeclaration) writer.importedTypes.add(node.type.name)
       })
@@ -403,6 +404,9 @@ export class ReactWriter extends TSWriter {
 
   /** The site's pages and their addresses, from the project's site (`it has a ... at "/..."`):  for `routing`. */
   protected sitePages: SitePage[] = []
+
+  /** The site's dialogs (`it has an Uptime dialog`), and the view each draws:  see `siteDialogsShown()`. */
+  protected siteDialogs: SiteDialog[] = []
 
   /** Each page's address after its route, by its component:  `/:picked/:tab?`, for the router (`ReactExport.routes`). */
   protected readonly routes = new Map<string, string>()
@@ -1180,6 +1184,8 @@ export class ReactWriter extends TSWriter {
     }
     // values written more than once:  named, above the component (J19)
     frame.literals = { nodes: literalsNamedIn(declaration), written: [] }
+    // the site's dialogs it shows:  whether each is open, its state
+    if (kind === "page" || kind === "view") frame.dialogs = this.siteDialogsShown(declaration)
 
     return this.inFrame(frame, () => {
       const name = this.componentName(typeName, kind, declaration)
@@ -1190,7 +1196,10 @@ export class ReactWriter extends TSWriter {
           .filter((property) => frame.members.get(property.property.value)!.kind === "state")
           .filter((property) => !inAddress.includes(property))
           .map((property) => this.useState(declaration, property, frame)),
-        ...drafts.map((getter) => this.draftState(declaration, getter, frame))
+        ...drafts.map((getter) => this.draftState(declaration, getter, frame)),
+        ...[...(frame.dialogs?.values() ?? [])].map(
+          (dialog) => `const [${dialog.open}, ${dialog.setter}] = useState(false)`
+        )
       ]
       // the reads first, so what reads them knows their names;  their hooks are written once the drawing's are known
       // a getter whose read isn't one of a hook's shapes:  a derived value, each read in it a hook of its own
@@ -1498,6 +1507,97 @@ export class ReactWriter extends TSWriter {
     return this.addressWritten(site, (name) => given.get(name), query)
   }
 
+  /**
+   * The site's dialogs that `declaration` shows (`show the Uptime dialog`, `core.showSitePart()`), by name:  the
+   * component showing one holds whether it's open, its state, as React has it (`siteDialogDrawn()`).
+   */
+  protected siteDialogsShown(declaration: P.ASTClassDeclaration): Map<string, ShownDialog> | undefined {
+    if (!this.siteDialogs.length) return undefined
+    const shown = new Map<string, ShownDialog>()
+    forEachNode(declaration, (node) => {
+      if (!isCoreCall(node) || (node as P.ASTScopedMethodInvocation).methodName !== "showSitePart") return
+      const dialog = this.siteDialogOf(node as P.ASTScopedMethodInvocation)
+      if (!dialog || shown.has(dialog.name)) return
+      const open = `${camel(slugOf(dialog.name))}Open`
+      shown.set(dialog.name, { dialog, open, setter: `set${upperFirst(open)}` })
+    })
+    return shown.size ? shown : undefined
+  }
+
+  /** The site's dialog `call` shows or closes (`core.showSitePart("Uptime dialog")`):  `undefined` for a page. */
+  protected siteDialogOf(call: P.ASTScopedMethodInvocation): SiteDialog | undefined {
+    const named = (call.args.args ?? [])[0] as P.ASTExpression | undefined
+    const words = named && unquoted(textValue(named) ?? "")
+    return words ? this.siteDialogs.find((it) => plainWords(it.name) === plainWords(words)) : undefined
+  }
+
+  /**
+   * `show the Uptime dialog`, `close the Uptime dialog` (`core.showSitePart()`, `core.closeSitePart()`):  its state set,
+   * `setUptimeDialogOpen(true)`;  `undefined` for a page, which isn't a dialog.
+   * - Closed outside the component that shows it, or shown for a thing (its view handed it):  noted.
+   */
+  protected siteDialogCall(call: P.ASTScopedMethodInvocation): string | undefined {
+    const dialog = this.siteDialogOf(call)
+    if (!dialog) return undefined
+    const shown = this.frame?.dialogs?.get(dialog.name)
+    const thing = (call.args.args ?? [])[1] as P.ASTExpression | undefined
+    if (call.methodName === "showSitePart" && thing && !(unwrapped(thing) instanceof P.ASTNothingLiteral)) {
+      this.noteCantWrite(`the ${dialog.name}, shown for a thing`, call, "a dialog is shown here for nothing yet")
+      return '""'
+    }
+    if (!shown) {
+      this.noteCantWrite(
+        `the ${dialog.name}, closed`,
+        call,
+        "the page or view showing a dialog holds whether it's open:  close it there"
+      )
+      return '""'
+    }
+    return `${shown.setter}(${call.methodName === "showSitePart"})`
+  }
+
+  /**
+   * One of the site's dialogs a component shows (`siteDialogsShown()`), drawn after its drawing:  the profile's dialog
+   * (`ui.modal`), its parts as its `holds` say, open while its state says, the view it draws inside.
+   * - Its heading as Spell's site shows it:  none for a dialog drawing a view, whose drawing heads it;  its words for
+   *   one of no view.
+   * - Its close event (`events["ui-closed"]`) sets its state:  the event's own value, when it's whether it's open.
+   */
+  protected siteDialogDrawn(shown: ShownDialog, at: P.ASTNode): string {
+    const map = this.profile?.ui.modal
+    const visible = map && "component" in map ? map.props?.visible : undefined
+    if (!map || !("component" in map) || !visible) {
+      this.noteCantWrite(
+        `the ${shown.dialog.name}`,
+        at,
+        "the profile names no component of the app's for a dialog that opens by a value (`ui.modal`, its `props.visible`)"
+      )
+      return ""
+    }
+    const node = new P.ASTJSXElement(at.match, { tagName: "ui-modal", children: [] })
+    const source = this.partSource(node, map, [])
+    const view = shown.dialog.view
+    if (view) {
+      const name = this.componentName(view, "view")
+      this.imported(`@component:${name}`, name)
+      source.drawn = { rest: [`<${name} />`] }
+      if (holdsHeld(map.holds ?? [], "attribute heading"))
+        this.warn(
+          `<modal>${this.whereSaid}, the ${shown.dialog.name}:  it has no heading, so the part of the app's that holds one is left out, and a screen reader has nothing to call it;  give it a heading`
+        )
+    } else source.drawn = { attributes: new Map([["heading", jsxText(shown.dialog.name)]]) }
+    const props = [`${visible}={${shown.open}}`]
+    const closed = map.events?.["ui-closed"]
+    if (closed)
+      props.push(
+        closed.parameter && closed.when === `!${closed.parameter}`
+          ? `${closed.prop}={${shown.setter}}`
+          : `${closed.prop}={(${closed.parameter ?? ""}) => ${closed.when ? `{ if (${closed.when}) ${shown.setter}(false) }` : `${shown.setter}(false)`}}`
+      )
+    props.push(...(map.with ?? []))
+    return this.jsxTag(this.importedComponent(map), props, this.heldDrawn(map.holds ?? [], source, map))
+  }
+
   /** The app's link to one of its pages (`routing.link`), imported:  React Router's `Link` by default. */
   protected linkComponent(routing: OutputRoutingProfile): string {
     return this.importedComponent(routing.link ?? { component: "Link", from: "react-router-dom" })
@@ -1757,6 +1857,9 @@ export class ReactWriter extends TSWriter {
       const classes = layout.article ?? `flex flex-col ${layout.spacing.sm ?? ""}`.trim()
       drawn = `<article${classProp(classes)}>${drawn.slice(2, -3)}</article>`
     }
+    // the site's dialogs it shows, after what it draws
+    const dialogs = [...(frame.dialogs?.values() ?? [])].map((it) => this.siteDialogDrawn(it, draw)).filter(Boolean)
+    if (dialogs.length) drawn = withLast(drawn, dialogs)
     return [...early, `return ${returnedJSX(drawn)}`].join("\n\n")
   }
 
@@ -2791,7 +2894,7 @@ export class ReactWriter extends TSWriter {
         }
         const name = this.importedComponent({ component: held.component, from: held.from ?? from ?? "" })
         drawn.push(this.jsxTag(name, [...props, ...(held.with ?? [])], inside))
-      } else if (held === "rest") drawn.push(...this.childrenDrawn(source.rest))
+      } else if (held === "rest") drawn.push(...(source.drawn?.rest ?? this.childrenDrawn(source.rest)))
       else if (held === "before") {
         if (!source.before) continue
         // what opens it is the app's button, so a keyboard reaches it:  anything else is drawn as it is, and said
@@ -2802,6 +2905,11 @@ export class ReactWriter extends TSWriter {
           )
         drawn.push(this.drawn(source.before))
       } else if (held.startsWith("attribute ")) {
+        const given = source.drawn?.attributes?.get(held.slice(10))
+        if (given !== undefined) {
+          drawn.push(given)
+          continue
+        }
         const value = source.attributes.find((it) => it.name === held.slice(10))?.value
         if (!value) continue
         const shown =
@@ -4842,6 +4950,11 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     // a date shown:  the thing it's shown in picks how dates look in Spell;  the app shows them one way, its helper's
     const args = name === "dateShown" ? (node.args.args ?? []).slice(0, 1) : (node.args.args ?? [])
     const [first, ...rest] = args
+    // one of the site's dialogs shown or closed:  its state, in the component showing it
+    if (name === "showSitePart" || name === "closeSitePart") {
+      const shown = this.siteDialogCall(node)
+      if (shown !== undefined) return shown
+    }
     // a page's address, and going to it, through the app's router (`routing`)
     if (this.profile?.routing && name === "siteAddressOf") return this.siteAddress(node)
     if (this.profile?.routing && name === "showSitePart") return `navigate(${this.siteAddress(node)})`
@@ -5513,6 +5626,26 @@ type Frame = {
   reloads?: boolean
   /** What `when creating it` sets its properties to, by Spell's name:  their state starts there (`startsSetBy()`). */
   starts?: Map<string, P.ASTExpression>
+  /** The site's dialogs it shows, by their name (`Uptime dialog`):  see `ReactWriter.siteDialogsShown()`. */
+  dialogs?: Map<string, ShownDialog>
+}
+
+/** One of the site's dialogs (`it has an Uptime dialog`):  see `siteDialogsIn()`. */
+type SiteDialog = {
+  /** Its words, as the site's line names it:  `Uptime dialog`. */
+  name: string
+  /** The view it draws, its type:  `Uptime`;  none for a dialog of no view of its own. */
+  view?: string
+}
+
+/** One of the site's dialogs, as the component showing it holds it:  whether it's open, its state. */
+type ShownDialog = {
+  /** The dialog. */
+  dialog: SiteDialog
+  /** Its state:  `uptimeDialogOpen`. */
+  open: string
+  /** Its state's setter:  `setUptimeDialogOpen`. */
+  setter: string
 }
 
 /** A component's read of a place, as one of its data hooks:  see `ReactWriter.dataHooks()`. */
@@ -5590,6 +5723,8 @@ type PartSource = {
   before: P.ASTJSXElement | undefined
   /** The part taking the widget's value (`PartMap.bind`), and its props for it:  `value={search}`, `onChange=...`. */
   bound?: { part: PartMap; props: string[] }
+  /** What a widget the export draws itself holds, drawn already (a site's dialog):  its `"rest"`, its attributes. */
+  drawn?: { rest?: string[]; attributes?: Map<string, string> }
 }
 
 /** A page's or view's member, as React has it. */
@@ -5918,6 +6053,18 @@ function lowerFirst(name: string): string {
 /** `name` with its first letter a capital. */
 function upperFirst(name: string): string {
   return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+/**
+ * JSX `drawn` with `last` drawn after what it holds:  inside it, when it's an element of the page's own taking more
+ * than a line, or a fragment;  else the two in a fragment.
+ */
+function withLast(drawn: string, last: string[]): string {
+  const lines = drawn.split("\n")
+  const tag = /^<([a-z][\w-]*)?[\s>]/.exec(drawn)?.[1] ?? ""
+  if (lines.length > 1 && lines.at(-1) === `</${tag}>`)
+    return [...lines.slice(0, -1), indented(last.join("\n")), lines.at(-1)].join("\n")
+  return wrapped("<>", [drawn.startsWith("<") ? drawn : `{${drawn}}`, ...last], "</>")
 }
 
 /** `statements` but their blank lines and comments. */
@@ -6249,6 +6396,27 @@ function sitePagesIn(files: P.ASTNode[][]): SitePage[] {
     if (node instanceof P.ASTStaticDefinition && node.name === "pages") entries(node.value)
   })
   return pages
+}
+
+/** The site's dialogs among `files` (`static dialogs`), each with the view it draws. */
+function siteDialogsIn(files: P.ASTNode[][]): SiteDialog[] {
+  const dialogs: SiteDialog[] = []
+  forEachNode(files, (node) => {
+    if (!(node instanceof P.ASTStaticDefinition) || node.name !== "dialogs") return
+    const list = unwrapped(node.value)
+    if (!(list instanceof P.ASTListExpression)) return
+    for (const item of list.items ?? []) {
+      const entry = unwrapped(item)
+      if (!(entry instanceof P.ASTObjectLiteral)) continue
+      const said = (key: string) => {
+        const value = propertyOf(entry, key)
+        return value && unquoted(textValue(value) ?? "")
+      }
+      const [name, view] = [said("name"), said("view")]
+      if (name) dialogs.push({ name, ...(view && { view }) })
+    }
+  })
+  return dialogs
 }
 
 /** Value `code` as a piece of an address, in a template string:  text encoded now, any other value as it's read. */

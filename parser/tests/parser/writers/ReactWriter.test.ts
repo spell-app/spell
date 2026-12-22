@@ -2573,6 +2573,75 @@ describe("ReactWriter:  the app's router (`routing`)", () => {
   })
 })
 
+/** A desk's site with its dialogs:  one drawing a view, one of no view of its own;  the queue showing them. */
+const DESK_DIALOGS = `desk app is a site
+	it has a Queue Screen at "/queue", named "Queue"
+	it has a Keyboard Help dialog
+	it has an About dialog
+
+Queue Screen is a page
+	to draw it
+		<stack>
+			<button onClick={show the Keyboard Help dialog}>Keys</button>
+			<button onClick={show the About dialog}>About</button>
+		</stack>
+
+a "keyboard help" is a view
+	to draw it
+		<stack>
+			<header>Keys</header>
+			<text>N for a new ticket</text>
+		</stack>
+`
+
+describe("ReactWriter:  the site's dialogs", () => {
+  test("a dialog shown:  the page showing it holds whether it's open, and draws the profile's dialog round its view", () => {
+    const { files, cantWrite, warnings } = exported(DESK_DIALOGS, { profile: NO_SPELL_UI })
+    expect(cantWrite).toEqual([])
+    const queue = files.get("features/cards/pages/QueueScreen.tsx") ?? ""
+    expect(queue).toContain(`import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"`)
+    expect(queue).toContain(`import { KeyboardHelp } from "../components/KeyboardHelp"`)
+    expect(queue).toContain(`export default function QueueScreen() {
+  const [keyboardHelpDialogOpen, setKeyboardHelpDialogOpen] = useState(false)
+  const [aboutDialogOpen, setAboutDialogOpen] = useState(false)
+
+  return (
+    <div className="flex flex-col">
+      <Button onClick={() => setKeyboardHelpDialogOpen(true)}>Keys</Button>
+      <Button onClick={() => setAboutDialogOpen(true)}>About</Button>
+      <Dialog open={keyboardHelpDialogOpen} onOpenChange={setKeyboardHelpDialogOpen}>
+        <DialogContent>
+          <KeyboardHelp />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={aboutDialogOpen} onOpenChange={setAboutDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>About dialog</DialogTitle>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}`)
+    // the view heads its dialog, as Spell's site draws it:  the app's title part left out, and said
+    expect(warnings).toContain(
+      "<modal>, in page 'QueueScreen', the Keyboard Help dialog:  it has no heading, so the part of the app's that holds one is left out, and a screen reader has nothing to call it;  give it a heading"
+    )
+  })
+
+  test("a dialog closed from a view it draws:  noted, as the page showing it holds whether it's open", () => {
+    const { cantWrite } = exported(
+      DESK_DIALOGS.replace(
+        "<text>N for a new ticket</text>",
+        "<button onClick={close the Keyboard Help dialog}>Done</button>"
+      ),
+      { profile: NO_SPELL_UI }
+    )
+    expect(cantWrite.map((it) => it.what)).toEqual(["the Keyboard Help dialog, closed"])
+  })
+})
+
 /** A desk's summary page:  boxes, an id in code, icons, a table written out row by row, a note with its icon. */
 const SUMMARY_PAGE = `a "queue badge" is a view
 	its "icon" is text
