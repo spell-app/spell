@@ -253,6 +253,30 @@ export type ComponentMap = Omit<ImportRef, "from"> & {
      * `"snake"`:  lower case, joined by `_`, `opened_at`.
      */
     ids?: "header" | "snake"
+    /**
+     * The table lets the person pick its columns itself (its own Columns menu), where the design picks them with one
+     * of its functions:  a table whose cells are drawn in a loop over what that function gives
+     * (`<for column in picked><cell {its title}>...`) is written with EVERY column, and the table picks.
+     * - `use`:  the design's function, by its words, a `...` for each value:  `"the shown columns of ... in ..."`;  its
+     *   first value every column, its second the name the picks are kept by.  Called anywhere else, it's written as its
+     *   first value:  every column, as the table shows what's picked.
+     * - `keptIn`:  the table's prop the name goes in:  `tablePreferenceKey={tableName}`.
+     * - `column`:  which of a column's fields is its id, its heading, and whether it starts unticked:
+     *   `{ id: "property", header: "title", hidden: "hidden" }` writes `columns.map((column) => ({ id: column.property,
+     *   header: column.title, cell: (row) => ... }))`;  the columns not unticked are its `shown` prop's
+     *   (`columns.filter((column) => !column.hidden).map((column) => column.property)`).
+     * - `keeps`:  Spell UI's events of the table it handles itself (`ui-column-resized`, its widths kept with its
+     *   picks):  the design's handler is left out, and said.
+     * - Each column's cell as the design draws it, the loop's column its own;  its other attributes (`width`) aren't
+     *   written, as a table's cells' never are.
+     * - A loop the export can't follow to the function stops it, as ever.
+     */
+    picks?: {
+      use: string
+      keptIn: string
+      column: { id: string; header: string; hidden?: string }
+      keeps?: string[]
+    }
   }
 }
 
@@ -291,7 +315,9 @@ export type PlaceMap = (
 
 /**
  * One path of a place (`PlaceMap.paths`), where its lists come another way than the place's others:
- * - `at`:  where it is on the app's server
+ * - `at`:  where it is on the app's server;  or another site's whole address (`https://status.example.com/api/status`),
+ *   read by the browser itself, with none of the app's headers (its sign-in):  a list read only, so far, the site
+ *   letting the app's address read it (CORS)
  * - `listsIn`:  the key its lists come wrapped under (`"results"`), or `false` for a bare list;  left out, the place's
  */
 export type PathMap = { at: string; listsIn?: string | false }

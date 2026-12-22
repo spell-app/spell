@@ -272,7 +272,8 @@ export class ReactData {
   readById(saved: ReactSaved): ReactHook | undefined {
     const path = this.collectionPath(saved)
     const appPath = path && this.appPath(saved.place, path)
-    if (!appPath) return undefined
+    // another site's address:  only a list is read from one so far (`readElsewhere()`)
+    if (!appPath || isElsewhere(appPath)) return undefined
     const type = saved.typeName
     const tag = this.tagOf(type)
     // an address holding its id (`/systems/{id}/status`):  the id there, else after it
@@ -328,6 +329,10 @@ export class ReactData {
     const idNamed = this.idNamed(saved)
     const asked = [...new Set(reads.flatMap((read) => read.filter((it) => it.asked).map((it) => it.name)))]
     const askedAlways = asked.length > 0 && !reads.some((read) => !read.length)
+    // another site's address (`https://...`):  read by the browser itself, never with the app's sign-in;  only a
+    // list as it comes, or wrapped, or one thing, so far:  any other stops the writer, as a place it can't read
+    const elsewhere = isElsewhere(appPath)
+    if (elsewhere && (saved.fromWire || asked.length)) return undefined
     const askedIn = asked.map((field) => `${field}: asked.${field}`).join(", ")
     const oneAsList = !one
       ? []
@@ -344,12 +349,16 @@ export class ReactData {
       tag,
       code: [
         `builder.query<${type}[], ${paramsType}>({`,
-        params.length ? `  query: (params) => ({ url: "${appPath}", params }),` : `  query: () => "${appPath}",`,
-        ...(listsIn && !saved.fromWire
-          ? [`  transformResponse: (page: { ${listsIn}: ${type}[] }) => page.${listsIn},`]
-          : []),
-        ...(saved.fromWire ? [] : oneAsList),
-        ...this.transformed(saved, "rows"),
+        ...(elsewhere
+          ? this.readElsewhere(appPath, params.length > 0, type, listsIn, one)
+          : [
+              params.length ? `  query: (params) => ({ url: "${appPath}", params }),` : `  query: () => "${appPath}",`,
+              ...(listsIn && !saved.fromWire
+                ? [`  transformResponse: (page: { ${listsIn}: ${type}[] }) => page.${listsIn},`]
+                : []),
+              ...(saved.fromWire ? [] : oneAsList),
+              ...this.transformed(saved, "rows")
+            ]),
         ...(saved.hasNoId
           ? [`  providesTags: [{ type: "${tag}", id: "LIST" }]${this.held(saved)}`]
           : [
@@ -377,7 +386,8 @@ export class ReactData {
   readListUnder(owner: ReactSaved, field: string, item: ReactSaved, one = false): ReactHook | undefined {
     const path = this.listUnderPath(owner, field)
     const appPath = path && this.appPath(owner.place, path)
-    if (!appPath) return undefined
+    // another site's address:  only a list is read from one so far (`readElsewhere()`)
+    if (!appPath || isElsewhere(appPath)) return undefined
     const type = item.typeName
     const tag = this.tagOf(type)
     return this.endpoint({
@@ -407,7 +417,8 @@ export class ReactData {
   write(saved: ReactSaved, kind: WriteKind): ReactHook | undefined {
     const path = this.collectionPath(saved)
     const appPath = path && this.appPath(saved.place, path)
-    if (!appPath) return undefined
+    // another site's address:  never written to from the app (`readElsewhere()`)
+    if (!appPath || isElsewhere(appPath)) return undefined
     const type = saved.typeName
     const tag = this.tagOf(type)
     const keepsNothing = this.keepsNothing(saved.place)
@@ -525,6 +536,30 @@ export class ReactData {
       : [`  transformResponse: (rows: ${type}[]) => rows.map(${saved.fromWire}),`]
   }
 
+  /**
+   * A read of another site's address (`https://...`), in place of `query` and `transformResponse`:  through a
+   * `fetchBaseQuery()` of its own (`ELSEWHERE`), which sends none of the app's headers (its sign-in):
+   * `queryFn: async (_params, api, extra) => { const answer = await elsewhere("https://...", api, extra); ... }`.
+   * - `listsIn`:  its list under that key;  `one`:  one thing, as a list of one;  else the list as it comes
+   */
+  private readElsewhere(url: string, takesParams: boolean, type: string, listsIn: string | undefined, one: boolean): string[] {
+    this.readsElsewhere = true
+    const data = listsIn
+      ? `(answer.data as { ${listsIn}: ${type}[] }).${listsIn}`
+      : one
+        ? `[answer.data as ${type}]`
+        : `answer.data as ${type}[]`
+    return [
+      `  queryFn: async (${takesParams ? "params" : "_params"}, api, extra) => {`,
+      `    const answer = await elsewhere(${takesParams ? `{ url: "${url}", params }` : `"${url}"`}, api, extra)`,
+      `    return answer.error ? { error: answer.error } : { data: ${data} }`,
+      "  },"
+    ]
+  }
+
+  /** A read of another site's address was written (`readElsewhere()`):  the api file declares `elsewhere`. */
+  private readsElsewhere = false
+
   /** A read's things come by a code (`transformed()`):  the api file writes `listByCode()`. */
   private needsListByCode = false
 
@@ -594,10 +629,12 @@ export class ReactData {
       .sort(([a], [b]) => Number(a.startsWith(".")) - Number(b.startsWith(".")) || a.localeCompare(b))
       .map(([module, names]) => `import type { ${names.join(", ")} } from "${module}"`)
     return [
+      ...(this.readsElsewhere ? ['import { fetchBaseQuery } from "@reduxjs/toolkit/query/react"', ""] : []),
       `import { ${object} } from "${from}"`,
       "",
       ...typeImports,
       "",
+      ...(this.readsElsewhere ? [ELSEWHERE, ""] : []),
       `export const ${this.apiName} = ${base}.injectEndpoints({`,
       "  endpoints: (builder) => ({",
       endpoints.join(",\n"),
@@ -818,3 +855,12 @@ function durationSaid(seconds: number): string {
         : [seconds, "second"]
   return many === 1 ? `${unit === "hour" ? "an" : "a"} ${unit}` : `${many} ${unit}s`
 }
+
+/** Is `appPath` another site's whole address (`https://status.example.com/api/status`), not a path on the app's server? */
+export function isElsewhere(appPath: string): boolean {
+  return /^https?:\/\//.test(appPath)
+}
+
+/** What reads another site's address (`ReactData.readElsewhere()`):  the browser's own request, none of the app's headers. */
+const ELSEWHERE = `// another site's address:  read by the browser itself, with none of the app's headers (its sign-in)
+const elsewhere = fetchBaseQuery()`

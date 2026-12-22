@@ -1210,6 +1210,15 @@ plain function components, its data through the app's RTK Query hooks, in the fi
   asks for that many (`useGetTicketsQuery({ limit: 20 })`);  else a note says it can't.
 - The app's naming habits:  `names.pages` (a page's own name), and for a table `table.columnsType` (its columns a
   typed memo, `ticketColumns`) and `table.ids: "snake"` (`opened_at`).
+- A table whose cells are drawn in a loop over the columns the person picked (`<for column in picked><cell ...>`),
+  where the app's table picks its columns itself (`table.picks`):  the table gets every column the design's pick is
+  made from (`use`, its function's words:  `"the shown columns of ... in ..."`), each `{ id, header, cell }` by the
+  column's fields (`column`), the name the picks are kept by in the table's prop for it (`keptIn`), and those not
+  unticked (`column.hidden`) shown from the start (`table.shown`).  Its events the app's table handles itself
+  (`keeps`, `ui-column-resized`) are left out, and said;  a loop it can't follow to the pick stops the export.
+  `<for picked in its drawn>`, `its drawn` a list of one made here (`[its shown]`), draws once.
+- A place's address may be another site's whole one (`at: "https://..."`):  a list read only, by the browser itself
+  with none of the app's headers (`fetchBaseQuery()`), so the site must let the app's address read it (CORS).
 - The app's router (`routing`, React Router's):  a link to one of its pages is its link component (`routing.link`),
   its address from the routes object (`ROUTES.work.ticketScreen`) or as text (`addresses: "literal"`), or the app's
   own function for it (`routing.paths`);  `go to` is `navigate(...)`;  a page's values in its address come from

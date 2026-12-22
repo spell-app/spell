@@ -222,7 +222,7 @@ export class ReactWriter extends TSWriter {
   protected readonly drawingImports = new Map<string, Set<string>>()
 
   /** Where the drawing being written is:  the form around it, the conditions it's under, its loops' variables. */
-  protected drawingAt: DrawingAt = { conditions: [], loops: new Map() }
+  protected drawingAt: DrawingAt = { conditions: [], loops: new Map(), named: new Map() }
 
   /** Writing a handler that waits:  a write is awaited, `await addTodo(todo).unwrap()`. */
   protected awaiting = false
@@ -558,6 +558,9 @@ export class ReactWriter extends TSWriter {
    * - else as ever, the function written after the component that calls it (`helpersOf()`)
    */
   ASTMethodInvocation(node: P.ASTMethodInvocation): string {
+    // the design's own pick of a table's columns, where the app's table picks them itself (`table.picks`):  every column
+    const picked = this.picksCallOf(node)
+    if (picked) return this.bare(picked.columns)
     const declared = node instanceof P.ASTScopedMethodInvocation ? undefined : this.functions.get(node.methodName)
     if (declared) {
       const words = node.methodName
@@ -2156,7 +2159,7 @@ export class ReactWriter extends TSWriter {
   protected drawing(declaration: P.ASTClassDeclaration, drawings: P.ASTPropertyDefinition[], frame: Frame): string {
     const draw = drawings.find((it) => it.property.value === "draw")
     if (!draw) return "return null"
-    this.drawingAt = { conditions: [], loops: new Map() }
+    this.drawingAt = { conditions: [], loops: new Map(), named: new Map() }
     this.onItsOwnLine = true
     const root = frame.kind === "page" ? returnedBy(draw.method!) : undefined
     this.pageRoot = root ? unwrapped(root) : undefined
@@ -4263,7 +4266,88 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
 
   /** `<for word in its words>` (`core.drawEach(list, each)`):  `words.map((word) => <span key={word}>...</span>)`. */
   protected eachDrawn(list: P.ASTExpression, each: P.ASTExpression): string {
+    // a list of one made here (`its "drawn" is [its shown]`, so Spell draws it again as that changes):  what it draws,
+    // once, its item named by what it is;  React draws it again anyway
+    const only = this.onlyItemOf(list)
+    const method = unwrapped(each)
+    const value = method instanceof P.ASTMethodDefinition ? returnedBy(method) : undefined
+    const variable =
+      method instanceof P.ASTMethodDefinition && method.args?.[0] instanceof P.ASTVariableExpression
+        ? method.args[0].name
+        : undefined
+    if (only && value && variable) {
+      const written = this.valuesSet.get(variable)
+      this.valuesSet.set(variable, this.bare(only))
+      this.drawingAt.named.set(variable, only)
+      try {
+        return this.drawn(value)
+      } finally {
+        if (written === undefined) this.valuesSet.delete(variable)
+        else this.valuesSet.set(variable, written)
+        this.drawingAt.named.delete(variable)
+      }
+    }
     return this.mapped(this.listCode(list), unwrapped(each), this.itemTypeOf(list))
+  }
+
+  /** The one item of `list`, when it's a list of one made here (`[its shown]`, or a value of its own that is one). */
+  protected onlyItemOf(list: P.ASTExpression): P.ASTExpression | undefined {
+    const inner = this.valueOf(list)
+    const items =
+      inner instanceof P.ASTListExpression || inner instanceof P.ASTArrayLiteral
+        ? ((inner.items ?? []) as P.ASTExpression[])
+        : undefined
+    return items?.length === 1 ? items[0] : undefined
+  }
+
+  /**
+   * What `node` stands for, as far as it can be followed here:  a value of the page's or view's own (`its shown`), its
+   * one expression;  a loop's item drawn once (`eachDrawn()`), that item;  else `node` itself.
+   */
+  protected valueOf(node: P.ASTExpression, seen = new Set<string>()): P.ASTExpression {
+    let inner = unwrapped(node)
+    while (inner instanceof P.ASTAwaitExpression) inner = unwrapped(inner.expression)
+    if (inner instanceof P.ASTVariableExpression && !isSelf(inner)) {
+      const named = this.drawingAt.named.get(inner.name)
+      return named && !seen.has(inner.name) ? this.valueOf(named, seen.add(inner.name)) : inner
+    }
+    if (inner instanceof P.ASTPropertyExpression && isSelf(unwrapped(inner.object))) {
+      const name = inner.property.value
+      const declaration = this.frame && this.classes.get(this.frame.typeName)
+      const getter = declaration && gettersOf(declaration).find((it) => it.property.value === name)
+      const value = getter && returnedBy(getter.get!)
+      return value && !seen.has(name) ? this.valueOf(value, seen.add(name)) : inner
+    }
+    return inner
+  }
+
+  /** The profile's table's column picks (`table.picks`), when it has them. */
+  protected get tablePicks(): NonNullable<NonNullable<ComponentMap["table"]>["picks"]> | undefined {
+    const map = this.uiMapOf("table")
+    return map && "component" in map ? map.table?.picks : undefined
+  }
+
+  /**
+   * A call of the design's function picking a table's columns (`table.picks.use`), its two values:  every column, and
+   * the name the picks are kept by;  `undefined` for any other.
+   * - A function whose first value is a list is called on it (`the shown columns of (columns as a list) in ...`):  its
+   *   words say `list` there.
+   */
+  protected picksCallOf(node: P.ASTNode | undefined): { columns: P.ASTExpression; name: P.ASTExpression } | undefined {
+    const picks = this.tablePicks
+    if (!picks || !(node instanceof P.ASTMethodInvocation) || isCoreCall(node)) return undefined
+    const words = node.methodName
+      .replace(/\$[A-Za-z0-9]+/g, "...")
+      .replace(/_+/g, " ")
+      .trim()
+    const args = (node.args?.args ?? []) as P.ASTExpression[]
+    if (node instanceof P.ASTScopedMethodInvocation) {
+      if (isSelf(unwrapped(node.thing)) || words.replace(/\blist\b/, "...") !== picks.use || args.length !== 1)
+        return undefined
+      return { columns: node.thing, name: args[0]! }
+    }
+    if (!this.functions.has(node.methodName) || words !== picks.use || args.length !== 2) return undefined
+    return { columns: args[0]!, name: args[1]! }
   }
 
   /** A list as `.map()` is called on it:  `todos?` when it's read from a place, and so nothing until it answers. */
@@ -4580,6 +4664,9 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     const table = said.get("items")
     if (table instanceof P.ASTJSXElement && this.tagOf(table).replace(/^ui-/, "") === "table" && each)
       return this.tableDrawn(call, listCode, read, each, itemType, said)
+    // a list of one made here (`its "drawn" is [its shown]`), its item a value that waits:  drawn once, as `eachDrawn()`
+    // draws one;  what it draws waits on that value's read itself
+    if (!read && each && this.onlyItemOf(list)) return this.eachDrawn(list, each)
     const drawn = each ? this.mapped(read ? `${listCode}?` : listCode, each, itemType) : listCode
     const branches: Array<[string, string]> = []
     if (read && said.has("waiting")) {
@@ -4632,17 +4719,21 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     const elements = (cells instanceof P.ASTJSXFragment ? (cells.children ?? []) : cells ? [cells] : []).filter(
       (it): it is P.ASTJSXElement => it instanceof P.ASTJSXElement && this.tagOf(it).replace(/^ui-/, "") === "cell"
     )
-    // cells drawn in a loop of their own (`<for column in picked><cell ...>`):  its columns are known only as it runs,
-    // and the table component takes them as written
+    // cells drawn in a loop of their own (`<for column in picked><cell ...>`):  its columns are known only as it runs;
+    // a table that picks its columns itself (`table.picks`) takes every column the design's pick is made from, else
+    // the table component takes them as written
     const looped = (cells instanceof P.ASTJSXFragment ? (cells.children ?? []) : cells ? [cells] : []).find((it) => {
       const inner = unwrapped(it instanceof P.ASTJSXExpression && it.output ? it.output : it)
       return isCoreCall(inner) && /^draw(?:Each|Read)$/.test((inner as P.ASTScopedMethodInvocation).methodName)
     })
-    if (looped) {
+    const picks = looped ? this.columnsPicked(looped) : undefined
+    if (looped && !picks) {
       this.noteCantWrite(
         "a table's cells drawn in a loop",
         looped,
-        "its columns are known only as it runs, and the profile's table takes its columns as written (`ui.table`)"
+        table.picks
+          ? `its columns are known only as it runs, and they aren't the columns '${table.picks.use}' picks (\`table.picks\`)`
+          : "its columns are known only as it runs, and the profile's table takes its columns as written (`ui.table`)"
       )
       return "null"
     }
@@ -4657,47 +4748,61 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
             .replace(/^_|_$/g, "")
         : title
     if (itemType) this.drawingAt.loops.set(variable, itemType)
+    // a cell's text is part of its line:  a `<span>`, never a paragraph
+    const cellDrawn = (cell: P.ASTJSXElement) => {
+      const outer = this.onItsOwnLine
+      this.onItsOwnLine = false
+      try {
+        return this.fragment(cell.children ?? [])
+      } finally {
+        this.onItsOwnLine = outer
+      }
+    }
     let columns: string[]
     try {
-      columns = elements.map((cell) => {
-        const title =
-          this.attributesOf(cell)
-            .map((it) => textValue(it.value))
-            .find((it) => it !== undefined && it !== "") ?? ""
-        // a cell's text is part of its line:  a `<span>`, never a paragraph
-        const outer = this.onItsOwnLine
-        this.onItsOwnLine = false
-        let drawn: string
-        try {
-          drawn = this.fragment(cell.children ?? [])
-        } finally {
-          this.onItsOwnLine = outer
-        }
-        return `{ id: ${JSON.stringify(idOf(title))}, header: ${JSON.stringify(title)}, cell: (${row}${typed}) => ${drawn} }`
-      })
+      columns = picks
+        ? [this.pickedColumns(picks, (cell) => `cell: (${row}${typed}) => ${cellDrawn(cell)}`)]
+        : elements.map((cell) => {
+            const title =
+              this.attributesOf(cell)
+                .map((it) => textValue(it.value))
+                .find((it) => it !== undefined && it !== "") ?? ""
+            return `{ id: ${JSON.stringify(idOf(title))}, header: ${JSON.stringify(title)}, cell: (${row}${typed}) => ${cellDrawn(cell)} }`
+          })
     } finally {
       this.drawingAt.loops.delete(variable)
     }
-    let columnsProp = `{[\n${indented(columns.join(",\n"))}\n]}`
+    // picked:  every column, made as it runs;  else each written out
+    const listed = (it: string[]) => (picks ? it[0]! : `[\n${indented(it.join(",\n"))}\n]`)
+    let columnsProp = `{${listed(columns)}}`
     if (columnsType) {
       const type = columnsType.name ?? columnsType.type
       this.imported(columnsType.from, `type ${columnsType.name ? `${columnsType.name} as ${columnsType.type}` : type}`)
       let memo = `${row}Columns`
       for (let n = 2; this.frame!.columns!.some((it) => it.startsWith(`const ${memo} =`)); n++)
         memo = `${row}Columns${n}`
-      const deps = method instanceof P.ASTMethodDefinition ? this.depsOf(method, this.frame!) : []
+      // picked:  the page's or view's own values the columns written read (not what only a cell's attributes, never
+      // written, read:  its kept width);  else those the design's cells read
+      const deps = picks
+        ? this.depsWritten(listed(columns))
+        : method instanceof P.ASTMethodDefinition
+          ? this.depsOf(method, this.frame!)
+          : []
       this.frame!.columns!.push(
-        `const ${memo} = useMemo<${columnsType.type}<${this.plainType(itemType!)}>[]>(() => [\n${indented(columns.join(",\n"))}\n], [${deps.join(", ")}])`
+        `const ${memo} = useMemo<${columnsType.type}<${this.plainType(itemType!)}>[]>(() => ${listed(columns)}, [${deps.join(", ")}])`
       )
       columnsProp = `{${memo}}`
     }
     const props = [
       ...(table.label ? [`${table.label}=${this.quoted(this.tableLabelOf(said.get("items"), list))}`] : []),
+      ...(picks && table.picks ? [`${table.picks.keptIn}={${this.bare(picks.name)}}`] : []),
       `${table.columns}=${columnsProp}`,
       `${table.rows}={${list}${read ? " ?? []" : ""}}`
     ]
+    // the columns picked from:  those not unticked show from the start
+    if (picks && table.shown) props.push(`${table.shown}={${this.shownPicked(picks)}}`)
     // every column the design draws shows from the start, where the table would hide some until they're picked
-    if (table.shown && this.frame?.constants) {
+    else if (table.shown && this.frame?.constants) {
       const ids = elements.map((cell) =>
         JSON.stringify(
           idOf(
@@ -4712,6 +4817,8 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       this.frame.constants.set(constant, `const ${constant} = [${ids.join(", ")}]`)
       props.push(`${table.shown}={${constant}}`)
     }
+    // the table's own attributes the profile maps (`props`):  `resizable-columns` as `resizableColumns`
+    props.push(...this.tableProps(map, said.get("items")))
     // each row told apart by its id;  a thing with none (a read-only server's, I5) by its place in the list
     if (table.rowId && itemType && this.dataTypes.get(itemType)?.hasId) {
       const id = `${row}.${this.idNameOf(itemType)}`
@@ -4743,6 +4850,94 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     if (empty && table.empty) props.push(`${table.empty}=${this.stateSaid(empty, true)}`)
     const drawn = this.jsxTag(name, props, [])
     return instead && read ? ternaryChain([[`${read.shownAs ?? read.name}Error`, instead]], drawn) : drawn
+  }
+
+  /**
+   * The columns a table's cell loop draws (`<for column in picked><cell ...>`), when they're the design's pick
+   * (`table.picks`):  the list the loop runs over, the two values the pick is made with, the loop's variable, its one
+   * cell, and what a column is;  `undefined` when they aren't, or can't be followed there.
+   * - Followed through the page's or view's own values and a loop drawn once (`valueOf()`):  `picked`, of
+   *   `<for picked in its drawn>`, `its drawn` being `[its shown]` and `its shown` the pick.
+   */
+  protected columnsPicked(looped: P.ASTExpression): PickedColumns | undefined {
+    const inner = unwrapped(looped instanceof P.ASTJSXExpression && looped.output ? looped.output : looped)
+    if (!this.tablePicks || !isCoreCall(inner)) return undefined
+    const called = (inner as P.ASTScopedMethodInvocation).methodName
+    if (called !== "drawEach" && called !== "drawRead") return undefined
+    const [listed, each] = ((inner as P.ASTScopedMethodInvocation).args.args ?? []) as P.ASTExpression[]
+    // a loop over what waits (`core.drawRead()`) is handed its list as a function returning it
+    const list = listed instanceof P.ASTMethodDefinition ? returnedBy(listed) : listed
+    const method = each && unwrapped(each)
+    if (!list || !(method instanceof P.ASTMethodDefinition) || !(method.args?.[0] instanceof P.ASTVariableExpression))
+      return undefined
+    const call = this.picksCallOf(this.valueOf(list))
+    const value = returnedBy(method)
+    const drawn = (value instanceof P.ASTJSXFragment ? (value.children ?? []) : value ? [value] : []).filter(
+      (it) => !(it instanceof P.ASTJSXEndTag) && !(it instanceof P.ASTJSXText && !it.value.trim())
+    )
+    const [cell] = drawn
+    if (!call || drawn.length !== 1 || !(cell instanceof P.ASTJSXElement) || this.tagOf(cell).replace(/^ui-/, "") !== "cell")
+      return undefined
+    return { list, ...call, variable: method.args[0].name, cell, itemType: this.itemTypeOf(call.columns) }
+  }
+
+  /**
+   * Every column picked from, each `{ id, header, cell }`, as it runs:
+   * `shown.map((column) => ({ id: column.property, header: column.title, cell: (row) => ... }))`.
+   * - `cell`:  the column's `cell: ...`, its cell drawn while the loop's column is known.
+   */
+  protected pickedColumns(picked: PickedColumns, cell: (cell: P.ASTJSXElement) => string): string {
+    const { column } = this.tablePicks!
+    const name = this.nameOf(picked.variable, "variable")
+    if (picked.itemType) this.drawingAt.loops.set(picked.variable, picked.itemType)
+    try {
+      const fields = `id: ${name}.${this.pickedField(picked, column.id)}, header: ${name}.${this.pickedField(picked, column.header)}`
+      return `${this.bare(picked.list)}.map((${name}) => ({ ${fields}, ${cell(picked.cell)} }))`
+    } finally {
+      this.drawingAt.loops.delete(picked.variable)
+    }
+  }
+
+  /** The ids of the columns picked from that show from the start:  each not unticked (`picks.column.hidden`). */
+  protected shownPicked(picked: PickedColumns): string {
+    const { column } = this.tablePicks!
+    const name = this.nameOf(picked.variable, "variable")
+    const hidden = column.hidden ? `.filter((${name}) => !${name}.${this.pickedField(picked, column.hidden)})` : ""
+    return `${this.bare(picked.list)}${hidden}.map((${name}) => ${name}.${this.pickedField(picked, column.id)})`
+  }
+
+  /** A column's field, by Spell's name (`property`), as what a column is calls it. */
+  protected pickedField(picked: PickedColumns, spellName: string): string {
+    const field = picked.itemType
+      ? this.dataTypes.get(picked.itemType)?.fields.find((it) => it.spellName === spellName)
+      : undefined
+    return field?.wireName ?? this.nameOf(spellName, "property")
+  }
+
+  /**
+   * The props a table drawn from a list (`tableDrawn()`) takes from its `<table>`'s own attributes, as the profile's
+   * table maps them (`props`):  `resizable-columns` as `resizableColumns`;  its events the table handles itself
+   * (`table.picks.keeps`) are left out, and said.
+   */
+  protected tableProps(map: ComponentMap, shownIn: P.ASTExpression | undefined): string[] {
+    const element = shownIn && unwrapped(shownIn)
+    if (!(element instanceof P.ASTJSXElement)) return []
+    const props: string[] = []
+    for (const { name, value } of this.attributesOf(element)) {
+      const event = uiEventOf(name)
+      if (event && this.tablePicks?.keeps?.includes(event)) {
+        this.warn(`<table ${name}>${this.whereSaid}:  left out, as the app's table handles it itself`)
+        continue
+      }
+      const prop = map.props?.[name]
+      if (!prop) continue
+      // a bare attribute (`resizable-columns`):  a bare prop
+      const inner = value && unwrapped(value)
+      const bare = !inner || (inner instanceof P.ASTBooleanLiteral && inner.value)
+      const text = bare ? undefined : textValue(inner)
+      props.push(bare ? prop : text !== undefined ? `${prop}=${this.quoted(text)}` : `${prop}={${this.bare(inner)}}`)
+    }
+    return props
   }
 
   /** What a table's state (`<empty>`, `<failed>`) says when it's one text alone, its words;  else `undefined`. */
@@ -5345,6 +5540,8 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
 
   /** A call;  a read written as its hook's data (`readsWritten`) is there already, and waits for nothing. */
   override ASTScopedMethodInvocation(node: P.ASTScopedMethodInvocation): string {
+    const picked = this.picksCallOf(node)
+    if (picked) return this.bare(picked.columns)
     return this.readsWritten.get(node) ?? super.ASTScopedMethodInvocation(node)
   }
 
@@ -5353,6 +5550,9 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     const inner = unwrapped(node.expression)
     const read = this.readsWritten.get(inner)
     if (read) return read
+    // the design's pick of a table's columns, which waits for what it kept:  every column, waiting for nothing
+    const picked = this.picksCallOf(inner)
+    if (picked) return this.bare(picked.columns)
     // a read or write of a place:  its hook's data,
     // or in a handler its trigger or mutation, waited for there (`readWritten()`, `dataCall()`)
     if (isCoreCall(inner) && DATA_CALLS.has((inner as P.ASTScopedMethodInvocation).methodName))
@@ -6099,11 +6299,25 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
   }
 
   /** `ASTNewInstanceExpression()`, with `instead`'s values for its fields, by Spell's name. */
+  /** The items a new list is made with (`a new list of columns:`, a `- ...` line each);  `undefined` for none. */
+  protected listItemsOf(node: P.ASTNewInstanceExpression): P.ASTExpression[] | undefined {
+    const items = node.props?.properties?.find(
+      (it): it is P.ASTObjectLiteralProperty => it instanceof P.ASTObjectLiteralProperty && it.property.value === "items"
+    )?.value
+    const inner = items && unwrapped(items)
+    if (inner instanceof P.ASTListExpression) return inner.items ?? []
+    if (inner instanceof P.ASTArrayLiteral) return (inner.items ?? []) as P.ASTExpression[]
+    return undefined
+  }
+
   protected newThing(node: P.ASTNewInstanceExpression, instead = new Map<string, string>()): string {
     const type = this.dataTypes.get(node.type.name)
     // a new list (`a new list of facts`):  an array, typed by what it holds;  a new date:  now
+    // - one made with its items (`a new list of columns:`, a `- ...` line each):  those items, in order
     if (!type && node.type.name === "List") {
       const item = node.props && objectText(node.props, "instanceType")
+      const items = this.listItemsOf(node)
+      if (items?.length) return `[${items.map((it) => this.bare(it)).join(", ")}]`
       return item ? `[] as ${this.plainType(item)}[]` : "[]"
     }
     if (!type && node.type.name === "Date" && !node.props?.properties?.length) return "new Date()"
@@ -6160,23 +6374,28 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
    *   a style left out, and said) isn't written either
    */
   private helpersOf(frame: Frame, code?: string): string {
-    // the project's own functions it calls, and any they call in turn
-    const written = [...(frame.functions ?? [])].map((name) => {
-      const method = this.functions.get(name)!
-      const named = this.nameOf(name)
-      return { named, text: `function ${named}${this.params(method)} ${this.functionBody(method)}` }
-    })
-    const calls = (text: string, named: string) => new RegExp(`\\b${named.replace("$", "\\$")}\\(`).test(text)
-    const kept = new Set(code === undefined ? written : written.filter((it) => calls(code, it.named)))
+    // the project's own functions it calls, and any they call in turn:  each written only once it's called, so one
+    // nothing written calls refuses nothing (a place it reads that the profile doesn't map)
+    const named = [...(frame.functions ?? [])].map((name) => ({ name, named: this.nameOf(name) }))
+    const calls = (text: string, it: { named: string }) => new RegExp(`\\b${it.named.replace("$", "\\$")}\\(`).test(text)
+    const texts = new Map<string, string>()
+    const write = (it: { name: string; named: string }) => {
+      const method = this.functions.get(it.name)!
+      texts.set(it.name, `function ${it.named}${this.params(method)} ${this.functionBody(method)}`)
+    }
+    for (const it of named) if (code === undefined || calls(code, it)) write(it)
     for (let more = true; more;) {
       more = false
-      for (const it of written)
-        if (!kept.has(it) && [...kept].some((other) => calls(other.text, it.named))) {
-          kept.add(it)
+      // a function written may call one of the project's this frame hadn't, noted as it's written
+      for (const name of frame.functions ?? [])
+        if (!named.some((it) => it.name === name)) named.push({ name, named: this.nameOf(name) })
+      for (const it of named)
+        if (!texts.has(it.name) && [...texts.values()].some((text) => calls(text, it))) {
+          write(it)
           more = true
         }
     }
-    const own = written.filter((it) => kept.has(it)).map((it) => it.text)
+    const own = named.filter((it) => texts.has(it.name)).map((it) => texts.get(it.name)!)
     for (const helper of frame.imports ?? []) this.fileImports.add(helper)
     const used = [...(frame.helpers ?? [])].map((name) => HELPER_FUNCTIONS[name])
     const after = [...own, ...used]
@@ -6201,6 +6420,18 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       return { expression: value instanceof P.ASTObjectLiteral ? `(${expression})` : expression, block: "" }
     }
     return { block: this.functionBody(method) }
+  }
+
+  /** The page's or view's own values code `code` names, as written there:  a `useMemo()`'s dependencies. */
+  protected depsWritten(code: string, frame: Frame = this.frame!): string[] {
+    if (frame.self) return [frame.self]
+    const names = new Set<string>()
+    for (const member of frame.members.values()) {
+      if (member.kind === "handler") continue
+      for (const name of member.fields ? [...member.fields.values()].map((it) => it.name) : [member.name])
+        if (new RegExp(`(?<![.\\w$])${name.replace(/\$/g, "\\$")}\\b`).test(code)) names.add(name)
+    }
+    return [...names]
   }
 
   /** The members of the frame `method` reads, for a `useMemo()`'s dependencies:  `[cards, search]`. */
@@ -6693,6 +6924,21 @@ type DrawingAt = {
   conditions: P.ASTExpression[]
   /** Its loops' variables, Spell's names, each with its item's type. */
   loops: Map<string, string>
+  /** The variables of the loops over a list of one drawn once (`eachDrawn()`), each with that one item. */
+  named: Map<string, P.ASTExpression>
+}
+
+/** A table's columns picked by the design, which the app's table picks itself:  see `ReactWriter.columnsPicked()`. */
+type PickedColumns = {
+  /** What the cell loop runs over:  `picked`. */
+  list: P.ASTExpression
+  /** Every column the pick is made from, and the name its picks are kept by:  the pick's two values. */
+  columns: P.ASTExpression
+  name: P.ASTExpression
+  /** The loop's variable, Spell's name:  `column`;  its one cell;  and what a column is, when known. */
+  variable: string
+  cell: P.ASTJSXElement
+  itemType: string | undefined
 }
 
 /** An element's attribute:  its name, and its value (none for a bare one, `hidden`). */
