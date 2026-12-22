@@ -2565,3 +2565,32 @@ export const ICONS: Record<string, LucideIcon> = {
     expect(cantWrite.map((it) => it.what)).toContain("the tag <icon>")
   })
 })
+
+describe("ReactWriter:  an icon named as a type", () => {
+  test("a lucide icon named as one of the export's types (`Review`):  its other name, `ReviewIcon`", () => {
+    const { page, cantWrite } = shop(
+      `a "shop page" is a thing
+	its "reviews" is every review
+	to draw it
+		<stack>
+			<icon name="review" />
+			<for review in its reviews>
+				<text>{review's says}</text>
+			</for>
+		</stack>
+`,
+      {
+        profile: {
+          ...SHOP_PROFILE,
+          spellUi: false,
+          ui: {},
+          icons: { review: "Review" },
+          layout: { ...SHOP_PROFILE.layout, icon: { size: { medium: "size-4" } } }
+        }
+      }
+    )
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`import { ReviewIcon } from "lucide-react"`)
+    expect(page).toContain(`<ReviewIcon className="size-4" aria-hidden />`)
+  })
+})

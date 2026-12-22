@@ -3150,7 +3150,7 @@ export class ReactWriter extends TSWriter {
       }
       component = looked
     } else {
-      component = this.profile?.icons[name] ?? lucideComponentName(name)
+      component = this.iconComponentOf(name)
       if (!component) {
         this.warn(`The icon '${name}' is left out:  the profile's icons don't name it, and it isn't a Lucide name`)
         return ""
@@ -3241,9 +3241,22 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     return this.iconNamed(textValue(value), classes)
   }
 
+  /**
+   * The app's icon component for Spell's icon `name`:  the profile's `icons`, else a Lucide name's;  `undefined` for
+   * neither.
+   * - One of lucide-react's named as a type the export writes or imports (`Download`):  its other name, `DownloadIcon`,
+   *   so the two never clash in a file.
+   */
+  protected iconComponentOf(name: string): string | undefined {
+    const component = this.profile?.icons[name] ?? lucideComponentName(name)
+    if (!component || (this.profile?.iconsFrom ?? "lucide-react") !== "lucide-react" || component.endsWith("Icon"))
+      return component
+    return [...this.dataTypes.values()].some((it) => it.typeName === component) ? `${component}Icon` : component
+  }
+
   /** The app's icon named `name` in Spell (`iconDrawn()`):  `<X aria-hidden />`;  `undefined`, and said, for none. */
   protected iconNamed(name: string | undefined, classes?: string): string | undefined {
-    const component = name === undefined ? undefined : (this.profile?.icons[name] ?? lucideComponentName(name))
+    const component = name === undefined ? undefined : this.iconComponentOf(name)
     if (!component) {
       this.warnings.push(
         `The icon '${name ?? "..."}' is left out:  the profile's icons don't name it, and it isn't a Lucide name`
