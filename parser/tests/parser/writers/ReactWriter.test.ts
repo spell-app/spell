@@ -1419,6 +1419,28 @@ a "shop page" is a thing
     expect(page).toContain(`      shelf?.goods.push(product)`)
   })
 
+  test("a loop over a list a thing declares (`for product in its goods`):  a `for...of`, never core's loop", () => {
+    const { files, cantWrite } = shop(`a "shelf" is a thing
+	its "name" is text
+	its "goods" is a list of products
+	its "named" is
+		set found to a new list of text
+		for product in its goods
+			if product's name is not ""
+				add product's name to found
+		return found
+
+a "shop page" is a thing
+	its "shelf" is a shelf
+	to draw it
+		<text>{the number of items in its shelf's named}</text>
+`)
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/lib/shelf.ts")).toContain(`  for (const product of shelf.goods) {
+    if (product.name !== "") found.push(product.name)
+  }`)
+  })
+
   test("things a read-only server sends with no id (I5):  none in their type;  a table's rows keyed by place", () => {
     const { files, cantWrite } = exported(
       `atlas is a web server at "https://atlas.example.com"

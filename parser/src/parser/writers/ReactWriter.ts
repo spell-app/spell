@@ -968,7 +968,14 @@ export class ReactWriter extends TSWriter {
   ): string {
     const name = this.libFunctions.get(`${type.name}.${getter.property.value}`)!
     const comment = this.commentAbove(declaration, getter)
-    return comment + `export function ${name}(${self}: ${type.typeName}) ${this.functionBody(getter.get!)}`
+    // a list it makes, then adds to, is changed in place (`localListChange()`)
+    const outer = this.methodWritten
+    this.methodWritten = getter.get!
+    try {
+      return comment + `export function ${name}(${self}: ${type.typeName}) ${this.functionBody(getter.get!)}`
+    } finally {
+      this.methodWritten = outer
+    }
   }
 
   ////////////////
@@ -4033,7 +4040,9 @@ export class ReactWriter extends TSWriter {
     const call = unwrapped(node)
     const [collection] = isCoreCall(call) ? ((call as P.ASTScopedMethodInvocation).args.args ?? []) : []
     const previous = this.loopsOver
-    this.loopsOver = collection && isListResult(collection) ? unwrapped(collection) : undefined
+    // a list a step reads or works out, or one the writer knows is a list (`its links`, declared a list of links)
+    this.loopsOver =
+      collection && (isListResult(collection) || this.valueKind(collection) === "list") ? unwrapped(collection) : undefined
     try {
       return super.loop(node, returns)
     } finally {
@@ -4472,8 +4481,13 @@ export class ReactWriter extends TSWriter {
         ? `expect(${this.bare(first!)}).toEqual(${this.bare(expected)})`
         : `expect(${this.bare(first!)}).toBeTruthy()`
     }
-    // a loop over a list a step reads or works out, alone on its line:  a `for...of`
-    if ((name === "map" || name === "forEach") && first && isListResult(first) && this.statements.has(node)) {
+    // a loop over a list a step reads or works out, or one it knows is a list, alone on its line:  a `for...of`
+    if (
+      (name === "map" || name === "forEach") &&
+      first &&
+      (isListResult(first) || this.valueKind(first) === "list") &&
+      this.statements.has(node)
+    ) {
       const previous = this.copiesItems
       this.copiesItems = changesItsItem(rest[0]) ? unwrapped(first) : undefined
       try {
