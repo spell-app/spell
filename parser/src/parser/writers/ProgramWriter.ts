@@ -536,6 +536,8 @@ export abstract class ProgramWriter extends Writer {
       return "array"
     }
     if (inner instanceof P.ASTSelfLiteral) return this.currentClass
+    // what it waits for is what it gives
+    if (inner instanceof P.ASTAwaitExpression) return this.kindOf(inner.expression, depth + 1)
     if (inner instanceof P.ASTNewInstanceExpression) return inner.type.name === "List" ? "list" : inner.type.name
     if (inner instanceof P.ASTInfixExpression) return this.infixKindOf(inner, depth)
     if (inner instanceof P.ASTNotExpression) return "choice"
@@ -572,6 +574,9 @@ export abstract class ProgramWriter extends Writer {
       if (inner.thing instanceof P.ASTTypeExpression && inner.methodName === "ownerOf") return inner.thing.name
       if (inner.thing instanceof P.ASTCoreExpression) {
         const kind = this.coreKindOf(inner, depth)
+        if (kind) return kind
+      } else {
+        const kind = this.methodKind(this.kindOf(inner.thing, depth + 1), inner.methodName, depth)
         if (kind) return kind
       }
     }
@@ -935,6 +940,22 @@ export abstract class ProgramWriter extends Writer {
     forEachNode(getter.body, (node) => {
       if (node instanceof P.ASTReturnStatement && node.value) kinds.add(this.kindOf(node.value, depth + 1))
     })
+    return alike(kinds)
+  }
+
+  /** What a method of the project returns, when every `return` of it says the same, e.g. `list` -- see `kindOf()`. */
+  private methodKind(owner: string | undefined, name: string, depth: number): string | undefined {
+    const method = owner && this.project.methodOf(owner, name)
+    if (!method || depth > 4) return undefined
+    // its own returns:  not one in a function inside it (a `where`'s test answers yes or no)
+    const kinds = new Set<string | undefined>()
+    const visit = (node: unknown) => {
+      if (Array.isArray(node)) return node.forEach(visit)
+      if (!(node instanceof P.ASTNode) || node instanceof P.ASTMethodDefinition) return
+      if (node instanceof P.ASTReturnStatement && node.value) kinds.add(this.kindOf(node.value, depth + 1))
+      for (const [key, value] of Object.entries(node)) if (key !== "match") visit(value)
+    }
+    visit(method.body.statements)
     return alike(kinds)
   }
 
