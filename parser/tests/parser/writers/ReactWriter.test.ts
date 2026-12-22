@@ -844,7 +844,8 @@ a "triage page" is a thing
 `)
     expect(cantWrite).toEqual([])
     const chip = files.get("features/cards/components/StatusChip.tsx")!
-    expect(chip).toContain("export function StatusChip({ status, says }: { status: string; says: string }) {")
+    // `says`, which its one drawing leaves out:  optional, "" when not given
+    expect(chip).toContain(`export function StatusChip({ status, says = "" }: { status: string; says?: string }) {`)
     expect(chip).toContain("const words = status.toLocaleUpperCase()")
     expect(chip).toContain("{says || words}")
   })
@@ -2134,7 +2135,8 @@ describe("ReactWriter, for a server answering each list its own way", () => {
   })
 
   test("one thing at its address, read as a list:  that thing, as a list of one", () => {
-    expect(api(exported(LOADS, { profile: LOADS_PROFILE }))).toContain(`    getDeskStatuses: builder.query<DeskStatus[], void>({
+    expect(api(exported(LOADS, { profile: LOADS_PROFILE })))
+      .toContain(`    getDeskStatuses: builder.query<DeskStatus[], void>({
       query: () => "/desk/status",
       transformResponse: (one: DeskStatus) => [one],`)
   })
@@ -2148,7 +2150,8 @@ describe("ReactWriter, for a server answering each list its own way", () => {
   })
 
   test("a thing read by an id its address holds:  the id put there, not after it", () => {
-    expect(api(exported(LOADS, { profile: LOADS_PROFILE }))).toContain(`    getWorkload: builder.query<Workload, string>({
+    expect(api(exported(LOADS, { profile: LOADS_PROFILE })))
+      .toContain(`    getWorkload: builder.query<Workload, string>({
       query: (id) => \`/desk/agents/\${id}/workload\`,`)
   })
 
@@ -2166,7 +2169,10 @@ describe("ReactWriter, for a server answering each list its own way", () => {
   })
 
   test("one of the app's own types a field of another holds:  its fields by its server's names, though nothing writes it", () => {
-    const types = { Agent: { name: "AgentRow", from: "@/models/desk" }, AgentTeam: { name: "TeamRow", from: "@/models/desk" } }
+    const types = {
+      Agent: { name: "AgentRow", from: "@/models/desk" },
+      AgentTeam: { name: "TeamRow", from: "@/models/desk" }
+    }
     const profile = { ...LOADS_PROFILE, data: { ...LOADS_PROFILE.data, types } }
     const result = exported(LOADS, { profile })
     expect(result.cantWrite).toEqual([])
@@ -3099,7 +3105,8 @@ export function QueueBadge({ icon, number }: { icon: string; number: string }) {
       {Icon && <Icon className="size-3" aria-hidden />}`)
     // the page's own value too, above its drawing
     expect(page).toContain(`const KindIcon = ICONS[kind]`)
-    expect(files.get("features/cards/lib/icons.ts")).toBe(`import { CircleCheck, Inbox, Search, X, type LucideIcon } from "lucide-react"
+    expect(files.get("features/cards/lib/icons.ts"))
+      .toBe(`import { CircleCheck, Inbox, Search, X, type LucideIcon } from "lucide-react"
 
 /** The design's icons, by the names its data and views hand round, as the app's:  for an icon named by a value. */
 export const ICONS: Record<string, LucideIcon> = {

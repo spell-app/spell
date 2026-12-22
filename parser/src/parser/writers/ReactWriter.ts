@@ -65,6 +65,26 @@ export const WRITTEN_BY_THE_WRITER = [
 ] as const
 
 /** `core`'s calls that read or write a place:  a write is a mutation (`ReactWriter.dataCall()`), a read a data hook. */
+/** Spell's helpers for a list in hand (`core.filter()`, `core.sortedBy()`):  see `writesAwait()`. */
+const LIST_IN_HAND = new Set(["filter", "sortedBy"])
+
+/**
+ * Does a step inside `node` wait, as React has it:  a pause (`pause for 50 msec`), or an action of the app's own;
+ * never a read of a place (a hook's data) nor a list helper.
+ */
+function stepsWaitIn(node: P.ASTNode): boolean {
+  let waits = false
+  forEachNode([node], (inside) => {
+    if (inside === node || waits) return
+    if (inside instanceof P.ASTCoreMethodInvocation) {
+      if (inside.methodName === "pauseFor") waits = true
+    } else if (inside instanceof P.ASTMethodInvocation || inside instanceof P.ASTScopedMethodInvocation) {
+      if (!isCoreCall(inside)) waits = true
+    }
+  })
+  return waits
+}
+
 const DATA_CALLS = new Set(
   (
     "savedThings savedThingsSortedBy savedThingsMatching savedCount placeTotalOf savedThingAt savedThingWithId " +
@@ -296,7 +316,11 @@ export class ReactWriter extends TSWriter {
   protected exportFiles(files: P.ASTNode[][], feature: string): ReactExport {
     const profile = this.profile!
     forEachNode(files, (node) => {
-      if (node instanceof P.ASTJSXElement) this.tagsDrawn.add(node.tagName)
+      if (!(node instanceof P.ASTJSXElement)) return
+      this.tagsDrawn.add(node.tagName)
+      const uses = this.attributesGiven.get(node.tagName) ?? []
+      uses.push(new Set((node.attrs ?? []).map((it) => it.name)))
+      this.attributesGiven.set(node.tagName, uses)
     })
     this.everyClass = this.classesIn(files)
     const every = this.builtOnWhole(this.everyClass)
@@ -329,7 +353,19 @@ export class ReactWriter extends TSWriter {
       const listed = unwrapped(node.value)
       if (!(listed instanceof P.ASTEnumeration) || !listed.values.every((it) => typeof it === "string")) return
       // its list is named for its words (`Formats`), and each word is of the kind its name says one of (`Format`)
-      this.wordKinds.add(P.singularize(node.name))
+      // a name of more than one word comes joined by `_` (`Node_types`):  the kind is said joined up (`NodeType`)
+      const kind = P.singularize(node.name)
+        .split("_")
+        .map((word) => upperFirst(word))
+        .join("")
+      this.wordKinds.add(kind)
+      // its words, for the field's type;  two lists of the same name with other words:  text, plainly
+      const words = listed.values as string[]
+      const before = this.wordChoices.get(kind)
+      this.wordChoices.set(
+        kind,
+        before === undefined || (before && before.join("\n") === words.join("\n")) ? words : null
+      )
     })
     this.noteWrites(classes)
     this.noteDataTypes(files, classes, every)
@@ -421,6 +457,9 @@ export class ReactWriter extends TSWriter {
    * each is text.  Set by `exportFiles()`.
    */
   protected readonly wordKinds = new Set<string>()
+
+  /** Each of `wordKinds`' words, for a field's type (`"open" | "closed"`);  `null` when two lists share its name. */
+  protected readonly wordChoices = new Map<string, string[] | null>()
 
   /** Where each file goes:  set by `exportFiles()`. */
   protected paths: ReactPaths | undefined
@@ -591,7 +630,8 @@ export class ReactWriter extends TSWriter {
 
   /**
    * The attribute naming the profile's `ui` entry drawing `node` (`message[state=warning]`:  `state`):  the entry
-   * says it already, so it isn't written again (a `class` the key names is no class of the app's).
+   * says it already, so it isn't written again (a `class` the key names is no class of the app's);  unless the entry
+   * maps it to a prop too (`card[link=]`, its `link` its `to`).
    */
   protected keyedAttributeOf(node: P.ASTJSXElement): string | undefined {
     return this.attributeKey(this.profile?.ui ?? {}, node)?.attribute
@@ -818,7 +858,10 @@ export class ReactWriter extends TSWriter {
       const drawingAbove = chain.some((above) => this.draws(above))
       if (drawingAbove && !ownMembers(declaration) && !chain.some((above) => asksIfItIs(above, name))) continue
       // every member, the farthest one's first, a nearer one's in its place:  so the type's own come last, and win
-      const every = [...chain].reverse().flatMap((one) => membersOf(one)).concat(membersOf(declaration))
+      const every = [...chain]
+        .reverse()
+        .flatMap((one) => membersOf(one))
+        .concat(membersOf(declaration))
       const members = every.filter((member, at) => {
         const key = memberNameOf(member)
         return key === undefined || !every.slice(at + 1).some((later) => memberNameOf(later) === key)
@@ -988,7 +1031,7 @@ export class ReactWriter extends TSWriter {
     for (const type of this.dataTypes.values()) {
       const getters = gettersOf((classes.get(type.name) ?? every.get(type.name))!)
       const reads = new Set(getters.filter((it) => this.readsAPlace(it.get!)).map((it) => it.property.value))
-      for (let more = true; more; ) {
+      for (let more = true; more;) {
         more = false
         for (const getter of getters) {
           if (reads.has(getter.property.value) || !usesOwn(getter.get!, reads)) continue
@@ -1001,6 +1044,13 @@ export class ReactWriter extends TSWriter {
         if (reads.has(getter.property.value)) this.libReads.add(key)
         else this.libFunctions.set(key, `${this.nameOf(getter.property.value)}Of`)
       }
+    }
+    // the same name for two types' derived values (an incident's and a maintenance window's `component ids`):  each
+    // named for its type too, `componentIdsOfStatusIncident`, so a file importing one never meets the other
+    const named = new Map<string, number>()
+    for (const name of this.libFunctions.values()) named.set(name, (named.get(name) ?? 0) + 1)
+    for (const [key, name] of this.libFunctions) {
+      if (named.get(name)! > 1) this.libFunctions.set(key, `${name}${this.typeNameOf(key.split(".")[0]!)}`)
     }
   }
 
@@ -1099,8 +1149,13 @@ export class ReactWriter extends TSWriter {
       const spellName = property.property.value
       const name = this.propertyName(property.property)
       if (TIMES.has(name) && /^\s*it is loaded/.test(property.match?.inputText ?? "")) continue
-      // its id (`its "id" is a number`, compiled as `idField`):  the one every saved thing has, first
-      if (name === "id" || isIdProperty(property)) continue
+      // its id (`its "id" is a number`, compiled as `idField`):  the one every saved thing has, first;  a thing of the
+      // page's own making (`a new queue line with id = ...`) holds it as any other field, `id`
+      if (name === "id" || isIdProperty(property)) {
+        if (!type.hasId && !fields.some((it) => it.name === "id"))
+          fields.push({ name: "id", spellName, wireName: "id", type: this.fieldType(property, false) })
+        continue
+      }
       const typeName = this.fieldTypeName(property)
       fields.push({
         name,
@@ -1118,7 +1173,8 @@ export class ReactWriter extends TSWriter {
     const name =
       (property.check && (objectText(property.check, "itemType") ?? objectText(property.check, "type"))) ??
       this.propertyKind(property)
-    return name && /^[A-Z]/.test(name) ? name : undefined
+    // one of a property's words (`one of open or closed`):  text, no type of ours
+    return name && /^[A-Z]/.test(name) && !this.wordKinds.has(name) ? name : undefined
   }
 
   /**
@@ -1129,8 +1185,33 @@ export class ReactWriter extends TSWriter {
     const check = property.check
     const item = check && objectText(check, "itemType")
     if (item) return `${this.plainType(item, onTheWire)}[]`
+    // one of its type's words (`one of open, waiting or closed`):  those words, from the list its type keeps them in
+    const words = check && this.choicesOf(check)
+    if (words) return words.length ? words.map((word) => JSON.stringify(word)).join(" | ") : "string"
     const type = (check && objectText(check, "type")) ?? this.propertyKind(property)
     return this.plainType(type, onTheWire)
+  }
+
+  /**
+   * The words a property's check says it's one of (`{ oneOf: StatusNode.States }`), from that type's list
+   * (`States`, an `ASTEnumeration`);  `undefined` when it says none, `[]` when they can't be told.
+   */
+  protected choicesOf(check: P.ASTObjectLiteral): string[] | undefined {
+    const oneOf = propertyOf(check, "oneOf")
+    const list = oneOf && unwrapped(oneOf)
+    if (!(list instanceof P.ASTPropertyExpression)) return undefined
+    const owner = unwrapped(list.object)
+    const typeName = owner instanceof P.ASTTypeExpression ? owner.name : undefined
+    const declaration = typeName ? this.everyClass.get(typeName) : undefined
+    const kept = declaration
+      ? membersOf(declaration).find(
+          (it): it is P.ASTStaticDefinition => it instanceof P.ASTStaticDefinition && it.name === list.property.value
+        )
+      : undefined
+    const value = kept && unwrapped(kept.value)
+    return value instanceof P.ASTEnumeration && value.values.every((it) => typeof it === "string")
+      ? (value.values as string[])
+      : []
   }
 
   /** Spell's kind `kind` as a plain TypeScript type:  `text` => `string`;  a list of things;  a type's name. */
@@ -1141,6 +1222,11 @@ export class ReactWriter extends TSWriter {
     if (kind === "choice") return "boolean"
     if (kind === "date") return onTheWire ? "string" : "Date"
     if (kind === "list" || kind === "array") return "unknown[]"
+    // one of a property's words:  the words themselves, `"open" | "closed"`
+    if (this.wordKinds.has(kind)) {
+      const words = this.wordChoices.get(kind)
+      return words?.length ? words.map((word) => JSON.stringify(word)).join(" | ") : "string"
+    }
     const item = P.itemTypeOf(kind)
     if (item) return `${this.plainType(item, onTheWire)}[]`
     return /^[A-Z]/.test(kind) ? this.typeNameOf(kind) : "unknown"
@@ -1263,8 +1349,8 @@ export class ReactWriter extends TSWriter {
           : page && this.isPage(page)
             ? { kind: "prop", name, page: true }
             : kind === "page" || changed.has(property.property.value)
-            ? { kind: "state", name, setter: `set${upperFirst(name)}`, ...(property.initializer && { given: true }) }
-            : { kind: "prop", name }
+              ? { kind: "state", name, setter: `set${upperFirst(name)}`, ...(property.initializer && { given: true }) }
+              : { kind: "prop", name }
       )
     }
     // a thing loaded by an id it's given (`its "assignee" is an agent, loaded by agent id`):  a read by that id,
@@ -1339,12 +1425,45 @@ export class ReactWriter extends TSWriter {
       hooked.push(
         ...getters.filter((it) => !hooked.includes(it) && !drafts.includes(it) && this.readUnderGetter(it, frame))
       )
-      const derived = orderedByUse(
+      const derivedGetters = orderedByUse(
         getters.filter((it) => !hooked.includes(it) && !drafts.includes(it)),
         frame
-      ).map((getter) => this.derivedValue(declaration, getter, frame))
+      )
+      const derived = derivedGetters.map((getter) => this.derivedValue(declaration, getter, frame))
       const handlers = actions.map((action) => this.handler(declaration, action, frame))
       const drawing = this.drawing(declaration, drawings, frame)
+      // a derived value the design reads but nothing written does (it fed only a style or an attribute left out, and
+      // said), or one a type it's built on offers that it never reads:  not written
+      // its members, those of the types it's built on with them (`builtOnWhole()`);  its own, as the design says it
+      const readInSpell = readsOfOwn(declaration)
+      const ownMembers = new Set<P.ASTNode>(membersOf(this.everyClass.get(declaration.type.name) ?? declaration))
+      for (let dropped = true; dropped;) {
+        dropped = false
+        for (const [at, value] of derived.entries()) {
+          // or one a type it's built on offers (`its tone`), that it doesn't read
+          const getter = derivedGetters[at]!
+          const named =
+            readInSpell.has(getter.property.value) || !ownMembers.has(getter)
+              ? /^const ([\w$]+) =/.exec(value)?.[1]
+              : undefined
+          const rest = [
+            // what the reads are asked with, their hooks written further on
+            ...[...frame.reads!.values()].map((read) => JSON.stringify(read)),
+            ...frame.locals!.values(),
+            ...frame.readDerived!,
+            ...derived.filter((_, other) => other !== at),
+            ...(frame.columns ?? []),
+            ...handlers,
+            drawing
+          ].join("\n")
+          if (named && !new RegExp(`\\b${named.replace("$", "\\$")}\\b`).test(rest)) {
+            derived.splice(at, 1)
+            derivedGetters.splice(at, 1)
+            dropped = true
+            break
+          }
+        }
+      }
       // `try again`:  every read of the component asked again, now its reads are known
       // (the frame being written:  `inFrame()` writes in a copy of `frame`)
       const asksAgain = !!this.frame!.reloads
@@ -1403,7 +1522,7 @@ export class ReactWriter extends TSWriter {
         body.replaceAll(RELOAD_MARK, reload.length > 1 ? `Promise.all([${reload.join(", ")}])` : (reload[0] ?? ""))
       )
       this.noteFacts(name, frame, handlers)
-      const code = `${exported} ${name}(${this.propsOf(properties, frame)}) {\n${indented(filled)}\n}\n`
+      const code = `${exported} ${name}(${this.propsOf(properties, frame, filled, readInSpell)}) {\n${indented(filled)}\n}\n`
       return constants ? `${constants}\n\n${code}` : code
     })
   }
@@ -1449,30 +1568,84 @@ export class ReactWriter extends TSWriter {
     return true
   }
 
-  /** A component's props, destructured and typed:  `{ todo }: { todo: Todo }`;  `""` for none. */
-  protected propsOf(properties: P.ASTReactiveProperty[], frame: Frame): string {
+  /** Each tag's attributes, as each drawing of it gives them:  `propsOf()` makes a prop some leave out optional. */
+  protected readonly attributesGiven = new Map<string, Array<Set<string>>>()
+
+  /**
+   * Does some drawing of view `typeName` leave its attribute for `spellName` out (`<card-grid columns="2" />`, with no
+   * `widest`)?  Then its prop is optional, and is its empty value when not given, as a Spell view's is.
+   */
+  protected leftOutSomewhere(typeName: string, spellName: string): boolean {
+    const declaration = this.classes.get(typeName)
+    if (!declaration) return false
+    const names = new Set([kebab(spellName), spellName, spellName.replace(/[\s_]+/g, "-")])
+    return this.tagsOf(declaration).some((tag) =>
+      (this.attributesGiven.get(tag) ?? []).some((given) => ![...names].some((name) => given.has(name)))
+    )
+  }
+
+  /** Does some drawing of `typeName` give it its `spellName`, as an attribute? */
+  protected givenSomewhere(typeName: string, spellName: string): boolean {
+    const declaration = this.classes.get(typeName)
+    if (!declaration) return false
+    const names = new Set([kebab(spellName), spellName, spellName.replace(/[\s_]+/g, "-")])
+    return this.tagsOf(declaration).some((tag) =>
+      (this.attributesGiven.get(tag) ?? []).some((given) => [...names].some((name) => given.has(name)))
+    )
+  }
+
+  /**
+   * A component's props, destructured and typed:  `{ todo }: { todo: Todo }`;  `""` for none.
+   * - `body`:  the component's body, as written;  a prop the design reads (`readInSpell`) but the body never does
+   *   (it fed only a style or an attribute left out, and said) keeps its type, so what draws it still may give it,
+   *   but isn't destructured.
+   */
+  protected propsOf(
+    properties: P.ASTReactiveProperty[],
+    frame: Frame,
+    body?: string,
+    readInSpell?: Set<string>
+  ): string {
     if (frame.kind === "item") return `{ ${frame.self} }: { ${frame.self}: ${this.typeNameOf(frame.typeName)} }`
     const slots = [...(frame.slots ?? [])]
     if (frame.kind !== "view") return ""
     // a prop each, and each state that starts as it's given:  `initialCount`
-    const given = properties.flatMap((property): Array<{ name: string; type: string; optional?: boolean }> => {
-      const member = frame.members.get(property.property.value)!
-      if (member.kind === "prop") {
-        const type = this.fieldType(property, false)
-        // a switch (`its "compact" is yes or no`) is off when it isn't said
-        return [{ name: member.name, type, ...(type === "boolean" && { optional: true }) }]
+    const given = properties.flatMap(
+      (property): Array<{ name: string; spellName: string; type: string; optional?: boolean; empty?: string }> => {
+        const member = frame.members.get(property.property.value)!
+        const spellName = property.property.value
+        if (member.kind === "prop") {
+          const type = this.fieldType(property, false)
+          // a switch (`its "compact" is yes or no`) is off when it isn't said
+          if (type === "boolean") return [{ name: member.name, spellName, type, optional: true }]
+          // one some drawing leaves out:  its empty value then (text "", a list none), as the view's own is
+          if (this.leftOutSomewhere(frame.typeName, property.property.value)) {
+            const empty = type === "string" || type === "number" || type.endsWith("[]") ? defaultFor(type) : undefined
+            return [{ name: member.name, spellName, type, optional: true, ...(empty && { empty }) }]
+          }
+          return [{ name: member.name, spellName, type }]
+        }
+        if (member.kind === "state" && !property.initializer)
+          return [{ name: initialName(member.name), spellName, type: this.fieldType(property, false), optional: true }]
+        return []
       }
-      if (member.kind === "state" && !property.initializer)
-        return [{ name: initialName(member.name), type: this.fieldType(property, false), optional: true }]
-      return []
-    })
+    )
     if (!given.length && !slots.length) return ""
-    const names = [...given.map((it) => it.name), ...slots]
+    const read = (it: { name: string; spellName: string }) =>
+      body === undefined ||
+      !readInSpell?.has(it.spellName) ||
+      new RegExp(`\\b${it.name.replace("$", "\\$")}\\b`).test(body)
+    // one it doesn't read that nothing gives it either:  not a prop at all
+    const kept = given.filter((it) => read(it) || this.givenSomewhere(frame.typeName, it.spellName))
+    given.splice(0, given.length, ...kept)
+    if (!given.length && !slots.length) return ""
+    const names = [...given.filter(read).map((it) => (it.empty ? `${it.name} = ${it.empty}` : it.name)), ...slots]
     const types = [
       ...given.map((it) => `${it.name}${it.optional ? "?" : ""}: ${it.type}`),
       ...slots.map((slot) => `${slot}?: ReactNode`)
     ]
-    return `{ ${names.join(", ")} }: { ${types.join("; ")} }`
+    // none read:  the props unnamed, their types kept for what draws it
+    return names.length ? `{ ${names.join(", ")} }: { ${types.join("; ")} }` : `_props: { ${types.join("; ")} }`
   }
 
   /**
@@ -2671,7 +2844,7 @@ export class ReactWriter extends TSWriter {
     const keyed = this.keyedAttributeOf(node)
     for (const attribute of this.attributesOf(node)) {
       const { name: attributeName, value } = attribute
-      if (control.used.has(attributeName) || attributeName === keyed) continue
+      if (control.used.has(attributeName) || (attributeName === keyed && !map.props?.[keyed])) continue
       if (attributeName === "icon") {
         const icon = value && this.iconDrawn(value, node)
         // into the prop the profile names for it (`props: { icon: "icon" }`), else before its children
@@ -2816,7 +2989,8 @@ export class ReactWriter extends TSWriter {
     }
     const events: string[] = []
     for (const attribute of attributes) {
-      const event = uiEventOf(attribute.name)
+      // Spell UI's (`on-ui-closed`), or any other the profile names (`onDesk-board-pick`, an element's own)
+      const event = uiEventOf(attribute.name) ?? eventOf(attribute.name)
       const said = event && map.events?.[event]
       if (!said || !attribute.value || used.has(attribute.name)) continue
       used.add(attribute.name)
@@ -2829,14 +3003,18 @@ export class ReactWriter extends TSWriter {
 
   /**
    * What a handler written in the design (`on-ui-closed={stop asking}`) does, as an arrow's body:  `handleStopAsking()`.
-   * - `read`:  what the arrow reads its new value with, written for the event's (`the event's detail's value`).
+   * - `read`:  what the arrow reads its new value with, written for the event's (`the event's detail's value`);
+   *   `detail`, the event's whole detail, for any of its values (`the event's detail's path`:  `detail.path`).
    */
   protected handlerCall(value: P.ASTExpression, read?: string): string {
     const inner = unwrapped(value)
     if (!(inner instanceof P.ASTMethodDefinition)) return `${this.bare(inner)}()`
     const returned = returnedBy(inner)
     const written = returned ? this.bare(returned).replace(/^await /, "") : this.functionBody(inner)
-    return read === undefined ? written : written.replace(/\bevent\.detail\??\.value\b/g, read)
+    if (read === undefined) return written
+    // handed the event's whole detail (`parameter: "detail"`):  what the design reads of it, read of that
+    if (read === "detail") return written.replace(/\bevent\??\.detail\b/g, "detail")
+    return written.replace(/\bevent\.detail\??\.value\b/g, read)
   }
 
   /**
@@ -3133,7 +3311,12 @@ export class ReactWriter extends TSWriter {
     const props = boundPart ? [] : [...control.props]
     const keyed = this.keyedAttributeOf(node)
     for (const attribute of attributes) {
-      if (control.used.has(attribute.name) || source.held.has(attribute.name) || attribute.name === keyed) continue
+      if (
+        control.used.has(attribute.name) ||
+        source.held.has(attribute.name) ||
+        (attribute.name === keyed && !map.props?.[keyed])
+      )
+        continue
       if (attribute.name === "name" && this.drawingAt.form && bind) {
         ;(boundPart ? bound : props).push(...(this.boundControl(attribute, bind, node) ?? []))
         continue
@@ -3361,7 +3544,10 @@ export class ReactWriter extends TSWriter {
       return undefined
     }
     const value = this.textProp(children)
-    this.imported(helper.from, helper.name && helper.name !== helper.use ? `${helper.name} as ${helper.use}` : helper.use)
+    this.imported(
+      helper.from,
+      helper.name && helper.name !== helper.use ? `${helper.name} as ${helper.use}` : helper.use
+    )
     return `onClick={() => void ${helper.use}(${value.startsWith("{") ? value.slice(1, -1) : value})}`
   }
   /**
@@ -3825,7 +4011,8 @@ export class ReactWriter extends TSWriter {
       if (word === undefined) continue
       const found = words?.[word]
       if (found) classes.push(found)
-      else if (attribute) this.warn(`<icon ${what}="${word}">:  the profile's layout has no class for it, so it's left out`)
+      else if (attribute)
+        this.warn(`<icon ${what}="${word}">:  the profile's layout has no class for it, so it's left out`)
     }
     classes.push(...styled)
     const props = classes.length ? [`className="${classes.join(" ")}"`] : []
@@ -4022,24 +4209,41 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
   // ## Conditions and loops
   ////////////////
 
-  /** `<if>` and `<otherwise>` (`core.drawIf(condition, then, else)`):  `a ? <A /> : <B />`;  `a && <A />` with no else. */
+  /**
+   * `<if>`, `<otherwise if>` and `<otherwise>` (`core.drawIf(condition, then, condition, then, ..., else)`):
+   * `a ? <A /> : b ? <B /> : <C />`;  `a && <A />` for an `<if>` alone, `null` at the end with no `<otherwise>`.
+   */
   protected ifDrawn(args: P.ASTExpression[]): string {
-    const [conditionMethod, thenMethod, elseMethod] = args.map((it) => unwrapped(it))
-    const condition = conditionMethod instanceof P.ASTMethodDefinition ? returnedBy(conditionMethod) : conditionMethod
-    if (!condition) return "null"
-    const test = this.bare(condition)
-    this.drawingAt.conditions.push(condition)
+    const parts = args.map((it) => unwrapped(it))
+    const valueOf = (method: P.ASTExpression | undefined) =>
+      method instanceof P.ASTMethodDefinition ? returnedBy(method) : method
+    const branches: Array<[string, string]> = []
+    let at = 0
+    // the conditions each branch is drawn under
+    const pushed: P.ASTExpression[] = []
     try {
-      const branch = (method: P.ASTExpression | undefined) => {
-        const value = method instanceof P.ASTMethodDefinition ? returnedBy(method) : method
-        return value ? this.drawn(value) : "null"
+      for (; at + 1 < parts.length; at += 2) {
+        const condition = valueOf(parts[at])
+        if (!condition) return "null"
+        const test = this.bare(condition)
+        this.drawingAt.conditions.push(condition)
+        pushed.push(condition)
+        const value = valueOf(parts[at + 1])
+        branches.push([test, value ? this.drawn(value) : "null"])
+        this.drawingAt.conditions.pop()
+        pushed.pop()
       }
-      const then = branch(thenMethod)
+      const elseValue = at < parts.length ? valueOf(parts[at]) : undefined
+      const last = elseValue ? this.drawn(elseValue) : undefined
+      if (!branches.length) return last ?? "null"
       // `&&` binds looser than a comparison, tighter than `?:` and `||`
-      if (!elseMethod) return `${/\s(?:\?|\|\||\?\?)\s/.test(topLevelOf(test)) ? `(${test})` : test} && ${then}`
-      return ternaryChain([[test, then]], branch(elseMethod))
+      if (branches.length === 1 && last === undefined) {
+        const [[test, then]] = branches as [[string, string]]
+        return `${/\s(?:\?|\|\||\?\?)\s/.test(topLevelOf(test)) ? `(${test})` : test} && ${then}`
+      }
+      return ternaryChain(branches, last ?? "null")
     } finally {
-      this.drawingAt.conditions.pop()
+      for (const _ of pushed) this.drawingAt.conditions.pop()
     }
   }
 
@@ -4226,9 +4430,13 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     if (!value) return "null"
     if (itemType) this.drawingAt.loops.set(variable, itemType)
     const shown = itemType && this.dataTypes.get(itemType)
-    if (shown) this.frame?.shows?.add(shown.typeName)
     try {
       const drawn = this.drawn(value)
+      // its words drawn, for the page's test to find:  one of its fields read here, or its item's own drawing;  not
+      // a thing only handed on whole (`<SystemCard entry={entry} />`), or only what it holds drawn
+      const item = shown && this.componentName(itemType!, "item")
+      if (shown && (new RegExp(`\\b${name}\\??\\.[A-Za-z_$]`).test(drawn) || drawn.startsWith(`<${item}`)))
+        this.frame?.shows?.add(shown.typeName)
       const key = this.keyOf(name, itemType)
       return `${list}.map((${name}${key ? "" : ", index"}) => ${keyed(drawn, key ?? "index", (it) => this.imported("react", it))})`
     } finally {
@@ -4236,9 +4444,17 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     }
   }
 
-  /** What tells an item drawn in a list from the rest, its `key`:  a saved thing's id, text itself;  else its index. */
+  /**
+   * What tells an item drawn in a list from the rest, its `key`:  a saved thing's id, a thing's field its server
+   * calls `id` (`its "node id" is text, stored as "id"`), text itself;  else its index.
+   */
   protected keyOf(variable: string, itemType: string | undefined): string | undefined {
-    if (itemType && this.dataTypes.get(itemType)?.hasId) return `${variable}.${this.idNameOf(itemType)}`
+    const type = itemType ? this.dataTypes.get(itemType) : undefined
+    if (type?.hasId) return `${variable}.${this.idNameOf(itemType!)}`
+    const fromServer = !!type && (type.isSaved || type.style !== undefined)
+    const idField = fromServer ? type.fields.find((it) => it.wireName === "id") : undefined
+    if (idField) return `${variable}.${idField.wireName}`
+    if (type) return undefined
     if (!itemType || /^(?:text|number)$/.test(itemType)) return variable
     return undefined
   }
@@ -4254,12 +4470,65 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
         ? this.frame?.typeName
         : ((object instanceof P.ASTVariableExpression ? this.drawingAt.loops.get(object.name) : undefined) ??
           this.kindOf(inner.object))
-      const property = this.project.propertyOf(owner, inner.property.value)
-      const item = property?.check && objectText(property.check, "itemType")
+      const item = owner ? this.memberItemType(owner, inner.property.value) : undefined
       if (item) return item
     }
     const kind = this.kindOf(node)
     return (kind && P.itemTypeOf(kind)) || undefined
+  }
+
+  /**
+   * The type of the things member `name` of type `owner` lists:  a property's declared (`a list of status nodes`), or
+   * a derived value's, from what it returns:  a list it made (`set found to a new list of queue lines`, ...,
+   * `return found`), another list looked through or sorted (`incidents in its incidents where ...`), another's member
+   * (`return its report's open incidents`).
+   */
+  protected memberItemType(owner: string, name: string, seen = new Set<string>()): string | undefined {
+    const key = `${owner}.${name}`
+    if (seen.has(key)) return undefined
+    seen.add(key)
+    const property = this.project.propertyOf(owner, name)
+    const item = property?.check && objectText(property.check, "itemType")
+    if (item) return item
+    const declaration = this.classes.get(owner) ?? this.everyClass.get(owner)
+    const getter =
+      declaration &&
+      membersOf(declaration).find(
+        (it): it is P.ASTPropertyDefinition => it instanceof P.ASTPropertyDefinition && it.property.value === name
+      )
+    if (!getter?.get) return undefined
+    const made = madeListItemType(getter.get)
+    if (made) return made
+    const returned: P.ASTExpression[] = []
+    const value = returnedBy(getter.get)
+    if (value) returned.push(value)
+    else
+      forEachNode([getter.get.body], (node) => {
+        if (node instanceof P.ASTReturnStatement && node.value) returned.push(node.value)
+      })
+    for (const each of returned) {
+      const found = this.listItemTypeIn(each, owner, seen)
+      if (found) return found
+    }
+    return undefined
+  }
+
+  /** The type of the things list value `node` holds, read inside type `self`:  see `memberItemType()`. */
+  protected listItemTypeIn(node: P.ASTExpression, self: string, seen: Set<string>): string | undefined {
+    let inner = unwrapped(node)
+    while (inner instanceof P.ASTAwaitExpression) inner = unwrapped(inner.expression)
+    if (inner instanceof P.ASTPropertyExpression) {
+      const object = unwrapped(inner.object)
+      const owner = isSelf(object) ? self : this.kindOf(inner.object)
+      return owner ? this.memberItemType(owner, inner.property.value, seen) : undefined
+    }
+    if (isCoreCall(inner) && LIST_IN_HAND.has((inner as P.ASTScopedMethodInvocation).methodName)) {
+      const [first] = ((inner as P.ASTScopedMethodInvocation).args.args ?? []) as P.ASTExpression[]
+      return first ? this.listItemTypeIn(first, self, seen) : undefined
+    }
+    if (inner instanceof P.ASTNewInstanceExpression && inner.type.name === "List" && inner.props)
+      return objectText(inner.props, "instanceType")
+    return undefined
   }
 
   ////////////////
@@ -4737,8 +5006,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       if (serverFilters.has(ours) || (field && serverFilters.has(field.name))) {
         const asked = askedBy.has(ours) || (!!field && askedBy.has(field.name))
         onServer.push({ name: wire, type: field?.type ?? "unknown", value, ...(asked && { asked }) })
-      }
-      else here.push({ name: wire, value })
+      } else here.push({ name: wire, value })
     }
     return { onServer, here }
   }
@@ -5079,7 +5347,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
         ? unwrapped(collection)
         : undefined
     try {
-      return super.loop(node, returns)
+      return this.overNothing(super.loop(node, returns))
     } finally {
       this.loopsOver = previous
     }
@@ -5098,8 +5366,42 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     return `${object}${this.memberDot(node)}${name}`
   }
 
+  /** A loop of steps;  over a list read off what may be nothing (`report?.maintenance`), none to go over then. */
+  private overNothing(written: string | undefined): string | undefined {
+    return written?.replace(
+      /^(for \(const [\w$]+ of )(.+?)(\) \{)/s,
+      (whole, start: string, list: string, end: string) =>
+        /\?\./.test(list) && !/\?\? \[\]$/.test(list) ? `${start}${list} ?? []${end}` : whole
+    )
+  }
+
+  /**
+   * Is a variable set again, so `let`, not `const`:  in the getter or handler being written, when there is one;  a list
+   * only added to (`add x to found`, `found.push(x)`) is never set again.  Spell's own reads the whole project, by name.
+   */
+  override isReassigned(variables: P.ASTVariableExpression[]): boolean {
+    const method = this.methodWritten
+    if (!method) return super.isReassigned(variables)
+    const names = new Set(variables.map((it) => it.name))
+    let again = false
+    forEachNode([method.body], (node) => {
+      if (again) return
+      if (node instanceof P.ASTAssignmentStatement && !node.isNewVariable) {
+        const thing = unwrapped(node.thing)
+        if (thing instanceof P.ASTVariableExpression && names.has(thing.name)) again = true
+      } else if (node instanceof P.ASTDestructuredAssignment && !node.isNewVariable) {
+        if (node.variables.some((it) => names.has(it.name))) again = true
+      }
+    })
+    return again
+  }
+
   protected override writesAwait(node: P.ASTNode): boolean {
     if (isCoreCall(node) && DATA_CALLS.has((node as P.ASTScopedMethodInvocation).methodName)) return false
+    // a list looked through, sorted or gone over (`QueueLines in its lines where ...`, `sorted by ...`):  its things
+    // came whole from a hook, so it waits for nothing, unless a step in it does (a pause, an action of the app's own)
+    if (isCoreCall(node) && LIST_IN_HAND.has((node as P.ASTScopedMethodInvocation).methodName) && !stepsWaitIn(node))
+      return false
     return super.writesAwait(node)
   }
 
@@ -5349,7 +5651,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
   /** Is type `typeName`, as declared, type `wanted` (Spell's words or its name), or built on it? */
   protected isOrIsBuiltOn(typeName: string, wanted: string): boolean {
     const seen = new Set<string>()
-    for (let at = this.everyClass.get(typeName); at && !seen.has(at.type.name); ) {
+    for (let at = this.everyClass.get(typeName); at && !seen.has(at.type.name);) {
       const name = at.type.name
       seen.add(name)
       if (plainWords(name) === plainWords(wanted)) return true
@@ -5444,16 +5746,23 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       const lib = this.libFunctions.get(`${type.name}.${spellName}`)
       if (lib) return `${lib}(${this.bare(node.object)})`
       if (this.libReads.has(`${type.name}.${spellName}`)) {
-        this.noteCantWrite(`'${spellName}'`, node, "it reads a place, and only a page, a view or a thing's drawing reads one")
+        this.noteCantWrite(
+          `'${spellName}'`,
+          node,
+          "it reads a place, and only a page, a view or a thing's drawing reads one"
+        )
         return this.nameOf(spellName)
       }
-      const field = type.fields.find((it) => it.spellName === spellName)
+      // its id, compiled as `idField`:  the type's `id`
+      const field = type.fields.find(
+        (it) => it.spellName === spellName || (spellName === "idField" && it.name === "id")
+      )
       // a field the app's own type doesn't declare:  read with its type said
       const said = (read: string) =>
         field && type.undeclared?.includes(field.wireName) && !this.isSetting(node)
           ? `(${read} as ${field.type} | undefined)`
           : read
-      if (field && field.wireName !== field.name) {
+      if (field && (field.wireName !== field.name || spellName === "idField")) {
         const written = /^[A-Za-z_$][\w$]*$/.test(field.wireName)
         const dot = this.memberDot(node)
         return said(
@@ -5777,8 +6086,13 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     }
     // each field given, else its empty value;  a thing of ours (`its address`) only when given
     const fields = type.fields.flatMap((field) => {
-      if (field.name === "id") return []
-      const value = instead.get(field.spellName) ?? given.get(field.spellName) ?? given.get(field.name)
+      // a saved thing's id is its server's to give;  a thing of the page's own making holds the one it's given
+      if (field.name === "id" && type.hasId) return []
+      const value =
+        instead.get(field.spellName) ??
+        given.get(field.spellName) ??
+        given.get(field.name) ??
+        (field.name === "id" ? given.get("idField") : undefined)
       const empty = field.type.endsWith("[]") ? "[]" : field.typeName ? undefined : defaultFor(field.type)
       return (value ?? empty) ? [`${quotedKey(field.wireName)}: ${value ?? empty}`] : []
     })
@@ -5800,20 +6114,36 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     const outer = this.frame
     this.frame = { helpers: new Set(), imports: new Set(), functions: new Set(), ...frame }
     try {
-      return this.inClass(frame.typeName, write) + this.helpersOf(this.frame)
+      const code = this.inClass(frame.typeName, write)
+      return code + this.helpersOf(this.frame, code)
     } finally {
       this.frame = outer
     }
   }
 
-  /** The helper functions `frame` used, written after its code, and the profile's helpers, noted for its imports. */
-  private helpersOf(frame: Frame): string {
+  /**
+   * The helper functions `frame` used, written after its code, and the profile's helpers, noted for its imports.
+   * - `code`:  the code written;  a function of the project's only a value it doesn't write called (one that fed only
+   *   a style left out, and said) isn't written either
+   */
+  private helpersOf(frame: Frame, code?: string): string {
     // the project's own functions it calls, and any they call in turn
-    const own: string[] = []
-    for (const name of frame.functions ?? []) {
+    const written = [...(frame.functions ?? [])].map((name) => {
       const method = this.functions.get(name)!
-      own.push(`function ${this.nameOf(name)}${this.params(method)} ${this.functionBody(method)}`)
+      const named = this.nameOf(name)
+      return { named, text: `function ${named}${this.params(method)} ${this.functionBody(method)}` }
+    })
+    const calls = (text: string, named: string) => new RegExp(`\\b${named.replace("$", "\\$")}\\(`).test(text)
+    const kept = new Set(code === undefined ? written : written.filter((it) => calls(code, it.named)))
+    for (let more = true; more;) {
+      more = false
+      for (const it of written)
+        if (!kept.has(it) && [...kept].some((other) => calls(other.text, it.named))) {
+          kept.add(it)
+          more = true
+        }
     }
+    const own = written.filter((it) => kept.has(it)).map((it) => it.text)
     for (const helper of frame.imports ?? []) this.fileImports.add(helper)
     const used = [...(frame.helpers ?? [])].map((name) => HELPER_FUNCTIONS[name])
     const after = [...own, ...used]
@@ -5985,10 +6315,10 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
           : module === ICONS_MODULE
             ? relativeModule(path, paths.icons)
             : module.startsWith("@component:")
-            ? relativeModule(path, paths.component(module.slice("@component:".length)))
-            : module.startsWith("@page:")
-              ? relativeModule(path, paths.page(module.slice("@page:".length)))
-              : module
+              ? relativeModule(path, paths.component(module.slice("@component:".length)))
+              : module.startsWith("@page:")
+                ? relativeModule(path, paths.page(module.slice("@page:".length)))
+                : module
       for (const name of names) add(resolved, name)
     }
     this.drawingImports.clear()
@@ -6549,6 +6879,19 @@ function isIdProperty(property: P.ASTReactiveProperty): boolean {
 }
 
 /** Is `node` `it`, the thing a method is of:  `this`, as a literal or a variable. */
+/** The members of `declaration` that another of its members reads (`its tone`), by Spell's name. */
+function readsOfOwn(declaration: P.ASTClassDeclaration): Set<string> {
+  const read = new Set<string>()
+  for (const member of membersOf(declaration)) {
+    const own = memberNameOf(member)
+    forEachNode(member, (node) => {
+      if (node instanceof P.ASTPropertyExpression && isSelf(unwrapped(node.object)) && node.property.value !== own)
+        read.add(node.property.value)
+    })
+  }
+  return read
+}
+
 function isSelf(node: P.ASTExpression): boolean {
   const inner = unwrapped(node)
   return inner instanceof P.ASTSelfLiteral || (inner instanceof P.ASTVariableExpression && inner.name === "this")
@@ -6914,6 +7257,34 @@ function valuesThenReturned(
   return { values, returned: last.value }
 }
 
+/**
+ * The type of the things a derived value's steps make a list of and return (`set found to a new list of queue
+ * lines`, ..., `return found sorted by its words`):  `QueueLine`;  `undefined` when it makes none, or more than one.
+ */
+function madeListItemType(method: P.ASTMethodDefinition): string | undefined {
+  const made = new Map<string, string>()
+  forEachNode([method.body], (node) => {
+    if (!(node instanceof P.ASTAssignmentStatement)) return
+    const thing = unwrapped(node.thing)
+    const value = unwrapped(node.value)
+    const item =
+      value instanceof P.ASTNewInstanceExpression && value.type.name === "List" && value.props
+        ? objectText(value.props, "instanceType")
+        : undefined
+    if (thing instanceof P.ASTVariableExpression && item) made.set(thing.name, item)
+  })
+  if (made.size !== 1) return undefined
+  const [[name, item]] = [...made]
+  let returned = false
+  forEachNode([method.body], (node) => {
+    if (!(node instanceof P.ASTReturnStatement) || !node.value) return
+    forEachNode([node.value], (inside) => {
+      if (inside instanceof P.ASTVariableExpression && inside.name === name) returned = true
+    })
+  })
+  return returned ? item : undefined
+}
+
 function returnedBy(method: P.ASTMethodDefinition): P.ASTExpression | undefined {
   const body = method.body as P.ASTNode & { statements?: P.ASTNode[] }
   const statements = Array.isArray(body.statements) ? body.statements : [body]
@@ -7159,6 +7530,12 @@ function uiEventOf(name: string): string | undefined {
       .replace(/-+/g, "-")
       .replace(/^ui(?=[a-z])/, "ui-")
   )
+}
+
+/** The event attribute `name` hears, by the event's name:  `on-part-picked`, `onPart-picked` => `part-picked`. */
+function eventOf(name: string): string | undefined {
+  const event = /^on-?([A-Za-z][\w-]*)$/.exec(name)?.[1]
+  return event && kebab(event).replace(/-+/g, "-")
 }
 
 /** Do `holds`, or any part they hold, hold the element before the widget (`"before"`)? */

@@ -188,10 +188,17 @@ export class ReactData {
     return said.join(", ")
   }
 
-  /** The address of `saved`'s collection, on its place:  `/todos`;  `undefined` when its line doesn't say. */
+  /**
+   * The address of `saved`'s collection, on its place:  `/todos`;  `undefined` when its line doesn't say.
+   * - A place of Spell's own that keeps its things itself (a JSON file, this device:  any but a web server) has no
+   *   addresses:  each collection is known by its name, `/system-entries`, which the profile maps to where the app
+   *   serves it (`PlaceMap.paths`);  unmapped, the export still stops, naming the place.
+   */
   collectionPath(saved: ReactSaved): string | undefined {
-    const at = this.places.get(saved.place)?.collections.get(plainKey(saved.collection))?.at
-    return at ?? (this.preview ? `/${slugOf(saved.collection)}` : undefined)
+    const place = this.places.get(saved.place)
+    const at = place?.collections.get(plainKey(saved.collection))?.at
+    const ownStore = !!place?.kind && place.kind !== "web server"
+    return at ?? (this.preview || ownStore ? `/${slugOf(saved.collection)}` : undefined)
   }
 
   /**
@@ -294,10 +301,7 @@ export class ReactData {
    *   asked by (`asked`, each filter's) put in it, as the core reads it;  the app's own endpoint answers the thing
    *   (`ReactHook.one`).
    */
-  readList(
-    saved: ReactSaved,
-    filters: Array<{ name: string; type: string; asked?: boolean }>
-  ): ReactHook | undefined {
+  readList(saved: ReactSaved, filters: Array<{ name: string; type: string; asked?: boolean }>): ReactHook | undefined {
     const path = this.collectionPath(saved)
     const appPath = path && this.appPath(saved.place, path)
     if (!appPath) return undefined

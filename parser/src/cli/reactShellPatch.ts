@@ -7,7 +7,7 @@ import { sectionKeyOf, slugOf } from "spell/parser/parser/writers/ReactRoutes"
  * - Each edit copies the app's own newest line of its kind, so it reads as the app's:
  *   - routes:  the page's path, under its section's key in the routes object (`ROUTES.explore.jsonPlaceholder`)
  *   - router:  the last `lazy(() => import(...))` line, and the last route line, each with the page put in
- *   - side menu:  in its section, after its last item;  a section it doesn't have yet, after its last one, copied
+ *   - side menu:  in its section, after its last item (an object with a title and a route);  a section it doesn't have yet, after its last one, copied
  *     from it;  the page's title, route and icon put in (`ShellPage.section`)
  *   - breadcrumbs:  the last `["/path", "Trail > Name"]` line, the page's path and trail put in
  * - What it can't place (no line of that kind) it says in `notes`, for a person to add by hand.
@@ -75,7 +75,12 @@ export class ReactShellPatch {
    *   else the copied item's
    */
   nav(text: string, page: ShellPage, file = "nav", iconsFrom = "lucide-react"): string {
-    const itemPattern = new RegExp(`\\{[^{}\\n]*${this.routesObject}\\.[\\w.]+[^{}\\n]*\\}`, "g")
+    // an item says its title (`{ title: "Tickets", ..., path: ROUTES.work.tickets }`):  a button's handler going to a
+    // route (`onClick={() => go(ROUTES.settings.root)}`) isn't one
+    const itemPattern = new RegExp(
+      `\\{(?=[^{}\\n]*\\btitle\\s*:)[^{}\\n]*${this.routesObject}\\.[\\w.]+[^{}\\n]*\\}`,
+      "g"
+    )
     const items = [...text.matchAll(itemPattern)]
     const last = items.at(-1)
     if (!last) return this.noted(text, file, "no menu item to copy", page)

@@ -247,8 +247,12 @@ export function partsFor(source: ReactExportSource): Array<P.ASTNode | undefined
   const page = source.files.find((file) => file.path === source.page)
   if (!page) throw new CLI.CliError(`${source.page} isn't a file of ${source.projectName}`)
   const drawn = new Set(source.files.flatMap((file) => tagsIn(file.part)))
+  // a page type other pages are built on (`Queue Screen is a ticket browser page`) is no page of its own
+  const builtOn = new Set(source.files.flatMap((file) => typesIn(file.part).map((type) => type.superType?.name ?? "")))
   // a file of a project it imports is never a page's:  a thing named `... page` there (`a faq page`) is data
-  const others = source.files.filter((file) => file !== page && (file.imported || !holdsAPage(file.part, drawn)))
+  const others = source.files.filter(
+    (file) => file !== page && (file.imported || !holdsAPage(file.part, drawn, builtOn))
+  )
   const needed = [page]
   const named = namesIn(page.part)
   const tags = new Set(tagsIn(page.part))
@@ -279,12 +283,19 @@ function tagsIn(part: P.ASTNode | undefined): string[] {
 /**
  * Does `part` declare a page (a `Page`, or a type named `... page`, as `ReactWriter` reads one)?
  * - Never a type named so that a drawing draws by its tag (`drawn`, every tag the project draws):  a view.
+ * - Nor a page type other pages are built on (`builtOn`, every type a type of the project is built on):  its pages
+ *   hold its members, and it is no page of its own.
  */
-function holdsAPage(part: P.ASTNode | undefined, drawn: ReadonlySet<string>): boolean {
+function holdsAPage(
+  part: P.ASTNode | undefined,
+  drawn: ReadonlySet<string>,
+  builtOn: ReadonlySet<string> = new Set()
+): boolean {
   return typesIn(part).some(
     (node) =>
-      node.superType?.name === "Page" ||
-      (/Page$/.test(node.type.name) && !ReactWriter.tagsFor(node).some((tag) => drawn.has(tag)))
+      !builtOn.has(node.type.name) &&
+      (node.superType?.name === "Page" ||
+        (/Page$/.test(node.type.name) && !ReactWriter.tagsFor(node).some((tag) => drawn.has(tag))))
   )
 }
 
@@ -498,8 +509,8 @@ function shellPatch({
 }
 
 /**
- * `page` as the shell knows it:  its module, its title (its Spell file's name, when it's the same word), and its
- * section (the profile's `shell.section`, else its feature's).
+ * `page` as the shell knows it:  its module, its title (its Spell file's name, when it's the same word and isn't
+ * kebab-case), and its section (the profile's `shell.section`, else its feature's).
  */
 function shellPageFor(
   page: ExportedPage,
@@ -514,7 +525,9 @@ function shellPageFor(
     .find((name) => plain(name) === plain(page.name))
   const module = layout.moduleFor(page.path) ?? page.path.replace(/\.tsx?$/, "")
   const section = profile.shell.section ?? { title: wordsOf(source.projectName).join(" ") }
-  return new ShellPage(page.name, module, fileName ?? wordsOf(page.name).join(" "), section, params)
+  // a file named in words of its own (`JSONPlaceholder`), not a kebab-case one (`systems-screen`)
+  const title = fileName && /[A-Z]/.test(fileName) ? fileName : wordsOf(page.name).join(" ")
+  return new ShellPage(page.name, module, title, section, params)
 }
 
 /** `path` as the person reads it:  from the current folder when it's inside it, else whole. */

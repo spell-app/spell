@@ -495,6 +495,25 @@ export const navSections = [
     )
   })
 
+  test("a menu item is an object with a title:  a button's handler going to a route is left alone", () => {
+    const nav = `const sections = [
+  {
+    title: "Work",
+    items: [{ title: "Tickets", icon: Ticket, path: ROUTES.work.tickets }],
+  },
+];
+const Bar = () => <Button onClick={() => go(ROUTES.settings.root)}>Settings</Button>;
+`
+    const edited = new ReactShellPatch("ROUTES").nav(
+      nav,
+      new ShellPage("Deck", "@/features/cards/pages/Deck", "Deck", { title: "Work" })
+    )
+    expect(edited).toContain(
+      `{ title: "Tickets", icon: Ticket, path: ROUTES.work.tickets }, { title: "Deck", icon: Ticket, path: ROUTES.work.deck }`
+    )
+    expect(edited).toContain(`onClick={() => go(ROUTES.settings.root)}>`)
+  })
+
   test("a page taking values in its address:  its route in the routes object, its router line adding its values", () => {
     const ticket = new ShellPage(
       "Ticket",

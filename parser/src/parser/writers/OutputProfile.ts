@@ -134,12 +134,13 @@ export type ComponentMap = Omit<ImportRef, "from"> & {
   /** Props written as they are, whatever the design says:  `["asChild"]`, `['className="app-scope"']`. */
   with?: string[]
   /**
-   * Spell UI's events => the handler prop each becomes, by the event's name:
+   * Spell UI's events, or an element's own (`part-picked`) => the handler prop each becomes, by the event's name:
    * `{ "ui-closed": { prop: "onOpenChange", parameter: "open", when: "!open" } }` writes
    * `onOpenChange={(open) => { if (!open) handleForget() }}`.
    * - `parameter`:  what the handler is handed, and what the event's detail's value is read as
    *   (`on-ui-changed={pick the event's detail's value}`:  `onValueChange={(value) => handlePick(value)}`);
-   *   `when`:  run the design's steps only then.
+   *   `"detail"`:  the event's whole detail, each of its values read of it (`the event's detail's path`:
+   *   `onPick={(detail) => handlePick(detail.path)}`);  `when`:  run the design's steps only then.
    * - A value changing (`ui-changed`) needs none:  that is `bind`.
    */
   events?: Record<string, { prop: string; parameter?: string; when?: string }>
