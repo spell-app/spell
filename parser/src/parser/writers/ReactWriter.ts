@@ -18,7 +18,15 @@ import {
 import { ReactData, plural, type ReactEndpoint, type ReactHook, type ReactSaved, type WriteKind } from "./ReactData"
 import { camel, type ReactElements } from "./ReactElements"
 import { ReactExportFiles, relativeModule, type ComponentFacts, type PersonDoes } from "./ReactExportFiles"
-import type { ComponentMap, ElementMap, Held, OutputProfile, OutputRoutingProfile, PartMap } from "./OutputProfile"
+import type {
+  ComponentMap,
+  ElementMap,
+  Held,
+  HelperMap,
+  OutputProfile,
+  OutputRoutingProfile,
+  PartMap
+} from "./OutputProfile"
 import { routeKeyOf } from "./ReactRoutes"
 import { HELPER_FUNCTIONS, HELPER_WORDS, VALUE_HELPERS, tight } from "./ReactValues"
 import { ReactWrappers, type ReactVersion } from "./ReactWrappers"
@@ -333,6 +341,9 @@ export class ReactWriter extends TSWriter {
       const path = kind === "page" ? paths.page(name) : paths.component(name)
       written.set(path, this.withImports(this.component(declaration, kind), path, paths))
     }
+
+    // lib/icons.ts:  the app's icons by name, for an icon named by a value
+    if (this.iconsLookedUp) written.set(paths.icons, this.iconsFile())
 
     // api.ts:  the endpoints the pages read and write through
     const api = this.data?.apiFile(
@@ -1020,6 +1031,7 @@ export class ReactWriter extends TSWriter {
       shows: new Set(),
       readDerived: [],
       columns: [],
+      icons: new Map(),
       drawings: new Map(),
       ...(kind === "item" && { self: this.selfName(typeName) })
     }
@@ -1147,7 +1159,8 @@ export class ReactWriter extends TSWriter {
       const hooks = this.dataHooks(declaration, placeReads, frame)
       const reload = reloads.map((read) => `${read.shownAs ?? read.name}Refetch()`)
       // the address's setters nothing calls aren't written;  `navigate` once, first, when anything goes anywhere
-      const written = [hooks, frame.locals!.values(), frame.readDerived!, derived, frame.columns ?? [], handlers]
+      const icons = [...(frame.icons?.values() ?? [])]
+      const written = [hooks, frame.locals!.values(), frame.readDerived!, derived, frame.columns ?? [], icons, handlers]
         .flatMap((it) => [...it])
         .concat(drawing)
         .join("\n")
@@ -1163,7 +1176,7 @@ export class ReactWriter extends TSWriter {
       const body = [
         state.join("\n"),
         [...hooks, ...frame.locals!.values()].join("\n"),
-        [...frame.readDerived!, ...derived, ...(frame.columns ?? [])].join("\n"),
+        [...frame.readDerived!, ...derived, ...(frame.columns ?? []), ...icons].join("\n"),
         handlers.join("\n\n"),
         `return ${drawing}`
       ]
@@ -2496,15 +2509,20 @@ export class ReactWriter extends TSWriter {
    */
   protected partsDrawn(node: P.ASTJSXElement, map: ComponentMap): string {
     const attributes = this.attributesOf(node)
-    const control = this.controlProps(node, map, attributes)
+    // a control's value on one of its parts (`PartMap.bind`:  a search box's input, inside its frame)
+    const boundPart = map.bind ? undefined : boundPartOf(map.holds ?? [])
+    const bind = map.bind ?? boundPart?.bind
+    const control = this.controlProps(node, { ...map, bind }, attributes)
     const source = this.partSource(node, map, attributes)
     this.emptyItemWords(map, source)
-    const props = [...control.props]
+    const bound = boundPart ? [...control.props] : []
+    if (boundPart) source.bound = { part: boundPart, props: bound }
+    const props = boundPart ? [] : [...control.props]
     const keyed = this.keyedAttributeOf(node)
     for (const attribute of attributes) {
       if (control.used.has(attribute.name) || source.held.has(attribute.name) || attribute.name === keyed) continue
-      if (attribute.name === "name" && this.drawingAt.form && map.bind) {
-        props.push(...(this.boundControl(attribute, map.bind, node) ?? []))
+      if (attribute.name === "name" && this.drawingAt.form && bind) {
+        ;(boundPart ? bound : props).push(...(this.boundControl(attribute, bind, node) ?? []))
         continue
       }
       const owner = source.ownerOf(attribute.name)
@@ -2654,9 +2672,12 @@ export class ReactWriter extends TSWriter {
           }
           continue
         }
-        const props = source.attributes.flatMap((attribute) =>
-          source.ownerOf(attribute.name) === held ? this.mappedProp(source.node, held, attribute) : []
-        )
+        const props = [
+          ...(source.bound?.part === held ? source.bound.props : []),
+          ...source.attributes.flatMap((attribute) =>
+            source.ownerOf(attribute.name) === held ? this.mappedProp(source.node, held, attribute) : []
+          )
+        ]
         // the words of an item with no value, for a prop the widget was given none of
         for (const [name, words] of source.emptyWords ?? [])
           if (held.props?.[name] && !source.attributes.some((it) => it.name === name))
@@ -2665,6 +2686,11 @@ export class ReactWriter extends TSWriter {
             )
         const inside = this.heldDrawn(held.holds ?? [], source, { ...held, from: held.from ?? from })
         if (held.holds?.length && !inside.length) continue
+        if (held.copies) {
+          const copied = this.copiedBy(source, held.copies)
+          if (copied === undefined) continue
+          props.push(copied)
+        }
         const name = this.importedComponent({ component: held.component, from: held.from ?? from ?? "" })
         drawn.push(this.jsxTag(name, [...props, ...(held.with ?? [])], inside))
       } else if (held === "rest") drawn.push(...this.childrenDrawn(source.rest))
@@ -2689,10 +2715,35 @@ export class ReactWriter extends TSWriter {
         const child = source.children.get(held.slice(6))
         if (child) drawn.push(...this.childrenDrawn((child.children ?? []) as P.ASTExpression[]))
       } else if (held.startsWith("slot ")) drawn.push(...this.childrenDrawn(source.slotted.get(held.slice(5)) ?? []))
+      else if (held.startsWith("icon ")) {
+        const icon = this.iconNamed(held.slice(5))
+        if (icon) drawn.push(icon)
+      }
     }
     return drawn
   }
 
+  /**
+   * The click of a part copying its widget's words (`PartMap.copies`):  `onClick={() => void copyToClipboard(jobId)}`,
+   * the widget's content as one value, through the app's helper.
+   * - `undefined` when its content is more than words and values (an element):  noted, as it can't be copied.
+   */
+  protected copiedBy(source: PartSource, helper: HelperMap): string | undefined {
+    const children = ((source.node.children ?? []) as P.ASTExpression[]).filter(
+      (it) => !(it instanceof P.ASTJSXEndTag) && !(it instanceof P.ASTJSXText && !it.value.trim())
+    )
+    if (!children.length || children.some((it) => it instanceof P.ASTJSXElement)) {
+      this.noteCantWrite(
+        `the copy button of <${this.tagOf(source.node).replace(/^ui-/, "")}>${this.whereSaid}`,
+        source.node,
+        "it copies its words, and what it holds is more than words"
+      )
+      return undefined
+    }
+    const value = this.textProp(children)
+    this.imported(helper.from, helper.name && helper.name !== helper.use ? `${helper.name} as ${helper.use}` : helper.use)
+    return `onClick={() => void ${helper.use}(${value.startsWith("{") ? value.slice(1, -1) : value})}`
+  }
   /**
    * A widget's child drawn as the part written for each of them (`PartMap.each`):  `<TabsTrigger value="open">`,
    * its props and what it holds read from the child;  a `<for>` or `<if>` round it is drawn round it, as ever.
@@ -3085,20 +3136,27 @@ export class ReactWriter extends TSWriter {
     const attributes = this.attributesOf(node)
     const named = attributes.find((it) => it.name === "name")
     const name = named?.value && textValue(named.value)
+    let component: string | undefined
+    let looked: string | undefined
     if (name === undefined) {
-      this.noteCantWrite(
-        "an icon named by a value",
-        node,
-        "the app's icons are components, one a name:  an icon whose name is only known as the page runs isn't written yet"
-      )
-      return "null"
+      looked = named?.value && this.iconLookedUp(named.value)
+      if (!looked) {
+        this.noteCantWrite(
+          "an icon named by a value",
+          node,
+          "the app's icons are components, one a name:  only a name the page or view holds itself (a prop, its state, a derived value) is looked up, and this one isn't"
+        )
+        return "null"
+      }
+      component = looked
+    } else {
+      component = this.profile?.icons[name] ?? lucideComponentName(name)
+      if (!component) {
+        this.warn(`The icon '${name}' is left out:  the profile's icons don't name it, and it isn't a Lucide name`)
+        return ""
+      }
+      this.imported(this.profile?.iconsFrom ?? "lucide-react", component)
     }
-    const component = this.profile?.icons[name] ?? lucideComponentName(name)
-    if (!component) {
-      this.warn(`The icon '${name}' is left out:  the profile's icons don't name it, and it isn't a Lucide name`)
-      return ""
-    }
-    this.imported(this.profile?.iconsFrom ?? "lucide-react", component)
     const classes: string[] = look.className ? [look.className] : []
     for (const [what, words] of [
       ["size", look.size],
@@ -3120,8 +3178,58 @@ export class ReactWriter extends TSWriter {
     const label = attributes.find((it) => it.name === "aria-label")
     if (label?.value) props.push(this.propWritten("aria-label", label.value), 'role="img"')
     else props.push("aria-hidden")
-    return this.jsxTag(component, props, [])
+    const drawn = this.jsxTag(component, props, [])
+    // a name the app's icons may not have:  drawn only when it has
+    return looked ? `${looked} && ${drawn}` : drawn
   }
+
+  /**
+   * An `<icon>`'s name given by a value the page or view holds itself (`name={its icon}`:  a prop, its state, a
+   * derived value):  the app's icon for it, looked up by name in the export's table of the profile's `icons`
+   * (`iconsFile()`), a constant above the drawing, `const Icon = ICONS[icon]`;  its name here.
+   * - `undefined` for any other value (an item's, in a loop):  a constant above the drawing can't read it.
+   */
+  protected iconLookedUp(value: P.ASTExpression): string | undefined {
+    const frame = this.frame
+    if (!frame) return undefined
+    // its own:  `its icon`, never an item's (`kind`, in a loop), even of the same name
+    const inner = unwrapped(value)
+    if (!(inner instanceof P.ASTPropertyExpression) || !isSelf(unwrapped(inner.object))) return undefined
+    const written = this.bare(inner)
+    if (!/^[A-Za-z_$][\w$]*$/.test(written) || ![...frame.members.values()].some((it) => it.name === written))
+      return undefined
+    const local = upperFirst(written) + (/icon$/i.test(written) ? "" : "Icon")
+    ;(frame.icons ??= new Map()).set(local, `const ${local} = ICONS[${written}]`)
+    this.imported(ICONS_MODULE, "ICONS")
+    this.iconsLookedUp = true
+    return local
+  }
+
+  /**
+   * The export's table of the app's icons by Spell UI's names, every one of the profile's `icons`, for an icon named
+   * by a value (`iconLookedUp()`):  `export const ICONS: Record<string, LucideIcon> = { clock: Clock, ... }`.
+   */
+  protected iconsFile(): string {
+    const from = this.profile?.iconsFrom ?? "lucide-react"
+    const entries = Object.entries(this.profile?.icons ?? {})
+    const components = [...new Set(entries.map(([, component]) => component))].sort()
+    const lucide = from === "lucide-react"
+    const type = lucide ? "LucideIcon" : "ComponentType<{ className?: string }>"
+    const imports = lucide
+      ? [`import { ${[...components, "type LucideIcon"].join(", ")} } from "${from}"`]
+      : [`import type { ComponentType } from "react"`, `import { ${components.join(", ")} } from "${from}"`]
+    const key = (name: string) => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : JSON.stringify(name))
+    return `${imports.join("\n")}
+
+/** The design's icons, by the names its data and views hand round, as the app's:  for an icon named by a value. */
+export const ICONS: Record<string, ${type}> = {
+${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")}
+}
+`
+  }
+
+  /** An icon was named by a value somewhere:  the icons' table is written (`iconsFile()`). */
+  protected iconsLookedUp = false
 
   /**
    * An icon, `icon="close"`, as the app's icon component:  `<X aria-hidden />`.
@@ -3129,13 +3237,17 @@ export class ReactWriter extends TSWriter {
    * - Any other:  noted, the export stops naming it.
    */
   protected iconDrawn(value: P.ASTExpression, node: P.ASTNode, classes?: string): string | undefined {
-    const name = textValue(value)
+    void node
+    return this.iconNamed(textValue(value), classes)
+  }
+
+  /** The app's icon named `name` in Spell (`iconDrawn()`):  `<X aria-hidden />`;  `undefined`, and said, for none. */
+  protected iconNamed(name: string | undefined, classes?: string): string | undefined {
     const component = name === undefined ? undefined : (this.profile?.icons[name] ?? lucideComponentName(name))
     if (!component) {
       this.warnings.push(
         `The icon '${name ?? "..."}' is left out:  the profile's icons don't name it, and it isn't a Lucide name`
       )
-      void node
       return undefined
     }
     this.imported(this.profile?.iconsFrom ?? "lucide-react", component)
@@ -4970,7 +5082,9 @@ export class ReactWriter extends TSWriter {
       const resolved =
         module === "@api"
           ? relativeModule(path, paths.api)
-          : module.startsWith("@component:")
+          : module === ICONS_MODULE
+            ? relativeModule(path, paths.icons)
+            : module.startsWith("@component:")
             ? relativeModule(path, paths.component(module.slice("@component:".length)))
             : module.startsWith("@page:")
               ? relativeModule(path, paths.page(module.slice("@page:".length)))
@@ -5160,6 +5274,11 @@ class ReactPaths {
     })
   }
 
+  /** The table of the app's icons by name (`ReactWriter.iconsFile()`):  a `lib/` file, `icons.ts`. */
+  get icons(): string {
+    return this.filled(this.profile.app.api.lib, { name: "icons" })
+  }
+
   /** The tests of a data type, beside its `lib/` file. */
   libTest(type: DataType): string {
     return this.lib(type).replace(/\.ts$/, ".test.ts")
@@ -5229,6 +5348,8 @@ type Frame = {
   readDerived?: string[]
   /** Its tables' columns, each a memo (`table.columnsType`):  written last among the derived values. */
   columns?: string[]
+  /** Its icons named by a value, each looked up by its name here (`iconLookedUp()`):  written after its columns. */
+  icons?: Map<string, string>
   /** A component's drawing methods, by name:  `drawChecklist`. */
   drawings?: Map<string, P.ASTPropertyDefinition>
   /** A view's slots (`<children name="actions"/>`), each a prop:  `actions`, `children`. */
@@ -5302,6 +5423,8 @@ type PartSource = {
   rest: P.ASTExpression[]
   /** The element before it, which it holds (`"before"`). */
   before: P.ASTJSXElement | undefined
+  /** The part taking the widget's value (`PartMap.bind`), and its props for it:  `value={search}`, `onChange=...`. */
+  bound?: { part: PartMap; props: string[] }
 }
 
 /** A page's or view's member, as React has it. */
@@ -5419,6 +5542,9 @@ const UI_BIND = { value: "value", onChange: "onUiChanged", parameter: "event", r
 
 /** Spell's layout words:  plain elements with the profile's classes, never a component (`ReactWriter.layoutDrawn()`). */
 const LAYOUT_TAGS = new Set(["stack", "text", "header", "link", "container"])
+
+/** The module the icons' table is imported from, as drawn:  `lib/icons.ts` (`ReactPaths.icons`). */
+const ICONS_MODULE = "@icons"
 
 /** React's props for HTML attributes that take a number, not text:  a whole number's written as one (`colSpan={8}`). */
 const NUMBER_PROPS = new Set(["colSpan", "rowSpan", "span", "tabIndex", "maxLength", "minLength", "rows", "cols"])
@@ -5982,6 +6108,16 @@ function holdsHeld(holds: Held[], held: string): boolean {
 }
 
 /** Is `name` an attribute a component takes as it is:  plain HTML's, `aria-*`, `data-*`, a handler? */
+/** The first of `holds`' parts taking the widget's value (`PartMap.bind`), looking inside each in turn. */
+function boundPartOf(holds: Held[]): PartMap | undefined {
+  for (const held of holds) {
+    if (typeof held === "string" || held.each) continue
+    const found = held.bind ? held : boundPartOf(held.holds ?? [])
+    if (found) return found
+  }
+  return undefined
+}
+
 /** Is `component`, as a profile names it, an HTML element (`code`, `div`), not a component:  a small first letter. */
 function isHTMLElementName(component: string): boolean {
   return /^[a-z]/.test(component)

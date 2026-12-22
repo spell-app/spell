@@ -2356,10 +2356,26 @@ describe("ReactWriter:  the app's router (`routing`)", () => {
 })
 
 /** A desk's summary page:  boxes, an id in code, icons, a table written out row by row, a note with its icon. */
-const SUMMARY_PAGE = `Summary Screen is a page
+const SUMMARY_PAGE = `a "queue badge" is a view
+	its "icon" is text
+	its "number" is text
+	to draw it
+		<stack direction="horizontal">
+			<icon name={its icon} size="small" />
+			<code copy>{its number}</code>
+		</stack>
+
+Summary Screen is a page
 	its "kind" is text
+	its "kinds" is a list of text
+	its "wanted" is text
 	to draw it
 		<stack>
+			<search name="wanted" icon="search" placeholder="Ticket number" />
+			<queue-badge icon="inbox" number="Q-1" />
+			<for kind in its kinds>
+				<icon name={kind} />
+			</for>
 			<segment class="Flush">
 				<code>ticket_no</code>
 			</segment>
@@ -2390,6 +2406,32 @@ const SUMMARY_PROFILE: OutputProfile = {
     segment: { component: "Box", from: "@/shared/box", holds: [{ component: "BoxBody", holds: ["rest"] }] },
     "segment[class=Flush]": { component: "Box", from: "@/shared/box", with: ['className="p-0"'], holds: ["rest"] },
     code: { component: "code", with: ['className="font-mono"'] },
+    "code[copy=]": {
+      component: "div",
+      holds: [
+        { component: "code", holds: ["rest"] },
+        {
+          component: "Button",
+          from: "@/components/ui/button",
+          with: ['aria-label="Copy"'],
+          copies: { use: "copyText", from: "@/shared/clipboard" },
+          holds: ["icon close"]
+        }
+      ]
+    },
+    search: {
+      component: "div",
+      with: ['className="relative"'],
+      holds: [
+        { component: "span", holds: ["attribute icon"] },
+        {
+          component: "Input",
+          from: "@/components/ui/input",
+          bind: { value: "value", onChange: "onChange", parameter: "event", read: "event.target.value" },
+          props: { placeholder: "placeholder" }
+        }
+      ]
+    },
     "message[state=warning]": {
       component: "Note",
       from: "@/shared/note",
@@ -2441,12 +2483,54 @@ describe("ReactWriter:  Spell UI's tags as the app's own parts, with no Spell UI
 
   test("an <icon> (`layout.icon`):  the app's icon itself, its size and colour its classes;  a label kept", () => {
     const { page, cantWrite } = summary()
-    expect(page).toContain(`import { Inbox, X } from "lucide-react"`)
+    expect(page).toContain(`import { Inbox, Search, X } from "lucide-react"`)
     expect(page).toContain(`      <Inbox className="size-3 text-muted" aria-hidden />`)
     // no size:  the medium one
     expect(page).toContain(`      <X className="size-4" aria-label="Closed" role="img" />`)
-    // named by a value:  not written yet, and said
+    // named by an item's value, in a loop:  not written, and said
     expect(cantWrite.map((it) => it.what)).toEqual(["an icon named by a value"])
+  })
+
+  test("an <icon> named by a value of its own:  looked up in the export's table of the profile's icons", () => {
+    const { files, page } = summary()
+    expect(files.get("features/cards/components/QueueBadge.tsx")).toContain(`import { ICONS } from "../lib/icons"
+
+export function QueueBadge({ icon, number }: { icon: string; number: string }) {
+  const Icon = ICONS[icon]
+
+  return (
+    <div className="flex">
+      {Icon && <Icon className="size-3" aria-hidden />}`)
+    // the page's own value too, above its drawing
+    expect(page).toContain(`const KindIcon = ICONS[kind]`)
+    expect(files.get("features/cards/lib/icons.ts")).toBe(`import { CircleCheck, Inbox, Search, X, type LucideIcon } from "lucide-react"
+
+/** The design's icons, by the names its data and views hand round, as the app's:  for an icon named by a value. */
+export const ICONS: Record<string, LucideIcon> = {
+  close: X,
+  search: Search,
+  inbox: Inbox,
+  "check circle": CircleCheck
+}
+`)
+  })
+
+  test("a part copying its widget's words (`copies`), holding an icon of the profile's (`icon close`)", () => {
+    expect(summary().files.get("features/cards/components/QueueBadge.tsx")).toContain(`      <div>
+        <code>{number}</code>
+        <Button onClick={() => void copyText(number)} aria-label="Copy">
+          <X aria-hidden />
+        </Button>
+      </div>`)
+  })
+
+  test("a widget's value on one of its parts (`PartMap.bind`):  a search box's input, in its frame with its icon", () => {
+    expect(summary().page).toContain(`      <div className="relative">
+        <span>
+          <Search className="size-4" aria-hidden />
+        </span>
+        <Input value={wanted} onChange={(event) => setWanted(event.target.value)} placeholder="Ticket number" />
+      </div>`)
   })
 
   test("an icon a part holds (`attribute icon`):  at an <icon>'s medium size", () => {

@@ -1185,8 +1185,12 @@ plain function components, its data through the app's RTK Query hooks, in the fi
     table stops the export.  A whole number for one of React's number props is written as one (`colSpan={2}`).
   - An `<icon>`, with `layout.icon`:  the app's icon component itself (`icons`), its `size` and `color` words its
     classes (`<Inbox className="size-3 text-muted-foreground" aria-hidden />`), its `aria-label` kept;  an icon a
-    part holds (`"attribute icon"`) at the size of one saying none (`medium`).  One named by a value stops the
-    export.
+    part holds (`"attribute icon"`) at the size of one saying none (`medium`).  One named by a value of the page's
+    or view's own (`name={its icon}`) is looked up in a table of the profile's icons the export writes
+    (`lib/icons.ts`, `const Icon = ICONS[icon]`);  one named by an item's value, in a loop, stops the export.
+  - A part may take the widget's value (`bind` on the part:  a search box's input, in a frame holding its icon),
+    copy the widget's words through the app's helper (`copies: { use: "copyToClipboard", from: ... }`:
+    `<code copy>`'s button), or hold one of the profile's icons whatever the design says (`"icon copy"`).
   - `childProps`:  children handed to props by their tag (`{ text: "description", button: "action" }`), looking
     through one stack.
   - A dialog with no heading, and a popover opened from something that isn't a button, are written as the design

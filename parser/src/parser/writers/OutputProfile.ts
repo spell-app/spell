@@ -50,6 +50,18 @@ export type PartMap = {
   values?: Record<string, Record<string, string>>
   /** Props written as they are, whatever the design says:  `["asChild"]`, `['className="app-scope"']`. */
   with?: string[]
+  /**
+   * The widget's value is this part's, as `ComponentMap.bind` says it, where the widget itself has none:  a search
+   * box's input, inside a frame holding its icon.
+   */
+  bind?: ComponentMap["bind"]
+  /**
+   * It's a button copying the widget's words (`<code copy>{its id}</code>`):  its click hands them, as one value, to
+   * the app's helper, `{ use: "copyToClipboard", from: "@/utils/clipboard" }`:
+   * `onClick={() => void copyToClipboard(id)}`.
+   * - A widget holding more than words and values (an element) can't be copied:  it stops the export.
+   */
+  copies?: HelperMap
   /** What it holds, in order.  None at all:  written empty, always (`<SelectValue />`). */
   holds?: Held[]
 }
@@ -63,9 +75,17 @@ export type PartMap = {
  *   saying no size is, `layout.icon`'s `medium`)
  * - `"child content"`:  what is inside the tag's child of that name, `<content>`
  * - `"slot actions"`:  its children that say `in="actions"`
+ * - `"icon copy"`:  that icon of the profile's (`icons`), whatever the design says:  a copy button's
  * - a `PartMap`:  another of the app's components, holding things in turn
  */
-export type Held = "rest" | "before" | `attribute ${string}` | `child ${string}` | `slot ${string}` | PartMap
+export type Held =
+  | "rest"
+  | "before"
+  | `attribute ${string}`
+  | `child ${string}`
+  | `slot ${string}`
+  | `icon ${string}`
+  | PartMap
 
 /**
  * A Spell view or Spell UI tag drawn as one of the app's components.
