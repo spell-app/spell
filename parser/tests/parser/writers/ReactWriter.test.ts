@@ -1682,10 +1682,32 @@ export function AssigneeChip({ agentId, compact }: { agentId: string; compact?: 
     expect(page).toContain(`import { shortDate } from "@/shared/dates"`)
   })
 
-  test("a read looked through here (`the first 50 ... where`):  filtered and cut in a memo, its test no async one", () => {
-    expect(desk().page).toContain(
-      `const ticketRows = useMemo(() => allTicketRows?.filter((ticket: TicketRow) => ticket.subject !== undefined).slice(0, 50), [allTicketRows])`
+  test("a read looked through here (`the first 50 ... where`):  filtered in a memo, its test no async one, never cut", () => {
+    const { page, warnings } = desk()
+    expect(page).toContain(
+      `const ticketRows = useMemo(() => allTicketRows?.filter((ticket: TicketRow) => ticket.subject !== undefined), [allTicketRows])`
     )
+    // its place says nothing of how many it gives at a time:  every one it sends is shown, and said
+    expect(page).not.toContain(".slice(")
+    expect(warnings).toContain(
+      "the first 50 tickets, in page 'QueueScreen':  the place 'desk' says nothing of how many it gives at a time, so every one it sends is shown"
+    )
+  })
+
+  test("the first few, of a place that says how many it gives at a time:  that many asked of its server", () => {
+    const paged = DESK.replace(
+      `desk is a web server at "https://desk.example.com"\n`,
+      `desk is a web server at "https://desk.example.com"\n\tits next page is asked for with "limit" and "offset"\n`
+    )
+    const result = exported(`${paged}\n${ASSIGNEE_VIEWS}\n${QUEUE_PAGE}`, { profile: DESK_PROFILE })
+    const page = result.files.get("features/cards/pages/QueueScreen.tsx") ?? ""
+    const api = result.files.get("features/cards/api.ts") ?? ""
+    expect(result.cantWrite).toEqual([])
+    expect(page).toContain(`useGetTicketRowsQuery({ limit: 50 })`)
+    expect(page).not.toContain(".slice(")
+    expect(api).toContain(`builder.query<TicketRow[], { limit: number }>({`)
+    expect(api).toContain(`query: (params) => ({ url: "/desk/tickets", params }),`)
+    expect(result.warnings.some((it) => it.startsWith("the first 50"))).toBe(false)
   })
 
   test("the app's habits for a table (`columnsType`, `ids`) and a page's name (`names.pages`)", () => {
@@ -1753,7 +1775,7 @@ import type { Agent } from "./types"`)
     })
     expect(page).toContain(`const { data: ticketRowsPage, error: ticketRowsError } = useTicketRowsQuery()`)
     expect(page).toContain(
-      `const ticketRows = useMemo(() => ticketRowsPage?.results.filter((ticket: TicketRow) => ticket.subject !== undefined).slice(0, 50), [ticketRowsPage])`
+      `const ticketRows = useMemo(() => ticketRowsPage?.results.filter((ticket: TicketRow) => ticket.subject !== undefined), [ticketRowsPage])`
     )
     expect(api).not.toContain("getTicketRows")
   })

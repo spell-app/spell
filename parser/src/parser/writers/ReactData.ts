@@ -75,6 +75,11 @@ export class ReactData {
       for (const [key, value] of entriesOf(object)) {
         if (key === "checkedEvery" || key === "freshFor" || key === "holdFor") place[key] = numberOf(value)
         if (key === "neverChanges") place.neverChanges = true
+        // how many it gives at a time, asked:  `its next page is asked for with "limit" and "offset"`
+        if (/^pagesBy(?:Offset|Number|LastId)$/.test(key) && value instanceof P.ASTObjectLiteral)
+          place.sizeAskedWith ??= objectText(value, "limit")
+        if (key === "pageSizeAskedWith" && value instanceof P.ASTStringLiteral)
+          place.sizeAskedWith ??= value.quote ? value.value : (JSON.parse(value.value) as string)
         if (key === "collections" && value instanceof P.ASTObjectLiteral) {
           for (const [collection, about] of entriesOf(value)) {
             if (!(about instanceof P.ASTObjectLiteral)) continue
@@ -132,6 +137,14 @@ export class ReactData {
     const said = (name: string) => name.replace(/[_\s]+/g, " ").toLowerCase()
     const key = Object.keys(places).find((it) => said(it) === said(placeName))
     return key ? places[key] : undefined
+  }
+
+  /**
+   * What place `placeName` calls how many it gives at a time, when its line says (`its next page is asked for with
+   * "limit" and "offset"`, `asked for with "per_page"`):  a read of the first few asks it for that many.
+   */
+  sizeAskedWith(placeName: string): string | undefined {
+    return this.places.get(placeName)?.sizeAskedWith
   }
 
   /** Does place `placeName` keep nothing it's sent (`PlaceMap.keepsNothing`)?  Its writes change the lists read. */
@@ -555,6 +568,8 @@ export type ReactPlace = {
   neverChanges?: boolean
   /** Its kind:  `web server`, `json file`. */
   kind?: string
+  /** What it calls how many it gives at a time, when its line says:  `limit` (`asked for with "limit" and "offset"`). */
+  sizeAskedWith?: string
   /**
    * Each collection, by its name without case or underscores (`jsonplaceholderusers`):  its address, its server filters,
    * and whether its line names its things' id field (`idNamed`:  as what, `ticket_no`).

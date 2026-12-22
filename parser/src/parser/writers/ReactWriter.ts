@@ -3731,6 +3731,12 @@ export class ReactWriter extends TSWriter {
       }
       const filter = query instanceof P.ASTObjectLiteral ? propertyOf(query, "filter") : undefined
       const split = this.filtersOf(saved, typeName, filter)
+      // the first few (`the first 20 tickets`):  that many asked of its server, where its line says how
+      // (`lookedThroughHere()` never cuts the list short here)
+      const said = args[3] && unwrapped(args[3])
+      const first = said instanceof P.ASTObjectLiteral ? propertyOf(said, "first") : undefined
+      const sizeAskedWith = this.data?.sizeAskedWith(saved.place)
+      if (first && sizeAskedWith) split.onServer.push({ name: sizeAskedWith, type: "number", value: this.bare(first) })
       read = this.data?.readList(saved, split.onServer)
       asked = filterArgument(split.onServer)
       here = split.here
@@ -3819,7 +3825,9 @@ export class ReactWriter extends TSWriter {
   /**
    * What a read looked through here says of its things, its fourth value (`the first 50 tickets where its subject is
    * not nothing`, `{ first: 50, where: (ticket) => ... }`), as what's done to the list read:
-   * `.filter((ticket) => ticket.subject !== undefined)`, `.slice(0, 50)`.
+   * `.filter((ticket) => ticket.subject !== undefined)`.
+   * - How many (`first`) is never a cut here:  every thing its server sends is shown.  Its server is asked for that
+   *   many where its place's line says how (`readAsked()`);  else that's said in a note.
    * - `[]` when it says none;  `undefined`, and noted, when it says anything else (a sort).
    */
   protected lookedThroughHere(call: P.ASTScopedMethodInvocation, typeName: string): string[] | undefined {
@@ -3854,7 +3862,14 @@ export class ReactWriter extends TSWriter {
         if (variable) this.drawingAt.loops.delete(variable)
       }
     } else if (test) done.push(`.filter(${this.bare(test)})`)
-    if (first) done.push(`.slice(0, ${this.bare(first)})`)
+    const place = this.savedOf(typeName)?.place
+    if (first && place && !this.data?.sizeAskedWith(place)) {
+      const many = unwrapped(first)
+      const said = many instanceof P.ASTNumericLiteral ? `the first ${many.value}` : "the first few"
+      this.warn(
+        `${said} ${plural(typeName).toLowerCase()}${this.whereSaid}:  the place '${place.split("#").pop()}' says nothing of how many it gives at a time, so every one it sends is shown`
+      )
+    }
     return done
   }
 
