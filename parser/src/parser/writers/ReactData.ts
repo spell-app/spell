@@ -179,13 +179,16 @@ export class ReactData {
     return options
   }
 
-  /** What place `placeName`'s hook options stand for, in a comment:  `check it every 30 seconds`. */
+  /**
+   * What place `placeName`'s hook options do, in a comment, in the app's words:  `read again every 5 minutes`.
+   * - Said as a person would, never as the design says it:  the app's reader never sees the design.
+   */
   hookOptionsSaid(placeName: string): string {
     const place = this.places.get(placeName)
     const said: string[] = []
-    if (place?.checkedEvery && !place.neverChanges) said.push(`"check it every ${place.checkedEvery} seconds"`)
-    if (place?.freshFor) said.push(`"it is fresh for ${place.freshFor} seconds"`)
-    return said.join(", ")
+    if (place?.checkedEvery && !place.neverChanges) said.push(`read again every ${durationSaid(place.checkedEvery)}`)
+    if (place?.freshFor) said.push(`kept for ${durationSaid(place.freshFor)} before it's read again`)
+    return said.join(";  ")
   }
 
   /**
@@ -803,4 +806,15 @@ function slugOf(name: string): string {
     .replace(/[^A-Za-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase()
+}
+
+/** `seconds` as a person says it:  `30 seconds`, `5 minutes`, `an hour`, `2 hours`. */
+function durationSaid(seconds: number): string {
+  const [many, unit] =
+    seconds % 3600 === 0
+      ? [seconds / 3600, "hour"]
+      : seconds % 60 === 0
+        ? [seconds / 60, "minute"]
+        : [seconds, "second"]
+  return many === 1 ? `${unit === "hour" ? "an" : "a"} ${unit}` : `${many} ${unit}s`
 }

@@ -5467,7 +5467,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
         constant = places.size === 1 ? "POLLING" : `${read.place.replace(/^.*#/, "").toUpperCase()}_POLLING`
         frame.constants!.set(
           constant,
-          `// the place's ${this.data!.hookOptionsSaid(read.place)}\nconst ${constant} = { ${options.join(", ")} }`
+          `// ${this.data!.hookOptionsSaid(read.place)}\nconst ${constant} = { ${options.join(", ")} }`
         )
       }
       const optionsCode = read.waitsOn ? `{ ${constant ? `...${constant}, ` : ""}skip: !${read.waitsOn} }` : constant

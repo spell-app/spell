@@ -1225,7 +1225,7 @@ const FAILED_MESSAGE = "Can't reach the shop."`)
         profile: SHOP_PROFILE
       }
     ).files.get("features/cards/pages/Shop.tsx")!
-    expect(polled).toContain(`// the place's "check it every 30 seconds"
+    expect(polled).toContain(`// read again every 30 seconds
 const POLLING = { pollingInterval: 30_000, skipPollingIfUnfocused: true }`)
     expect(polled).toContain(`const { data: featured } = useGetProductQuery(7, POLLING)`)
     expect(polled).toContain(`const { data: allInStock } = useGetProductsQuery(undefined, POLLING)`)
