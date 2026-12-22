@@ -180,6 +180,12 @@ export class ReactWriter extends TSWriter {
   protected classes = new Map<string, P.ASTClassDeclaration>()
 
   /**
+   * Each class of the project's and those it imports, written or not, as declared (a page a view is handed, which
+   * pages are built on):  set by `exportFiles()`.
+   */
+  protected everyClass = new Map<string, P.ASTClassDeclaration>()
+
+  /**
    * Each view type of ours by its tags (`tagsOf()`), the name of the type whose component draws it:
    * its own, or the view it's built on (`viewBuiltOn()`).
    */
@@ -286,7 +292,8 @@ export class ReactWriter extends TSWriter {
     forEachNode(files, (node) => {
       if (node instanceof P.ASTJSXElement) this.tagsDrawn.add(node.tagName)
     })
-    const every = this.builtOnWhole(this.classesIn(files))
+    this.everyClass = this.classesIn(files)
+    const every = this.builtOnWhole(this.everyClass)
     for (const [name, declaration] of every) for (const tag of this.tagsOf(declaration)) this.typeTags.set(tag, name)
     // a whole project beside the projects it imports (their files handed in too, for their places and things):
     // every type of its own, and what those reach;  with none, every type
@@ -1127,11 +1134,15 @@ export class ReactWriter extends TSWriter {
     for (const property of properties) {
       const name = this.propertyName(property.property)
       const held = kind === "page" ? this.heldView(property) : undefined
+      const handed = kind === "view" ? this.fieldTypeName(property) : undefined
+      const page = handed ? this.everyClass.get(handed) : undefined
       frame.members.set(
         property.property.value,
         held
           ? { kind: "view", name, held }
-          : kind === "page" || changed.has(property.property.value)
+          : page && this.isPage(page)
+            ? { kind: "prop", name, page: true }
+            : kind === "page" || changed.has(property.property.value)
             ? { kind: "state", name, setter: `set${upperFirst(name)}`, ...(property.initializer && { given: true }) }
             : { kind: "prop", name }
       )
@@ -3478,6 +3489,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
    * - a thing a page holds (`<form value={its new todo}>`):  `value={newTodo.title}`,
    *   its change `setNewTodo({ ...newTodo, title: event.target.value })`
    * - the page itself (`<form value={it}>`):  its state, `setTitle(...)`
+   * - a page handed to the view (`<form value={its screen}>`):  `value={screen.section}`, `onValueChange={screen.setSection}`
    * - an item's thing, saved in a place (`<form value={it}>` on a todo):
    *   the change written at once, `updateTodo({ id: todo.id, completed: checked === true })`
    * - any other:  noted
@@ -3496,6 +3508,15 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       `${bind.onChange}={(${bind.parameter}) => ${change}}`
     ]
     const inner = unwrapped(form)
+    // a page handed to the view (`<form value={its screen}>`):  its value, changed by its setter
+    const page = this.handedPageOf(inner)
+    if (page) {
+      const setter = this.handedSetter(page, field)
+      return [
+        `${bind.value}={${page.name}.${this.handedField(field)}}`,
+        `${bind.onChange}={${read === bind.parameter ? setter : `(${bind.parameter}) => ${setter}(${read})`}}`
+      ]
+    }
     if (inner instanceof P.ASTPropertyExpression) {
       const state = this.stateOf(inner)
       const split = state?.fields?.get(field)
@@ -4889,8 +4910,9 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     if (this.isSetting(node)) return "."
     const object = unwrapped(node.object)
     if (isSelf(object) || object instanceof P.ASTVariableExpression) return super.memberDot(node)
-    // a page's state given a value to start with:  never nothing
-    if (object instanceof P.ASTPropertyExpression && this.stateOf(object)?.given) return "."
+    // a page's state given a value to start with, or a page handed to a view:  never nothing
+    if (object instanceof P.ASTPropertyExpression && (this.stateOf(object)?.given || this.handedPageOf(object)))
+      return "."
     const kind = this.kindOf(node.object)
     return kind && /^(?:text|number|choice|list|array)$/.test(kind) ? "." : "?."
   }
@@ -4899,6 +4921,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
    * `set ... to ...`, as React has it:
    * - a page's state:  `setSearch("")`
    * - a field of a thing a page holds:  `setNewTodo({ ...newTodo, title: "" })`
+   * - a field of a page handed to a view:  the page's setter, `screen.setSection("notes")`
    * - anything else of a page's or view's, noted as not written
    */
   ASTAssignmentStatement(node: P.ASTAssignmentStatement): string {
@@ -4912,6 +4935,9 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
           .join("\n")
       }
       if (state) return `${state.setter}(${this.bare(node.value)})`
+      // a field of a page handed to the view:  the page's setter for it
+      const page = this.handedPageOf(thing.object)
+      if (page) return `${this.handedSetter(page, thing.property.value)}(${this.bare(node.value)})`
       const inner = unwrapped(thing.object)
       const held = inner instanceof P.ASTPropertyExpression ? this.stateOf(inner) : undefined
       const split = held?.fields?.get(thing.property.value)
@@ -5255,6 +5281,24 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     if (!isSelf(node.object)) return undefined
     const member = this.frame?.members.get(node.property.value)
     return member?.kind === "state" ? member : undefined
+  }
+
+  /** The page handed to the view being written that `node` names (`its screen`):  see `Member.page`. */
+  protected handedPageOf(node: P.ASTExpression | undefined): Member | undefined {
+    const inner = node && unwrapped(node)
+    if (!(inner instanceof P.ASTPropertyExpression) || !isSelf(inner.object)) return undefined
+    const member = this.frame?.members.get(inner.property.value)
+    return member?.page ? member : undefined
+  }
+
+  /** The setter of field `spellName` of a page handed to a view, on the object it's handed as:  `screen.setSection`. */
+  protected handedSetter(page: Member, spellName: string): string {
+    return `${page.name}.set${upperFirst(this.handedField(spellName))}`
+  }
+
+  /** Field `spellName` of a page handed to a view, as its object names it:  `note search` => `noteSearch`. */
+  protected handedField(spellName: string): string {
+    return this.nameOf(spellName.replace(/[\s-]+/g, "_"), "property")
   }
 
   /** Does `node` read from `it`, at its root? */
@@ -5747,6 +5791,11 @@ type Member = {
   fixed?: P.ASTNewInstanceExpression
   /** A page's value kept in its address (`OutputProfile.routing`):  in its path or its query, and its name there. */
   address?: { kind: "path" | "query"; key: string }
+  /**
+   * A view's page, handed to it (`its "screen" is a ticket browser page`):  a prop, an object of the page's values,
+   * a setter for each, and its actions, so a change is the page's, never a copy's (`handedPageOf()`).
+   */
+  page?: true
 }
 
 /** One of the site's pages (`it has a Ticket Screen at "/tickets/:picked{?tab}"`):  see `sitePagesIn()`. */

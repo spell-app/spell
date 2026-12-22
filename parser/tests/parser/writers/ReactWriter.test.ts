@@ -2642,6 +2642,48 @@ describe("ReactWriter:  the site's dialogs", () => {
   })
 })
 
+/** A view handed a page (`its "screen" is a ticket browser page`):  its form edits the page's values. */
+const TICKET_SECTION_BAR = `a "ticket browser page" is a page
+	its "section" is text
+	its "note search" is text
+
+a "ticket section bar" is a view
+	its "screen" is a ticket browser page
+	to draw it
+		<form value={its screen}>
+			<stack>
+				<tabs name="section" aria-label="Ticket">
+					<tab label="Open" value="open" />
+					<tab label="Notes" value="notes" />
+				</tabs>
+				<if the screen's section is "notes">
+					<input name="note search" placeholder="Search notes" />
+				</if>
+				<button onClick={set the screen's section to "open"}>Back</button>
+			</stack>
+		</form>
+`
+
+describe("ReactWriter:  a page handed to a view", () => {
+  test("its form's controls show the page's values and change them by its setters;  a change, its setter", () => {
+    const { files, cantWrite } = exported(TICKET_SECTION_BAR, { profile: NO_SPELL_UI })
+    expect(cantWrite).toEqual([])
+    const tabs = files.get("features/cards/components/TicketSectionBar.tsx") ?? ""
+    // a prop, never a copy in the view's own state
+    expect(tabs).toContain(`export function TicketSectionBar({ screen }: { screen: TicketBrowserPage }) {`)
+    expect(tabs).not.toContain("useState")
+    expect(tabs).toContain(`<Tabs value={screen.section} onValueChange={screen.setSection}>`)
+    expect(tabs).toContain(`{screen.section === "notes" && <Input
+          value={screen.noteSearch}
+          onChange={(event) => screen.setNoteSearch(event.target.value)}
+          placeholder="Search notes"
+        />}`)
+    expect(tabs).toContain(`          onClick={() => {
+            screen.setSection("open")
+          }}`)
+  })
+})
+
 /** A desk's summary page:  boxes, an id in code, icons, a table written out row by row, a note with its icon. */
 const SUMMARY_PAGE = `a "queue badge" is a view
 	its "icon" is text
