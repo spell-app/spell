@@ -642,6 +642,7 @@ export class ReactWriter extends TSWriter {
   /** What component `declaration` is written as:  `undefined` when it isn't one (it doesn't draw, and isn't a page). */
   protected componentKind(declaration: P.ASTClassDeclaration): FrameKind | undefined {
     if (!this.draws(declaration) && !this.isPage(declaration)) return undefined
+    if (this.pageTypes.has(declaration.type.name)) return undefined
     return this.dataTypes.has(declaration.type.name) ? "item" : this.isPage(declaration) ? "page" : "view"
   }
 
@@ -649,7 +650,12 @@ export class ReactWriter extends TSWriter {
   // ## What each type is
   ////////////////
 
-  /** Each class the project declares, by name, with its members from every file (`withProjectMembers()`). */
+  /**
+   * Each class the project declares, by name, with its members from every file (`withProjectMembers()`).
+   * - A page built on a PAGE TYPE of the project's (`Workbench Screen is a desk page`, where
+   *   `a "desk page" is a page` that draws nothing):  a page holding the page type's members, then its own
+   *   (its own of the same name in their place);  the page type is no component of its own (`pageTypes`).
+   */
   protected classesIn(files: P.ASTNode[][]): Map<string, P.ASTClassDeclaration> {
     const classes = new Map<string, P.ASTClassDeclaration>()
     forEachNode(files, (node) => {
@@ -657,8 +663,27 @@ export class ReactWriter extends TSWriter {
         classes.set(node.type.name, this.withProjectMembers(node))
       }
     })
+    for (const [name, declaration] of classes) {
+      const above = classes.get(declaration.superType?.name ?? "")
+      if (!above || this.draws(above) || !/^(?:Page|App)$/.test(above.superType?.name ?? "")) continue
+      this.pageTypes.add(above.type.name)
+      const own = new Set(
+        membersOf(declaration)
+          .map(memberNameOf)
+          .filter((it) => it !== undefined)
+      )
+      const members = [
+        ...membersOf(above).filter((member) => !own.has(memberNameOf(member) ?? "")),
+        ...membersOf(declaration)
+      ]
+      const { match, type } = declaration
+      classes.set(name, new P.ASTClassDeclaration(match, { type, superType: above.superType, members }))
+    }
     return classes
   }
+
+  /** The project's page types, each a page others are built on that draws nothing itself:  see `classesIn()`. */
+  protected pageTypes = new Set<string>()
 
   /** Does `declaration` draw:  a `draw` method, or a part's (`drawChecklist`)? */
   protected draws(declaration: P.ASTClassDeclaration): boolean {
@@ -1937,7 +1962,11 @@ export class ReactWriter extends TSWriter {
     if (view) return this.viewDrawn(node, view)
     const mapped = this.profile?.views[tag.replace(/-/g, " ")] ?? this.uiMapFor(node)
     if (mapped && "component" in mapped)
-      return mapped.holds ? this.partsDrawn(node, mapped) : this.componentDrawn(node, mapped)
+      return mapped.panes
+        ? this.panesDrawn(node, mapped, mapped.panes)
+        : mapped.holds
+          ? this.partsDrawn(node, mapped)
+          : this.componentDrawn(node, mapped)
     const isSpellUis = !!mapped || !!this.elements?.element(tag) || (!this.elements && tag.startsWith("ui-"))
     if (isSpellUis && this.noSpellUi) {
       const { kind, typeName } = this.frame ?? {}
@@ -2268,7 +2297,9 @@ export class ReactWriter extends TSWriter {
       if (control.used.has(attributeName)) continue
       if (attributeName === "icon") {
         const icon = value && this.iconDrawn(value, node)
-        if (icon) children.push(icon)
+        // into the prop the profile names for it (`props: { icon: "icon" }`), else before its children
+        if (icon && map.props?.icon) props.push(`${map.props.icon}={${icon}}`)
+        else if (icon) children.push(icon)
         continue
       }
       if (attributeName === "label" && map.label && value) {
@@ -2314,8 +2345,12 @@ export class ReactWriter extends TSWriter {
     const after: string[] = []
     for (const [slot, slotChildren] of slotted) {
       const prop = map.slots?.[slot]
-      if (prop) props.push(`${prop}={${this.asOneNode(slotChildren)}}`)
-      else if (map.children === "after") after.push(...this.childrenDrawn(slotChildren))
+      if (prop) {
+        // drawn in its slot, it's drawn instead of what an attribute said for the same prop (`label="..."`)
+        const said = props.findIndex((it) => it === prop || it.startsWith(`${prop}=`))
+        if (said >= 0) props.splice(said, 1)
+        props.push(`${prop}={${this.asOneNode(slotChildren)}}`)
+      } else if (map.children === "after") after.push(...this.childrenDrawn(slotChildren))
       else children.push(...this.childrenDrawn(slotChildren))
     }
     const textProp = map.props?.children
@@ -2393,7 +2428,8 @@ export class ReactWriter extends TSWriter {
       const said = event && map.events?.[event]
       if (!said || !attribute.value || used.has(attribute.name)) continue
       used.add(attribute.name)
-      const call = this.handlerCall(attribute.value)
+      // the event's detail's value is what the handler is handed (`onValueChange={(value) => ...}`)
+      const call = this.handlerCall(attribute.value, said.parameter)
       events.push(`${said.prop}={(${said.parameter ?? ""}) => ${said.when ? `{ if (${said.when}) ${call} }` : call}}`)
     }
     return { props, events, used }
@@ -2444,6 +2480,142 @@ export class ReactWriter extends TSWriter {
         : `${prop}={${this.asOneNode(taken)}}`
     )
     return { props, rest: drawn(rest).length ? rest : [] }
+  }
+
+  /**
+   * A widget of panes (`ComponentMap.panes`, a split panel):  the widget, each of its children in a pane, a bar
+   * between each two when it says so (`resizable`):
+   * `<Group orientation="horizontal"><Pane minSize="10%">...</Pane><Bar /><Pane defaultSize="120px">...</Pane></Group>`.
+   * - Each child is a pane, an `<if>` and its `<otherwise>` one pane;  an `<if>` with no `<otherwise>` a pane only while
+   *   it holds:  `{notesShown && (<><Bar /><Pane>...</Pane></>)}`.
+   * - Its sizes (`sizes`):  the attribute's comma list, one a pane in order, `*` none:  as written, `"*,120px"`;  a
+   *   choice between two lists, `"280px,*" if its wide else "200px,*"`, each pane's own choice;  a value kept elsewhere
+   *   or a list (`its sizes or "*,120px"`), the list, as the panes keep their sizes themselves.
+   * - An event the panes handle themselves (`keeps`, a bar let go):  the design's handler for it is left out, and said.
+   * - Its class, and plain HTML attributes, stay on the widget;  `panes.props` go on every pane.
+   */
+  protected panesDrawn(node: P.ASTJSXElement, map: ComponentMap, panes: NonNullable<ComponentMap["panes"]>): string {
+    const name = this.importedComponent(map)
+    const from = map.from
+    const pane = this.importedComponent({ component: panes.pane, from: from ?? "" })
+    const attributes = this.attributesOf(node)
+    const resizable = !panes.when || attributes.some((it) => it.name === panes.when)
+    const bar = panes.bar && resizable ? this.importedComponent({ component: panes.bar, from: from ?? "" }) : undefined
+    const props: string[] = []
+    const paneProps: string[] = []
+    let sizes: string[][] | undefined
+    let choice: string | undefined
+    let sizeProp: string | undefined
+    for (const attribute of attributes) {
+      const { name: attributeName, value } = attribute
+      const sized = panes.sizes[attributeName]
+      if (sized) {
+        props.push(`${panes.orientation}="${sized.orientation}"`)
+        sizeProp = sized.prop
+        const said = value ? this.paneSizes(value, node) : undefined
+        sizes = said?.lists
+        choice = said?.test
+        continue
+      }
+      if (uiEventOf(attributeName) && panes.keeps?.includes(uiEventOf(attributeName)!)) {
+        this.warn(
+          `<${this.tagOf(node).replace(/^ui-/, "")} ${attributeName}>${this.whereSaid}:  left out, as the app's panes keep their sizes themselves`
+        )
+        continue
+      }
+      if (attributeName === panes.when || attributeName === "style") continue
+      if (attributeName === "class") props.push(`className=${value ? this.attributeValue(value) : '""'}`)
+      else if (panes.props?.[attributeName]) paneProps.push(this.propWritten(panes.props[attributeName]!, value))
+      else if (map.props?.[attributeName]) props.push(this.propWritten(map.props[attributeName]!, value))
+      else if (isHTMLAttribute(attributeName)) props.push(this.propWritten(attributeName, value))
+    }
+    if (!sizes && !props.some((it) => it.startsWith(`${panes.orientation}=`))) {
+      const first = Object.values(panes.sizes)[0]
+      if (first) props.unshift(`${panes.orientation}="${first.orientation}"`)
+    }
+    const children = ((node.children ?? []) as P.ASTExpression[]).filter(
+      (it) => !(it instanceof P.ASTJSXEndTag) && !(it instanceof P.ASTJSXText && !it.value.trim())
+    )
+    const drawn: string[] = []
+    let index = 0
+    for (const child of children) {
+      const at = index
+      const sizeOf = () => {
+        const size = sizes?.map((list) => list[at]).filter((it) => it !== undefined)
+        if (!sizeProp || !size?.length) return []
+        // one size for each choice the list was:  the same one, or a choice between them
+        if (size.every((it) => it === size[0])) return size[0] === "*" ? [] : [`${sizeProp}="${size[0]}"`]
+        return choice
+          ? [`${sizeProp}={${choice} ? ${size.map((it) => (it === "*" ? "undefined" : `"${it}"`)).join(" : ")}}`]
+          : []
+      }
+      const inner = unwrapped(child instanceof P.ASTJSXExpression && child.output ? child.output : child)
+      const onlyIf =
+        isCoreCall(inner) &&
+        (inner as P.ASTScopedMethodInvocation).methodName === "drawIf" &&
+        ((inner as P.ASTScopedMethodInvocation).args.args ?? []).length === 2
+          ? ((inner as P.ASTScopedMethodInvocation).args.args as P.ASTExpression[])
+          : undefined
+      if (onlyIf && this.isLeftOut(inner)) {
+        this.sayLeftOut(inner as P.ASTScopedMethodInvocation)
+        continue
+      }
+      if (onlyIf) {
+        const [conditionMethod, thenMethod] = onlyIf.map((it) => unwrapped(it))
+        const condition =
+          conditionMethod instanceof P.ASTMethodDefinition ? returnedBy(conditionMethod) : conditionMethod
+        const then = thenMethod instanceof P.ASTMethodDefinition ? returnedBy(thenMethod) : thenMethod
+        if (!condition || !then) continue
+        const test = this.bare(condition)
+        this.drawingAt.conditions.push(condition)
+        try {
+          const body = this.jsxTag(pane, [...sizeOf(), ...paneProps], [this.childDrawn(then)].filter(Boolean))
+          const both = [...(bar && index ? [`<${bar} />`] : []), body]
+          const group = both.length > 1 ? wrapped("<>", both, "</>") : body
+          drawn.push(
+            `{${/\s(?:\?|\|\||\?\?)\s/.test(topLevelOf(test)) ? `(${test})` : test} && (\n${indented(group)}\n)}`
+          )
+        } finally {
+          this.drawingAt.conditions.pop()
+        }
+        index++
+        continue
+      }
+      const one = this.childDrawn(child)
+      if (!one) continue
+      if (bar && index) drawn.push(`<${bar} />`)
+      drawn.push(this.jsxTag(pane, [...sizeOf(), ...paneProps], [one]))
+      index++
+    }
+    return this.jsxTag(name, [...props, ...(map.with ?? [])], drawn)
+  }
+
+  /**
+   * A widget of panes' sizes attribute (`columns`, `rows`) as its lists, each a pane's size in order:  one list, or two
+   * for a choice between them, `test` the choice's;  `undefined`, and said, for a value known only as it runs.
+   */
+  protected paneSizes(value: P.ASTExpression, node: P.ASTJSXElement): { lists: string[][]; test?: string } | undefined {
+    const listOf = (it: P.ASTExpression | undefined) => {
+      const text = it && textValue(it)
+      return text === undefined ? undefined : text.split(",").map((size) => size.trim())
+    }
+    const inner = unwrapped(value instanceof P.ASTJSXExpression && value.output ? value.output : value)
+    const plain = listOf(inner)
+    if (plain) return { lists: [plain] }
+    if (inner instanceof P.ASTTernaryExpression) {
+      const yes = listOf(unwrapped(inner.trueValue))
+      const no = listOf(unwrapped(inner.falseValue))
+      if (yes && no) return { lists: [yes, no], test: this.bare(inner.condition) }
+    }
+    // a value kept elsewhere, or a list:  the list, as the panes keep their sizes themselves
+    if (inner instanceof P.ASTInfixExpression && ["or", "||", "??"].includes(String(inner.operator))) {
+      const fallback = listOf(unwrapped(inner.rhs))
+      if (fallback) return { lists: [fallback] }
+    }
+    this.warn(
+      `<${this.tagOf(node).replace(/^ui-/, "")}>${this.whereSaid}:  its sizes are known only as it runs, so they're left out`
+    )
+    return undefined
   }
 
   /**
@@ -2615,7 +2787,9 @@ export class ReactWriter extends TSWriter {
         for (const [name, words] of source.emptyWords ?? [])
           if (held.props?.[name] && !source.attributes.some((it) => it.name === name))
             props.push(
-              /["\\{}]/.test(words) ? `${held.props[name]}={${JSON.stringify(words)}}` : `${held.props[name]}="${words}"`
+              /["\\{}]/.test(words)
+                ? `${held.props[name]}={${JSON.stringify(words)}}`
+                : `${held.props[name]}="${words}"`
             )
         const inside = this.heldDrawn(held.holds ?? [], source, { ...held, from: held.from ?? from })
         if (held.holds?.length && !inside.length) continue
@@ -3442,6 +3616,20 @@ export class ReactWriter extends TSWriter {
     const elements = (cells instanceof P.ASTJSXFragment ? (cells.children ?? []) : cells ? [cells] : []).filter(
       (it): it is P.ASTJSXElement => it instanceof P.ASTJSXElement && this.tagOf(it).replace(/^ui-/, "") === "cell"
     )
+    // cells drawn in a loop of their own (`<for column in picked><cell ...>`):  its columns are known only as it runs,
+    // and the table component takes them as written
+    const looped = (cells instanceof P.ASTJSXFragment ? (cells.children ?? []) : cells ? [cells] : []).find((it) => {
+      const inner = unwrapped(it instanceof P.ASTJSXExpression && it.output ? it.output : it)
+      return isCoreCall(inner) && /^draw(?:Each|Read)$/.test((inner as P.ASTScopedMethodInvocation).methodName)
+    })
+    if (looped) {
+      this.noteCantWrite(
+        "a table's cells drawn in a loop",
+        looped,
+        "its columns are known only as it runs, and the profile's table takes its columns as written (`ui.table`)"
+      )
+      return "null"
+    }
     // the app's type of a column (`columnsType`):  the columns a memo, each cell typed by it
     const columnsType = table.columnsType && itemType && this.frame?.columns ? table.columnsType : undefined
     const typed = itemType && !columnsType ? `: ${this.plainType(itemType)}` : ""
@@ -4042,7 +4230,9 @@ export class ReactWriter extends TSWriter {
     const previous = this.loopsOver
     // a list a step reads or works out, or one the writer knows is a list (`its links`, declared a list of links)
     this.loopsOver =
-      collection && (isListResult(collection) || this.valueKind(collection) === "list") ? unwrapped(collection) : undefined
+      collection && (isListResult(collection) || this.valueKind(collection) === "list")
+        ? unwrapped(collection)
+        : undefined
     try {
       return super.loop(node, returns)
     } finally {

@@ -81,13 +81,15 @@ export class ReactExportFiles {
     )
     const fills = does.filter((act) => act.kind === "fill")
     const acts = does.filter((act) => act.kind !== "fill")
+    const stubs = this.stubsFor(page, files)
+    const usesVi = hooks.length > 0 || stubs.length > 0
     const { environment, saysEnvironment } = this.profile.app.test
     const lines = [
       ...(saysEnvironment ? [`// @vitest-environment ${environment}`] : []),
       `import { render${shows.length || acts.length ? ", screen" : ""} } from "@testing-library/react"`,
       ...(acts.length ? [`import userEvent from "@testing-library/user-event"`] : []),
       `import { MemoryRouter } from "react-router-dom"`,
-      `import { ${hooks.length ? "beforeEach, " : ""}describe, expect, it${hooks.length ? ", vi" : ""} } from "vitest"`,
+      `import { ${usesVi ? "beforeEach, " : ""}describe, expect, it${usesVi ? ", vi" : ""} } from "vitest"`,
       "",
       `import ${imported} from "${pageModule}"`,
       ""
@@ -142,7 +144,14 @@ export class ReactExportFiles {
         ""
       )
     lines.push(`describe("${page.name}", () => {`)
-    if (hooks.length) lines.push("  beforeEach(() => {", "    vi.clearAllMocks()", "    answered()", "  })", "")
+    if (usesVi)
+      lines.push(
+        "  beforeEach(() => {",
+        ...(hooks.length ? ["    vi.clearAllMocks()", "    answered()"] : []),
+        ...stubs.map(([global, stub]) => `    vi.stubGlobal(${JSON.stringify(global)}, ${stub})`),
+        "  })",
+        ""
+      )
     const queries = hooks.filter((hook) => /Query$/.test(hook) && !/^useLazy/.test(hook))
     lines.push(
       `  it("draws while its data loads", () => {`,
@@ -196,6 +205,23 @@ export class ReactExportFiles {
     }
     lines.push("})", "")
     return lines.join("\n")
+  }
+
+  /**
+   * What `page`'s test stubs (`ComponentMap.testStubs`):  each global a component of the app's needs that the test's
+   * DOM lacks, when the page, or a component of the feature, draws it (`<ResizablePanelGroup`).
+   */
+  protected stubsFor(page: ExportedPage, files: Map<string, string>): Array<[string, string]> {
+    const components = this.filled(this.profile.app.component.file, { View: "" }).replace(/[^/]*$/, "")
+    const drawn = [...files]
+      .filter(([path]) => path === page.path || path.startsWith(components))
+      .map(([, code]) => code)
+      .join("\n")
+    const stubs = new Map<string, string>()
+    for (const map of Object.values({ ...this.profile.ui, ...this.profile.views }))
+      if ("component" in map && map.testStubs && new RegExp(`<${map.name ?? map.component}\\b`).test(drawn))
+        for (const [global, stub] of Object.entries(map.testStubs)) stubs.set(global, stub)
+    return [...stubs]
   }
 
   /** The facts of page `name` and of every component it draws, in turn:  what they show, and what a person does. */

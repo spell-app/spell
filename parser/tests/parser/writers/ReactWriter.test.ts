@@ -2304,3 +2304,147 @@ describe("ReactWriter:  the app's router (`routing`)", () => {
     expect(cantWrite.map((it) => it.what)).toContain("'showSitePart'")
   })
 })
+
+/**
+ * A desk page type, and a workbench built on it:  panes side by side with a bar between, a tree in columns in the
+ * first, the queue picked in the page type's state.
+ */
+const WORKBENCH_PAGE = `a "desk page" is a page
+	its "queue" is text
+	to pick (chosen as text)
+		set its queue to chosen
+
+Workbench Screen is a desk page
+	its "wide" is yes or no
+	its "notes shown" is yes or no
+	its "sizes" is text
+	to draw it
+		<split-panel columns={"280px,*" if its wide else "200px,*"} resizable min-size="10%" on-ui-changed={set its sizes to the event's detail's sizes} class="h-full">
+			<tree appearance="columns" label="Queues" path={its queue} on-ui-changed={pick the event's detail's value}>
+				<tree-item value="open" label="Open" icon="inbox" />
+				<tree-item value="closed" label="Closed"><text in="label">Shut</text></tree-item>
+			</tree>
+			<split-panel rows={its sizes or "*,120px"}>
+				<text>Tickets</text>
+				<text>Replies</text>
+			</split-panel>
+			<if its notes shown><text>Notes</text></if>
+		</split-panel>
+`
+
+/** An app with panes of its own (`panes`), and a tree in columns. */
+const PANES_PROFILE: OutputProfile = {
+  ...NO_SPELL_UI,
+  ui: {
+    ...NO_SPELL_UI.ui,
+    "split-panel": {
+      component: "PaneGroup",
+      from: "@/components/ui/panes",
+      testStubs: { ResizeObserver: "vi.fn()" },
+      panes: {
+        pane: "Pane",
+        bar: "PaneBar",
+        when: "resizable",
+        orientation: "direction",
+        sizes: {
+          columns: { prop: "defaultSize", orientation: "horizontal" },
+          rows: { prop: "defaultSize", orientation: "vertical" }
+        },
+        props: { "min-size": "minSize" },
+        keeps: ["ui-changed"]
+      }
+    },
+    "tree[appearance=columns]": {
+      component: "ColumnTree",
+      from: "@/shared/tree",
+      props: { path: "path", label: "aria-label" },
+      events: { "ui-changed": { prop: "onValueChange", parameter: "value" } }
+    },
+    "tree-item": {
+      component: "ColumnTreeItem",
+      from: "@/shared/tree",
+      props: { value: "value", label: "label", icon: "icon" },
+      slots: { label: "label" }
+    }
+  }
+}
+
+/** The workbench, exported with `PANES_PROFILE`:  its page's file. */
+function workbench(contents = WORKBENCH_PAGE, profile: OutputProfile = PANES_PROFILE) {
+  const result = exported(contents, { profile })
+  return { ...result, page: result.files.get("features/cards/pages/WorkbenchScreen.tsx") ?? "" }
+}
+
+describe("ReactWriter:  widgets of panes (`panes`), and pages built on a page type", () => {
+  test("a page built on a page type:  the page type's state and steps its own;  the page type no component", () => {
+    const { page, files, cantWrite } = workbench()
+    expect(cantWrite).toEqual([])
+    expect([...files.keys()].filter((it) => /DeskPage/.test(it))).toEqual([])
+    expect(page).toContain("const [queue, setQueue] = useState")
+    expect(page).toMatch(/function handlePick\w*\(/)
+  })
+
+  test("panes:  each child a pane, a bar between when resizable, sizes a choice per pane, `panes.props` on each", () => {
+    const { page } = workbench()
+    expect(page).toContain(`import { Pane, PaneBar, PaneGroup } from "@/components/ui/panes"`)
+    expect(page).toContain(`<PaneGroup direction="horizontal" className="h-full">`)
+    expect(page).toContain(`<Pane defaultSize={wide ? "280px" : "200px"} minSize="10%">`)
+    expect(page).toContain(`<PaneBar />`)
+    // the second pane's size is `*`:  none
+    expect(page).toContain(`<Pane minSize="10%">\n`)
+  })
+
+  test("panes:  an <if> with no <otherwise> a pane and its bar only while it holds", () => {
+    const { page } = workbench()
+    expect(page).toMatch(/\{notesShown && \(\n\s*<>\n\s*<PaneBar \/>\n\s*<Pane minSize="10%">/)
+  })
+
+  test("panes:  sizes kept elsewhere or a list, the list;  not resizable, no bars;  the event the panes keep left out, and said", () => {
+    const { page, warnings } = workbench()
+    expect(page).toContain(`<PaneGroup direction="vertical">`)
+    expect(page).toContain(`<Pane defaultSize="120px">`)
+    expect(page.match(/<PaneBar \/>/g)).toHaveLength(2)
+    expect(warnings).toContainEqual(
+      expect.stringMatching(/^<split-panel on-ui-changed>.*left out, as the app's panes keep their sizes themselves$/)
+    )
+  })
+
+  test("panes:  sizes known only as it runs, left out, and said", () => {
+    const { page, warnings } = workbench(WORKBENCH_PAGE.replace(`{its sizes or "*,120px"}`, "{its sizes}"))
+    expect(page).toContain(`<PaneGroup direction="vertical">`)
+    expect(warnings).toContainEqual(
+      expect.stringMatching(/^<split-panel>.*its sizes are known only as it runs, so they're left out$/)
+    )
+  })
+
+  test("an event's parameter:  the event's detail's value read as it", () => {
+    const { page } = workbench()
+    expect(page).toMatch(
+      /<ColumnTree aria-label="Queues" path=\{queue\} onValueChange=\{\(value\) => handlePick\w*\(value\)\}>/
+    )
+  })
+
+  test("an icon into the prop the profile names for it;  a slot drawn instead of the attribute for the same prop", () => {
+    const { page } = workbench()
+    expect(page).toContain(`<ColumnTreeItem value="open" label="Open" icon={<Inbox aria-hidden />} />`)
+    expect(page).toContain(`label={<span>Shut</span>}`)
+    expect(page).not.toContain(`label="Closed"`)
+  })
+
+  test("a table's cells drawn in a loop:  refused, as the profile's table takes its columns as written", () => {
+    const { cantWrite } = exported(
+      `${DESK}
+Columns Screen is a page
+	its "picked" is a list of text
+	to draw it
+		<for ticket in the first 20 tickets as="table">
+			<for column in its picked>
+				<cell {column}>{column}</cell>
+			</for>
+		</for>
+`,
+      { profile: DESK_PROFILE }
+    )
+    expect(cantWrite.map((it) => it.what)).toContain("a table's cells drawn in a loop")
+  })
+})

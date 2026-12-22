@@ -70,11 +70,14 @@ export type Held = "rest" | "before" | `attribute ${string}` | `child ${string}`
 export type ComponentMap = ImportRef & {
   /** The component's name:  `Button`. */
   component: string
-  /** Spell attribute or child name => the component's prop. */
+  /**
+   * Spell attribute or child name => the component's prop.
+   * - `icon`:  the icon drawn into that prop (`icon={<Inbox aria-hidden />}`), not before the component's children.
+   */
   props?: Record<string, string>
   /** A Spell attribute's values => the component's:  a button's `color="primary"` => `variant="default"`. */
   values?: Record<string, Record<string, string>>
-  /** Slots (`in="actions"`) => props that take nodes. */
+  /** Slots (`in="actions"`) => props that take nodes:  a slot drawn takes the place of an attribute naming the same prop. */
   slots?: Record<string, string>
   /**
    * A control's value:  the prop its value goes in, and the handler its change comes back by.
@@ -92,7 +95,9 @@ export type ComponentMap = ImportRef & {
    * Spell UI's events => the handler prop each becomes, by the event's name:
    * `{ "ui-closed": { prop: "onOpenChange", parameter: "open", when: "!open" } }` writes
    * `onOpenChange={(open) => { if (!open) handleForget() }}`.
-   * - `parameter`:  what the handler is handed;  `when`:  run the design's steps only then.
+   * - `parameter`:  what the handler is handed, and what the event's detail's value is read as
+   *   (`on-ui-changed={pick the event's detail's value}`:  `onValueChange={(value) => handlePick(value)}`);
+   *   `when`:  run the design's steps only then.
    * - A value changing (`ui-changed`) needs none:  that is `bind`.
    */
   events?: Record<string, { prop: string; parameter?: string; when?: string }>
@@ -105,6 +110,37 @@ export type ComponentMap = ImportRef & {
    * - Left out:  one component, its children inside it, as ever.
    */
   holds?: Held[]
+  /**
+   * Globals the component needs that a test's DOM lacks, each with its stand-in:  a page's test drawing it stubs each
+   * (`vi.stubGlobal("ResizeObserver", ...)`) before every test.
+   * - `{ ResizeObserver: "vi.fn().mockImplementation(() => ({ observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() }))" }`
+   */
+  testStubs?: Record<string, string>
+  /**
+   * A widget of PANES, its children side by side or one above another, with a bar between to drag (a split panel):
+   * each child drawn in the app's pane, a bar between each two:
+   * `{ pane: "ResizablePanel", bar: "ResizableHandle", when: "resizable", orientation: "orientation",
+   *    sizes: { columns: { prop: "defaultSize", orientation: "horizontal" }, rows: { ... "vertical" } },
+   *    props: { "min-size": "minSize" }, keeps: ["ui-changed"] }`
+   * - `pane`, `bar`:  the app's components, from the widget's module;  `when`:  the attribute that asks for bars
+   *   (none:  bars always).
+   * - `sizes`:  the attribute holding each pane's size, a comma list in order (`*`:  none), as the pane's `prop`, and
+   *   the widget's `orientation` prop its value;  a choice between two lists is each pane's choice, a value or a list
+   *   (`its sizes or "*,120px"`) the list.
+   * - `props`:  the widget's attributes every pane takes.
+   * - `keeps`:  Spell UI's events the panes handle themselves (a bar let go, their sizes kept):  the design's handler
+   *   is left out, and said.
+   * - An `<if>` and its `<otherwise>` are one pane;  an `<if>` alone a pane only while it holds.
+   */
+  panes?: {
+    pane: string
+    bar?: string
+    when?: string
+    orientation: string
+    sizes: Record<string, { prop: string; orientation: string }>
+    props?: Record<string, string>
+    keeps?: string[]
+  }
   /**
    * Children that go into props, by their tag:  `{ text: "message", button: "actions" }`, looking through one
    * stack the tag holds alone.

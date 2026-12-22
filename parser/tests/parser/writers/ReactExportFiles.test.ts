@@ -132,12 +132,43 @@ vi.mock("@/services/api", () => hooks)`)
     const both = LAYOUT.pageTest(page, new Map([...FILES, ...files]))
     expect(both).toContain(`vi.mock("../api", () => hooks)\nvi.mock("@/services/api", () => hooks)`)
     const saying = new ReactExportFiles(
-      { ...SAMPLE_OUTPUT_PROFILE, app: { ...SAMPLE_OUTPUT_PROFILE.app, test: { ...SAMPLE_OUTPUT_PROFILE.app.test, saysEnvironment: true } } },
+      {
+        ...SAMPLE_OUTPUT_PROFILE,
+        app: { ...SAMPLE_OUTPUT_PROFILE.app, test: { ...SAMPLE_OUTPUT_PROFILE.app.test, saysEnvironment: true } }
+      },
       "cards"
     )
     expect(saying.pageTest(page, FILES).split("\n")[0]).toBe(
       `// @vitest-environment ${SAMPLE_OUTPUT_PROFILE.app.test.environment}`
     )
+  })
+
+  test("a page drawing a component whose map stubs globals (`testStubs`):  each stubbed before each test, once", () => {
+    const layout = new ReactExportFiles(
+      {
+        ...SAMPLE_OUTPUT_PROFILE,
+        ui: {
+          ...SAMPLE_OUTPUT_PROFILE.ui,
+          "split-panel": {
+            component: "PaneGroup",
+            from: "@/components/ui/panes",
+            testStubs: { ResizeObserver: "vi.fn()" }
+          }
+        }
+      },
+      "cards"
+    )
+    const page = { name: "Deck", path: "features/cards/pages/Deck.tsx" }
+    const drawing = new Map([
+      [page.path, `<PaneGroup direction="horizontal" />`],
+      ["features/cards/components/CardItem.tsx", `<PaneGroup direction="vertical" />`]
+    ])
+    const test = layout.pageTest(page, drawing)
+    expect(test).toContain(`import { beforeEach, describe, expect, it, vi } from "vitest"`)
+    expect(test).toContain(`  beforeEach(() => {\n    vi.stubGlobal("ResizeObserver", vi.fn())\n  })`)
+    expect(test.match(/stubGlobal/g)).toHaveLength(1)
+    // a page not drawing it:  none
+    expect(layout.pageTest(page, new Map())).not.toContain("stubGlobal")
   })
 
   test("a page that reads nothing gets the same test, with no mocks", () => {
