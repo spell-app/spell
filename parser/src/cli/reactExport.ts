@@ -370,11 +370,19 @@ export function endpointsInText(text: string, from: string): ReactEndpoint[] {
     if (path === undefined) return
     const method = (/method\s*:\s*["'](\w+)["']/.exec(block)?.[1]?.toUpperCase() ??
       (kind === "query" ? "GET" : "POST")) as ReactEndpoint["method"]
+    // each value sent under the server's name, handed under another (`params: { owner_id: ownerId }`)
+    const sent = /params\s*:\s*\{([^}]*)\}/.exec(block)?.[1] ?? ""
+    const params = Object.fromEntries(
+      [...sent.matchAll(/(\w+)\s*:\s*([A-Za-z_$][\w$]*)\s*(?=[,}\n]|$)/g)]
+        .filter(([, key, value]) => key !== value && !/^(?:true|false|null|undefined)$/.test(value!))
+        .map(([, key, value]) => [key!, value!])
+    )
     endpoints.push({
       method,
       path: path.replace(/\$\{\s*(\w+)\s*\}/g, "{$1}"),
       hook: `use${name!.charAt(0).toUpperCase()}${name!.slice(1)}${kind === "query" ? "Query" : "Mutation"}`,
-      from
+      from,
+      ...(Object.keys(params).length && { params })
     })
   })
   return endpoints

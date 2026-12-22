@@ -314,8 +314,11 @@ export class ReactData {
     return made.from && listsIn ? { ...made, rowsIn: listsIn } : made
   }
 
-  /** The hook reading list `field` under a thing of `owner`'s, its things `item`'s:  `useGetPostCommentsQuery`. */
-  readListUnder(owner: ReactSaved, field: string, item: ReactSaved): ReactHook | undefined {
+  /**
+   * The hook reading list `field` under a thing of `owner`'s, its things `item`'s:  `useGetPostCommentsQuery`;
+   * `one`, the one thing of its own there (`its profile`, loaded from `/users/{id}/profile`):  `useGetUserProfileQuery`.
+   */
+  readListUnder(owner: ReactSaved, field: string, item: ReactSaved, one = false): ReactHook | undefined {
     const path = this.listUnderPath(owner, field)
     const appPath = path && this.appPath(owner.place, path)
     if (!appPath) return undefined
@@ -328,13 +331,15 @@ export class ReactData {
       path: appPath,
       tag,
       code: [
-        `builder.query<${type}[], ${this.idType}>({`,
+        `builder.query<${type}${one ? "" : "[]"}, ${this.idType}>({`,
         `  query: (id) => \`${appPath.replace("{id}", "${id}")}\`,`,
-        `  providesTags: [{ type: "${tag}", id: "LIST" }]${this.held(item)}`,
+        one
+          ? `  providesTags: (_result, _error, id) => [{ type: "${tag}", id }]${this.held(item)}`
+          : `  providesTags: [{ type: "${tag}", id: "LIST" }]${this.held(item)}`,
         "})"
       ],
       types: [type],
-      returns: { type, list: true }
+      returns: { type, list: !one }
     })
   }
 
@@ -479,7 +484,7 @@ export class ReactData {
     const endpoint = { ...made, name: this.profile.names?.endpoints?.[made.name] ?? made.name }
     const hook = `use${upperFirst(endpoint.name)}${endpoint.kind === "query" ? "Query" : "Mutation"}`
     const reused = this.existing.find((it) => it.method === endpoint.method && samePath(it.path, endpoint.path))
-    if (reused) return { hook: reused.hook, from: reused.from }
+    if (reused) return { hook: reused.hook, from: reused.from, ...(reused.params && { params: reused.params }) }
     this.endpoints.set(endpoint.name, endpoint)
     this.tagTypes.add(endpoint.tag)
     return { hook }
@@ -610,6 +615,11 @@ export type ReactEndpoint = {
   hook: string
   /** The module the hook comes from, as a page imports it:  `@/services/api`. */
   from: string
+  /**
+   * Each value it sends its server under a name of the server's, by the name it's handed it under, when they differ
+   * (`params: { owner_id: ownerId }`):  `{ owner_id: "ownerId" }`.
+   */
+  params?: Record<string, string>
 }
 
 /** A hook for an endpoint:  `from` when it's the app's own, else the feature's `api.ts`. */
@@ -618,6 +628,8 @@ export type ReactHook = {
   from?: string
   /** One of the app's own, answering its list wrapped:  the key the things are under (`PlaceMap.listsIn`). */
   rowsIn?: string
+  /** One of the app's own, handed its server's values under names of its own:  `ReactEndpoint.params`. */
+  params?: Record<string, string>
 }
 
 /** An endpoint the feature's `api.ts` writes. */
