@@ -315,6 +315,25 @@ export function sentAtOf(post: Post) {
 `)
   })
 
+  test("a date in a view's words:  the app's helper, handed the date alone, never the view", () => {
+    const { files, cantWrite } = exported(
+      `a "sent note" is a view
+	its "sent" is a date
+	its "said" is
+		return "Sent " + its sent
+	to draw it
+		<text>{its said}</text>
+
+a "post page" is a thing
+	to draw it
+		<sent-note/>
+`,
+      { profile: { ...SAMPLE_OUTPUT_PROFILE, helpers: { dateShown: { use: "formatDate", from: "@/lib/utils" } } } }
+    )
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/SentNote.tsx")).toContain("formatDate(sent)")
+  })
+
   test("a thing that draws, made as a value:  a plain object, drawn by its item component", () => {
     const { files, cantWrite } = exported(`a "fact" is a thing
 	its "label" is text
@@ -782,23 +801,47 @@ export default function Triage() {
 `)
   })
 
-  test("a view that draws nothing itself, with a member of its own:  noted, never drawn as the view it's built on", () => {
-    const { cantWrite } = exported(`a "ticket list" is a view
+  test("a view built on another, with members of its own:  its own component, holding that one's members and drawing", () => {
+    const { files, cantWrite } = exported(`a "ticket list" is a view
 	its "heading" is text
 	to draw it
 		<header size="small">{its heading}</header>
 
 a "queue view" is a ticket list
 	its "page size" is a number
+	its "heading" is "Queue"
 
 a "triage page" is a thing
 	to draw it
-		<queue-view heading="Unassigned"/>
+		<queue-view page-size={5}/>
 `)
-    expect(cantWrite.map((it) => it.what)).toEqual([
-      "the view 'QueueView', drawn as 'TicketList' with members of its own",
-      "the tag <test-project-queue-view>"
-    ])
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/QueueView.tsx")).toContain(
+      "export function QueueView({ pageSize }: { pageSize: number }) {"
+    )
+    expect(files.get("features/cards/components/QueueView.tsx")).toContain(`const heading = "Queue"`)
+  })
+
+  test("a view built on one that draws nothing (its words worked out from a status):  those members its own", () => {
+    const { files, cantWrite } = exported(`a "toned view" is a view
+	its "status" is text
+	its "words" is
+		return its status as upper case
+
+a "status chip" is a toned view
+	its "says" is text
+	to draw it
+		<text>{its says or its words}</text>
+
+a "triage page" is a thing
+	to draw it
+		<status-chip status="open"/>
+`)
+    expect(cantWrite).toEqual([])
+    const chip = files.get("features/cards/components/StatusChip.tsx")!
+    expect(chip).toContain("export function StatusChip({ status, says }: { status: string; says: string }) {")
+    expect(chip).toContain("const words = status.toLocaleUpperCase()")
+    expect(chip).toContain("{says || words}")
   })
 
   test("an app with no Spell UI (`spellUi: false`):  a tag with no component of the app's is noted, with its page", () => {

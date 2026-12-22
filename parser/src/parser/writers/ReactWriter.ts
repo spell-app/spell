@@ -285,7 +285,7 @@ export class ReactWriter extends TSWriter {
     forEachNode(files, (node) => {
       if (node instanceof P.ASTJSXElement) this.tagsDrawn.add(node.tagName)
     })
-    const every = this.classesIn(files)
+    const every = this.builtOnWhole(this.classesIn(files))
     for (const [name, declaration] of every) for (const tag of this.tagsOf(declaration)) this.typeTags.set(tag, name)
     // a whole project beside the projects it imports (their files handed in too, for their places and things):
     // every type of its own, and what those reach;  with none, every type
@@ -687,6 +687,54 @@ export class ReactWriter extends TSWriter {
       }
     })
     return classes
+  }
+
+  /**
+   * `classes`, each view or page built on another of the project's that it can't simply be drawn as, holding that
+   * one's members as its own:  React has no view built on another, so a component has every prop, derived value and
+   * drawing it uses.
+   * - Built on a view that draws nothing (`a "status pill" is a toned view`, the toned view its status and the words
+   *   for it):  the pill's component takes `status` and works out `words` itself.
+   * - Built on one that draws, with members of its own (`System Screen is a browser page`, with its own address's
+   *   values):  that one's members and drawing, then its own, its own winning where both have one.
+   * - One that draws, with no members of its own, is left as it is:  drawn as the one it's built on (`viewBuiltOn()`).
+   * - A page another page is built on is no page of its own:  left out, its members in the pages built on it.
+   */
+  protected builtOnWhole(classes: Map<string, P.ASTClassDeclaration>): Map<string, P.ASTClassDeclaration> {
+    const chainOf = (declaration: P.ASTClassDeclaration) => {
+      const chain: P.ASTClassDeclaration[] = []
+      let above = classes.get(declaration.superType?.name ?? "")
+      while (above && above !== declaration && !chain.includes(above) && !this.importedTypes.has(above.type.name)) {
+        chain.push(above)
+        above = classes.get(above.superType?.name ?? "")
+      }
+      return chain
+    }
+    const ownMembers = (declaration: P.ASTClassDeclaration) =>
+      membersOf(declaration).some(
+        (member) => member instanceof P.ASTPropertyDefinition || member instanceof P.ASTReactiveProperty
+      )
+    const whole = new Map(classes)
+    const pageBases = new Set<string>()
+    for (const [name, declaration] of classes) {
+      if (this.importedTypes.has(name)) continue
+      const chain = chainOf(declaration)
+      if (!chain.length) continue
+      const drawingAbove = chain.some((above) => this.draws(above))
+      if (drawingAbove && !ownMembers(declaration)) continue
+      // every member, the farthest one's first, a nearer one's in its place:  so the type's own come last, and win
+      const every = [...chain].reverse().flatMap((one) => membersOf(one)).concat(membersOf(declaration))
+      const members = every.filter((member, at) => {
+        const key = memberNameOf(member)
+        return key === undefined || !every.slice(at + 1).some((later) => memberNameOf(later) === key)
+      })
+      const { match, type } = declaration
+      const superType = chain.at(-1)!.superType
+      whole.set(name, new P.ASTClassDeclaration(match, { type, superType, members }))
+      for (const above of chain) if (this.isPage(above)) pageBases.add(above.type.name)
+    }
+    for (const name of pageBases) whole.delete(name)
+    return whole
   }
 
   /** Does `declaration` draw:  a `draw` method, or a part's (`drawChecklist`)? */
@@ -4716,7 +4764,8 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
    */
   coreCall(node: P.ASTScopedMethodInvocation): string | undefined {
     const name = node.methodName
-    const args = node.args.args ?? []
+    // a date shown:  the thing it's shown in picks how dates look in Spell;  the app shows them one way, its helper's
+    const args = name === "dateShown" ? (node.args.args ?? []).slice(0, 1) : (node.args.args ?? [])
     const [first, ...rest] = args
     // a page's address, and going to it, through the app's router (`routing`)
     if (this.profile?.routing && name === "siteAddressOf") return this.siteAddress(node)
