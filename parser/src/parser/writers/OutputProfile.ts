@@ -133,9 +133,23 @@ export type ComponentMap = ImportRef & {
     label?: string
     /**
      * The prop naming the columns shown to start with, for a table that hides some until they're picked:
-     * every column the design draws, by id, a constant above the component (`TICKETS_COLUMNS`).
+     * every column the design draws, by id, a constant above the component named after what a row is
+     * (`TICKET_COLUMN_IDS`).
      */
     shown?: string
+    /**
+     * The type of one column, when the app has one:  `{ type: "ColumnDef", from: "@/shared/components" }`.
+     * - With it, the columns are a memo above the drawing, named after what a row is:
+     *   `const ticketColumns = useMemo<ColumnDef<Ticket>[]>(() => [...], [])`, and `columns={ticketColumns}`;
+     *   each cell is typed by the list, `(ticket) => ...`.
+     * - Left out:  typed out inside `columns={[...]}`, each cell saying its type, as ever.
+     */
+    columnsType?: ImportRef & { type: string }
+    /**
+     * A column's id.  `"header"` (the default):  its heading's words, `Opened At`;
+     * `"snake"`:  lower case, joined by `_`, `opened_at`.
+     */
+    ids?: "header" | "snake"
   }
 }
 
@@ -436,8 +450,10 @@ export type OutputProfile = {
    *   components and in the endpoints named after it
    * - `endpoints`:  an endpoint's name as Spell makes it (`getJsonplaceholderUserPosts`) => the app's (`getUserPosts`);
    *   its hook follows (`useGetUserPostsQuery`)
+   * - `pages`:  a page's name as the design has it (`Queue Screen`) => the app's (`Queue`):  its component, its file,
+   *   its test
    */
-  names?: { types?: Record<string, string>; endpoints?: Record<string, string> }
+  names?: { types?: Record<string, string>; endpoints?: Record<string, string>; pages?: Record<string, string> }
 }
 
 /** `profile`, checked against `OutputProfile`:  a profile file's default export. */

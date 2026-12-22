@@ -961,6 +961,7 @@ export class ReactWriter extends TSWriter {
       does: [],
       shows: new Set(),
       readDerived: [],
+      columns: [],
       drawings: new Map(),
       ...(kind === "item" && { self: this.selfName(typeName) })
     }
@@ -1072,7 +1073,7 @@ export class ReactWriter extends TSWriter {
       const body = [
         state.join("\n"),
         [...hooks, ...frame.locals!.values()].join("\n"),
-        [...frame.readDerived!, ...derived].join("\n"),
+        [...frame.readDerived!, ...derived, ...(frame.columns ?? [])].join("\n"),
         handlers.join("\n\n"),
         `return ${drawing}`
       ]
@@ -1099,10 +1100,17 @@ export class ReactWriter extends TSWriter {
    * A component's name:  a page's without `Page` (`Deck`), an item's with `Item` (`TodoItem`), a view's as it is.
    * - A page named as its file is (`a "jsonplaceholder page"` in `JSONPlaceholder.spell`) takes the file's capitals,
    *   a run of them one word:  `JsonPlaceholder`.
+   * - A page the profile names (`names.pages`):  the app's name for it.
    */
   componentName(typeName: string, kind: FrameKind, declaration?: P.ASTClassDeclaration): string {
     const name = this.typeNameOf(typeName)
-    if (kind === "page") return pageNameLike(name.replace(/(.)Page$/, "$1"), fileNameOf(declaration))
+    if (kind === "page") {
+      // the app's own name for it (`names.pages`), by the page's words
+      const plain = (words: string) => words.toLowerCase().replace(/[^a-z0-9]/g, "")
+      const named = Object.entries(this.profile?.names?.pages ?? {}).find(([words]) => plain(words) === plain(typeName))
+      if (named) return named[1]
+      return pageNameLike(name.replace(/(.)Page$/, "$1"), fileNameOf(declaration))
+    }
     return kind === "item" ? `${name}Item` : name
   }
 
@@ -3075,7 +3083,16 @@ export class ReactWriter extends TSWriter {
     const elements = (cells instanceof P.ASTJSXFragment ? (cells.children ?? []) : cells ? [cells] : []).filter(
       (it): it is P.ASTJSXElement => it instanceof P.ASTJSXElement && this.tagOf(it).replace(/^ui-/, "") === "cell"
     )
-    const typed = itemType ? `: ${this.plainType(itemType)}` : ""
+    // the app's type of a column (`columnsType`):  the columns a memo, each cell typed by it
+    const columnsType = table.columnsType && itemType && this.frame?.columns ? table.columnsType : undefined
+    const typed = itemType && !columnsType ? `: ${this.plainType(itemType)}` : ""
+    const idOf = (title: string) =>
+      table.ids === "snake"
+        ? title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_|_$/g, "")
+        : title
     if (itemType) this.drawingAt.loops.set(variable, itemType)
     let columns: string[]
     try {
@@ -3093,26 +3110,41 @@ export class ReactWriter extends TSWriter {
         } finally {
           this.onItsOwnLine = outer
         }
-        return `{ id: ${JSON.stringify(title)}, header: ${JSON.stringify(title)}, cell: (${row}${typed}) => ${drawn} }`
+        return `{ id: ${JSON.stringify(idOf(title))}, header: ${JSON.stringify(title)}, cell: (${row}${typed}) => ${drawn} }`
       })
     } finally {
       this.drawingAt.loops.delete(variable)
     }
+    let columnsProp = `{[\n${indented(columns.join(",\n"))}\n]}`
+    if (columnsType) {
+      const type = columnsType.name ?? columnsType.type
+      this.imported(columnsType.from, `type ${columnsType.name ? `${columnsType.name} as ${columnsType.type}` : type}`)
+      let memo = `${row}Columns`
+      for (let n = 2; this.frame!.columns!.some((it) => it.startsWith(`const ${memo} =`)); n++) memo = `${row}Columns${n}`
+      const deps = method instanceof P.ASTMethodDefinition ? this.depsOf(method, this.frame!) : []
+      this.frame!.columns!.push(
+        `const ${memo} = useMemo<${columnsType.type}<${this.plainType(itemType!)}>[]>(() => [\n${indented(columns.join(",\n"))}\n], [${deps.join(", ")}])`
+      )
+      columnsProp = `{${memo}}`
+    }
     const props = [
       ...(table.label ? [`${table.label}=${this.quoted(this.tableLabelOf(said.get("items"), list))}`] : []),
-      `${table.columns}={[\n${indented(columns.join(",\n"))}\n]}`,
+      `${table.columns}=${columnsProp}`,
       `${table.rows}={${list}${read ? " ?? []" : ""}}`
     ]
     // every column the design draws shows from the start, where the table would hide some until they're picked
     if (table.shown && this.frame?.constants) {
       const ids = elements.map((cell) =>
         JSON.stringify(
-          this.attributesOf(cell)
-            .map((it) => textValue(it.value))
-            .find((it) => it !== undefined && it !== "") ?? ""
+          idOf(
+            this.attributesOf(cell)
+              .map((it) => textValue(it.value))
+              .find((it) => it !== undefined && it !== "") ?? ""
+          )
         )
       )
-      const constant = `${/^[A-Za-z_$][\w$]*$/.test(list) ? list.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase() : "TABLE"}_COLUMNS`
+      // named after what a row is:  `TICKET_COLUMN_IDS`
+      const constant = `${constantName(row) || "TABLE"}_COLUMN_IDS`
       this.frame.constants.set(constant, `const ${constant} = [${ids.join(", ")}]`)
       props.push(`${table.shown}={${constant}}`)
     }
@@ -4451,6 +4483,9 @@ export class ReactWriter extends TSWriter {
       const names = [...modules.get(module)!].sort((a, b) =>
         a.replace(/^type /, "").localeCompare(b.replace(/^type /, ""))
       )
+      // a module used for types alone:  `import type`
+      if (names.every((it) => it.startsWith("type ")))
+        return `import type { ${names.map((it) => it.slice(5)).join(", ")} } from "${module}"`
       return `import { ${names.join(", ")} } from "${module}"`
     }
     const external = [...modules.keys()]
@@ -4673,6 +4708,8 @@ type Frame = {
   locals?: Map<string, string>
   /** Lines of derived values from reads, filtered here:  written first among the derived values. */
   readDerived?: string[]
+  /** Its tables' columns, each a memo (`table.columnsType`):  written last among the derived values. */
+  columns?: string[]
   /** A component's drawing methods, by name:  `drawChecklist`. */
   drawings?: Map<string, P.ASTPropertyDefinition>
   /** A view's slots (`<children name="actions"/>`), each a prop:  `actions`, `children`. */

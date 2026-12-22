@@ -667,7 +667,7 @@ a "board page" is a thing
 		</pill>
 `)
     expect(cantWrite).toEqual([])
-    expect(files.get("features/cards/components/Pill.tsx")).toBe(`import { type ReactNode } from "react"
+    expect(files.get("features/cards/components/Pill.tsx")).toBe(`import type { ReactNode } from "react"
 
 export function Pill({ label, actions }: { label: string; actions?: ReactNode }) {
   return (
@@ -1659,7 +1659,8 @@ export function AssigneeChip({ agentId, compact }: { agentId: string; compact?: 
   test("a page's frame and title (`layout.page`, `layout.pageHeader`), and a table's states and shown columns", () => {
     const { page, cantWrite } = desk()
     expect(cantWrite).toEqual([])
-    expect(page).toContain(`const TICKET_ROWS_COLUMNS = ["Ticket", "Subject", "Priority", "Agent", "Opened"]`)
+    // named after what a row is
+    expect(page).toContain(`const TICKET_COLUMN_IDS = ["Ticket", "Subject", "Priority", "Agent", "Opened"]`)
     expect(page).toContain(`    <section className="desk-screen gap-6" role="main">
       <ScreenTitle heading="Open tickets" subheading="Newest first, across every queue" />
       <Grid
@@ -1671,7 +1672,7 @@ export function AssigneeChip({ agentId, compact }: { agentId: string; compact?: 
           { id: "Opened", header: "Opened", cell: (ticket: TicketRow) => shortDate(ticket.opened_at as string | undefined) }
         ]}
         data={ticketRows ?? []}
-        initialColumns={TICKET_ROWS_COLUMNS}
+        initialColumns={TICKET_COLUMN_IDS}
         rowKey={(ticket) => ticket.number}
         problem={ticketRowsError ? "Couldn't reach the help desk." : undefined}
         emptyText="The queue is clear."
@@ -1685,6 +1686,42 @@ export function AssigneeChip({ agentId, compact }: { agentId: string; compact?: 
     expect(desk().page).toContain(
       `const ticketRows = useMemo(() => allTicketRows?.filter((ticket: TicketRow) => ticket.subject !== undefined).slice(0, 50), [allTicketRows])`
     )
+  })
+
+  test("the app's habits for a table (`columnsType`, `ids`) and a page's name (`names.pages`)", () => {
+    const habits: OutputProfile = {
+      ...DESK_PROFILE,
+      ui: {
+        ...DESK_PROFILE.ui,
+        table: {
+          ...(DESK_PROFILE.ui.table as ComponentMap),
+          table: {
+            ...(DESK_PROFILE.ui.table as ComponentMap).table!,
+            columnsType: { type: "GridColumn", from: "@/shared/grid" },
+            ids: "snake"
+          }
+        }
+      },
+      names: { pages: { "Queue Screen": "Queue" } }
+    }
+    const { files, cantWrite } = desk({ profile: habits })
+    expect(cantWrite).toEqual([])
+    const page = files.get("features/cards/pages/Queue.tsx") ?? ""
+    expect(page).toContain("export default function Queue() {")
+    // a type beside code from one module:  one import line
+    expect(page).toContain(`import { Grid, type GridColumn } from "@/shared/grid"`)
+    expect(page).toContain(`const TICKET_COLUMN_IDS = ["ticket", "subject", "priority", "agent", "opened"]`)
+    // the columns a memo after the derived values, named after what a row is, each cell typed by it
+    expect(page).toContain(`  const ticketColumns = useMemo<GridColumn<TicketRow>[]>(() => [
+    { id: "ticket", header: "Ticket", cell: (ticket) => ticket.number },
+    { id: "subject", header: "Subject", cell: (ticket) => ticket.subject },
+    { id: "priority", header: "Priority", cell: (ticket) => ticket.priority },
+    { id: "agent", header: "Agent", cell: (ticket) => <AssigneeChip agentId={ticket.assigneeId} /> },
+    { id: "opened", header: "Opened", cell: (ticket) => shortDate(ticket.opened_at as string | undefined) }
+  ], [])`)
+    expect(page).toContain(`        cols={ticketColumns}
+        data={ticketRows ?? []}
+        initialColumns={TICKET_COLUMN_IDS}`)
   })
 
   test("one of the app's own types (`data.types`):  imported by the app's name, never written, its id by its place's name", () => {
