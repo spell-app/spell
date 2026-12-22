@@ -203,6 +203,31 @@ First Screen is a page
     expect(files.get("features/cards/pages/FirstScreen.tsx")).toMatch(/<StatePill state=\{\w+\?\.state \?\? ""\} \/>/)
   })
 
+  test("a read filtered here by a value worked out:  after that value, and worked out again when it changes", () => {
+    const { files, cantWrite } = exported(`${DESK}
+a "line card" is a view
+	its "line" is a queue line
+	its "wanted" is
+		return its line's words
+	its "ticket" is the first ticket where its subject is the wanted
+	to draw it
+		<text>{its ticket's number}</text>
+
+Line Screen is a page
+	to draw it
+		<line-card line={a new queue line with kind = "a", id = "1", words = "b"} />
+`)
+    expect(cantWrite).toEqual([])
+    const card = files.get("features/cards/components/LineCard.tsx")!
+    const wanted = card.indexOf("const wanted =")
+    const filtered = card.indexOf("?.filter(")
+    expect(wanted).toBeGreaterThan(-1)
+    expect(filtered).toBeGreaterThan(wanted)
+    expect(card).toContain(
+      "const tickets = useMemo(() => allTickets?.filter((ticket: Ticket) => ticket.subject === wanted), [allTickets, wanted])"
+    )
+  })
+
   test("an <if> with an <otherwise if> and an <otherwise>:  one ternary, in order", () => {
     expect(exported(STATE_SCREEN).files.get("features/cards/components/StatePill.tsx")).toContain(`      {quiet ? (
         <p>{says || words}</p>

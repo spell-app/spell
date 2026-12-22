@@ -1504,7 +1504,7 @@ export class ReactWriter extends TSWriter {
       const body = [
         state.join("\n"),
         [...hooks, ...frame.locals!.values()].join("\n"),
-        [...frame.readDerived!, ...derived, ...(frame.columns ?? []), ...icons].join("\n"),
+        [...declaredBeforeUse([...frame.readDerived!, ...derived]), ...(frame.columns ?? []), ...icons].join("\n"),
         handlers.join("\n\n"),
         drawing
       ]
@@ -4949,7 +4949,8 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
         : []
     if (others.length || args.length > 2) return false
     const { onServer, here } = this.filtersOf(saved, typeName, filter)
-    const size = this.pageSizeAsked(saved, typeName, query)
+    // how many, asked only when every filter goes with it:  the first few of those filtered here are among them all
+    const size = here.length ? undefined : this.pageSizeAsked(saved, typeName, query)
     if (size) onServer.push(size)
     const hook = this.data?.readList(saved, onServer)
     if (!hook) {
@@ -4969,8 +4970,17 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     })
     if (here.length) {
       const item = this.selfName(typeName)
+      // what it's filtered by that the component works out (`buildId`) is among what it's worked out again for
+      const test = hereTest(item, here)
+      const deps = [
+        dataName,
+        ...valuesReadIn(
+          test,
+          [...frame.members.values()].map((it) => it.name)
+        )
+      ]
       frame.readDerived!.push(
-        `const ${name} = useMemo(() => ${dataName}?.filter((${item}) => ${hereTest(item, here)}), [${dataName}])`
+        `const ${name} = useMemo(() => ${dataName}?.filter((${item}) => ${test}), [${deps.join(", ")}])`
       )
     }
     return true
@@ -5085,7 +5095,9 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       const page = query instanceof P.ASTObjectLiteral ? propertyOf(query, "page") : undefined
       const first = (said instanceof P.ASTObjectLiteral ? propertyOf(said, "first") : undefined) ?? pageSizeOf(page)
       const sizeAskedWith = this.data?.sizeAskedWith(saved.place)
-      if (first && sizeAskedWith) split.onServer.push({ name: sizeAskedWith, type: "number", value: this.bare(first) })
+      // ... unless some of its filter is done here:  the first few of those are among them all, not the first few sent
+      if (first && sizeAskedWith && !split.here.length)
+        split.onServer.push({ name: sizeAskedWith, type: "number", value: this.bare(first) })
       else if (first && !said) {
         const many = unwrapped(first)
         const howMany = many instanceof P.ASTNumericLiteral ? `the first ${many.value}` : "the first few"
@@ -5194,8 +5206,16 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       const filtered = here.length ? `.filter((${item}) => ${hereTest(item, here)})` : ""
       const worked = `${filtered}${looked.join("")}`
       const list = wrapped ? listOff(dataName, hook, !!worked) : `${dataName}?`
+      // worked out again when what it's filtered by changes, a value of the component's (`buildId`)
+      const deps = [
+        dataName,
+        ...valuesReadIn(
+          worked,
+          [...frame.members.values()].map((it) => it.name)
+        )
+      ]
       frame.readDerived!.push(
-        worked ? `const ${name} = useMemo(() => ${list}${worked}, [${dataName}])` : `const ${name} = ${list}`
+        worked ? `const ${name} = useMemo(() => ${list}${worked}, [${deps.join(", ")}])` : `const ${name} = ${list}`
       )
     }
     return read
@@ -6967,6 +6987,47 @@ function placeStylesIn(files: P.ASTNode[][]): Map<string, NameStyle | undefined>
 }
 
 /** `getters` in an order each is declared after those it reads (a constant can't be read before it's set). */
+/** Which of `names` (a component's values) `code` reads:  not an arrow's own parameter named so, nor a field. */
+function valuesReadIn(code: string, names: string[]): string[] {
+  const own = new Set(
+    [...code.matchAll(/\(\s*([\w$]+)(?:\s*:[^()]*)?\)\s*=>|\b([\w$]+)\s*=>/g)].map((it) => it[1] ?? it[2])
+  )
+  return [...new Set(names)].filter(
+    (name) => !own.has(name) && new RegExp(`(?<![\\w$.])${name.replace("$", "\\$")}\\b`).test(code)
+  )
+}
+
+/**
+ * A component's worked-out values, as written (`const tickets = useMemo(...)`), each after those it reads:  a read
+ * filtered here by a value worked out (`buildId`) comes after it.  Otherwise in the order given.
+ */
+function declaredBeforeUse(lines: string[]): string[] {
+  const named = lines.map((line) => /^const ([\w$]+)\b/.exec(line)?.[1])
+  const ordered: string[] = []
+  const visiting = new Set<number>()
+  const visit = (at: number) => {
+    if (ordered.includes(lines[at]!) || visiting.has(at)) return
+    visiting.add(at)
+    const value = lines[at]!.replace(/^const [\w$]+\s*=/, "")
+    // an arrow's own parameter (`(ticket: Ticket) => ...`) is no read of a value named so
+    const own = new Set(
+      [...value.matchAll(/\(\s*([\w$]+)(?:\s*:[^()]*)?\)\s*=>|\b([\w$]+)\s*=>/g)].map((it) => it[1] ?? it[2])
+    )
+    named.forEach((name, other) => {
+      if (
+        name &&
+        other !== at &&
+        !own.has(name) &&
+        new RegExp(`(?<![\\w$.])${name.replace("$", "\\$")}\\b`).test(value)
+      )
+        visit(other)
+    })
+    ordered.push(lines[at]!)
+  }
+  lines.forEach((_, at) => visit(at))
+  return ordered
+}
+
 function orderedByUse(getters: P.ASTPropertyDefinition[], frame: Frame): P.ASTPropertyDefinition[] {
   const byName = new Map(getters.map((getter) => [getter.property.value, getter]))
   const ordered: P.ASTPropertyDefinition[] = []
