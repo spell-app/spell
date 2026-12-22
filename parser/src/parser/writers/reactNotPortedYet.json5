@@ -40,7 +40,6 @@
         "setItemsOf",
         "reverse",
         "removeRangeBetween",
-        "sortedByInTurn",
         "propertyNamed",
         "sort",
         "sortedByValue",

@@ -236,6 +236,9 @@ export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
     list && key && isListKind(kind)
       ? `[...${list}].sort((one, other) => compareSortKeys((${key})(one), (${key})(other)))`
       : undefined,
+  // a sort Spell waits for each key of:  one that waits for nothing is `sortedBy`'s
+  sortedByInTurn: ([list, key], kinds) =>
+    key && !/\bawait\b/.test(key) ? VALUE_HELPERS.sortedBy!([list!, key.replace(/^async /, "")], kinds) : undefined,
 
   ////////////////
   // ## Text
@@ -287,9 +290,11 @@ export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
   },
   // `alert "..." titled "..."`:  the browser's own dialog, which has no title:  a title is the message's first line
   // (the app names its own dialog helper in the profile, `OutputProfile.helpers`)
-  alert: ([message, options]) => {
+  alert: ([message, given]) => {
     if (!message) return undefined
-    const title = options && /^\{ title: ("(?:[^"\\]|\\.)*") \}$/.exec(options)?.[1]
+    // its button's words (`with "Close"`):  the browser's dialog has its own button, so they're left out
+    const options = given?.replace(/,? ?okText: "(?:[^"\\]|\\.)*"/, "").replace(/^\{ ?\}$/, "") || undefined
+    const title = options && /^\{ ?title: ("(?:[^"\\]|\\.)*") \}$/.exec(options)?.[1]
     if (options && !title && !/^"/.test(options)) return undefined
     if (!title) return `window.alert(${message})`
     const whole = /^"(?:[^"\\]|\\.)*"$/

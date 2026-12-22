@@ -115,7 +115,7 @@ describe("ReactValues", () => {
     expect(Date.now() - before).toBeGreaterThanOrEqual(15)
   })
 
-  test("a dialog:  the browser's own, a title its first line;  more than a title isn't written", () => {
+  test("a dialog:  the browser's own, a title its first line, its button's words left out;  more isn't written", () => {
     expect(VALUE_HELPERS.alert!(['"Closing"'], ["text"])).toBe('window.alert("Closing")')
     expect(VALUE_HELPERS.alert!(['"Closing"', '"Close"'], ["text", "text"])).toBe('window.alert("Closing")')
     expect(VALUE_HELPERS.alert!(['"Closing"', '{ title: "Shop" }'], ["text", "Object"])).toBe(
@@ -125,6 +125,10 @@ describe("ReactValues", () => {
       'window.alert(`${"Shop"}\\n\\n${words}`)'
     )
     expect(VALUE_HELPERS.alert!(['"Closing"', '{ title: "Shop", size: "big" }'], ["text", "Object"])).toBeUndefined()
+    // its button's words (`with "Close"`):  the browser's dialog has its own button
+    expect(VALUE_HELPERS.alert!(['"Closing"', '{ title: "Shop", okText: "Close" }'], ["text", "Object"])).toBe(
+      'window.alert("Shop\\n\\nClosing")'
+    )
   })
 
   test("two digits:  05, -05, 12;  a random item is one of the list's", () => {
@@ -346,6 +350,13 @@ describe("ReactValues", () => {
     const inTheCore = inCore("sortedBy", rows, (row: { sent?: number }) => inCore("descending", row.sent))
     expect(written).toEqual(inTheCore)
     expect(written.map((row) => row.sent)).toEqual([9, 5, 2, undefined])
+  })
+
+  test("a sort Spell waits for each key of:  one whose key waits for nothing is a plain sort;  one that waits isn't", () => {
+    expect(VALUE_HELPERS.sortedByInTurn!(["rows", "async (row) => row.name"], ["list"])).toBe(
+      VALUE_HELPERS.sortedBy!(["rows", "(row) => row.name"], ["list"])
+    )
+    expect(VALUE_HELPERS.sortedByInTurn!(["rows", "async (row) => await nameOf(row)"], ["list"])).toBeUndefined()
   })
 
   test("text:  quoted, title case, a character from its number", () => {
