@@ -66,6 +66,19 @@ export type PartMap = {
  */
 export type Held = "rest" | "before" | `attribute ${string}` | `child ${string}` | `slot ${string}` | PartMap
 
+/** Children of one tag, as one list prop of the component holding them (`ComponentMap.listProps`). */
+export type ListPropMap = {
+  /** The prop:  `items`. */
+  prop: string
+  /**
+   * Each attribute's key in a child's object, when it isn't the attribute's own name (`assignee-id`:  `assigneeId`):
+   * `{ address: "to" }`.  `children`:  the key what a child holds goes under (`value`);  default `children`.
+   */
+  props?: Record<string, string>
+  /** Its own children that go into a list of its object in turn, as `ComponentMap.listProps`. */
+  listProps?: Record<string, ListPropMap>
+}
+
 /** A Spell view or Spell UI tag drawn as one of the app's components. */
 export type ComponentMap = ImportRef & {
   /** The component's name:  `Button`. */
@@ -73,6 +86,8 @@ export type ComponentMap = ImportRef & {
   /**
    * Spell attribute or child name => the component's prop.
    * - `icon`:  the icon drawn into that prop (`icon={<Inbox aria-hidden />}`), not before the component's children.
+   * - A prop with a dot, `file.sizeBytes`:  a key of an object prop, `file={{ sizeBytes: ... }}`, each attribute naming
+   *   one of its keys gathered into it.
    */
   props?: Record<string, string>
   /** A Spell attribute's values => the component's:  a button's `color="primary"` => `variant="default"`. */
@@ -148,6 +163,14 @@ export type ComponentMap = ImportRef & {
    * - Children it doesn't name stay its children.
    */
   childProps?: Record<string, string>
+  /**
+   * Children that go into a list prop, as data, by their tag in words:  `{ "fact line": { prop: "items" } }` writes
+   * `items={[{ label: "Owner", value: ticket.owner }, ...]}`, for a component that takes its rows as data.
+   * - Each child (`ListPropMap`) an object of its attributes and what it holds;  a `<for>` of them, each thing's,
+   *   `...(tickets ?? []).map((ticket) => ({ ... }))`.
+   * - The views they stand for aren't written:  they are the component's data, not drawn.
+   */
+  listProps?: Record<string, ListPropMap>
   /**
    * Where the component's `label="..."` goes, when it has no prop for it:
    * - `"wrap"`:  in a `<label>` around it (`layout.label`'s classes)
@@ -528,6 +551,9 @@ export type OutputProfile = {
    * - Keyed by the core helper's name (`dateAs`), or by the Spell words that say it (`"as a date and time"`):
    *   see `ReactValues.HELPER_WORDS`.
    * - Called with the core helper's values, in order:  `formatDate(post.created)`.
+   * - Also for one of the project's own functions, by its words, a `...` for each value it's handed
+   *   (`"the shown name of ... in ..."`):  the app's function called in its place, handed the same values, and
+   *   the project's never written.
    */
   helpers: Record<string, HelperMap>
   /**
