@@ -161,6 +161,9 @@ export class ReactWriter extends TSWriter {
   /** Each derived value of a data type, as its `lib/` function's name, by `<Type>.<spell name>`:  `labelOf`. */
   protected readonly libFunctions = new Map<string, string>()
 
+  /** The derived values of a data type that read a place, by `<Type>.<spell name>`:  no `lib/` function of theirs. */
+  protected readonly libReads = new Set<string>()
+
   /** The data adapter:  the places, and the endpoints the pages read and write through (`api.ts`). */
   protected data: ReactData | undefined
 
@@ -211,6 +214,8 @@ export class ReactWriter extends TSWriter {
 
   /** The list a loop being written goes over, when a step reads or works it out:  a list (`loop()`). */
   protected loopsOver: P.ASTExpression | undefined
+  /** The values a read's getter sets before it reads, by their Spell names, as written:  see `readGetter()`. */
+  protected valuesSet = new Map<string, string>()
 
   /** The list a loop being written goes over, which changes each thing in it:  each a copy (`coreCall()`). */
   protected copiesItems: P.ASTExpression | undefined
@@ -878,9 +883,23 @@ export class ReactWriter extends TSWriter {
         add(name, undefined, false)
     }
     // a type that draws, read from a place:  its type here, its component an item's
+    // ... but a derived value that reads a place, or uses one that does:  never a function, as a hook can't be called
+    // in one, so noted only where it's used (a view built on the type reads it as its own)
     for (const type of this.dataTypes.values()) {
-      for (const getter of gettersOf((classes.get(type.name) ?? every.get(type.name))!)) {
-        this.libFunctions.set(`${type.name}.${getter.property.value}`, `${this.nameOf(getter.property.value)}Of`)
+      const getters = gettersOf((classes.get(type.name) ?? every.get(type.name))!)
+      const reads = new Set(getters.filter((it) => this.readsAPlace(it.get!)).map((it) => it.property.value))
+      for (let more = true; more; ) {
+        more = false
+        for (const getter of getters) {
+          if (reads.has(getter.property.value) || !usesOwn(getter.get!, reads)) continue
+          reads.add(getter.property.value)
+          more = true
+        }
+      }
+      for (const getter of getters) {
+        const key = `${type.name}.${getter.property.value}`
+        if (reads.has(getter.property.value)) this.libReads.add(key)
+        else this.libFunctions.set(key, `${this.nameOf(getter.property.value)}Of`)
       }
     }
   }
@@ -1046,7 +1065,7 @@ export class ReactWriter extends TSWriter {
 
   /** Each derived value of data type `type`, a function of its thing:  `export function labelOf(product: Product) {...}`. */
   protected libFile(declaration: P.ASTClassDeclaration, type: DataType): string | undefined {
-    const getters = gettersOf(declaration)
+    const getters = gettersOf(declaration).filter((it) => this.libFunctions.has(`${type.name}.${it.property.value}`))
     if (!getters.length) return undefined
     const self = this.selfName(type.name)
     return this.inFrame({ kind: "lib", typeName: type.name, self, members: new Map() }, () =>
@@ -4142,13 +4161,33 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
    * - any other read:  `false`, so it's written as a derived value, each read in it a hook of its own (`componentRead()`)
    */
   protected readGetter(declaration: P.ASTClassDeclaration, getter: P.ASTPropertyDefinition, frame: Frame): boolean {
-    const spellName = getter.property.value
     const looked = readLookedThrough(getter.get!)
     if (looked) {
       this.readLookedThrough(declaration, getter, frame, looked)
       return true
     }
-    const call = readCallOf(getter.get!)
+    // values set first (`set wanted to its instance's id`):  each written where it's used, as the hook is called
+    // before any line of the getter's could be
+    const first = valuesThenReturned(getter.get!)
+    const call = first ? readCallIn(first.returned) : readCallOf(getter.get!)
+    if (!first || !call) return this.readGetterOf(declaration, getter, frame, call)
+    const previous = new Map(this.valuesSet)
+    try {
+      for (const { name, value } of first.values) this.valuesSet.set(name, this.tight(value))
+      return this.readGetterOf(declaration, getter, frame, call)
+    } finally {
+      this.valuesSet = previous
+    }
+  }
+
+  /** `readGetter()`'s, for `call`, the read its getter returns. */
+  protected readGetterOf(
+    declaration: P.ASTClassDeclaration,
+    getter: P.ASTPropertyDefinition,
+    frame: Frame,
+    call: P.ASTScopedMethodInvocation | undefined
+  ): boolean {
+    const spellName = getter.property.value
     const name = frame.members.get(spellName)!.name
     const args = (call?.args.args ?? []) as P.ASTExpression[]
     const typeName = args[0] && typeNameIn(args[0])
@@ -4860,8 +4899,10 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     return wrappedWhole(text) && wrappedWhole(text.slice(1, -1)) ? text.slice(1, -1) : text
   }
 
-  /** `this`, as a variable:  as `it`, `ASTSelfLiteral()`. */
+  /** `this`, as a variable:  as `it`, `ASTSelfLiteral()`.  A value a read's getter set first, as it was set. */
   ASTVariableExpression(node: P.ASTVariableExpression): string {
+    const set = this.valuesSet.get(node.name)
+    if (set !== undefined) return set
     // `the error` a read's `<failed>` is handed:  the read's error, in words (`errorMessage()`)
     if (node.name === "error" && this.failing) {
       this.frame?.helpers?.add("errorMessage")
@@ -4917,6 +4958,10 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     if (type) {
       const lib = this.libFunctions.get(`${type.name}.${spellName}`)
       if (lib) return `${lib}(${this.bare(node.object)})`
+      if (this.libReads.has(`${type.name}.${spellName}`)) {
+        this.noteCantWrite(`'${spellName}'`, node, "it reads a place, and only a page, a view or a thing's drawing reads one")
+        return this.nameOf(spellName)
+      }
       const field = type.fields.find((it) => it.spellName === spellName)
       // a field the app's own type doesn't declare:  read with its type said
       const said = (read: string) =>
@@ -6328,6 +6373,37 @@ function withClasses(props: string[], classes: string[]): string[] {
 }
 
 /** What `method` returns, when that's all it does (comments and blank lines aside). */
+/** Does `method` use one of its own values in `names` (`its earlier parts`)? */
+function usesOwn(method: P.ASTMethodDefinition, names: Set<string>): boolean {
+  let uses = false
+  forEachNode(method.body, (node) => {
+    if (node instanceof P.ASTPropertyExpression && isSelf(node.object) && names.has(node.property.value)) uses = true
+  })
+  return uses
+}
+
+/**
+ * A getter's values set before what it returns, when that's all it does first
+ * (`set wanted to its instance's id`, then `return every asset where its scope id is wanted`):  each set, in order,
+ * and what it returns.  `undefined` for any other shape, or one with none set first.
+ */
+function valuesThenReturned(
+  method: P.ASTMethodDefinition
+): { values: Array<{ name: string; value: P.ASTExpression }>; returned: P.ASTExpression } | undefined {
+  const lines = (method.body?.statements ?? []).filter(
+    (it) => !(it instanceof P.ASTBlankLine) && !(it instanceof P.ASTComment)
+  )
+  const last = lines.pop()
+  if (!lines.length || !(last instanceof P.ASTReturnStatement) || !last.value) return undefined
+  const values: Array<{ name: string; value: P.ASTExpression }> = []
+  for (const line of lines) {
+    const thing = line instanceof P.ASTAssignmentStatement ? unwrapped(line.thing) : undefined
+    if (!(thing instanceof P.ASTVariableExpression) || !(line as P.ASTAssignmentStatement).value) return undefined
+    values.push({ name: thing.name, value: (line as P.ASTAssignmentStatement).value })
+  }
+  return { values, returned: last.value }
+}
+
 function returnedBy(method: P.ASTMethodDefinition): P.ASTExpression | undefined {
   const body = method.body as P.ASTNode & { statements?: P.ASTNode[] }
   const statements = Array.isArray(body.statements) ? body.statements : [body]
@@ -6349,7 +6425,11 @@ function draftOfIn(method: P.ASTMethodDefinition): P.ASTExpression | undefined {
 
 /** A getter's read of a place, when that's all it does:  `core.savedThings(Todo, ...)`, `core.savedThingWithId(...)`. */
 function readCallOf(method: P.ASTMethodDefinition): P.ASTScopedMethodInvocation | undefined {
-  let value = returnedBy(method)
+  return readCallIn(returnedBy(method))
+}
+
+/** `value`, when it's a read of one thing by its id or of every thing:  `readCallOf()`'s. */
+function readCallIn(value: P.ASTExpression | undefined): P.ASTScopedMethodInvocation | undefined {
   while (value instanceof P.ASTParenthesizedExpression || value instanceof P.ASTAwaitExpression)
     value = value.expression
   if (!value || !isCoreCall(value)) return undefined

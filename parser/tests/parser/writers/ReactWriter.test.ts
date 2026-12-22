@@ -1329,6 +1329,51 @@ an "atlas page" is a thing
     expect(page).toContain(`(products ?? []).filter((product: Product) => product.name === wanted)`)
   })
 
+  test("a read whose getter sets a value first (`set wanted to ...`, then reads with it):  the value in the hook's call", () => {
+    const { page, cantWrite } = shop(`a "shop page" is a thing
+	its "maker" is a number
+	its "made" is
+		set wanted to its maker + 1
+		set first to wanted
+		return every product where its maker id is first
+	to draw it
+		<for product in its made>
+			<text>{its name}</text>
+		</for>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain("useGetProductsQuery({ makerId: (maker + 1) })")
+    expect(page).not.toMatch(/wanted|first/)
+  })
+
+  test("a thing's derived value that reads a place:  no `lib/` function of its, nor of one using it;  noted where it's used", () => {
+    const basket = `a "basket" is a thing
+	its "maker" is a number
+	its "label" is "Maker " + its maker
+	its "made" is every product where its maker id is its maker
+	its "count" is the number of items in its made
+`
+    const unused = shop(`${basket}
+a "shop page" is a thing
+	its "basket" is a new basket with maker = 1
+	to draw it
+		<text>{its basket's label}</text>
+`)
+    expect(unused.cantWrite).toEqual([])
+    const lib = unused.files.get("features/cards/lib/basket.ts") ?? ""
+    expect(lib).toContain("export function labelOf(")
+    expect(lib).not.toMatch(/madeOf|countOf/)
+    const used = shop(`${basket}
+a "shop page" is a thing
+	its "basket" is a new basket with maker = 1
+	to draw it
+		<text>{its basket's count}</text>
+`)
+    expect(used.cantWrite.map((it) => [it.what, it.why])).toEqual([
+      ["'count'", "it reads a place, and only a page, a view or a thing's drawing reads one"]
+    ])
+  })
+
   test("the first few of a read the server filters (`the first 3 products where its maker id is 1`):  its size asked, or said", () => {
     const { page, cantWrite, warnings } = shop(`a "shop page" is a thing
 	its "few" is the first 3 products where its maker id is 1
