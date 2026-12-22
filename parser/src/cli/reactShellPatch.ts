@@ -57,7 +57,9 @@ export class ReactShellPatch {
         .replace(`${quote}${module}${quote}`, `${quote}${page.module}${quote}`)
       text = insertAfterLine(text, lazy.end, line)
     } else this.notes.push(`${file}:  no lazy import to copy;  import ${page.name} by hand`)
-    const route = lastLine(text, new RegExp(`path:\\s*${this.routesObject}\\.([\\w.]+)[^\\n]*<(\\w+)`))
+    // an object's (`{ path: ROUTES.work.tickets, element: page(<Tickets />) }`) or a `<Route>`'s
+    // (`<Route path={ROUTES.work.tickets} element={<Tickets />} />`), on one line
+    const route = lastLine(text, new RegExp(`path(?::\\s*|=\\{)${this.routesObject}\\.([\\w.]+)[^\\n]*<(\\w+)`))
     if (!route) return this.noted(text, file, "no route line to copy", page)
     const [, ref, component] = route.match
     const line = route.line

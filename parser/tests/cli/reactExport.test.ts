@@ -552,6 +552,26 @@ const Bar = () => <Button onClick={() => go(ROUTES.settings.root)}>Settings</But
     )
   })
 
+  test("a router of <Route> elements:  the page's route copied from its last one-line <Route>", () => {
+    const router = `const Tickets = lazy(() => import("@/features/work/pages/Tickets"));
+
+export const AppRoutes = () => (
+  <Routes>
+    <Route
+      path={ROUTES.work.root}
+      element={<Tickets />}
+    />
+    <Route path={ROUTES.work.tickets} element={<Tickets />} />
+  </Routes>
+);
+`
+    const edited = new ReactShellPatch("ROUTES").router(router, page)
+    expect(edited).toContain(`const Deck = lazy(() => import("@/features/cards/pages/Deck"));`)
+    expect(edited).toContain(
+      `    <Route path={ROUTES.work.tickets} element={<Tickets />} />\n    <Route path={ROUTES.cards.deck} element={<Deck />} />\n`
+    )
+  })
+
   test("a page the router already loads isn't added again", () => {
     const router = `const Deck = lazy(() => import("@/features/cards/pages/Deck"))\n`
     expect(new ReactShellPatch("ROUTES").router(router, page)).toBe(router)
