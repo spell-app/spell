@@ -143,6 +143,8 @@ export type ComponentMap = ImportRef & {
    *   the widget's `orientation` prop its value;  a choice between two lists is each pane's choice, a value or a list
    *   (`its sizes or "*,120px"`) the list.
    * - `props`:  the widget's attributes every pane takes.
+   * - `keptIn`:  the widget's prop naming where it keeps its sizes:  the value its sizes are kept in, by its name
+   *   (`its sizes or "*,120px"`:  `storageKey="sizes"`).
    * - `keeps`:  Spell UI's events the panes handle themselves (a bar let go, their sizes kept):  the design's handler
    *   is left out, and said.
    * - An `<if>` and its `<otherwise>` are one pane;  an `<if>` alone a pane only while it holds.
@@ -154,6 +156,7 @@ export type ComponentMap = ImportRef & {
     orientation: string
     sizes: Record<string, { prop: string; orientation: string }>
     props?: Record<string, string>
+    keptIn?: string
     keeps?: string[]
   }
   /**

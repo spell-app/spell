@@ -2351,6 +2351,7 @@ const PANES_PROFILE: OutputProfile = {
           rows: { prop: "defaultSize", orientation: "vertical" }
         },
         props: { "min-size": "minSize" },
+        keptIn: "storageKey",
         keeps: ["ui-changed"]
       }
     },
@@ -2399,9 +2400,10 @@ describe("ReactWriter:  widgets of panes (`panes`), and pages built on a page ty
     expect(page).toMatch(/\{notesShown && \(\n\s*<>\n\s*<PaneBar \/>\n\s*<Pane minSize="10%">/)
   })
 
-  test("panes:  sizes kept elsewhere or a list, the list;  not resizable, no bars;  the event the panes keep left out, and said", () => {
+  test("panes:  sizes kept elsewhere or a list, the list, kept under its name;  not resizable, no bars;  the event the panes keep left out, and said", () => {
     const { page, warnings } = workbench()
-    expect(page).toContain(`<PaneGroup direction="vertical">`)
+    // kept under the value's name (`keptIn`)
+    expect(page).toContain(`<PaneGroup direction="vertical" storageKey="sizes">`)
     expect(page).toContain(`<Pane defaultSize="120px">`)
     expect(page.match(/<PaneBar \/>/g)).toHaveLength(2)
     expect(warnings).toContainEqual(

@@ -2631,7 +2631,8 @@ export class ReactWriter extends TSWriter {
    *   it holds:  `{notesShown && (<><Bar /><Pane>...</Pane></>)}`.
    * - Its sizes (`sizes`):  the attribute's comma list, one a pane in order, `*` none:  as written, `"*,120px"`;  a
    *   choice between two lists, `"280px,*" if its wide else "200px,*"`, each pane's own choice;  a value kept elsewhere
-   *   or a list (`its sizes or "*,120px"`), the list, as the panes keep their sizes themselves.
+   *   or a list (`its sizes or "*,120px"`), the list, as the panes keep their sizes themselves:  under the value's
+   *   name when the profile says where (`keptIn`, `storageKey="sizes"`).
    * - An event the panes handle themselves (`keeps`, a bar let go):  the design's handler for it is left out, and said.
    * - Its class, and plain HTML attributes, stay on the widget;  `panes.props` go on every pane.
    */
@@ -2656,6 +2657,7 @@ export class ReactWriter extends TSWriter {
         const said = value ? this.paneSizes(value, node) : undefined
         sizes = said?.lists
         choice = said?.test
+        if (said?.kept && panes.keptIn) props.push(`${panes.keptIn}="${said.kept}"`)
         continue
       }
       if (uiEventOf(attributeName) && panes.keeps?.includes(uiEventOf(attributeName)!)) {
@@ -2735,7 +2737,10 @@ export class ReactWriter extends TSWriter {
    * A widget of panes' sizes attribute (`columns`, `rows`) as its lists, each a pane's size in order:  one list, or two
    * for a choice between them, `test` the choice's;  `undefined`, and said, for a value known only as it runs.
    */
-  protected paneSizes(value: P.ASTExpression, node: P.ASTJSXElement): { lists: string[][]; test?: string } | undefined {
+  protected paneSizes(
+    value: P.ASTExpression,
+    node: P.ASTJSXElement
+  ): { lists: string[][]; test?: string; kept?: string } | undefined {
     const listOf = (it: P.ASTExpression | undefined) => {
       const text = it && textValue(it)
       return text === undefined ? undefined : text.split(",").map((size) => size.trim())
@@ -2751,7 +2756,10 @@ export class ReactWriter extends TSWriter {
     // a value kept elsewhere, or a list:  the list, as the panes keep their sizes themselves
     if (inner instanceof P.ASTInfixExpression && ["or", "||", "??"].includes(String(inner.operator))) {
       const fallback = listOf(unwrapped(inner.rhs))
-      if (fallback) return { lists: [fallback] }
+      const where = unwrapped(inner.lhs)
+      const kept =
+        where instanceof P.ASTPropertyExpression ? where.property.value.trim().replace(/\s+/g, "-") : undefined
+      if (fallback) return { lists: [fallback], ...(kept && { kept }) }
     }
     this.warn(
       `<${this.tagOf(node).replace(/^ui-/, "")}>${this.whereSaid}:  its sizes are known only as it runs, so they're left out`
