@@ -2721,7 +2721,10 @@ export class ReactWriter extends TSWriter {
     if (!failed || !unsaid.length) return drawn
     for (const read of unsaid) read.error = true
     const condition = unsaid.map((read) => `${read.shownAs ?? read.name}Error`).join(" || ")
-    return ternaryChain([[condition, this.failedDrawn(failed.children ?? [])]], drawn)
+    const said = this.drawnFailing(unsaid.length === 1 ? unsaid[0] : undefined, () =>
+      this.failedDrawn(failed.children ?? [])
+    )
+    return ternaryChain([[condition, said]], drawn)
   }
 
   /** What a read that failed says, `<failed>...</failed>`:  text in the profile's failed classes, else as drawn. */
@@ -3030,7 +3033,10 @@ export class ReactWriter extends TSWriter {
     if (read && (said.has("failedSay") || said.has("failed"))) {
       read.error = true
       const failed = said.get("failed")
-      branches.push([`${listCode}Error`, failed ? this.drawn(failed) : this.failedDrawn([said.get("failedSay")!])])
+      branches.push([
+        `${listCode}Error`,
+        this.drawnFailing(read, () => (failed ? this.drawn(failed) : this.failedDrawn([said.get("failedSay")!])))
+      ])
     }
     if (said.has("empty")) branches.push([`!${listCode}?.length`, this.drawn(said.get("empty")!)])
     return branches.length ? ternaryChain(branches, drawn) : drawn
@@ -3121,10 +3127,16 @@ export class ReactWriter extends TSWriter {
       read.loading = true
       props.push(`${table.loading}={${read.waitsOn ? `!${read.waitsOn} || ` : ""}${read.shownAs ?? read.name}Loading}`)
     }
-    // what it says when its read fails:  words (`if that fails say "..."`) or its `<failed>`'s
+    // what it says when its read fails:  words (`if that fails say "..."`, a `<failed>` of one text) in its own box;
+    // a `<failed>` that draws more, in place of the table
     const failed = said.get("failedSay")
     const failedDrawn = said.get("failed")
-    if (read && (failed || failedDrawn) && table.error) {
+    let instead: string | undefined
+    if (read && failedDrawn && this.wordsOf(failedDrawn) === undefined) {
+      read.error = true
+      read.failsSaid = true
+      instead = this.drawnFailing(read, () => this.drawn(failedDrawn))
+    } else if (read && (failed || failedDrawn) && table.error) {
       read.error = true
       read.failsSaid = true
       const says = failed ? this.bare(failed) : this.stateSaid(failedDrawn!)
@@ -3133,7 +3145,8 @@ export class ReactWriter extends TSWriter {
     // what it says with nothing to show:  `<empty>`'s
     const empty = said.get("empty") ?? said.get("none")
     if (empty && table.empty) props.push(`${table.empty}=${this.stateSaid(empty, true)}`)
-    return this.jsxTag(name, props, [])
+    const drawn = this.jsxTag(name, props, [])
+    return instead && read ? ternaryChain([[`${read.shownAs ?? read.name}Error`, instead]], drawn) : drawn
   }
 
   /** What a table's state (`<empty>`, `<failed>`) says when it's one text alone, its words;  else `undefined`. */
@@ -3891,9 +3904,27 @@ export class ReactWriter extends TSWriter {
 
   /** `this`, as a variable:  as `it`, `ASTSelfLiteral()`. */
   ASTVariableExpression(node: P.ASTVariableExpression): string {
+    // `the error` a read's `<failed>` is handed:  the read's error, in words (`errorMessage()`)
+    if (node.name === "error" && this.failing) {
+      this.frame?.helpers?.add("errorMessage")
+      return `errorMessage(${this.failing.shownAs ?? this.failing.name}Error)`
+    }
     return isSelf(node) ? this.ASTSelfLiteral(node) : super.ASTVariableExpression(node)
   }
 
+  /** The read whose `<failed>` is being drawn:  `the error` is its error. */
+  protected failing: ReadHook | undefined
+
+  /** `draw()`, drawing what read `read` says when it fails:  `the error` its error. */
+  protected drawnFailing(read: ReadHook | undefined, draw: () => string): string {
+    const outer = this.failing
+    this.failing = read
+    try {
+      return draw()
+    } finally {
+      this.failing = outer
+    }
+  }
 
   /**
    * `object.property`, as React has it:

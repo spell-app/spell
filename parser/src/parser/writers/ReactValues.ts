@@ -308,8 +308,22 @@ export const VALUE_HELPERS: Readonly<Record<string, ValueHelper>> = {
  *   as the core's own (`compareSortKeys()`, `collection-other.ts`).
  * - The others are the core's own, written plain:  each stands alone, so a file holds only the ones it uses.
  * - `textBefore`, `textAfter`:  the core's, finding their mark with capitals ignored (`string.ts`).
+ * - `errorMessage`:  `the error` a read's `<failed>` is handed, in words:  a data hook's error is an object.
  */
 export const HELPER_FUNCTIONS: Readonly<Record<string, string>> = {
+  // what a read that failed says of itself:  its words, an error's message, or the status its server answered
+  errorMessage: [
+    "function errorMessage(error: unknown): string {",
+    '  if (typeof error === "string") return error',
+    "  if (error instanceof Error) return error.message",
+    '  if (typeof error === "object" && error !== null) {',
+    '    if ("error" in error && typeof error.error === "string") return error.error',
+    '    if ("message" in error && typeof error.message === "string") return error.message',
+    '    if ("status" in error) return String(error.status)',
+    "  }",
+    "  return String(error)",
+    "}"
+  ].join("\n"),
   compareSortKeys: [
     "function compareSortKeys(one: unknown, other: unknown): number {",
     "  const backwards = (key: unknown) => typeof key === 'object' && key !== null && 'descending' in key",

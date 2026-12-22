@@ -1945,6 +1945,41 @@ describe("ReactWriter:  widgets of several parts (`holds`)", () => {
 })
 
 describe("ReactWriter:  a read that fails, drawn", () => {
+  /** The desk's queue, its failure an error message with the error's words and a button trying again. */
+  const failing = () => {
+    const queue = QUEUE_PAGE.replace(
+      `<failed><text color="grey">Couldn't reach the help desk.</text></failed>`,
+      `<failed>
+					<message state="error" heading="Couldn't load tickets">
+						<stack spacing="sm" align="start">
+							<text>{the error}</text>
+							<button size="small" appearance="basic" onClick={try again}>Retry</button>
+						</stack>
+					</message>
+				</failed>`
+    )
+    const result = exported(`${DESK}\n${ASSIGNEE_VIEWS}\n${queue}`, { profile: DESK_PROFILE })
+    return { ...result, page: result.files.get("features/cards/pages/QueueScreen.tsx") ?? "" }
+  }
+
+  test("a table's failure that's more than words:  drawn in place of the table, the error in words", () => {
+    const { page, cantWrite } = failing()
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`      {ticketRowsError ? (
+        <Alert
+          title="Couldn't load tickets"
+          description={errorMessage(ticketRowsError)}
+          action={<Button size="sm" variant="outline" onClick={() => ticketRowsRefetch()}>Retry</Button>}
+        />
+      ) : (
+        <Grid`)
+    // the table's own box says nothing:  the failure is drawn instead of it
+    expect(page).not.toContain("problem=")
+    // its words, as a data hook's error is an object:  a function of the page's own, below it
+    expect(page).toContain(`function errorMessage(error: unknown): string {
+  if (typeof error === "string") return error`)
+  })
+
   test("an error message (`message[state=error]`):  its words and button props (`childProps`);  another message as ever", () => {
     const { page } = triage(
       `Triage Screen is a page
