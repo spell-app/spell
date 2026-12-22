@@ -257,7 +257,9 @@ export class ReactWriter extends TSWriter {
       writer.elements = elements
       writer.react = (profile.spellUi || undefined)?.react ?? react ?? 18
       writer.data = new ReactData(profile, feature, endpoints)
-      writer.onePage = known !== parts
+      // one page alone when a file of the project's own, not one it imports, is left out of `parts`
+      writer.onePage = known.some((part) => part !== undefined && !parts.includes(part) && !imported.includes(part))
+      writer.ownFiles = parts.filter((part) => !imported.includes(part)).map(statementsOf)
       writer.section = profile.shell.section?.title ?? section ?? feature.replace(/[-_]+/g, " ")
       writer.sitePages = sitePagesIn(known.map(statementsOf))
       forEachNode(imported.map(statementsOf), (node) => {
@@ -277,10 +279,16 @@ export class ReactWriter extends TSWriter {
     })
     const every = this.classesIn(files)
     for (const [name, declaration] of every) for (const tag of this.tagsOf(declaration)) this.typeTags.set(tag, name)
-    const classes = this.onePage ? this.drawnByAPage(every) : every
+    // a whole project beside the projects it imports (their files handed in too, for their places and things):
+    // every type of its own, and what those reach;  with none, every type
+    const classes = this.onePage
+      ? this.drawnByAPage(every, (declaration) => this.isPage(declaration))
+      : this.ownFiles.length < files.length
+        ? this.drawnByAPage(every, (declaration) => !this.importedTypes.has(declaration.type.name))
+        : every
     this.classes = classes
     // only what's written is checked:  a line Spell can't read in a type one page alone never draws stops nothing
-    forEachNode(this.onePage ? [...classes.values()] : files, (node) => {
+    forEachNode(this.onePage ? [...classes.values()] : this.ownFiles, (node) => {
       if (node instanceof P.ASTParseError)
         this.noteCantWrite(`a line Spell can't read`, node, `${node.value};  fix it in the Spell first`)
     })
@@ -368,8 +376,14 @@ export class ReactWriter extends TSWriter {
   /** The types of the projects this one imports compiled, by name (`exportProject()`'s `imported`):  never a page or a view. */
   protected readonly importedTypes = new Set<string>()
 
-  /** One page is exported alone (`exportProject()`'s `parts` are some of its `known`):  see `drawnByAPage()`. */
+  /**
+   * One page is exported alone (`exportProject()`'s `parts` leave out some of its own `known`, not just files of the
+   * projects it imports):  see `drawnByAPage()`.
+   */
   protected onePage = false
+
+  /** The statements of each file of `parts` that isn't one of a project it imports:  see `exportProject()`. */
+  protected ownFiles: P.ASTNode[][] = []
 
   /** The side menu's section a new page goes in:  its key in the routes object (`exportProject()`'s `section`). */
   protected section = ""
@@ -386,10 +400,14 @@ export class ReactWriter extends TSWriter {
   /**
    * The types of `classes` a page of them draws or names, through any number of views:  what one page exported alone
    * writes.  Its files bring more (a title's file holds its card too), which the page may never draw.
+   * - `isRoot`:  where it starts, each page;  for a whole project beside the ones it imports, each type of its own.
    * - A view is reached by its tag, any other type by its name, said anywhere in a type already reached.
    * - Nothing inside a tag the profile leaves out (`leftOutWhy()`) is reached through it.
    */
-  protected drawnByAPage(classes: Map<string, P.ASTClassDeclaration>): Map<string, P.ASTClassDeclaration> {
+  protected drawnByAPage(
+    classes: Map<string, P.ASTClassDeclaration>,
+    isRoot: (declaration: P.ASTClassDeclaration) => boolean
+  ): Map<string, P.ASTClassDeclaration> {
     const reached = new Set<string>()
     const visit = (name: string | undefined) => {
       const declaration = name === undefined ? undefined : classes.get(name)
@@ -417,7 +435,7 @@ export class ReactWriter extends TSWriter {
         else if (value && typeof value === "object") walk(value)
       }
     }
-    for (const [name, declaration] of classes) if (this.isPage(declaration)) visit(name)
+    for (const [name, declaration] of classes) if (isRoot(declaration)) visit(name)
     return new Map([...classes].filter(([name]) => reached.has(name)))
   }
 

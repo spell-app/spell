@@ -294,7 +294,7 @@ describe("exportToReact", () => {
     ])
   })
 
-  test("files of a project it imports compiled:  read for their things, never a page's nor written for a whole project", () => {
+  test("files of a project it imports compiled:  read for their things, never a page's", () => {
     const { scope, files } = parseSpellProject(
       [
         { path: "/Reports.spell", contents: `a "reports page" is a thing\n\tto draw it\n\t\t<text>Reports</text>\n` },
@@ -321,8 +321,9 @@ describe("exportToReact", () => {
     const parts = files.map((file) => file.match?.AST)
     // one page naming a thing of the imported file's:  it comes along, though that thing is named `... page`
     expect(partsFor({ ...desk, page: "/Triage.spell" })).toEqual([parts[1], parts[2]])
-    // the whole project:  its own files only
-    expect(partsFor(desk)).toEqual([parts[0], parts[2]])
+    // the whole project:  every file, the imported one's too, for its things (the writer writes none of its types
+    // nothing of the project's own needs)
+    expect(partsFor(desk)).toEqual(parts)
   })
 
   test("prints the shell's edits as a patch, saved in the export folder, never written into the app", async () => {

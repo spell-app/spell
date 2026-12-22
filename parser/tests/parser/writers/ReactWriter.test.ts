@@ -1808,6 +1808,13 @@ import type { Agent } from "./types"`)
     const whole = ReactWriter.exportProject({ ...given, parts: known })
     expect(whole.files.has("features/cards/pages/ReportsScreen.tsx")).toBe(true)
     expect(whole.cantWrite.map((it) => it.what)).toEqual(["the tag <rating>"])
+    // the whole project, the file of a project it imports handed in too:  still its own whole, nothing more
+    const beside = ReactWriter.exportProject({ ...given, parts: known, known, imported: [known[0]] })
+    expect([...beside.files.keys()].filter((path) => path.includes("/pages/")).sort()).toEqual([
+      "features/cards/pages/QueueScreen.tsx",
+      "features/cards/pages/ReportsScreen.tsx"
+    ])
+    expect(beside.cantWrite.map((it) => it.what)).toEqual(["the tag <rating>"])
   })
 })
 

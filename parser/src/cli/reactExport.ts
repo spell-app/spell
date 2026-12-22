@@ -234,15 +234,16 @@ export async function loadProfile(file: string | undefined): Promise<OutputProfi
 }
 
 /**
- * The parts to write:  every file's;  or, for one page, its own file's and those of the files it needs.
+ * The parts to write:  every file's, a project's it imports too (`ReactWriter` writes none of its types it isn't
+ * handed one of the project's own types needing);  or, for one page, its own file's and those of the files it needs.
  * - A file is needed when it declares a type a needed file names (`todo`, in the page) or draws by its tag
  *   (`<queue-panel>`, a view of the project's), and holds no page itself:
  *   so the page's place, its things and the views it draws come along, and the project's other pages don't.
  * - throws a `CLI.CliError` when the page isn't one of the project's files
  */
 export function partsFor(source: ReactExportSource): Array<P.ASTNode | undefined> {
-  // TODO: a whole project's reads of a place of a project it imports compiled:  only one page's brings those files
-  if (!source.page) return source.files.filter((file) => !file.imported).map((file) => file.part)
+  // the whole project:  every file, those of the projects it imports too, for their places and things
+  if (!source.page) return source.files.map((file) => file.part)
   const page = source.files.find((file) => file.path === source.page)
   if (!page) throw new CLI.CliError(`${source.page} isn't a file of ${source.projectName}`)
   const drawn = new Set(source.files.flatMap((file) => tagsIn(file.part)))
