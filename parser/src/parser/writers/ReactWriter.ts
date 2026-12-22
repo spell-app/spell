@@ -4949,8 +4949,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
         : []
     if (others.length || args.length > 2) return false
     const { onServer, here } = this.filtersOf(saved, typeName, filter)
-    // how many, asked only when every filter goes with it:  the first few of those filtered here are among them all
-    const size = here.length ? undefined : this.pageSizeAsked(saved, typeName, query)
+    const size = this.pageSizeAsked(saved, typeName, query)
     if (size) onServer.push(size)
     const hook = this.data?.readList(saved, onServer)
     if (!hook) {
