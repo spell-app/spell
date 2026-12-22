@@ -1215,6 +1215,19 @@ plain function components, its data through the app's RTK Query hooks, in the fi
   own function for it (`routing.paths`);  `go to` is `navigate(...)`;  a page's values in its address come from
   `useParams` and `useSearchParams`, a query value set in place or as a step Back undoes (`query: "push"`).
   Without it, `go to` and `the address of` stop the export.
+- One of the site's dialogs (`it has an Uptime dialog`, `show the Uptime dialog`):  the page or view showing it holds
+  whether it's open (`const [uptimeDialogOpen, setUptimeDialogOpen] = useState(false)`) and draws the profile's dialog
+  (`ui.modal`, its parts as it `holds` them) after its own drawing, the dialog's view inside;  `close the Uptime
+  dialog` there sets it back.  Its heading as Spell's site shows it:  none for a dialog drawing a view, which heads it
+  itself (and a note, as for any dialog with none), the dialog's words for one of no view.  Closed from anywhere else,
+  or shown for a thing, it stops the export.
+- A drawing whose first steps return (`if its time is nothing` / `return`) returns early, before its JSX:
+  `if (time === undefined) return null`.
+- A page handed to a view (`its "screen" is a ticket browser page`, `screen={it}`) is one prop, never a copy in the
+  view's state:  `the screen's section` is `screen.section`, setting it `screen.setSection(...)`, and a form on it
+  (`<form value={its screen}>`) binds its controls the same way (`value={screen.section}
+  onValueChange={screen.setSection}`).  The page handing itself along (`'it', the page itself, as a value`) still
+  stops the export.
 - One page exported alone writes only what that page draws, and only that can stop it.
   What it reads of a project it imports compiled (a place, its things) is read from that project's files.
 
