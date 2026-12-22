@@ -344,7 +344,8 @@ export function elementsFor(checkout: string): ReactElements | undefined {
 /**
  * The app's own endpoints, from the files the profile's `data.reuse` names (globs, under the app's source folder):
  * each `name: builder.query<...>({ query: ... })`, its method and path read off its `query`.
- * - A light scan of the text, not a type check:  a path built in code it can't read is skipped.
+ * - A light scan of the text, not a type check:  a path built in code it can't read is skipped;  a parameter worked out
+ *   in the path (`${encodeURIComponent(id)}`) is read as one (`{id}`).
  * - The feature's own `api.ts` is left out:  it's what this export writes.
  */
 export function endpointsIn(src: string, profile: OutputProfile, layout: ReactExportFiles): ReactEndpoint[] {
@@ -380,7 +381,8 @@ export function endpointsInText(text: string, from: string): ReactEndpoint[] {
     )
     endpoints.push({
       method,
-      path: path.replace(/\$\{\s*(\w+)\s*\}/g, "{$1}"),
+      // a parameter, said plainly or worked out (`${id}`, `${encodeURIComponent(id)}`):  `{id}`
+      path: path.replace(/\$\{([^}]*)\}/g, (_whole, said: string) => `{${/(\w+)\W*$/.exec(said)?.[1] ?? "param"}}`),
       hook: `use${name!.charAt(0).toUpperCase()}${name!.slice(1)}${kind === "query" ? "Query" : "Mutation"}`,
       from,
       ...(Object.keys(params).length && { params })

@@ -2037,11 +2037,24 @@ export class JSWriter extends ProgramWriter {
     const statements = (block.statements ?? []).filter((it) => !(it instanceof P.ASTBlankLine))
     const [only] = statements
     if (statements.length === 1 && isSimpleStatement(only!)) {
+      const mark = this.notesMark()
+      // a statement of its own, written bare:  a loop alone here is a plain loop (`loop()`), so a block
+      this.statements.add(only!)
       const text = jsText.withoutWaitParens(String(this.write(only!)))
       if (!text.includes(jsText.NEWLINE) && !text.startsWith("if (")) return text
+      // written again, as a block:  what the first try noted of itself is the block's to say
+      this.dropNotesSince(mark)
     }
     return this.write(block)
   }
+
+  /** Where a writer's notes of what it couldn't write stand now:  see `dropNotesSince()`.  None here. */
+  protected notesMark(): number {
+    return 0
+  }
+
+  /** Forget the notes made since `mark`, of a try whose text was thrown away:  none here. */
+  protected dropNotesSince(_mark: number): void {}
 
   /** `condition ? yes : no`:  in parentheses only where its reader puts it (an operand -- see `operand()`). */
   ASTTernaryExpression(node: P.ASTTernaryExpression): string {

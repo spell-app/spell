@@ -359,7 +359,12 @@ describe("exportToReact", () => {
 
   test("stops before writing anything, naming what it can't write", async () => {
     const { scope, files } = parseSpellProject(
-      [{ path: "/Odd.spell", contents: `a "odd page" is a thing\n\tits "me" is it\n` }],
+      [
+        {
+          path: "/Odd.spell",
+          contents: `a "odd chip" is a view\n\tits "me" is it\n\tto draw it\n\t\t<text>Odd</text>\n\na "odd page" is a thing\n\tto draw it\n\t\t<odd-chip/>\n`
+        }
+      ],
       { projectPath: "@acme/odd" }
     )
     const odd = { projectName: "Odd", files: files.map((file) => ({ path: file.path, part: file.match?.AST })), scope }
@@ -421,6 +426,16 @@ describe("endpointsInText", () => {
       { method: "GET", path: "/tickets/{id}", hook: "useGetTicketQuery", from: "@/features/tickets/api" },
       { method: "GET", path: "/tickets", hook: "useGetTicketsQuery", from: "@/features/tickets/api" },
       { method: "PUT", path: "/tickets/{id}/close", hook: "useCloseTicketMutation", from: "@/features/tickets/api" }
+    ])
+  })
+
+  test("a parameter worked out in the path is read as one", () => {
+    const api = `    getTicketHistory: builder.query<Change[], string>({
+      query: (ticketId) => \`/tickets/\${encodeURIComponent(ticketId)}/history\`,
+    }),
+`
+    expect(endpointsInText(api, "@/services/api")).toEqual([
+      { method: "GET", path: "/tickets/{ticketId}/history", hook: "useGetTicketHistoryQuery", from: "@/services/api" }
     ])
   })
 })

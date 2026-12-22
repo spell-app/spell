@@ -28,7 +28,7 @@ export type ImportRef = {
  * One of the app's components inside a widget made of several (`ComponentMap.holds`):  `TabsList` inside `Tabs`.
  */
 export type PartMap = {
-  /** The component's name:  `TabsTrigger`. */
+  /** The component's name:  `TabsTrigger`;  or an HTML element's, in small letters (`div`), written as it is. */
   component: string
   /** Its module, when it isn't the widget's own (`ComponentMap.from`). */
   from?: string
@@ -50,6 +50,18 @@ export type PartMap = {
   values?: Record<string, Record<string, string>>
   /** Props written as they are, whatever the design says:  `["asChild"]`, `['className="app-scope"']`. */
   with?: string[]
+  /**
+   * The widget's value is this part's, as `ComponentMap.bind` says it, where the widget itself has none:  a search
+   * box's input, inside a frame holding its icon.
+   */
+  bind?: ComponentMap["bind"]
+  /**
+   * It's a button copying the widget's words (`<code copy>{its id}</code>`):  its click hands them, as one value, to
+   * the app's helper, `{ use: "copyToClipboard", from: "@/utils/clipboard" }`:
+   * `onClick={() => void copyToClipboard(id)}`.
+   * - A widget holding more than words and values (an element) can't be copied:  it stops the export.
+   */
+  copies?: HelperMap
   /** What it holds, in order.  None at all:  written empty, always (`<SelectValue />`). */
   holds?: Held[]
 }
@@ -59,12 +71,21 @@ export type PartMap = {
  * - `"rest"`:  the Spell tag's children that nothing else holds
  * - `"before"`:  the element written just before the Spell tag, which opens it (a popup's button);
  *   it is written here, and not where it was
- * - `"attribute label"`:  that attribute, drawn as content:  its words, or its icon for `icon`
+ * - `"attribute label"`:  that attribute, drawn as content:  its words, or its icon for `icon` (sized as an `<icon>`
+ *   saying no size is, `layout.icon`'s `medium`)
  * - `"child content"`:  what is inside the tag's child of that name, `<content>`
  * - `"slot actions"`:  its children that say `in="actions"`
+ * - `"icon copy"`:  that icon of the profile's (`icons`), whatever the design says:  a copy button's
  * - a `PartMap`:  another of the app's components, holding things in turn
  */
-export type Held = "rest" | "before" | `attribute ${string}` | `child ${string}` | `slot ${string}` | PartMap
+export type Held =
+  | "rest"
+  | "before"
+  | `attribute ${string}`
+  | `child ${string}`
+  | `slot ${string}`
+  | `icon ${string}`
+  | PartMap
 
 /** Children of one tag, as one list prop of the component holding them (`ComponentMap.listProps`). */
 export type ListPropMap = {
@@ -79,9 +100,15 @@ export type ListPropMap = {
   listProps?: Record<string, ListPropMap>
 }
 
-/** A Spell view or Spell UI tag drawn as one of the app's components. */
-export type ComponentMap = ImportRef & {
-  /** The component's name:  `Button`. */
+/**
+ * A Spell view or Spell UI tag drawn as one of the app's components.
+ * - Or as an HTML element, its name in small letters (`code`, `div`):  written as it is, never imported, its `from`
+ *   left out.
+ */
+export type ComponentMap = Omit<ImportRef, "from"> & {
+  /** Its module, as the app imports it:  `@/components/ui/button`;  none for an HTML element. */
+  from?: string
+  /** The component's name:  `Button`;  or an HTML element's, `code`. */
   component: string
   /**
    * Spell attribute or child name => the component's prop.
@@ -160,6 +187,13 @@ export type ComponentMap = ImportRef & {
     keeps?: string[]
   }
   /**
+   * For the table entry (`ui.table`, with `table`):  the app's component for a table written out row by row in the
+   * design (`<row>`s and `<cell>`s), not a read shown as one:  `{ component: "Table", from: "@/components/ui/table" }`.
+   * - Its rows and cells are drawn as `ui` says (`row`, `row[header=]`, a part written for each `cell`).
+   * - Left out, such a table stops the export, naming it:  the read's table can't draw it.
+   */
+  rows?: ComponentMap
+  /**
    * Children that go into props, by their tag:  `{ text: "message", button: "actions" }`, looking through one
    * stack the tag holds alone.
    * - A `<text>`:  its words;  any other:  as drawn.
@@ -232,7 +266,8 @@ export type ElementMap = {
 /**
  * How a place's reads land in the app.
  * - `base`:  the same paths, under this prefix of the app's server
- * - `paths`:  path by path
+ * - `paths`:  path by path;  a path whose lists come wrapped another way than the place's (`listsIn`), as
+ *   `{ at, listsIn }`:  `{ at: "/search/items", listsIn: "results" }`, or `listsIn: false` for a bare list
  * - `file`:  rows shipped with the page as a JSON import
  * - `keepsNothing`:  its server answers a write as if it saved it, and keeps nothing (JSONPlaceholder):
  *   a write puts its change into the lists already read (RTK Query's `updateQueryData`), never reading them again,
@@ -240,7 +275,7 @@ export type ElementMap = {
  */
 export type PlaceMap = (
   | { base: string }
-  | { paths: Record<string, string | { use: string; from: string } | { route: string }> }
+  | { paths: Record<string, string | PathMap | { use: string; from: string } | { route: string }> }
   | { file: string }
 ) & {
   keepsNothing?: boolean
@@ -252,6 +287,13 @@ export type PlaceMap = (
    */
   listsIn?: string
 }
+
+/**
+ * One path of a place (`PlaceMap.paths`), where its lists come another way than the place's others:
+ * - `at`:  where it is on the app's server
+ * - `listsIn`:  the key its lists come wrapped under (`"results"`), or `false` for a bare list;  left out, the place's
+ */
+export type PathMap = { at: string; listsIn?: string | false }
 
 /** One of the app's own helpers, used for a value helper of Spell's:  see `OutputProfile.helpers`. */
 export type HelperMap = ImportRef & {
@@ -428,6 +470,14 @@ export type OutputLayoutProfile = {
   labelFor?: { row?: string; label?: string }
   /** The classes of a row holding a control and what's drawn after it (`ComponentMap.children`). */
   row?: string
+  /**
+   * How an `<icon>` looks, for an app with no Spell UI (`spellUi: false`):  it's drawn as the app's icon component
+   * itself (`icons`), `<Clock className="size-3 text-muted-foreground" aria-hidden />`.
+   * - `className`:  every icon's classes;  `size`, `color`:  the classes of each of its words (`small`, `grey`), an
+   *   icon saying no size taking `medium`'s
+   * - Left out:  an `<icon>` is drawn as `ui` says, as any tag is.
+   */
+  icon?: { className?: string; size?: Record<string, string>; color?: Record<string, string> }
   /**
    * A design's own style declarations as the app's classes, each said as one `property: value`:
    * `{ "min-width: 0": "min-w-0", "white-space: nowrap": "whitespace-nowrap" }`.

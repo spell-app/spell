@@ -230,14 +230,19 @@ a "product" is a thing
   })
 
   test("positions count from 1 in Spell:  item 3 is .at(2);  items 2 to 3 a slice", () => {
-    const { files } = exported(`a "list page" is a thing
+    const { files, cantWrite } = exported(`a "list page" is a thing
 	its "words" is a list of text
 	its "third" is item 3 of its words
 	its "middle" is items 2 to 3 of its words
+	its "at" is a number
+	its "picked" is item (its at) of its words
 `)
     const page = files.get("features/cards/pages/List.tsx")!
     expect(page).toContain("const third = words.at(2)")
+    // one known only when it runs:  from 1 in Spell, so less 1;  nothing left unwritten
+    expect(page).toContain("words.at(at - 1)")
     expect(page).toContain("const middle = words.slice(1, 3)")
+    expect(cantWrite).toEqual([])
   })
 
   test("a page's list, added to:  its setter, handed a new array", () => {
@@ -313,6 +318,25 @@ export function sentAtOf(post: Post) {
   return formatDate(post.sent)
 }
 `)
+  })
+
+  test("a date in a view's words:  the app's helper, handed the date alone, never the view", () => {
+    const { files, cantWrite } = exported(
+      `a "sent note" is a view
+	its "sent" is a date
+	its "said" is
+		return "Sent " + its sent
+	to draw it
+		<text>{its said}</text>
+
+a "post page" is a thing
+	to draw it
+		<sent-note/>
+`,
+      { profile: { ...SAMPLE_OUTPUT_PROFILE, helpers: { dateShown: { use: "formatDate", from: "@/lib/utils" } } } }
+    )
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/SentNote.tsx")).toContain("formatDate(sent)")
   })
 
   test("a thing that draws, made as a value:  a plain object, drawn by its item component", () => {
@@ -782,23 +806,47 @@ export default function Triage() {
 `)
   })
 
-  test("a view that draws nothing itself, with a member of its own:  noted, never drawn as the view it's built on", () => {
-    const { cantWrite } = exported(`a "ticket list" is a view
+  test("a view built on another, with members of its own:  its own component, holding that one's members and drawing", () => {
+    const { files, cantWrite } = exported(`a "ticket list" is a view
 	its "heading" is text
 	to draw it
 		<header size="small">{its heading}</header>
 
 a "queue view" is a ticket list
 	its "page size" is a number
+	its "heading" is "Queue"
 
 a "triage page" is a thing
 	to draw it
-		<queue-view heading="Unassigned"/>
+		<queue-view page-size={5}/>
 `)
-    expect(cantWrite.map((it) => it.what)).toEqual([
-      "the view 'QueueView', drawn as 'TicketList' with members of its own",
-      "the tag <test-project-queue-view>"
-    ])
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/QueueView.tsx")).toContain(
+      "export function QueueView({ pageSize }: { pageSize: number }) {"
+    )
+    expect(files.get("features/cards/components/QueueView.tsx")).toContain(`const heading = "Queue"`)
+  })
+
+  test("a view built on one that draws nothing (its words worked out from a status):  those members its own", () => {
+    const { files, cantWrite } = exported(`a "toned view" is a view
+	its "status" is text
+	its "words" is
+		return its status as upper case
+
+a "status chip" is a toned view
+	its "says" is text
+	to draw it
+		<text>{its says or its words}</text>
+
+a "triage page" is a thing
+	to draw it
+		<status-chip status="open"/>
+`)
+    expect(cantWrite).toEqual([])
+    const chip = files.get("features/cards/components/StatusChip.tsx")!
+    expect(chip).toContain("export function StatusChip({ status, says }: { status: string; says: string }) {")
+    expect(chip).toContain("const words = status.toLocaleUpperCase()")
+    expect(chip).toContain("{says || words}")
   })
 
   test("an app with no Spell UI (`spellUi: false`):  a tag with no component of the app's is noted, with its page", () => {
@@ -1266,6 +1314,78 @@ an "atlas page" is a thing
     expect(cantWrite.map((it) => it.what)).toContain("the place '@acme/shop#shop'")
   })
 
+  test("a read looked through with a loop's value:  every thing read by the component's hook, looked through there", () => {
+    const { page, cantWrite } = shop(`a "shop page" is a thing
+	its "names" is a list of text
+	to draw it
+		<stack>
+			<for wanted in its names>
+				<text>{the maker id of (the first product where its name is wanted)}</text>
+			</for>
+		</stack>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`  const { data: products } = useGetProductsQuery()`)
+    expect(page).toContain(`(products ?? []).filter((product: Product) => product.name === wanted)`)
+  })
+
+  test("a read whose getter sets a value first (`set wanted to ...`, then reads with it):  the value in the hook's call", () => {
+    const { page, cantWrite } = shop(`a "shop page" is a thing
+	its "maker" is a number
+	its "made" is
+		set wanted to its maker + 1
+		set first to wanted
+		return every product where its maker id is first
+	to draw it
+		<for product in its made>
+			<text>{its name}</text>
+		</for>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain("useGetProductsQuery({ makerId: (maker + 1) })")
+    expect(page).not.toMatch(/wanted|first/)
+  })
+
+  test("a thing's derived value that reads a place:  no `lib/` function of its, nor of one using it;  noted where it's used", () => {
+    const basket = `a "basket" is a thing
+	its "maker" is a number
+	its "label" is "Maker " + its maker
+	its "made" is every product where its maker id is its maker
+	its "count" is the number of items in its made
+`
+    const unused = shop(`${basket}
+a "shop page" is a thing
+	its "basket" is a new basket with maker = 1
+	to draw it
+		<text>{its basket's label}</text>
+`)
+    expect(unused.cantWrite).toEqual([])
+    const lib = unused.files.get("features/cards/lib/basket.ts") ?? ""
+    expect(lib).toContain("export function labelOf(")
+    expect(lib).not.toMatch(/madeOf|countOf/)
+    const used = shop(`${basket}
+a "shop page" is a thing
+	its "basket" is a new basket with maker = 1
+	to draw it
+		<text>{its basket's count}</text>
+`)
+    expect(used.cantWrite.map((it) => [it.what, it.why])).toEqual([
+      ["'count'", "it reads a place, and only a page, a view or a thing's drawing reads one"]
+    ])
+  })
+
+  test("the first few of a read the server filters (`the first 3 products where its maker id is 1`):  its size asked, or said", () => {
+    const { page, cantWrite, warnings } = shop(`a "shop page" is a thing
+	its "few" is the first 3 products where its maker id is 1
+	to draw it
+		<text>{the number of items in its few}</text>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`useGetProductsQuery({ makerId: 1 })`)
+    // the sample's place says nothing of how many it gives at a time:  every one it sends, and said
+    expect(warnings.some((it) => it.startsWith("the first 3 products"))).toBe(true)
+  })
+
   test("a list under a loop's thing, read inside the loop:  noted, as a hook can't run in a loop", () => {
     const { cantWrite } = shop(`a "shop page" is a thing
 	its "products" is every product
@@ -1316,6 +1436,35 @@ a "shop page" is a thing
     expect(page).toContain(`    <>
       {picked === "" && <PageTop title="Shop" />}
       <div className="flex flex-col">`)
+  })
+
+  test("a drawing that returns first when there's nothing to draw:  an early return, then its JSX", () => {
+    const { files, cantWrite } = exported(`a "stock stamp" is a view
+	its "counted" is text
+	its "by" is text
+	to draw it
+		// nothing counted yet:  nothing drawn
+		if its counted is nothing
+			return
+		if its by is ""
+			return <text>{its counted}</text>
+		<stack direction="horizontal">
+			<text>{its counted}</text>
+			<text>{its by}</text>
+		</stack>
+`)
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/StockStamp.tsx")).toContain(`  if (counted === undefined) return null
+
+  if (by === "") return <p>{counted}</p>
+
+  return (
+    <div className="flex">
+      <p>{counted}</p>
+      <p>{by}</p>
+    </div>
+  )
+}`)
   })
 
   test("a list read where it's drawn:  the component's hook, named for the things", () => {
@@ -1439,6 +1588,73 @@ a "shop page" is a thing
     expect(files.get("features/cards/lib/shelf.ts")).toContain(`  for (const product of shelf.goods) {
     if (product.name !== "") found.push(product.name)
   }`)
+  })
+
+  test("value helpers:  a loop in turn, characters, upper case, pause, dialog, short date, a date joined", () => {
+    const { files, cantWrite } = shop(`a "sale" is a thing
+	its "ends" is a date
+	its "said" is
+		return "" & its ends
+
+a "board" is a view
+	its "wanted" is text starting at ""
+	its "stock" is a list of products
+	its "ends" is a date
+	its "shout" is
+		return its wanted as upper case
+	its "first one" is
+		set looking to its wanted
+		return the first item of (products in its stock where its name is looking)
+	its "in store" is
+		return the products in its stock where its in stock is yes
+	its "letters" is
+		return the characters of its wanted
+	to ring
+		pause for 50 msec
+		alert "Closing soon" titled "Shop"
+		alert "Closing"
+		if its ends as a short date is now as a short date
+			set its wanted to "today"
+	to draw it
+		<button onClick={ring it}>{its shout}</button>
+
+board app is an app
+	"board" is a new board
+	to draw it
+		<stack>{draw the board}</stack>
+`)
+    const page = files.get("features/cards/components/Board.tsx") ?? ""
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`stock.filter((product: Product) => product.name === looking)[0]`)
+    expect(page).not.toMatch(/async \(product/)
+    expect(page).toContain(`[...wanted]`)
+    expect(page).toContain(`wanted.toLocaleUpperCase()`)
+    expect(page).toContain(`await new Promise((resolve) => setTimeout(resolve, 50))`)
+    expect(page).toContain(`window.alert("Shop\\n\\nClosing soon")`)
+    expect(page).toContain(`window.alert("Closing")`)
+    expect(page).not.toContain(`await window.alert`)
+    expect(page).toContain(`shortDate(ends) === shortDate(new Date())`)
+    expect(page).toContain(`function shortDate(`)
+    expect([...files.values()].join("\n")).toContain(
+      `\${sale.ends ? new Date(sale.ends).toLocaleString(undefined, { dateStyle: "long" }) : ""}`
+    )
+  })
+
+  test("a loop that waits, alone in an `otherwise`:  a `for...of` in its block, nothing noted of a first try", () => {
+    const { page, cantWrite } = shop(`a "shop page" is a thing
+	its "goods" is a list of products
+	its "busy" is yes or no
+	to restock
+		if its busy
+			set its busy to no
+		otherwise
+			for product in its goods
+				pause for 1 second
+	to draw it
+		<button onClick={restock}>Restock</button>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain("for (const product of goods) {")
   })
 
   test("things a read-only server sends with no id (I5):  none in their type;  a table's rows keyed by place", () => {
@@ -1837,6 +2053,125 @@ import type { Agent } from "./types"`)
       "features/cards/pages/ReportsScreen.tsx"
     ])
     expect(beside.cantWrite.map((it) => it.what)).toEqual(["the tag <rating>"])
+  })
+})
+
+/**
+ * A desk whose server answers each list its own way:  its status one thing at its address, a team's load one thing
+ * asked for by its team, an agent's workload at an address holding the agent's id, its tickets in "results" and its
+ * agents a bare list.
+ */
+const LOADS = `desk is a web server at "https://desk.example.com"
+	it writes names like "open_count"
+	the desk status lives at "/status"
+
+a "desk status" is a thing
+	it lives in desk
+	its "open" is a number
+
+a "team load" is a thing
+	it is loaded from "/load"
+	its "team" is text
+	its "waiting" is a number
+	it is asked for by its team
+
+an "agent" is a thing
+	it is loaded from "/agents"
+	its "name" is text
+	its "team" is an agent team
+
+an "agent team" is a thing
+	its "lead name" is text
+
+a "workload" is a thing
+	it is loaded from "/agents/{id}/workload"
+	its "open" is a number
+
+Load Screen is a page
+	its "wanted" is text
+	its "agent id" is text
+	its "workload" is the workload whose id is its agent id
+	to draw it
+		<stack>
+			<for status in every desk status><text>{status's open}</text></for>
+			<for load in every team load where its team is the wanted><text>{load's waiting}</text></for>
+			<for agent in every agent><text>{agent's name}</text><text>{agent's team's lead name}</text></for>
+			<text>{its workload's open}</text>
+		</stack>
+`
+
+/** The desk's paths on the app's server:  its lists wrapped in "results", its agents a bare list. */
+const LOADS_PROFILE: OutputProfile = {
+  ...SAMPLE_OUTPUT_PROFILE,
+  data: {
+    ...SAMPLE_OUTPUT_PROFILE.data,
+    idType: "string",
+    places: {
+      "@acme/shop#desk": {
+        paths: {
+          "/status": "/desk/status",
+          "/load": "/desk/load",
+          "/agents": { at: "/desk/agents", listsIn: false },
+          "/agents/{id}/workload": "/desk/agents/{id}/workload"
+        },
+        listsIn: "results"
+      }
+    }
+  }
+}
+
+describe("ReactWriter, for a server answering each list its own way", () => {
+  const page = (result: ReactExport) => result.files.get("features/cards/pages/LoadScreen.tsx") ?? ""
+  const api = (result: ReactExport) => result.files.get("features/cards/api.ts") ?? ""
+
+  test("a path's own list wrapper (`{ at, listsIn }`):  a bare list read as it comes, the place's others unwrapped", () => {
+    const result = exported(LOADS, { profile: LOADS_PROFILE })
+    expect(result.cantWrite).toEqual([])
+    expect(api(result)).toContain(`    getAgents: builder.query<Agent[], void>({
+      query: () => "/desk/agents",
+      providesTags: [{ type: "Agent", id: "LIST" }]
+    })`)
+  })
+
+  test("one thing at its address, read as a list:  that thing, as a list of one", () => {
+    expect(api(exported(LOADS, { profile: LOADS_PROFILE }))).toContain(`    getDeskStatuses: builder.query<DeskStatus[], void>({
+      query: () => "/desk/status",
+      transformResponse: (one: DeskStatus) => [one],`)
+  })
+
+  test("one thing asked for by a field:  asked with it, and it put in the thing, as the core reads it", () => {
+    const result = exported(LOADS, { profile: LOADS_PROFILE })
+    expect(api(result)).toContain(`    getTeamLoads: builder.query<TeamLoad[], { team: string }>({
+      query: (params) => ({ url: "/desk/load", params }),
+      transformResponse: (one: TeamLoad, _meta, asked) => [{ ...one, team: asked.team }],`)
+    expect(page(result)).toContain("useGetTeamLoadsQuery({ team: wanted })")
+  })
+
+  test("a thing read by an id its address holds:  the id put there, not after it", () => {
+    expect(api(exported(LOADS, { profile: LOADS_PROFILE }))).toContain(`    getWorkload: builder.query<Workload, string>({
+      query: (id) => \`/desk/agents/\${id}/workload\`,`)
+  })
+
+  test("the app's own hooks:  the list read off a wrapper, or the one thing it answers;  one by an id its address holds", () => {
+    const endpoints: ReactEndpoint[] = [
+      { method: "GET", path: "/desk/status", hook: "useDeskStatusQuery", from: "@/services/api" },
+      { method: "GET", path: "/desk/agents/{agentId}/workload", hook: "useWorkloadQuery", from: "@/services/api" }
+    ]
+    const result = exported(LOADS, { profile: LOADS_PROFILE, endpoints })
+    expect(page(result)).toContain("const { data: deskStatusesPage } = useDeskStatusQuery()")
+    expect(page(result)).toContain("const deskStatuses = deskStatusesPage ? [deskStatusesPage] : undefined")
+    expect(page(result)).toContain("useWorkloadQuery(agentId")
+    expect(api(result)).not.toContain("getDeskStatuses")
+    expect(api(result)).not.toContain("getWorkload:")
+  })
+
+  test("one of the app's own types a field of another holds:  its fields by its server's names, though nothing writes it", () => {
+    const types = { Agent: { name: "AgentRow", from: "@/models/desk" }, AgentTeam: { name: "TeamRow", from: "@/models/desk" } }
+    const profile = { ...LOADS_PROFILE, data: { ...LOADS_PROFILE.data, types } }
+    const result = exported(LOADS, { profile })
+    expect(result.cantWrite).toEqual([])
+    expect(page(result)).toContain("{agent.team?.lead_name}")
+    expect(result.files.get("features/cards/types.ts")).not.toContain("TeamRow")
   })
 })
 
@@ -2448,5 +2783,410 @@ Columns Screen is a page
       { profile: DESK_PROFILE }
     )
     expect(cantWrite.map((it) => it.what)).toContain("a table's cells drawn in a loop")
+  })
+})
+
+/** A desk's site with its dialogs:  one drawing a view, one of no view of its own;  the queue showing them. */
+const DESK_DIALOGS = `desk app is a site
+	it has a Queue Screen at "/queue", named "Queue"
+	it has a Keyboard Help dialog
+	it has an About dialog
+
+Queue Screen is a page
+	to draw it
+		<stack>
+			<button onClick={show the Keyboard Help dialog}>Keys</button>
+			<button onClick={show the About dialog}>About</button>
+		</stack>
+
+a "keyboard help" is a view
+	to draw it
+		<stack>
+			<header>Keys</header>
+			<text>N for a new ticket</text>
+		</stack>
+`
+
+describe("ReactWriter:  the site's dialogs", () => {
+  test("a dialog shown:  the page showing it holds whether it's open, and draws the profile's dialog round its view", () => {
+    const { files, cantWrite, warnings } = exported(DESK_DIALOGS, { profile: NO_SPELL_UI })
+    expect(cantWrite).toEqual([])
+    const queue = files.get("features/cards/pages/QueueScreen.tsx") ?? ""
+    expect(queue).toContain(`import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"`)
+    expect(queue).toContain(`import { KeyboardHelp } from "../components/KeyboardHelp"`)
+    expect(queue).toContain(`export default function QueueScreen() {
+  const [keyboardHelpDialogOpen, setKeyboardHelpDialogOpen] = useState(false)
+  const [aboutDialogOpen, setAboutDialogOpen] = useState(false)
+
+  return (
+    <div className="flex flex-col">
+      <Button onClick={() => setKeyboardHelpDialogOpen(true)}>Keys</Button>
+      <Button onClick={() => setAboutDialogOpen(true)}>About</Button>
+      <Dialog open={keyboardHelpDialogOpen} onOpenChange={setKeyboardHelpDialogOpen}>
+        <DialogContent>
+          <KeyboardHelp />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={aboutDialogOpen} onOpenChange={setAboutDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>About dialog</DialogTitle>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}`)
+    // the view heads its dialog, as Spell's site draws it:  the app's title part left out, and said
+    expect(warnings).toContain(
+      "<modal>, in page 'QueueScreen', the Keyboard Help dialog:  it has no heading, so the part of the app's that holds one is left out, and a screen reader has nothing to call it;  give it a heading"
+    )
+  })
+
+  test("a dialog closed from a view it draws:  noted, as the page showing it holds whether it's open", () => {
+    const { cantWrite } = exported(
+      DESK_DIALOGS.replace(
+        "<text>N for a new ticket</text>",
+        "<button onClick={close the Keyboard Help dialog}>Done</button>"
+      ),
+      { profile: NO_SPELL_UI }
+    )
+    expect(cantWrite.map((it) => it.what)).toEqual(["the Keyboard Help dialog, closed"])
+  })
+})
+
+/** A view handed a page (`its "screen" is a ticket browser page`):  its form edits the page's values. */
+const TICKET_SECTION_BAR = `a "ticket browser page" is a page
+	its "section" is text
+	its "note search" is text
+
+a "ticket section bar" is a view
+	its "screen" is a ticket browser page
+	to draw it
+		<form value={its screen}>
+			<stack>
+				<tabs name="section" aria-label="Ticket">
+					<tab label="Open" value="open" />
+					<tab label="Notes" value="notes" />
+				</tabs>
+				<if the screen's section is "notes">
+					<input name="note search" placeholder="Search notes" />
+				</if>
+				<button onClick={set the screen's section to "open"}>Back</button>
+			</stack>
+		</form>
+`
+
+describe("ReactWriter:  a page handed to a view", () => {
+  test("its form's controls show the page's values and change them by its setters;  a change, its setter", () => {
+    const { files, cantWrite } = exported(TICKET_SECTION_BAR, { profile: NO_SPELL_UI })
+    expect(cantWrite).toEqual([])
+    const tabs = files.get("features/cards/components/TicketSectionBar.tsx") ?? ""
+    // a prop, never a copy in the view's own state
+    expect(tabs).toContain(`export function TicketSectionBar({ screen }: { screen: TicketBrowserPage }) {`)
+    expect(tabs).not.toContain("useState")
+    expect(tabs).toContain(`<Tabs value={screen.section} onValueChange={screen.setSection}>`)
+    expect(tabs).toContain(`{screen.section === "notes" && <Input
+          value={screen.noteSearch}
+          onChange={(event) => screen.setNoteSearch(event.target.value)}
+          placeholder="Search notes"
+        />}`)
+    expect(tabs).toContain(`          onClick={() => {
+            screen.setSection("open")
+          }}`)
+  })
+})
+
+describe("ReactWriter:  a page handing itself to a view, and a view asking what it is", () => {
+  test("`screen={it}` in a page:  its values, a setter for each, and its actions, by the names the view calls", () => {
+    const { files, cantWrite } = exported(
+      `${TICKET_SECTION_BAR}
+Ticket Screen is a ticket browser page
+	to clear it
+		set its note search to ""
+	to draw it
+		<ticket-section-bar screen={it} />
+`,
+      { profile: NO_SPELL_UI }
+    )
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/pages/TicketScreen.tsx")).toContain(
+      "<TicketSectionBar screen={{ section, setSection, noteSearch, setNoteSearch, clear: handleClear }} />"
+    )
+  })
+
+  test("`it is a <view>` in a view built on another:  known as each is written, its own component", () => {
+    const { files, cantWrite } = exported(
+      `a "ticket list" is a view
+	its "label" is
+		if it is a closed list
+			return "Closed"
+		if it is an open list
+			return "Open"
+		return "All"
+	to draw it
+		<text>{its label}</text>
+
+a "closed list" is a ticket list
+	its "page size" is a number
+
+// built on the ticket list, with nothing of its own:  still its own component, as the list asks if it is one
+an "open list" is a ticket list
+
+a "desk page" is a thing
+	to draw it
+		<stack>
+			<ticket-list />
+			<closed-list page-size={5} />
+			<open-list />
+		</stack>
+`,
+      { profile: NO_SPELL_UI }
+    )
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/components/TicketList.tsx")).toContain("if (false) return")
+    expect(files.get("features/cards/components/ClosedList.tsx")).toContain("if (true) return")
+    expect(files.get("features/cards/components/OpenList.tsx")).toContain(`if (false) return "Closed"`)
+    expect(files.get("features/cards/components/OpenList.tsx")).toContain(`if (true) return "Open"`)
+  })
+})
+
+/** A desk's summary page:  boxes, an id in code, icons, a table written out row by row, a note with its icon. */
+const SUMMARY_PAGE = `a "queue badge" is a view
+	its "icon" is text
+	its "number" is text
+	to draw it
+		<stack direction="horizontal">
+			<icon name={its icon} size="small" />
+			<code copy>{its number}</code>
+		</stack>
+
+Summary Screen is a page
+	its "kind" is text
+	its "kinds" is a list of text
+	its "wanted" is text
+	to draw it
+		<stack>
+			<search name="wanted" icon="search" placeholder="Ticket number" />
+			<queue-badge icon="inbox" number="Q-1" />
+			<for kind in its kinds>
+				<icon name={kind} />
+			</for>
+			<segment class="Flush">
+				<code>ticket_no</code>
+			</segment>
+			<segment><text>Open queues</text></segment>
+			<icon name="inbox" size="small" color="grey" />
+			<icon name="close" aria-label="Closed" />
+			<icon name={its kind} />
+			<message state="warning" icon="close">The queue is slow.</message>
+			<table>
+				<row header>
+					<cell columns="2">Queues</cell>
+				</row>
+				<for queue from 1 to 3>
+					<row>
+						<cell>Queue</cell>
+						<cell>{queue}</cell>
+					</row>
+				</for>
+			</table>
+		</stack>
+`
+
+/** The sample profile, no Spell UI, with the desk's parts for boxes, code, notes and tables, and its icons' look. */
+const SUMMARY_PROFILE: OutputProfile = {
+  ...NO_SPELL_UI,
+  ui: {
+    ...NO_SPELL_UI.ui,
+    segment: { component: "Box", from: "@/shared/box", holds: [{ component: "BoxBody", holds: ["rest"] }] },
+    "segment[class=Flush]": { component: "Box", from: "@/shared/box", with: ['className="p-0"'], holds: ["rest"] },
+    code: { component: "code", with: ['className="font-mono"'] },
+    "code[copy=]": {
+      component: "div",
+      holds: [
+        { component: "code", holds: ["rest"] },
+        {
+          component: "Button",
+          from: "@/components/ui/button",
+          with: ['aria-label="Copy"'],
+          copies: { use: "copyText", from: "@/shared/clipboard" },
+          holds: ["icon close"]
+        }
+      ]
+    },
+    search: {
+      component: "div",
+      with: ['className="relative"'],
+      holds: [
+        { component: "span", holds: ["attribute icon"] },
+        {
+          component: "Input",
+          from: "@/components/ui/input",
+          bind: { value: "value", onChange: "onChange", parameter: "event", read: "event.target.value" },
+          props: { placeholder: "placeholder" }
+        }
+      ]
+    },
+    "message[state=warning]": {
+      component: "Note",
+      from: "@/shared/note",
+      holds: ["attribute icon", { component: "NoteText", holds: ["rest"] }]
+    },
+    table: { ...(NO_SPELL_UI.ui.table as ComponentMap), rows: { component: "Table", from: "@/shared/table" } },
+    "row[header=]": {
+      component: "Row",
+      from: "@/shared/table",
+      holds: [{ component: "Head", each: "cell", props: { columns: "colSpan" }, holds: ["rest"] }]
+    },
+    row: {
+      component: "Row",
+      from: "@/shared/table",
+      holds: [{ component: "Cell", each: "cell", holds: ["rest"] }]
+    }
+  },
+  layout: {
+    ...NO_SPELL_UI.layout,
+    icon: { size: { small: "size-3", medium: "size-4" }, color: { grey: "text-muted" } }
+  }
+}
+
+/** The summary page, exported with `profile`:  its file. */
+function summary(profile: OutputProfile = SUMMARY_PROFILE) {
+  const result = exported(SUMMARY_PAGE, { profile })
+  return { ...result, page: result.files.get("features/cards/pages/SummaryScreen.tsx") ?? "" }
+}
+
+describe("ReactWriter:  Spell UI's tags as the app's own parts, with no Spell UI", () => {
+  test("a key naming an attribute (`segment[class=Flush]`):  the attribute isn't written again", () => {
+    const { page } = summary()
+    expect(page).toContain(`      <Box className="p-0">
+        <code className="font-mono">ticket_no</code>
+      </Box>`)
+    expect(page).not.toContain("Flush")
+    expect(page).toContain(`      <Box>
+        <BoxBody>
+          <p>Open queues</p>
+        </BoxBody>
+      </Box>`)
+  })
+
+  test("an HTML element (`code`):  written as it is, never imported", () => {
+    const { page } = summary()
+    expect(page).toContain(`<code className="font-mono">ticket_no</code>`)
+    expect(page).not.toMatch(/import .*\bcode\b/)
+  })
+
+  test("an <icon> (`layout.icon`):  the app's icon itself, its size and colour its classes;  a label kept", () => {
+    const { page, cantWrite } = summary()
+    expect(page).toContain(`import { Inbox, Search, X } from "lucide-react"`)
+    expect(page).toContain(`      <Inbox className="size-3 text-muted" aria-hidden />`)
+    // no size:  the medium one
+    expect(page).toContain(`      <X className="size-4" aria-label="Closed" role="img" />`)
+    // named by an item's value, in a loop:  not written, and said
+    expect(cantWrite.map((it) => it.what)).toEqual(["an icon named by a value"])
+  })
+
+  test("an <icon> named by a value of its own:  looked up in the export's table of the profile's icons", () => {
+    const { files, page } = summary()
+    expect(files.get("features/cards/components/QueueBadge.tsx")).toContain(`import { ICONS } from "../lib/icons"
+
+export function QueueBadge({ icon, number }: { icon: string; number: string }) {
+  const Icon = ICONS[icon]
+
+  return (
+    <div className="flex">
+      {Icon && <Icon className="size-3" aria-hidden />}`)
+    // the page's own value too, above its drawing
+    expect(page).toContain(`const KindIcon = ICONS[kind]`)
+    expect(files.get("features/cards/lib/icons.ts")).toBe(`import { CircleCheck, Inbox, Search, X, type LucideIcon } from "lucide-react"
+
+/** The design's icons, by the names its data and views hand round, as the app's:  for an icon named by a value. */
+export const ICONS: Record<string, LucideIcon> = {
+  close: X,
+  search: Search,
+  inbox: Inbox,
+  "check circle": CircleCheck
+}
+`)
+  })
+
+  test("a part copying its widget's words (`copies`), holding an icon of the profile's (`icon close`)", () => {
+    expect(summary().files.get("features/cards/components/QueueBadge.tsx")).toContain(`      <div>
+        <code>{number}</code>
+        <Button onClick={() => void copyText(number)} aria-label="Copy">
+          <X aria-hidden />
+        </Button>
+      </div>`)
+  })
+
+  test("a widget's value on one of its parts (`PartMap.bind`):  a search box's input, in its frame with its icon", () => {
+    expect(summary().page).toContain(`      <div className="relative">
+        <span>
+          <Search className="size-4" aria-hidden />
+        </span>
+        <Input value={wanted} onChange={(event) => setWanted(event.target.value)} placeholder="Ticket number" />
+      </div>`)
+  })
+
+  test("an icon a part holds (`attribute icon`):  at an <icon>'s medium size", () => {
+    expect(summary().page).toContain(`      <Note>
+        <X className="size-4" aria-hidden />
+        <NoteText>The queue is slow.</NoteText>
+      </Note>`)
+  })
+
+  test("a table written out row by row (`ui.table.rows`):  its rows and cells as `ui` says, a whole number a number", () => {
+    const { page } = summary()
+    expect(page).toContain(`      <Table>
+        <Row>
+          <Head colSpan={2}>Queues</Head>
+        </Row>
+        {getRange(1, 3).map((queue) => <Row key={queue}>
+          <Cell>Queue</Cell>
+          <Cell>{queue}</Cell>
+        </Row>)}
+      </Table>`)
+    // with no entry for it, it stops the export:  the read's table can't draw it
+    const { table, ...ui } = SUMMARY_PROFILE.ui
+    const { rows: _rows, ...readsOnly } = table as ComponentMap
+    expect(summary({ ...SUMMARY_PROFILE, ui: { ...ui, table: readsOnly } }).cantWrite.map((it) => it.what)).toContain(
+      "the table written out row by row, in page 'SummaryScreen'"
+    )
+  })
+
+  test("without `layout.icon`, an <icon> is drawn as `ui` says, as any tag:  none, so it stops the export", () => {
+    const { icon: _icon, ...layout } = SUMMARY_PROFILE.layout
+    const { cantWrite } = summary({ ...SUMMARY_PROFILE, layout })
+    expect(cantWrite.map((it) => it.what)).toContain("the tag <icon>")
+  })
+})
+
+describe("ReactWriter:  an icon named as a type", () => {
+  test("a lucide icon named as one of the export's types (`Review`):  its other name, `ReviewIcon`", () => {
+    const { page, cantWrite } = shop(
+      `a "shop page" is a thing
+	its "reviews" is every review
+	to draw it
+		<stack>
+			<icon name="review" />
+			<for review in its reviews>
+				<text>{review's says}</text>
+			</for>
+		</stack>
+`,
+      {
+        profile: {
+          ...SHOP_PROFILE,
+          spellUi: false,
+          ui: {},
+          icons: { review: "Review" },
+          layout: { ...SHOP_PROFILE.layout, icon: { size: { medium: "size-4" } } }
+        }
+      }
+    )
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`import { ReviewIcon } from "lucide-react"`)
+    expect(page).toContain(`<ReviewIcon className="size-4" aria-hidden />`)
   })
 })

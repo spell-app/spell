@@ -1166,7 +1166,11 @@ plain function components, its data through the app's RTK Query hooks, in the fi
     What only it used isn't written:  a view's state, the actions setting it, a link's click (drawn as its words).
   - The app's own parts, named in the profile:  its types (`data.types`, imported, never written), its table
     (`ui.table`), a page's frame and title (`layout.page`, `layout.pageHeader`), its date helper (`helpers`).
-  - A place whose lists come wrapped says the key (`listsIn: "results"`).
+  - A place whose lists come wrapped says the key (`listsIn: "results"`);  a path whose lists come another way says
+    its own, `{ at: "/search/items", listsIn: "data" }`, or `listsIn: false` for a bare list.
+  - A list its server answers ONE thing of (`the status lives at "/status"`, `loads are asked for by their team`) is
+    read as a list of one, with what it was asked put in it, as Spell reads it;  a thing read by an id its address
+    holds (`/agents/{id}/workload`) has the id put there.
 - A widget the app writes as several of its components (tabs, a dialog, a popover, a select) says what each holds,
   in its `ui` entry (`holds`):  its parts, each holding the Spell tag's children, one of its attributes
   (`"attribute label"`), a child by its tag (`"child description"`), a slot (`"slot actions"`), or the element just
@@ -1176,7 +1180,22 @@ plain function components, its data through the app's RTK Query hooks, in the fi
     it says (`{ "ui-closed": { prop: "onOpenChange", parameter: "open", when: "!open" } }`);  `bind`:  a control's
     value and change, in a form, named outside one (`<tabs name="tab">`, the page's own state), or said outright.
   - A key may name one attribute and its value, `"popup[open-on=click]"`:  it draws the tags that say so, and the
-    plain key the rest;  `leftOut` takes the same keys.
+    plain key the rest;  `leftOut` takes the same keys.  The attribute it names isn't written again
+    (`"segment[class=Flush]"` writes no `className="Flush"`);  `"row[header=]"` names one with no value.
+  - An HTML element in place of a component, its name in small letters and no `from` (`{ component: "code" }`):
+    written as it is, never imported.
+  - A table written out row by row (`<row>`s), not a read shown as one:  the table entry's `rows` (shadcn's
+    `Table`), its rows and cells as `ui` says (`row`, `row[header=]`, a part for each `cell`);  without it, such a
+    table stops the export.  A whole number for one of React's number props is written as one (`colSpan={2}`).
+  - An `<icon>`, with `layout.icon`:  the app's icon component itself (`icons`), its `size` and `color` words its
+    classes (`<Inbox className="size-3 text-muted-foreground" aria-hidden />`), its `aria-label` kept;  an icon a
+    part holds (`"attribute icon"`) at the size of one saying none (`medium`).  One named by a value of the page's
+    or view's own (`name={its icon}`) is looked up in a table of the profile's icons the export writes
+    (`lib/icons.ts`, `const Icon = ICONS[icon]`);  one named by an item's value, in a loop, stops the export.
+    A lucide icon named as one of the export's types (`Download`) is imported by its other name, `DownloadIcon`.
+  - A part may take the widget's value (`bind` on the part:  a search box's input, in a frame holding its icon),
+    copy the widget's words through the app's helper (`copies: { use: "copyToClipboard", from: ... }`:
+    `<code copy>`'s button), or hold one of the profile's icons whatever the design says (`"icon copy"`).
   - `childProps`:  children handed to props by their tag (`{ text: "description", button: "action" }`), looking
     through one stack.
   - A dialog with no heading, and a popover opened from something that isn't a button, are written as the design
@@ -1196,6 +1215,19 @@ plain function components, its data through the app's RTK Query hooks, in the fi
   own function for it (`routing.paths`);  `go to` is `navigate(...)`;  a page's values in its address come from
   `useParams` and `useSearchParams`, a query value set in place or as a step Back undoes (`query: "push"`).
   Without it, `go to` and `the address of` stop the export.
+- One of the site's dialogs (`it has an Uptime dialog`, `show the Uptime dialog`):  the page or view showing it holds
+  whether it's open (`const [uptimeDialogOpen, setUptimeDialogOpen] = useState(false)`) and draws the profile's dialog
+  (`ui.modal`, its parts as it `holds` them) after its own drawing, the dialog's view inside;  `close the Uptime
+  dialog` there sets it back.  Its heading as Spell's site shows it:  none for a dialog drawing a view, which heads it
+  itself (and a note, as for any dialog with none), the dialog's words for one of no view.  Closed from anywhere else,
+  or shown for a thing, it stops the export.
+- A drawing whose first steps return (`if its time is nothing` / `return`) returns early, before its JSX:
+  `if (time === undefined) return null`.
+- A page handed to a view (`its "screen" is a ticket browser page`, `screen={it}`) is one prop, never a copy in the
+  view's state:  `the screen's section` is `screen.section`, setting it `screen.setSection(...)`, and a form on it
+  (`<form value={its screen}>`) binds its controls the same way (`value={screen.section}
+  onValueChange={screen.setSection}`).  The page handing itself along (`'it', the page itself, as a value`) still
+  stops the export.
 - One page exported alone writes only what that page draws, and only that can stop it.
   What it reads of a project it imports compiled (a place, its things) is read from that project's files.
 
