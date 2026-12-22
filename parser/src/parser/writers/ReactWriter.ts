@@ -708,7 +708,8 @@ export class ReactWriter extends TSWriter {
    *   for it):  the pill's component takes `status` and works out `words` itself.
    * - Built on one that draws, with members of its own (`System Screen is a browser page`, with its own address's
    *   values):  that one's members and drawing, then its own, its own winning where both have one.
-   * - One that draws, with no members of its own, is left as it is:  drawn as the one it's built on (`viewBuiltOn()`).
+   * - One that draws, with no members of its own, is left as it is:  drawn as the one it's built on (`viewBuiltOn()`);
+   *   unless that one asks whether it is this one (`if it is an instance view`), which each is, as it's written.
    * - A page another page is built on is no page of its own:  left out, its members in the pages built on it.
    */
   protected builtOnWhole(classes: Map<string, P.ASTClassDeclaration>): Map<string, P.ASTClassDeclaration> {
@@ -732,7 +733,7 @@ export class ReactWriter extends TSWriter {
       const chain = chainOf(declaration)
       if (!chain.length) continue
       const drawingAbove = chain.some((above) => this.draws(above))
-      if (drawingAbove && !ownMembers(declaration)) continue
+      if (drawingAbove && !ownMembers(declaration) && !chain.some((above) => asksIfItIs(above, name))) continue
       // every member, the farthest one's first, a nearer one's in its place:  so the type's own come last, and win
       const every = [...chain].reverse().flatMap((one) => membersOf(one)).concat(membersOf(declaration))
       const members = every.filter((member, at) => {
@@ -5202,8 +5203,10 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     return called ? called[1] : written
   }
 
-  /** A position helper of Spell's core:  none in React, so noted as not written. */
+  /** A position helper of Spell's core:  none in React, so noted as not written;  but `position()`, `index()`'s. */
   protected positionHelper(name: string): string {
+    // a position known when it runs:  `index()` writes it as `n - 1`
+    if (name === "position") return name
     this.noteCantWrite(`'${name}', a list's position, here`, undefined)
     return name
   }
@@ -5405,6 +5408,16 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
             : it.value
         return { name: read.attribute, value }
       })
+  }
+
+  /** How many it has noted it can't write. */
+  protected override notesMark(): number {
+    return this.cantWrite.length
+  }
+
+  /** A try thrown away, written again (an `if`'s one statement, then as a block):  its notes go with it. */
+  protected override dropNotesSince(mark: number): void {
+    this.cantWrite.splice(mark)
   }
 
   /** SIDE EFFECT:  notes `what`, at `node`'s line, as something it can't write:  see `ReactExport.cantWrite`. */
@@ -6100,6 +6113,18 @@ function filterArgument(onServer: ServerFilter[]): string {
 function listOff(data: string, hook: ReactHook, chained = false): string {
   if (hook.rowsIn) return `${data}?.${hook.rowsIn}`
   return chained ? `(${data} ? [${data}] : undefined)` : `${data} ? [${data}] : undefined`
+}
+
+/** Does `declaration` ask whether it is type `typeName` (`if it is an instance view`), a type built on it? */
+function asksIfItIs(declaration: P.ASTClassDeclaration, typeName: string): boolean {
+  let asks = false
+  forEachNode(membersOf(declaration), (node) => {
+    if (asks || !isCoreCall(node) || (node as P.ASTScopedMethodInvocation).methodName !== "isOfType") return
+    const [thing, type] = (node as P.ASTScopedMethodInvocation).args.args ?? []
+    const said = type && textValue(type)
+    asks = !!thing && isSelf(unwrapped(thing)) && !!said && plainWords(said) === plainWords(typeName)
+  })
+  return asks
 }
 
 /** How many a read's `page` asks for (`{ size: 3 }`, `the first 3 ...`), as Spell wrote it;  `undefined` for none. */

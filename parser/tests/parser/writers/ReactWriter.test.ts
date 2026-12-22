@@ -230,14 +230,19 @@ a "product" is a thing
   })
 
   test("positions count from 1 in Spell:  item 3 is .at(2);  items 2 to 3 a slice", () => {
-    const { files } = exported(`a "list page" is a thing
+    const { files, cantWrite } = exported(`a "list page" is a thing
 	its "words" is a list of text
 	its "third" is item 3 of its words
 	its "middle" is items 2 to 3 of its words
+	its "at" is a number
+	its "picked" is item (its at) of its words
 `)
     const page = files.get("features/cards/pages/List.tsx")!
     expect(page).toContain("const third = words.at(2)")
+    // one known only when it runs:  from 1 in Spell, so less 1;  nothing left unwritten
+    expect(page).toContain("words.at(at - 1)")
     expect(page).toContain("const middle = words.slice(1, 3)")
+    expect(cantWrite).toEqual([])
   })
 
   test("a page's list, added to:  its setter, handed a new array", () => {
@@ -1590,6 +1595,23 @@ board app is an app
     )
   })
 
+  test("a loop that waits, alone in an `otherwise`:  a `for...of` in its block, nothing noted of a first try", () => {
+    const { page, cantWrite } = shop(`a "shop page" is a thing
+	its "goods" is a list of products
+	its "busy" is yes or no
+	to restock
+		if its busy
+			set its busy to no
+		otherwise
+			for product in its goods
+				pause for 1 second
+	to draw it
+		<button onClick={restock}>Restock</button>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain("for (const product of goods) {")
+  })
+
   test("things a read-only server sends with no id (I5):  none in their type;  a table's rows keyed by place", () => {
     const { files, cantWrite } = exported(
       `atlas is a web server at "https://atlas.example.com"
@@ -2708,18 +2730,24 @@ Ticket Screen is a ticket browser page
 	its "label" is
 		if it is a closed list
 			return "Closed"
-		return "Open"
+		if it is an open list
+			return "Open"
+		return "All"
 	to draw it
 		<text>{its label}</text>
 
 a "closed list" is a ticket list
 	its "page size" is a number
 
+// built on the ticket list, with nothing of its own:  still its own component, as the list asks if it is one
+an "open list" is a ticket list
+
 a "desk page" is a thing
 	to draw it
 		<stack>
 			<ticket-list />
 			<closed-list page-size={5} />
+			<open-list />
 		</stack>
 `,
       { profile: NO_SPELL_UI }
@@ -2727,6 +2755,8 @@ a "desk page" is a thing
     expect(cantWrite).toEqual([])
     expect(files.get("features/cards/components/TicketList.tsx")).toContain("if (false) return")
     expect(files.get("features/cards/components/ClosedList.tsx")).toContain("if (true) return")
+    expect(files.get("features/cards/components/OpenList.tsx")).toContain(`if (false) return "Closed"`)
+    expect(files.get("features/cards/components/OpenList.tsx")).toContain(`if (true) return "Open"`)
   })
 })
 
