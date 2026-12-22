@@ -192,6 +192,17 @@ describe("ReactWriter:  a screen's own things, lists and views", () => {
     )
   })
 
+  test("text read off what may be nothing, given a view:  the empty text then", () => {
+    const { files, cantWrite } = exported(`${STATE_SCREEN}
+First Screen is a page
+	its "first" is the first item of every ticket
+	to draw it
+		<state-pill state={its first's state} />
+`)
+    expect(cantWrite).toEqual([])
+    expect(files.get("features/cards/pages/FirstScreen.tsx")).toMatch(/<StatePill state=\{\w+\?\.state \?\? ""\} \/>/)
+  })
+
   test("an <if> with an <otherwise if> and an <otherwise>:  one ternary, in order", () => {
     expect(exported(STATE_SCREEN).files.get("features/cards/components/StatePill.tsx")).toContain(`      {quiet ? (
         <p>{says || words}</p>

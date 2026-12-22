@@ -2808,11 +2808,25 @@ export class ReactWriter extends TSWriter {
   protected viewDrawn(node: P.ASTJSXElement, typeName: string): string {
     const name = this.componentName(typeName, "view")
     this.imported(`@component:${name}`, name)
+    const declaration = this.classes.get(typeName)
     const props = this.attributesOf(node)
       .filter((it) => it.name !== "class")
       .map((it) => {
         const prop = this.nameOf(it.name.replace(/-/g, "_"), "property")
-        return it.value ? `${prop}=${this.attributeValue(it.value)}` : prop
+        if (!it.value) return prop
+        const value = this.attributeValue(it.value)
+        // text read off what may be nothing (`build?.verification_status`):  "" then, as Spell's text of nothing is
+        const property = declaration && propertyNamed(declaration, it.name)
+        const inner = /^\{([\s\S]*)\}$/.exec(value)?.[1]
+        if (
+          inner &&
+          property &&
+          /\?\./.test(inner) &&
+          !/\?\?/.test(inner) &&
+          this.fieldType(property, false) === "string"
+        )
+          return `${prop}={${/^[\w$.?[\]]+$/.test(inner) ? inner : `(${inner})`} ?? ""}`
+        return `${prop}=${value}`
       })
     const { slotted, rest } = this.slottedChildren(node)
     for (const [slot, children] of slotted) props.push(`${slot}={${this.asOneNode(children)}}`)
@@ -6879,6 +6893,15 @@ function isIdProperty(property: P.ASTReactiveProperty): boolean {
 }
 
 /** Is `node` `it`, the thing a method is of:  `this`, as a literal or a variable. */
+/** `declaration`'s property an attribute named `attribute` gives (`verification-status`, `verification_status`). */
+function propertyNamed(declaration: P.ASTClassDeclaration, attribute: string): P.ASTReactiveProperty | undefined {
+  const said = attribute.replace(/[\s_]+/g, "-").toLowerCase()
+  return membersOf(declaration).find(
+    (it): it is P.ASTReactiveProperty =>
+      it instanceof P.ASTReactiveProperty && it.property.value.replace(/[\s_]+/g, "-").toLowerCase() === said
+  )
+}
+
 /** The members of `declaration` that another of its members reads (`its tone`), by Spell's name. */
 function readsOfOwn(declaration: P.ASTClassDeclaration): Set<string> {
   const read = new Set<string>()
