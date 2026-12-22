@@ -2028,7 +2028,10 @@ describe("ReactWriter:  a read that fails, drawn", () => {
 			<message state="warning" heading="Slow">The queue is slow.</message>
 		</stack>
 `,
-      { ...NO_SPELL_UI, ui: { ...NO_SPELL_UI.ui, message: { component: "Note", from: "@/shared/note", props: { heading: "title" } } } }
+      {
+        ...NO_SPELL_UI,
+        ui: { ...NO_SPELL_UI.ui, message: { component: "Note", from: "@/shared/note", props: { heading: "title" } } }
+      }
     )
     expect(page).toContain(
       `<Alert title="Stuck" description="The queue is stuck." action={<Button size="sm">Retry</Button>} />`
@@ -2099,7 +2102,9 @@ describe("ReactWriter:  the app's router (`routing`)", () => {
         to={\`\${ROUTES.work.ticketScreen}/\${encodeURIComponent(wanted)}\`}
       >`)
     // an address typed in the design, starting with "/":  as it is, in the app's link
-    expect(queue).toContain(`<Link className="text-primary underline-offset-4 hover:underline" to={\`/tickets/\${wanted}\`}>`)
+    expect(queue).toContain(
+      `<Link className="text-primary underline-offset-4 hover:underline" to={\`/tickets/\${wanted}\`}>`
+    )
     expect(queue).toContain(`href="https://desk.example.com"`)
   })
 
@@ -2141,7 +2146,7 @@ describe("ReactWriter:  the app's router (`routing`)", () => {
     expect([...routes]).toEqual([["TicketScreen", "/:picked/:part?"]])
   })
 
-  test("a query value changing as a step Back undoes (`query: \"push\"`);  the app's own address function (`paths`)", () => {
+  test('a query value changing as a step Back undoes (`query: "push"`);  the app\'s own address function (`paths`)', () => {
     const { ticket, queue } = routed({
       ...ROUTED,
       routing: {
@@ -2158,7 +2163,7 @@ describe("ReactWriter:  the app's router (`routing`)", () => {
     expect(queue).toContain(`navigate(\`\${ticketPath(wanted)}?tab=notes\`)`)
   })
 
-  test("addresses as text (`addresses: \"literal\"`);  without `routing`, `go to` stops the export, as ever", () => {
+  test('addresses as text (`addresses: "literal"`);  without `routing`, `go to` stops the export, as ever', () => {
     const { queue } = routed({ ...ROUTED, routing: { ...ROUTED.routing!, addresses: "literal" } })
     expect(queue).toContain(`to={\`/tickets/\${encodeURIComponent(wanted)}\`}`)
     const { cantWrite } = routed(NO_SPELL_UI)

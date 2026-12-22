@@ -1250,7 +1250,12 @@ export class ReactWriter extends TSWriter {
         `const { ${said.map(({ key, member, start }) => `${key === member.name ? key : `${keyOf(key)}: ${member.name}`} = ${start}`).join(", ")} } = useParams<{ ${said.map(({ key }) => `${keyOf(key)}: string`).join("; ")} }>()`
       )
       for (const { key, member } of said) {
-        const here = new Map(site.params.map((it) => [it.name, it.name === key ? "next" : frame.members.get(this.memberNamed(frame, it.name) ?? "")?.name ?? ""]))
+        const here = new Map(
+          site.params.map((it) => [
+            it.name,
+            it.name === key ? "next" : (frame.members.get(this.memberNamed(frame, it.name) ?? "")?.name ?? "")
+          ])
+        )
         const address = this.addressWritten(site, (name) => here.get(name) || undefined, new Map())
         lines.push(`const ${member.setter} = (next: string) => navigate(${address})`)
       }
@@ -1310,7 +1315,9 @@ export class ReactWriter extends TSWriter {
     const parts: string[] = []
     if ((routing.addresses ?? "routes") === "routes") {
       const object = this.profile!.shell.routes.object
-      const module = new ReactExportFiles(this.profile!, this.paths?.feature ?? "").moduleFor(this.profile!.shell.routes.file)
+      const module = new ReactExportFiles(this.profile!, this.paths?.feature ?? "").moduleFor(
+        this.profile!.shell.routes.file
+      )
       if (module) this.imported(module, object)
       const declaration = this.classes.get(site.page)
       const name = this.componentName(site.page, "page", declaration)
@@ -1324,7 +1331,8 @@ export class ReactWriter extends TSWriter {
       }
       const value = valueOf(param[1]!)
       if (value === undefined) {
-        if (!param[2]) this.noteCantWrite(`the address of '${site.name}' with no ${param[1]}`, undefined, "the page needs it")
+        if (!param[2])
+          this.noteCantWrite(`the address of '${site.name}' with no ${param[1]}`, undefined, "the page needs it")
         continue
       }
       parts.push(`/${encodedIn(value)}`)
@@ -1351,7 +1359,8 @@ export class ReactWriter extends TSWriter {
     }
     const given = new Map<string, string>()
     const inner = thing && unwrapped(thing)
-    if (inner && !(inner instanceof P.ASTNothingLiteral) && site.params[0]) given.set(site.params[0].name, this.bare(inner))
+    if (inner && !(inner instanceof P.ASTNothingLiteral) && site.params[0])
+      given.set(site.params[0].name, this.bare(inner))
     const query = new Map<string, string>()
     const object = settings && unwrapped(settings)
     for (const property of object instanceof P.ASTObjectLiteral ? (object.properties ?? []) : []) {
@@ -1365,7 +1374,10 @@ export class ReactWriter extends TSWriter {
       ([page]) => plainWords(page) === plainWords(site.name)
     )?.[1]
     if (helper) {
-      this.imported(helper.from, helper.name && helper.name !== helper.use ? `${helper.name} as ${helper.use}` : helper.use)
+      this.imported(
+        helper.from,
+        helper.name && helper.name !== helper.use ? `${helper.name} as ${helper.use}` : helper.use
+      )
       const args = site.params.map((it) => given.get(it.name) ?? "undefined")
       while (args.at(-1) === "undefined") args.pop()
       const call = `${helper.use}(${args.join(", ")})`
@@ -2368,7 +2380,8 @@ export class ReactWriter extends TSWriter {
         ? this.tagOf(child).replace(/^ui-/, "")
         : undefined
     const [only, ...others] = drawn(children)
-    const looked = only && !others.length && wordOf(only) === "stack" ? ((only as P.ASTJSXElement).children ?? []) : children
+    const looked =
+      only && !others.length && wordOf(only) === "stack" ? ((only as P.ASTJSXElement).children ?? []) : children
     const byProp = new Map<string, P.ASTJSXElement[]>()
     const rest: P.ASTExpression[] = []
     for (const child of looked) {
@@ -2575,7 +2588,11 @@ export class ReactWriter extends TSWriter {
     this.eachParts = undefined
     try {
       const name = this.importedComponent({ component: part.component, from: part.from ?? from ?? "" })
-      return this.jsxTag(name, [...props, ...(part.with ?? [])], this.heldDrawn(part.holds ?? [], source, { ...part, from }))
+      return this.jsxTag(
+        name,
+        [...props, ...(part.with ?? [])],
+        this.heldDrawn(part.holds ?? [], source, { ...part, from })
+      )
     } finally {
       this.eachParts = outer
     }
@@ -3346,7 +3363,8 @@ export class ReactWriter extends TSWriter {
       const type = columnsType.name ?? columnsType.type
       this.imported(columnsType.from, `type ${columnsType.name ? `${columnsType.name} as ${columnsType.type}` : type}`)
       let memo = `${row}Columns`
-      for (let n = 2; this.frame!.columns!.some((it) => it.startsWith(`const ${memo} =`)); n++) memo = `${row}Columns${n}`
+      for (let n = 2; this.frame!.columns!.some((it) => it.startsWith(`const ${memo} =`)); n++)
+        memo = `${row}Columns${n}`
       const deps = method instanceof P.ASTMethodDefinition ? this.depsOf(method, this.frame!) : []
       this.frame!.columns!.push(
         `const ${memo} = useMemo<${columnsType.type}<${this.plainType(itemType!)}>[]>(() => [\n${indented(columns.join(",\n"))}\n], [${deps.join(", ")}])`
@@ -5616,7 +5634,12 @@ function sitePagesIn(files: P.ASTNode[][]): SitePage[] {
             name: param!,
             optional: !!optional
           })),
-          query: /^\?([^}]*)\}?/.exec(search)?.[1]?.split(",").map((it) => it.trim()).filter(Boolean) ?? []
+          query:
+            /^\?([^}]*)\}?/
+              .exec(search)?.[1]
+              ?.split(",")
+              .map((it) => it.trim())
+              .filter(Boolean) ?? []
         })
       }
       entries(propertyOf(entry, "pages"))
@@ -5662,7 +5685,12 @@ function isOwnAddress(value: P.ASTExpression): boolean {
 /** The Spell UI event attribute `name` hears, by the event's name:  `on-ui-closed`, `onUi-closed` => `ui-closed`. */
 function uiEventOf(name: string): string | undefined {
   const event = /^on-?(ui-?[A-Za-z][\w-]*)$/i.exec(name)?.[1]
-  return event && kebab(event).replace(/-+/g, "-").replace(/^ui(?=[a-z])/, "ui-")
+  return (
+    event &&
+    kebab(event)
+      .replace(/-+/g, "-")
+      .replace(/^ui(?=[a-z])/, "ui-")
+  )
 }
 
 /** Do `holds`, or any part they hold, hold the element before the widget (`"before"`)? */

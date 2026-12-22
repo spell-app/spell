@@ -184,7 +184,6 @@ export class ShellPage {
 // ## Text helpers
 ////////////////
 
-
 /** The index of the brace (`close`) closing the one at `open`;  `-1` when it never closes.  Skips strings. */
 function matchingBrace(text: string, open: number, opening = "{", closing = "}"): number {
   let depth = 0

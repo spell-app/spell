@@ -96,7 +96,12 @@ export const SAMPLE_OUTPUT_PROFILE = defineOutputProfile({
           component: "TabsList",
           props: { "aria-label": "aria-label" },
           holds: [
-            { component: "TabsTrigger", each: "tab", props: { value: "value" }, holds: ["attribute icon", "attribute label"] }
+            {
+              component: "TabsTrigger",
+              each: "tab",
+              props: { value: "value" },
+              holds: ["attribute icon", "attribute label"]
+            }
           ]
         }
       ]
@@ -150,7 +155,9 @@ export const SAMPLE_OUTPUT_PROFILE = defineOutputProfile({
         },
         {
           component: "SelectContent",
-          holds: [{ component: "SelectItem", each: "item", props: { value: "value", disabled: "disabled" }, holds: ["rest"] }]
+          holds: [
+            { component: "SelectItem", each: "item", props: { value: "value", disabled: "disabled" }, holds: ["rest"] }
+          ]
         }
       ]
     },
