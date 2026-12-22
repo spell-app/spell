@@ -2036,3 +2036,132 @@ describe("ReactWriter:  a read that fails, drawn", () => {
     expect(page).toContain(`<Note title="Slow">The queue is slow.</Note>`)
   })
 })
+
+/** A desk's site:  a ticket's page, by its number, with its part and its tab and view in the address;  the queue. */
+const DESK_SITE = `desk app is a site
+	it has a Queue Screen at "/queue", named "Queue"
+	it has a Ticket Screen at "/tickets/:picked/:part?{?tab,shown}", named "Ticket"
+
+Queue Screen is a page
+	its "wanted" is text
+	to open
+		go to the Ticket Screen for its wanted with tab = "notes"
+	to draw it
+		<stack>
+			<link link={the address of the Ticket Screen for its wanted}>Open it</link>
+			<link link={"/tickets/" + its wanted}>Open it again</link>
+			<link link="https://desk.example.com">The desk</link>
+			<button onClick={open}>Open</button>
+		</stack>
+
+Ticket Screen is a page
+	its "picked" is text
+	its "part" is text
+	its "tab" is text
+	its "shown" is text
+	when creating it
+		set its tab to "open"
+	to draw it
+		<stack>
+			<tabs name="tab" aria-label="Ticket">
+				<tab label="Open" value="open" />
+				<tab label="Notes" value="notes" />
+			</tabs>
+			<text>{its picked}</text>
+		</stack>
+`
+
+/** The sample profile, no Spell UI, with the app's router:  its own link component. */
+const ROUTED: OutputProfile = {
+  ...NO_SPELL_UI,
+  shell: { ...NO_SPELL_UI.shell, section: { title: "Work" } },
+  routing: { adapter: "react-router", link: { component: "Link", name: "ScopedLink", from: "@/shared/links" } }
+}
+
+/** The desk's site exported with `profile`:  its two pages' files. */
+function routed(profile: OutputProfile = ROUTED) {
+  const result = exported(DESK_SITE, { profile })
+  return {
+    ...result,
+    queue: result.files.get("features/cards/pages/QueueScreen.tsx") ?? "",
+    ticket: result.files.get("features/cards/pages/TicketScreen.tsx") ?? ""
+  }
+}
+
+describe("ReactWriter:  the app's router (`routing`)", () => {
+  test("a link to a page:  the app's link, its address from the routes object;  another site's an <a>", () => {
+    const { queue, cantWrite } = routed()
+    expect(cantWrite).toEqual([])
+    expect(queue).toContain(`import { ScopedLink as Link } from "@/shared/links"`)
+    expect(queue).toContain(`import { ROUTES } from "@/app/routes"`)
+    expect(queue).toContain(`      <Link
+        className="text-primary underline-offset-4 hover:underline"
+        to={\`\${ROUTES.work.ticketScreen}/\${encodeURIComponent(wanted)}\`}
+      >`)
+    // an address typed in the design, starting with "/":  as it is, in the app's link
+    expect(queue).toContain(`<Link className="text-primary underline-offset-4 hover:underline" to={\`/tickets/\${wanted}\`}>`)
+    expect(queue).toContain(`href="https://desk.example.com"`)
+  })
+
+  test("going to a page:  navigate(), its settings in its query;  `navigate` once, first", () => {
+    const { queue } = routed()
+    expect(queue).toContain(`import { useNavigate } from "react-router-dom"`)
+    expect(queue).toContain(`export default function QueueScreen() {
+  const navigate = useNavigate()
+  const [wanted, setWanted] = useState("")
+
+  function handleOpen() {
+    navigate(\`\${ROUTES.work.ticketScreen}/\${encodeURIComponent(wanted)}?tab=notes\`)
+  }`)
+  })
+
+  test("a page's values in its address:  its path's from useParams, its query's from useSearchParams", () => {
+    const { ticket, routes } = routed()
+    expect(ticket).toContain(`import { useParams, useSearchParams } from "react-router-dom"`)
+    expect(ticket).toContain(`export default function TicketScreen() {
+  const { picked = "", part = "" } = useParams<{ picked: string; part: string }>()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab = searchParams.get("tab") ?? "open"
+  const setTab = (next: string) =>
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current)
+        if (next === "open") params.delete("tab")
+        else params.set("tab", next)
+        return params
+      },
+      { replace: true }
+    )
+  const shown = searchParams.get("shown") ?? ""
+`)
+    // a setter nothing calls isn't written
+    expect(ticket).not.toContain("setShown")
+    expect(ticket).toContain(`<Tabs value={tab} onValueChange={setTab}>`)
+    // the router's line for it:  its route, then its values
+    expect([...routes]).toEqual([["TicketScreen", "/:picked/:part?"]])
+  })
+
+  test("a query value changing as a step Back undoes (`query: \"push\"`);  the app's own address function (`paths`)", () => {
+    const { ticket, queue } = routed({
+      ...ROUTED,
+      routing: {
+        ...ROUTED.routing!,
+        query: "push",
+        paths: { "Ticket Screen": { use: "ticketPath", from: "@/app/routes" } }
+      }
+    })
+    expect(ticket).toContain(`        return params
+      }
+    )`)
+    expect(queue).toContain(`import { ticketPath } from "@/app/routes"`)
+    expect(queue).toContain(`to={ticketPath(wanted)}`)
+    expect(queue).toContain(`navigate(\`\${ticketPath(wanted)}?tab=notes\`)`)
+  })
+
+  test("addresses as text (`addresses: \"literal\"`);  without `routing`, `go to` stops the export, as ever", () => {
+    const { queue } = routed({ ...ROUTED, routing: { ...ROUTED.routing!, addresses: "literal" } })
+    expect(queue).toContain(`to={\`/tickets/\${encodeURIComponent(wanted)}\`}`)
+    const { cantWrite } = routed(NO_SPELL_UI)
+    expect(cantWrite.map((it) => it.what)).toContain("'showSitePart'")
+  })
+})

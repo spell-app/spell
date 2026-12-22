@@ -1167,6 +1167,27 @@ plain function components, its data through the app's RTK Query hooks, in the fi
   - The app's own parts, named in the profile:  its types (`data.types`, imported, never written), its table
     (`ui.table`), a page's frame and title (`layout.page`, `layout.pageHeader`), its date helper (`helpers`).
   - A place whose lists come wrapped says the key (`listsIn: "results"`).
+- A widget the app writes as several of its components (tabs, a dialog, a popover, a select) says what each holds,
+  in its `ui` entry (`holds`):  its parts, each holding the Spell tag's children, one of its attributes
+  (`"attribute label"`), a child by its tag (`"child description"`), a slot (`"slot actions"`), or the element just
+  before the tag (`"before"`, a popover's button);  a part written for each child (`each: "tab"`) follows a `<for>`
+  or `<if>` round them as a `.map()` or a condition.
+  - `with`:  props written as they are (`["asChild"]`);  `events`:  a Spell UI event's handler prop, run only when
+    it says (`{ "ui-closed": { prop: "onOpenChange", parameter: "open", when: "!open" } }`);  `bind`:  a control's
+    value and change, in a form, named outside one (`<tabs name="tab">`, the page's own state), or said outright.
+  - A key may name one attribute and its value, `"popup[open-on=click]"`:  it draws the tags that say so, and the
+    plain key the rest;  `leftOut` takes the same keys.
+  - `childProps`:  children handed to props by their tag (`{ text: "description", button: "action" }`), looking
+    through one stack.
+- A table's `<failed>` that draws more than one line of words is drawn in place of the table;  `the error` it's
+  handed is the read's error in words, `errorMessage(ticketsError)`, a function written below the page.
+- The app's naming habits:  `names.pages` (a page's own name), and for a table `table.columnsType` (its columns a
+  typed memo, `ticketColumns`) and `table.ids: "snake"` (`opened_at`).
+- The app's router (`routing`, React Router's):  a link to one of its pages is its link component (`routing.link`),
+  its address from the routes object (`ROUTES.work.ticketScreen`) or as text (`addresses: "literal"`), or the app's
+  own function for it (`routing.paths`);  `go to` is `navigate(...)`;  a page's values in its address come from
+  `useParams` and `useSearchParams`, a query value set in place or as a step Back undoes (`query: "push"`).
+  Without it, `go to` and `the address of` stop the export.
 - One page exported alone writes only what that page draws, and only that can stop it.
   What it reads of a project it imports compiled (a place, its things) is read from that project's files.
 
@@ -1199,6 +1220,8 @@ plain function components, its data through the app's RTK Query hooks, in the fi
    Each edit copies the app's own last line of its kind.
    A new page goes in the side menu's section the profile names (`shell.section`, its title and icon), which is
    also its key in the routes object and the start of its address;  else its feature's.
+   A page whose address takes values (`/tickets/:picked`) keeps its fixed start in the routes object, and its router
+   line adds the rest (`` `${ROUTES.work.ticket}/:picked` ``).
 4. The app's checks run in its checkout, each the command its profile names (`checks`:  `typecheck`, `lint`,
    `test`, `build`);  `{files}` is the files just written (for `test`, the page tests).
    A failing check makes it exit 1.

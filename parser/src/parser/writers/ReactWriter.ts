@@ -17,8 +17,9 @@ import {
 } from "./jsShapes"
 import { ReactData, plural, type ReactEndpoint, type ReactHook, type ReactSaved, type WriteKind } from "./ReactData"
 import { camel, type ReactElements } from "./ReactElements"
-import { relativeModule, type ComponentFacts, type PersonDoes } from "./ReactExportFiles"
-import type { ComponentMap, ElementMap, Held, OutputProfile, PartMap } from "./OutputProfile"
+import { ReactExportFiles, relativeModule, type ComponentFacts, type PersonDoes } from "./ReactExportFiles"
+import type { ComponentMap, ElementMap, Held, OutputProfile, OutputRoutingProfile, PartMap } from "./OutputProfile"
+import { routeKeyOf } from "./ReactRoutes"
 import { HELPER_FUNCTIONS, HELPER_WORDS, VALUE_HELPERS, tight } from "./ReactValues"
 import { ReactWrappers, type ReactVersion } from "./ReactWrappers"
 
@@ -220,6 +221,8 @@ export class ReactWriter extends TSWriter {
    *   read for what things are (`the public servers' atlas`, the page itself), never written
    * - `imported`:  those of `parts` and `known` that are files of a project this one imports compiled:
    *   their things and places are read from, their pages and views never written
+   * - `section`:  the side menu's section a new page goes in, as the shell patch names it (`shell.section`'s title,
+   *   else the project's words):  a page's key in the routes object (`routing`)
    * - NEVER throws for what it can't write:  `ReactExport.check()` does.
    */
   static exportProject({
@@ -231,7 +234,8 @@ export class ReactWriter extends TSWriter {
     elements,
     endpoints = [],
     react,
-    imported = []
+    imported = [],
+    section
   }: {
     parts: Array<P.ASTNode | undefined>
     known?: Array<P.ASTNode | undefined>
@@ -242,6 +246,7 @@ export class ReactWriter extends TSWriter {
     elements?: ReactElements | undefined
     endpoints?: readonly ReactEndpoint[]
     react?: ReactVersion | undefined
+    section?: string | undefined
   }): ReactExport {
     const statementsOf = (part: P.ASTNode | undefined) =>
       part instanceof P.ASTStatementGroup ? (part.statements ?? []) : part ? [part] : []
@@ -253,6 +258,8 @@ export class ReactWriter extends TSWriter {
       writer.react = (profile.spellUi || undefined)?.react ?? react ?? 18
       writer.data = new ReactData(profile, feature, endpoints)
       writer.onePage = known !== parts
+      writer.section = profile.shell.section?.title ?? section ?? feature.replace(/[-_]+/g, " ")
+      writer.sitePages = sitePagesIn(known.map(statementsOf))
       forEachNode(imported.map(statementsOf), (node) => {
         if (node instanceof P.ASTClassDeclaration) writer.importedTypes.add(node.type.name)
       })
@@ -347,6 +354,7 @@ export class ReactWriter extends TSWriter {
     // each file ends with one newline
     for (const [path, code] of written) written.set(path, code.replace(/\n*$/, "\n"))
     return new ReactExport(written, this.cantWrite, {
+      routes: this.routes,
       warnings: this.warnings,
       tagTypes: [...(this.data?.tagTypes ?? [])],
       facts: this.facts,
@@ -362,6 +370,15 @@ export class ReactWriter extends TSWriter {
 
   /** One page is exported alone (`exportProject()`'s `parts` are some of its `known`):  see `drawnByAPage()`. */
   protected onePage = false
+
+  /** The side menu's section a new page goes in:  its key in the routes object (`exportProject()`'s `section`). */
+  protected section = ""
+
+  /** The site's pages and their addresses, from the project's site (`it has a ... at "/..."`):  for `routing`. */
+  protected sitePages: SitePage[] = []
+
+  /** Each page's address after its route, by its component:  `/:picked/:tab?`, for the router (`ReactExport.routes`). */
+  protected readonly routes = new Map<string, string>()
 
   /** Each type of the project's by its tags (`tagsOf()`), whether it's written or not:  set by `exportFiles()`. */
   protected readonly typeTags = new Map<string, string>()
@@ -1032,6 +1049,21 @@ export class ReactWriter extends TSWriter {
         kind: "handler",
         name: `handle${upperFirst(this.nameOf(action.property.value))}`
       })
+    // a page's values kept in its address (`routing`):  read from it, and set by changing it
+    const site = kind === "page" && this.profile?.routing ? this.sitePageOf(typeName) : undefined
+    if (site) {
+      const name = this.componentName(typeName, kind, declaration)
+      const rest = site.path.slice(site.route.length)
+      if (rest) this.routes.set(name, rest)
+      for (const property of properties) {
+        const member = frame.members.get(property.property.value)!
+        const said = plainWords(property.property.value)
+        const param = site.params.find((it) => plainWords(it.name) === said)
+        const query = site.query.find((it) => plainWords(it) === said)
+        if (member.kind === "state" && (param || query))
+          member.address = { kind: param ? "path" : "query", key: param?.name ?? query! }
+      }
+    }
     // a new thing a form fills in:  only the fields it changes are state (J19)
     for (const property of properties) {
       const member = frame.members.get(property.property.value)!
@@ -1042,9 +1074,12 @@ export class ReactWriter extends TSWriter {
 
     return this.inFrame(frame, () => {
       const name = this.componentName(typeName, kind, declaration)
+      const inAddress = properties.filter((property) => frame.members.get(property.property.value)!.address)
       const state = [
+        ...this.addressState(inAddress, frame, site),
         ...properties
           .filter((property) => frame.members.get(property.property.value)!.kind === "state")
+          .filter((property) => !inAddress.includes(property))
           .map((property) => this.useState(declaration, property, frame)),
         ...drafts.map((getter) => this.draftState(declaration, getter, frame))
       ]
@@ -1070,6 +1105,20 @@ export class ReactWriter extends TSWriter {
         )
       const hooks = this.dataHooks(declaration, placeReads, frame)
       const reload = reloads.map((read) => `${read.shownAs ?? read.name}Refetch()`)
+      // the address's setters nothing calls aren't written;  `navigate` once, first, when anything goes anywhere
+      const written = [hooks, frame.locals!.values(), frame.readDerived!, derived, frame.columns ?? [], handlers]
+        .flatMap((it) => [...it])
+        .concat(drawing)
+        .join("\n")
+      for (const at of [...state.keys()].reverse()) {
+        const setter = /^const (set\w+) = \(next: string\) =>/.exec(state[at]!)?.[1]
+        const elsewhere = [written, ...state.filter((_, other) => other !== at)].join("\n")
+        if (setter && !new RegExp(`\\b${setter}\\b`).test(elsewhere)) state.splice(at, 1)
+      }
+      if (/\bnavigate\(/.test([...state, written].join("\n"))) {
+        this.imported("react-router-dom", "useNavigate")
+        state.unshift("const navigate = useNavigate()")
+      }
       const body = [
         state.join("\n"),
         [...hooks, ...frame.locals!.values()].join("\n"),
@@ -1160,6 +1209,176 @@ export class ReactWriter extends TSWriter {
       ...slots.map((slot) => `${slot}?: ReactNode`)
     ]
     return `{ ${names.join(", ")} }: { ${types.join("; ")} }`
+  }
+
+  /**
+   * A page's values kept in its address (`OutputProfile.routing`), each read from it, its starting value when it
+   * isn't there:
+   * - in its path (`:picked`):  `const { picked = "" } = useParams<{ picked: string }>()`;  set by going to the page's
+   *   address with the new value in it
+   * - in its query (`{?tab}`):  `searchParams.get("tab") ?? "open"`;  set by writing it into the address, and taking
+   *   it out when it's the starting value, in place or as a step Back undoes (`routing.query`)
+   * - Each setter only when something calls it (`component()` drops the rest).
+   */
+  protected addressState(properties: P.ASTReactiveProperty[], frame: Frame, site: SitePage | undefined): string[] {
+    if (!properties.length || !site) return []
+    const routing = this.profile!.routing!
+    const startOf = (property: P.ASTReactiveProperty) => {
+      const started = frame.starts?.get(property.property.value) ?? property.initializer
+      return started ? this.bare(started) : '""'
+    }
+    for (const property of properties) {
+      const type = this.fieldType(property, true)
+      if (type !== "string")
+        this.noteCantWrite(
+          `its '${property.property.value}', kept in the address`,
+          property,
+          "a value in the address is text:  make it text in the page"
+        )
+    }
+    const lines: string[] = []
+    const path = properties.filter((it) => frame.members.get(it.property.value)!.address!.kind === "path")
+    if (path.length) {
+      this.imported("react-router-dom", "useParams")
+      const keyOf = (key: string) => (/^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key))
+      const said = path.map((property) => {
+        const member = frame.members.get(property.property.value)!
+        const key = member.address!.key
+        return { key, member, start: startOf(property) }
+      })
+      lines.push(
+        `const { ${said.map(({ key, member, start }) => `${key === member.name ? key : `${keyOf(key)}: ${member.name}`} = ${start}`).join(", ")} } = useParams<{ ${said.map(({ key }) => `${keyOf(key)}: string`).join("; ")} }>()`
+      )
+      for (const { key, member } of said) {
+        const here = new Map(site.params.map((it) => [it.name, it.name === key ? "next" : frame.members.get(this.memberNamed(frame, it.name) ?? "")?.name ?? ""]))
+        const address = this.addressWritten(site, (name) => here.get(name) || undefined, new Map())
+        lines.push(`const ${member.setter} = (next: string) => navigate(${address})`)
+      }
+    }
+    const query = properties.filter((it) => frame.members.get(it.property.value)!.address!.kind === "query")
+    if (query.length) {
+      this.imported("react-router-dom", "useSearchParams")
+      lines.push("const [searchParams, setSearchParams] = useSearchParams()")
+      for (const property of query) {
+        const member = frame.members.get(property.property.value)!
+        const key = JSON.stringify(member.address!.key)
+        const start = startOf(property)
+        lines.push(
+          `const ${member.name} = searchParams.get(${key}) ?? ${start}`,
+          [
+            `const ${member.setter} = (next: string) =>`,
+            `  setSearchParams(`,
+            `    (current) => {`,
+            `      const params = new URLSearchParams(current)`,
+            `      if (next === ${start}) params.delete(${key})`,
+            `      else params.set(${key}, next)`,
+            `      return params`,
+            `    }${routing.query === "push" ? "" : ","}`,
+            ...(routing.query === "push" ? [] : [`    { replace: true }`]),
+            `  )`
+          ].join("\n")
+        )
+      }
+    }
+    return lines
+  }
+
+  /** The Spell name of `frame`'s member said by `words` (an address's `:picked`), when it has one. */
+  protected memberNamed(frame: Frame, words: string): string | undefined {
+    return [...frame.members.keys()].find((name) => plainWords(name) === plainWords(words))
+  }
+
+  /** The site's entry for the page whose type is `typeName`, or whose words are `words` (`Ticket Screen`). */
+  protected sitePageOf(typeName: string, words?: string): SitePage | undefined {
+    const plain = (it: string) => it.toLowerCase().replace(/[^a-z0-9]/g, "")
+    return this.sitePages.find(
+      (page) => page.page === typeName || (words !== undefined && plain(page.name) === plain(words))
+    )
+  }
+
+  /**
+   * A site page's address, as the app's router has it (`routing.addresses`):  its route (`ROUTES.work.ticket`, or its
+   * fixed start as text), then its path with the values `valueOf` gives, each encoded, then the query's `settings`.
+   * - An optional value with none is left out;  a needed one with none is noted.
+   */
+  protected addressWritten(
+    site: SitePage,
+    valueOf: (name: string) => string | undefined,
+    settings: Map<string, string>
+  ): string {
+    const routing = this.profile!.routing!
+    const parts: string[] = []
+    if ((routing.addresses ?? "routes") === "routes") {
+      const object = this.profile!.shell.routes.object
+      const module = new ReactExportFiles(this.profile!, this.paths?.feature ?? "").moduleFor(this.profile!.shell.routes.file)
+      if (module) this.imported(module, object)
+      const declaration = this.classes.get(site.page)
+      const name = this.componentName(site.page, "page", declaration)
+      parts.push(`\${${object}.${routeKeyOf(this.section, name)}}`)
+    } else parts.push(site.route)
+    for (const segment of site.path.slice(site.route.length).split("/").filter(Boolean)) {
+      const param = /^:([\w-]+)(\?)?$/.exec(segment)
+      if (!param) {
+        parts.push(`/${segment}`)
+        continue
+      }
+      const value = valueOf(param[1]!)
+      if (value === undefined) {
+        if (!param[2]) this.noteCantWrite(`the address of '${site.name}' with no ${param[1]}`, undefined, "the page needs it")
+        continue
+      }
+      parts.push(`/${encodedIn(value)}`)
+    }
+    const query = [...settings].map(([key, value]) => `${key}=${encodedIn(value)}`)
+    if (query.length) parts.push(`?${query.join("&")}`)
+    if (parts.length === 1 && parts[0]!.startsWith("${")) return parts[0]!.slice(2, -1)
+    const text = parts.join("")
+    return text.includes("${") ? `\`${text}\`` : JSON.stringify(text)
+  }
+
+  /**
+   * `the address of the Ticket Screen for its number with tab = "notes"` (`core.siteAddressOf()`), or `go to` it
+   * (`core.showSitePart()`):  the page's address as the app's router has it (`addressWritten()`), or its own function
+   * for it (`routing.paths`), called with its values in its address's order.
+   */
+  protected siteAddress(node: P.ASTScopedMethodInvocation): string {
+    const [named, thing, settings] = (node.args.args ?? []) as P.ASTExpression[]
+    const words = unquoted(textValue(named) ?? "")
+    const site = this.sitePageOf("", words)
+    if (!site) {
+      this.noteCantWrite(`the address of '${words}'`, node, "the project's site lists no page of that name")
+      return '""'
+    }
+    const given = new Map<string, string>()
+    const inner = thing && unwrapped(thing)
+    if (inner && !(inner instanceof P.ASTNothingLiteral) && site.params[0]) given.set(site.params[0].name, this.bare(inner))
+    const query = new Map<string, string>()
+    const object = settings && unwrapped(settings)
+    for (const property of object instanceof P.ASTObjectLiteral ? (object.properties ?? []) : []) {
+      if (!(property instanceof P.ASTObjectLiteralProperty) || !property.value) continue
+      const said = plainWords(property.property.value)
+      const param = site.params.find((it) => plainWords(it.name) === said)
+      const key = param?.name ?? site.query.find((it) => plainWords(it) === said) ?? property.property.value
+      ;(param ? given : query).set(key, this.bare(property.value))
+    }
+    const helper = Object.entries(this.profile!.routing!.paths ?? {}).find(
+      ([page]) => plainWords(page) === plainWords(site.name)
+    )?.[1]
+    if (helper) {
+      this.imported(helper.from, helper.name && helper.name !== helper.use ? `${helper.name} as ${helper.use}` : helper.use)
+      const args = site.params.map((it) => given.get(it.name) ?? "undefined")
+      while (args.at(-1) === "undefined") args.pop()
+      const call = `${helper.use}(${args.join(", ")})`
+      if (!query.size) return call
+      const search = [...query].map(([key, value]) => `${key}=${encodedIn(value)}`).join("&")
+      return `\`\${${call}}?${search}\``
+    }
+    return this.addressWritten(site, (name) => given.get(name), query)
+  }
+
+  /** The app's link to one of its pages (`routing.link`), imported:  React Router's `Link` by default. */
+  protected linkComponent(routing: OutputRoutingProfile): string {
+    return this.importedComponent(routing.link ?? { component: "Link", from: "react-router-dom" })
   }
 
   /** A page's property as its state:  `const [search, setSearch] = useState("")`. */
@@ -1884,8 +2103,15 @@ export class ReactWriter extends TSWriter {
     if (tag === "link") {
       const link = attributes.find((it) => it.name === "link")
       const href = link?.value ? this.attributeValue(link.value) : '""'
-      props.push(`href=${href}`)
-      if (/^"https?:/.test(href)) props.push(`target="_blank"`, `rel="noopener noreferrer"`)
+      // one of the app's own pages, through its router (`routing`):  its link component
+      const routing = this.profile?.routing
+      if (routing && link?.value && isOwnAddress(link.value)) {
+        element = this.linkComponent(routing)
+        props.push(`to=${href}`)
+      } else {
+        props.push(`href=${href}`)
+        if (/^"https?:/.test(href)) props.push(`target="_blank"`, `rel="noopener noreferrer"`)
+      }
     }
     if (page) props.push(...(page.props ?? []))
     props.push(...this.htmlProps(attributes.filter((it) => !used.has(it.name))))
@@ -4076,6 +4302,9 @@ export class ReactWriter extends TSWriter {
     const name = node.methodName
     const args = node.args.args ?? []
     const [first, ...rest] = args
+    // a page's address, and going to it, through the app's router (`routing`)
+    if (this.profile?.routing && name === "siteAddressOf") return this.siteAddress(node)
+    if (this.profile?.routing && name === "showSitePart") return `navigate(${this.siteAddress(node)})`
     if (name === "isDefined" && first) return `${this.tight(first)} !== undefined`
     if (first && name in ROUNDING) return `Math.${ROUNDING[name]}(${this.bare(first)})`
     if (name === "now") return "new Date()"
@@ -4541,6 +4770,12 @@ export class ReactExport {
   readonly facts: ReadonlyMap<string, ComponentFacts>
 
   /**
+   * Each page's address after its route, when it takes values (`/:picked/:tab?`), by its component:  the router's
+   * line for it is its route with this after it (`OutputProfile.routing`).
+   */
+  readonly routes: ReadonlyMap<string, string>
+
+  /**
    * What the app's own setup needs once, for the export to print, when a page draws Spell UI's elements:
    * its Vite settings and `<ui-root appContext>` (`ReactWrappers.setup()`);  none when it draws none.
    */
@@ -4555,8 +4790,10 @@ export class ReactExport {
       warnings = [],
       tagTypes = [],
       facts = new Map(),
-      setup = []
+      setup = [],
+      routes = new Map()
     }: {
+      routes?: ReadonlyMap<string, string>
       warnings?: readonly string[]
       tagTypes?: readonly string[]
       facts?: ReadonlyMap<string, ComponentFacts>
@@ -4567,6 +4804,7 @@ export class ReactExport {
     this.tagTypes = tagTypes
     this.facts = facts
     this.setup = setup
+    this.routes = routes
   }
 
   /**
@@ -4621,7 +4859,7 @@ export type CantWrite = {
 class ReactPaths {
   constructor(
     private readonly profile: OutputProfile,
-    private readonly feature: string
+    readonly feature: string
   ) {}
 
   /** `types.ts`. */
@@ -4801,6 +5039,24 @@ type Member = {
   fields?: Map<string, { name: string; setter: string; spellName: string; type: string }>
   /** A split draft's new thing, as it starts:  its other fields' values. */
   fixed?: P.ASTNewInstanceExpression
+  /** A page's value kept in its address (`OutputProfile.routing`):  in its path or its query, and its name there. */
+  address?: { kind: "path" | "query"; key: string }
+}
+
+/** One of the site's pages (`it has a Ticket Screen at "/tickets/:picked{?tab}"`):  see `sitePagesIn()`. */
+type SitePage = {
+  /** Its words, as the site's line names it:  `Ticket Screen`. */
+  name: string
+  /** Its type:  `TicketScreen`. */
+  page: string
+  /** Its address's path:  `/tickets/:picked/:part?`. */
+  path: string
+  /** The start of its path before any value:  `/tickets`. */
+  route: string
+  /** The values in its path, in order:  `picked`, and `part`, which may be left out. */
+  params: Array<{ name: string; optional: boolean }>
+  /** The values its query may keep:  `tab`. */
+  query: string[]
 }
 
 /** `Omit` over each member of a union. */
@@ -5334,6 +5590,75 @@ function rootOf(node: P.ASTExpression): P.ASTExpression {
 }
 
 /** Is `name` an attribute a component takes as it is:  plain HTML's, `aria-*`, `data-*`, a handler? */
+/** Each page of a site among `files` (`static pages`, nested as its lines nest), with its address taken apart. */
+function sitePagesIn(files: P.ASTNode[][]): SitePage[] {
+  const pages: SitePage[] = []
+  const entries = (list: P.ASTExpression | undefined) => {
+    const inner = list && unwrapped(list)
+    if (!(inner instanceof P.ASTListExpression)) return
+    for (const item of inner.items ?? []) {
+      const entry = unwrapped(item)
+      if (!(entry instanceof P.ASTObjectLiteral)) continue
+      const said = (key: string) => {
+        const value = propertyOf(entry, key)
+        return value && unquoted(textValue(value) ?? "")
+      }
+      const [name, page, address] = [said("name"), said("page"), said("address")]
+      if (name && page && address?.startsWith("/")) {
+        const [path = "", search = ""] = address.split("{")
+        const route = path.split("/:")[0]!.replace(/\/$/, "")
+        pages.push({
+          name,
+          page,
+          path,
+          route,
+          params: [...path.matchAll(/:([\w-]+)(\?)?/g)].map(([, param, optional]) => ({
+            name: param!,
+            optional: !!optional
+          })),
+          query: /^\?([^}]*)\}?/.exec(search)?.[1]?.split(",").map((it) => it.trim()).filter(Boolean) ?? []
+        })
+      }
+      entries(propertyOf(entry, "pages"))
+    }
+  }
+  forEachNode(files, (node) => {
+    if (node instanceof P.ASTStaticDefinition && node.name === "pages") entries(node.value)
+  })
+  return pages
+}
+
+/** Value `code` as a piece of an address, in a template string:  text encoded now, any other value as it's read. */
+function encodedIn(code: string): string {
+  const text = /^"([^"\\]*)"$/.exec(code)?.[1]
+  return text !== undefined ? encodeURIComponent(text).replace(/[`$]/g, "\\$&") : `\${encodeURIComponent(${code})}`
+}
+
+/** `text` without the quotes a site's list keeps it in:  `"Ticket Screen"` => `Ticket Screen`. */
+function unquoted(text: string): string {
+  if (!/^".*"$/s.test(text)) return text
+  try {
+    return String(JSON.parse(text))
+  } catch {
+    return text.slice(1, -1)
+  }
+}
+
+/** `words` as one plain run, to match a name said two ways:  `picked part`, `picked_part`, `pickedPart`. */
+function plainWords(words: string): string {
+  return words.toLowerCase().replace(/[^a-z0-9]/g, "")
+}
+
+/** Is `value`, a link's, an address of the app's own (`the address of ...`, `"/tickets/" + ...`), not another site's? */
+function isOwnAddress(value: P.ASTExpression): boolean {
+  let inner = unwrapped(value)
+  if (inner instanceof P.ASTJSXLiveValue) inner = unwrapped(inner.expression)
+  if (isCoreCall(inner) && (inner as P.ASTScopedMethodInvocation).methodName === "siteAddressOf") return true
+  while (inner instanceof P.ASTInfixExpression) inner = unwrapped(inner.lhs)
+  const text = textValue(inner)
+  return text !== undefined && text.startsWith("/") && !text.startsWith("//")
+}
+
 /** The Spell UI event attribute `name` hears, by the event's name:  `on-ui-closed`, `onUi-closed` => `ui-closed`. */
 function uiEventOf(name: string): string | undefined {
   const event = /^on-?(ui-?[A-Za-z][\w-]*)$/i.exec(name)?.[1]

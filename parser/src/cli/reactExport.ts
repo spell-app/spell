@@ -123,7 +123,8 @@ export async function exportToReact(
     feature,
     elements,
     endpoints,
-    react: reactVersionOf(checkout)
+    react: reactVersionOf(checkout),
+    section: wordsOf(source.projectName).join(" ")
   })
   for (const warning of exported.warnings) print(`note:  ${warning}`)
   const files = new Map(exported.check())
@@ -148,7 +149,7 @@ export async function exportToReact(
   if (tagTypes.length) print(`api.ts adds tag types the app's API object lacks:  ${tagTypes.join(", ")}`)
 
   // 3. the shell edits, printed as a patch
-  const patch = shellPatch({ src, app, out, profile, layout, pages, source, print })
+  const patch = shellPatch({ src, app, out, profile, layout, pages, source, print, routes: exported.routes })
   if (exported.setup.length) {
     print("Spell UI's setup, for the app to add once:")
     for (const line of exported.setup) print(`  ${line}`)
@@ -431,7 +432,8 @@ function shellPatch({
   layout,
   pages,
   source,
-  print
+  print,
+  routes
 }: {
   src: string
   app: string
@@ -441,6 +443,7 @@ function shellPatch({
   pages: ExportedPage[]
   source: ReactExportSource
   print: (line: string) => void
+  routes: ReadonlyMap<string, string>
 }): string {
   const { shell } = profile
   const edits = new ReactShellPatch(shell.routes.object)
@@ -455,7 +458,7 @@ function shellPatch({
   ]
   const router = readIfThere(join(src, shell.router.file))
   const shellPages = pages
-    .map((page) => shellPageFor(page, layout, source, profile))
+    .map((page) => shellPageFor(page, layout, source, profile, routes.get(page.name)))
     .filter((page) => !router.includes(page.module))
   const folder = join(out, "shell")
   rmSync(folder, { recursive: true, force: true })
@@ -491,7 +494,8 @@ function shellPageFor(
   page: ExportedPage,
   layout: ReactExportFiles,
   source: ReactExportSource,
-  profile: OutputProfile
+  profile: OutputProfile,
+  params = ""
 ): ShellPage {
   const plain = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "")
   const fileName = source.files
@@ -499,7 +503,7 @@ function shellPageFor(
     .find((name) => plain(name) === plain(page.name))
   const module = layout.moduleFor(page.path) ?? page.path.replace(/\.tsx?$/, "")
   const section = profile.shell.section ?? { title: wordsOf(source.projectName).join(" ") }
-  return new ShellPage(page.name, module, fileName ?? wordsOf(page.name).join(" "), section)
+  return new ShellPage(page.name, module, fileName ?? wordsOf(page.name).join(" "), section, params)
 }
 
 /** `path` as the person reads it:  from the current folder when it's inside it, else whole. */

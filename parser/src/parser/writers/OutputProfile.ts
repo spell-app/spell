@@ -8,7 +8,7 @@
  * - Spell's example:  `SampleOutputProfile`;  a real one, kept outside Spell, is the stand-in console's.
  * - Who reads what:
  *   - the writer (`ReactWriter`, `ReactData`):  `app` (paths, aliases, page export), `data`, `views`, `ui`, `icons`,
- *     `layout`, `leftOut`, `helpers`, `names`, `spellUi` (`false`:  no Spell UI);  and Spell UI's wrappers (`ReactWrappers`):
+ *     `layout`, `leftOut`, `helpers`, `names`, `routing`, `spellUi` (`false`:  no Spell UI);  and Spell UI's wrappers (`ReactWrappers`):
  *     `wrappers`, `spellUi`
  *   - the export command:  `app.format` (how its code is formatted), `app.test`, `data.reuse` (which of the app's
  *     files it reads for endpoints to reuse), `shell` (the patch it prints) and `checks` (what it runs afterwards)
@@ -381,6 +381,36 @@ export type OutputSpellUIProfile = {
   darkClass?: string
 }
 
+/** The app's router, as a page uses it:  see `OutputProfile.routing`. */
+export type OutputRoutingProfile = {
+  /** The router library:  the only one so far, React Router's (`react-router-dom`). */
+  adapter: "react-router"
+  /**
+   * The app's own link to one of its pages, when it has one.  Default:  React Router's `Link`.
+   * - `name`:  what it's called in its module, when the page calls it something else
+   *   (`import { ScopedLink as Link }`).
+   * - A link to another site stays an `<a href>`, opened in a new tab, as ever.
+   */
+  link?: ImportRef & { component: string }
+  /**
+   * How a page's address is written where it's linked or gone to.
+   * - `"routes"` (the default):  from the routes object (`shell.routes`), `${ROUTES.work.ticket}/${number}`
+   * - `"literal"`:  as text, `/work/ticket/${number}`
+   */
+  addresses?: "routes" | "literal"
+  /**
+   * The app's own functions that make a page's address, by the page's Spell name:
+   * `{ "Ticket Screen": { use: "ticketPath", from: "@/app/routes" } }` writes `ticketPath(ticket.number)`.
+   * - Called with the page's address values, in the order its address has them.
+   */
+  paths?: Record<string, HelperMap>
+  /**
+   * A value kept in the address's query (`{?tab}`), when it changes:  `"replace"` (the default) rewrites the address
+   * where it is, so Back leaves the page;  `"push"` adds a step Back undoes.
+   */
+  query?: "replace" | "push"
+}
+
 /** Everything the React writer is told about the app it writes for. */
 export type OutputProfile = {
   /** The app's layout and conventions. */
@@ -400,6 +430,12 @@ export type OutputProfile = {
    *   and the plain key (`popup`) the rest.  `leftOut` takes the same keys.
    */
   ui: Record<string, ComponentMap | ElementMap>
+  /**
+   * The app's router.  With it, a link to a page is the app's link component, a page's address values are read
+   * from the address (`useParams`, `useSearchParams`), and `go to` is `navigate(...)`.
+   * - Left out (the default):  a link is an `<a href>`, and `go to` and `the address of` stop the export, as ever.
+   */
+  routing?: OutputRoutingProfile
   /**
    * Spell's icon names to the app's icon components:  `close` => `X`.
    * - A Lucide name (`lucide:arrow-up-right`) needs none:  it's lucide-react's component of that name (`ArrowUpRight`).

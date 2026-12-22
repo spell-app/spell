@@ -479,6 +479,15 @@ export const navSections = [
     )
   })
 
+  test("a page taking values in its address:  its route in the routes object, its router line adding its values", () => {
+    const ticket = new ShellPage("Ticket", "@/features/cards/pages/Ticket", "Ticket", { title: "Work" }, "/:picked/:part?")
+    const edits = new ReactShellPatch("ROUTES")
+    expect(edits.routes(SHELL["app/routes.ts"], ticket)).toContain(`ticket: "/work/ticket"`)
+    expect(edits.router(SHELL["app/Router.tsx"], ticket)).toContain(
+      "  { path: `${ROUTES.work.ticket}/:picked/:part?`, element: page(<Ticket />) },"
+    )
+  })
+
   test("a page the router already loads isn't added again", () => {
     const router = `const Deck = lazy(() => import("@/features/cards/pages/Deck"))\n`
     expect(new ReactShellPatch("ROUTES").router(router, page)).toBe(router)

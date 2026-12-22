@@ -1,4 +1,4 @@
-import { camelCase } from "spell/util"
+import { sectionKeyOf, slugOf } from "spell/parser/parser/writers/ReactRoutes"
 
 /****************
  * ### `ReactShellPatch`
@@ -61,7 +61,7 @@ export class ReactShellPatch {
     if (!route) return this.noted(text, file, "no route line to copy", page)
     const [, ref, component] = route.match
     const line = route.line
-      .replace(`${this.routesObject}.${ref}`, page.routeRef(this.routesObject))
+      .replace(`${this.routesObject}.${ref}`, page.routerPath(this.routesObject))
       .replace(new RegExp(`<${component}\\b`), `<${page.name}`)
     return insertAfterLine(text, route.end, line)
   }
@@ -146,12 +146,17 @@ export class ShellPage {
      * The side menu's section it goes in:  `{ title: "Explore", icon: "ListTodo" }`;
      * the profile's `shell.section`, else its feature's title (`Public Servers`).
      */
-    readonly section: { title: string; icon?: string | undefined }
+    readonly section: { title: string; icon?: string | undefined },
+    /**
+     * Its address after its route, when it takes values:  `/:picked/:tab?` (`ReactExport.routes`).  The routes object
+     * keeps its fixed start, and its router line adds this.
+     */
+    readonly params = ""
   ) {}
 
   /** Its section's key in the routes object:  `explore`. */
   get sectionKey(): string {
-    return camelCase(slugOf(this.section.title))
+    return sectionKeyOf(this.section.title)
   }
 
   /** Its own key, under its section's:  `jsonPlaceholder`. */
@@ -168,19 +173,17 @@ export class ShellPage {
   routeRef(object: string): string {
     return `${object}.${this.sectionKey}.${this.pageKey}`
   }
+
+  /** The path its router line matches:  its route, then its values, `` `${ROUTES.work.ticket}/:picked` ``. */
+  routerPath(object: string): string {
+    return this.params ? `\`\${${this.routeRef(object)}}${this.params}\`` : this.routeRef(object)
+  }
 }
 
 ////////////////
 // ## Text helpers
 ////////////////
 
-/** `title` as a piece of an address:  `Public Servers` => `public-servers`, `JSONPlaceholder` => `jsonplaceholder`. */
-function slugOf(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-}
 
 /** The index of the brace (`close`) closing the one at `open`;  `-1` when it never closes.  Skips strings. */
 function matchingBrace(text: string, open: number, opening = "{", closing = "}"): number {
