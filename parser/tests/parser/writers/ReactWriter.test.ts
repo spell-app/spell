@@ -1309,6 +1309,33 @@ an "atlas page" is a thing
     expect(cantWrite.map((it) => it.what)).toContain("the place '@acme/shop#shop'")
   })
 
+  test("a read looked through with a loop's value:  every thing read by the component's hook, looked through there", () => {
+    const { page, cantWrite } = shop(`a "shop page" is a thing
+	its "names" is a list of text
+	to draw it
+		<stack>
+			<for wanted in its names>
+				<text>{the maker id of (the first product where its name is wanted)}</text>
+			</for>
+		</stack>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`  const { data: products } = useGetProductsQuery()`)
+    expect(page).toContain(`(products ?? []).filter((product: Product) => product.name === wanted)`)
+  })
+
+  test("the first few of a read the server filters (`the first 3 products where its maker id is 1`):  its size asked, or said", () => {
+    const { page, cantWrite, warnings } = shop(`a "shop page" is a thing
+	its "few" is the first 3 products where its maker id is 1
+	to draw it
+		<text>{the number of items in its few}</text>
+`)
+    expect(cantWrite).toEqual([])
+    expect(page).toContain(`useGetProductsQuery({ makerId: 1 })`)
+    // the sample's place says nothing of how many it gives at a time:  every one it sends, and said
+    expect(warnings.some((it) => it.startsWith("the first 3 products"))).toBe(true)
+  })
+
   test("a list under a loop's thing, read inside the loop:  noted, as a hook can't run in a loop", () => {
     const { cantWrite } = shop(`a "shop page" is a thing
 	its "products" is every product

@@ -4095,6 +4095,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
               (it) =>
                 it instanceof P.ASTObjectLiteralProperty &&
                 it.property.value !== "filter" &&
+                !(it.property.value === "page" && pageSizeOf(it.value) !== undefined) &&
                 !(looksThrough && it.property.value === "search")
             )
           : []
@@ -4108,9 +4109,18 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       // the first few (`the first 20 tickets`):  that many asked of its server, where its line says how
       // (`lookedThroughHere()` never cuts the list short here)
       const said = args[3] && unwrapped(args[3])
-      const first = said instanceof P.ASTObjectLiteral ? propertyOf(said, "first") : undefined
+      // ... or asked of its server as a page's size (`the first 3 tickets where its queue is "open"`)
+      const page = query instanceof P.ASTObjectLiteral ? propertyOf(query, "page") : undefined
+      const first = (said instanceof P.ASTObjectLiteral ? propertyOf(said, "first") : undefined) ?? pageSizeOf(page)
       const sizeAskedWith = this.data?.sizeAskedWith(saved.place)
       if (first && sizeAskedWith) split.onServer.push({ name: sizeAskedWith, type: "number", value: this.bare(first) })
+      else if (first && !said) {
+        const many = unwrapped(first)
+        const howMany = many instanceof P.ASTNumericLiteral ? `the first ${many.value}` : "the first few"
+        this.warn(
+          `${howMany} ${plural(typeName).toLowerCase()}${this.whereSaid}:  the place '${saved.place.split("#").pop()}' says nothing of how many it gives at a time, so every one it sends is shown`
+        )
+      }
       read = this.data?.readList(saved, split.onServer)
       asked = filterArgument(split.onServer)
       here = split.here
@@ -4149,27 +4159,49 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     forEachNode(given, (node) => {
       if (node instanceof P.ASTVariableExpression && !isSelf(node) && !named.has(node.name)) local ??= node.name
     })
-    if (local) {
-      this.noteCantWrite(
-        what,
-        call,
-        `it reads with '${local}', only known where it's read:  a hook can't wait for it, so read it in a getter of its own`
-      )
-      return undefined
-    }
     const asked = this.readAsked(call, false)
     if (!asked) return undefined
     const { typeName, hook, args, here } = asked
     const isList = call.methodName !== "savedThingWithId"
     const looked = isList ? this.lookedThroughHere(call, typeName) : []
     if (!looked) return undefined
+    // a value only known where it's read (a loop's, a step's) that only what's looked through here uses:
+    // every thing its server is asked for, read by the component's hook, then looked through where it's read
+    if (local) {
+      const written = this.nameOf(local, "variable")
+      if (!isList || new RegExp(`\\b${written}\\b`).test(args)) {
+        this.noteCantWrite(
+          what,
+          call,
+          `it reads with '${local}', only known where it's read:  a hook can't wait for it, so read it in a getter of its own`
+        )
+        return undefined
+      }
+      const whole = this.componentReadHook(frame, { ...asked, here: [] }, [], true)
+      const item = this.selfName(typeName)
+      const list = whole.readOff ? `(${listOff(whole.name, hook, true)} ?? [])` : `(${whole.name} ?? [])`
+      const filtered = here.length ? `.filter((${item}) => ${hereTest(item, here)})` : ""
+      return { ...whole, shownAs: undefined, inline: `${list}${filtered}${looked.join("")}` }
+    }
+    return this.componentReadHook(frame, asked, looked, isList)
+  }
+
+  /** `componentRead()`'s hook for `asked`, then `looked`, its data named for what it reads:  one for the same read. */
+  protected componentReadHook(
+    frame: Frame,
+    asked: NonNullable<ReturnType<ReactWriter["readAsked"]>>,
+    looked: string[],
+    isList: boolean
+  ): ReadHook {
+    const { typeName, hook, args, here } = asked
+    const reads = frame.reads!
     const key = `read:${hook.hook}(${args})${here.map((it) => `${it.name}=${it.value}`).join(",")}${looked.join("")}`
-    const known = frame.reads.get(key)
+    const known = reads.get(key)
     if (known) return known
     const base = isList ? lowerFirst(plural(this.typeNameOf(typeName))) : this.selfName(typeName)
     const taken = new Set([
       ...[...frame.members.values()].map((it) => it.name),
-      ...[...frame.reads.values()].flatMap((it) => [it.name, it.shownAs ?? it.name])
+      ...[...reads.values()].flatMap((it) => [it.name, it.shownAs ?? it.name])
     ])
     const name = [base, `saved${upperFirst(base)}`, `all${upperFirst(base)}`].find((it) => !taken.has(it)) ?? base
     const wrapped = isList && (!!hook.rowsIn || !!hook.one)
@@ -4184,7 +4216,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
       ...(derived && { shownAs: name }),
       ...(wrapped && { readOff: true })
     }
-    frame.reads.set(key, read)
+    reads.set(key, read)
     if (derived) {
       const item = this.selfName(typeName)
       const filtered = here.length ? `.filter((${item}) => ${hereTest(item, here)})` : ""
@@ -4277,6 +4309,7 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
     const shown = read.shownAs ?? read.name
     this.readsUsed?.add(shown)
     this.readsTouched?.add(read)
+    if (read.inline) return read.inline
     return read.itemType ? `(${shown} ?? [])` : shown
   }
 
@@ -4837,8 +4870,11 @@ ${entries.map(([name, component]) => `  ${key(name)}: ${component}`).join(",\n")
    * and a property's declared kind where `kindOf()` can't tell (`its cards`, a list of cards).
    */
   protected valueKind(node: P.ASTExpression): string | undefined {
-    const called = unwrapped(node)
+    let called = unwrapped(node)
+    while (called instanceof P.ASTAwaitExpression) called = unwrapped(called.expression)
     if (isCoreCall(called) && LIST_RESULTS.has((called as P.ASTScopedMethodInvocation).methodName)) return "list"
+    // every thing a place sends (`the first ticket where ...` is its first)
+    if (isCoreCall(called) && (called as P.ASTScopedMethodInvocation).methodName === "savedThings") return "list"
     const kind = this.kindOf(node)
     if (kind === "List" || (kind && this.project.isListClass(kind))) return "list"
     if (kind) return kind
@@ -5454,6 +5490,11 @@ type ReadHook = {
   args: string
   /** Its place's name. */
   place: string
+  /**
+   * What's written where it's read, when that's more than its data:  every thing read, looked through there with a
+   * value only known there (`(systemEntries ?? []).filter((systemEntry) => systemEntry.status_id === node.id)`).
+   */
+  inline?: string
   /** The type of the things it reads, Spell's name. */
   itemType?: string
   /** The read it waits for:  `person`, so it's skipped until that answers. */
@@ -5797,6 +5838,16 @@ function filterArgument(onServer: ServerFilter[]): string {
 function listOff(data: string, hook: ReactHook, chained = false): string {
   if (hook.rowsIn) return `${data}?.${hook.rowsIn}`
   return chained ? `(${data} ? [${data}] : undefined)` : `${data} ? [${data}] : undefined`
+}
+
+/** How many a read's `page` asks for (`{ size: 3 }`, `the first 3 ...`), as Spell wrote it;  `undefined` for none. */
+function pageSizeOf(page: P.ASTExpression | P.ASTNode | undefined): P.ASTExpression | undefined {
+  const inner = page && unwrapped(page as P.ASTExpression)
+  if (!(inner instanceof P.ASTObjectLiteral)) return undefined
+  const others = (inner.properties ?? []).filter(
+    (it) => !(it instanceof P.ASTObjectLiteralProperty) || it.property.value !== "size"
+  )
+  return others.length ? undefined : propertyOf(inner, "size")
 }
 
 function hereTest(item: string, here: Array<{ name: string; value: string }>): string {
