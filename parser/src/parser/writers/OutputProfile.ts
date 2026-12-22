@@ -42,7 +42,7 @@ export type PartMap = {
   props?: Record<string, string>
   /** A Spell attribute's values => this part's, as `ComponentMap.values`. */
   values?: Record<string, Record<string, string>>
-  /** Props written as they are, whatever the design says:  `["asChild"]`, `['className="shadcn-scope"']`. */
+  /** Props written as they are, whatever the design says:  `["asChild"]`, `['className="app-scope"']`. */
   with?: string[]
   /** What it holds, in order.  None at all:  written empty, always (`<SelectValue />`). */
   holds?: Held[]
@@ -80,7 +80,7 @@ export type ComponentMap = ImportRef & {
    *   detail's value}`):  `value={value} onValueChange={(value) => handlePick(value)}`
    */
   bind?: { value: string; onChange: string; parameter: string; read: string }
-  /** Props written as they are, whatever the design says:  `["asChild"]`, `['className="shadcn-scope"']`. */
+  /** Props written as they are, whatever the design says:  `["asChild"]`, `['className="app-scope"']`. */
   with?: string[]
   /**
    * Spell UI's events => the handler prop each becomes, by the event's name:
